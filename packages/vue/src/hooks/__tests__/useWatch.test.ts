@@ -11,7 +11,7 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { useWatch } from ".."
-import { getFormStateAdapterContext } from "../../../../core/src/adapter/formStateAdapter/context"
+import { getFormStateAdapterContext } from "../../../../core/src/form/adapter/formStateAdapter/context"
 import { createFormContext, provideFormContextState } from "../../context"
 
 describe("useWatch", () => {

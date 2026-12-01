@@ -17,23 +17,19 @@ interface TestRow {
   align?: string
 }
 
-declare module "../../types/field" {
+declare module "../../index" {
   interface SchemxFieldDefinition {
     col?: TestCol
     layout?: TestCol
     layoutFieldMeta?: string
   }
-}
 
-declare module "../../types/group" {
   interface SchemxGroupFieldDefinition {
     row?: TestRow
     layout?: TestCol
     layoutGroupMeta?: string
   }
-}
 
-declare module "../../types/dynamic" {
   interface SchemxDynamicDefinition {
     row?: TestRow
     layout?: TestCol

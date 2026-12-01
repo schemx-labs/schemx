@@ -214,7 +214,7 @@ const schemas: SchemxField<FormValues>[] = [
   },
 ]
 
-declare module "../../types/rule" {
+declare module "../../form/types/rule" {
   interface PresetRuleDefinition {
     email: string
     emailRule: string
@@ -222,7 +222,7 @@ declare module "../../types/rule" {
   }
 }
 
-declare module "../../types/rule" {
+declare module "../../form/types/rule" {
   interface PresetRuleDefinition {
     registryEmail: string
     registryPositive: number

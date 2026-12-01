@@ -1,4 +1,4 @@
-import { createFormConfig } from "../../config/createFormConfig"
+import { createFormConfig } from "../../form/config/createFormConfig"
 import { createForm, mergeConfig, resolveSchemxConfig } from "../../index"
 
 import type {

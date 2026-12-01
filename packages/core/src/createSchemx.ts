@@ -1,12 +1,13 @@
-import { createFactoryConfig } from "./config/factoryConfig"
-import { createFormWithSnapshot } from "./createForm"
+import { createFactoryConfig } from "./form/config/factoryConfig"
+import { createFormWithSnapshot } from "./form/createForm"
 
-import type { CreateFormOptions, SchemxConfig } from "./config"
-import type { SchemxConfigureOptions } from "./config/factoryConfig"
-import type { PresetRuleRegistry, RendererRegistry } from "./registry"
-import type { SchemxInstance, Values } from "./types"
+import type { CreateFormOptions, SchemxConfig } from "./form/config"
+import type { SchemxConfigureOptions } from "./form/config/factoryConfig"
+import type { SchemxInstance, Values } from "./form/types"
+import type { PresetRuleRegistry } from "./form/validator/presetRuleRegistry"
+import type { RendererRegistry } from "./shared/registry"
 
-export type { SchemxConfigureOptions } from "./config/factoryConfig"
+export type { SchemxConfigureOptions } from "./form/config/factoryConfig"
 
 /**
  * `createSchemx` 的工厂入参，与共享默认配置使用同一契约。

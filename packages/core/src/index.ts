@@ -7,17 +7,22 @@
  * @module core
  */
 
-export { createPresetRuleRegistry, createRendererRegistry } from "./registry"
+export { createRendererRegistry } from "./shared/registry"
+
+export { createPresetRuleRegistry } from "./form/validator/presetRuleRegistry"
 
 export type {
   PresetRuleRegistry,
-  RendererRegistry,
   PresetRuleFactoryContext,
   PresetRuleFactory,
   PresetRuleEntry,
   PresetRuleMap,
   PresetRuleRegistryChange,
   PresetRuleRegistryListener,
+} from "./form/validator/presetRuleRegistry"
+
+export type {
+  RendererRegistry,
   RegistryOptions,
   RendererDescriptor,
   RendererDictionaryDescriptor,
@@ -26,7 +31,9 @@ export type {
   RendererPropsTransformer,
   RendererRegistration,
   RendererTransformContext,
-} from "./registry"
+  SchemxRendererKey,
+  SchemxRendererDefinition,
+} from "./shared/registry"
 
 export {
   createForm,
@@ -37,7 +44,7 @@ export {
   type FormRegistryOptions,
   type FormSchemaOptions,
   type ResolvedCreateFormOptions,
-} from "./createForm"
+} from "./form/createForm"
 
 export {
   createFormStateAdapter,
@@ -45,15 +52,16 @@ export {
   type FieldStateSnapshot,
   type FormStateAdapter,
   type SnapshotSource,
-} from "./adapter/formStateAdapter"
+} from "./form/adapter/formStateAdapter"
 
-export { getFormAdapter } from "./adapter/formAdapter"
-export type { FormAdapter } from "./adapter/formAdapter"
+export { getFormAdapter } from "./form/adapter/formAdapter"
+export type { FormAdapter } from "./form/adapter/formAdapter"
 
-export { isSchemxDictionary, normalizeSchemxDictionary } from "./dictionary"
+export { isSchemxDictionary, normalizeSchemxDictionary } from "./form/dictionary"
+
+export type { DictionaryKeyMap } from "./shared/dictionary/keyMap"
 
 export type {
-  DictionaryKeyMap,
   FieldDictionaryChannel,
   FieldDictionaryFailureReason,
   FieldDictionaryOptionsAction,
@@ -62,15 +70,15 @@ export type {
   FieldDictionaryStatus,
   SchemxDictionary,
   SchemxDictionaryInput,
-} from "./dictionary"
+} from "./form/dictionary"
 
-export { getFormCreationConfig, type FormCreationSnapshot } from "./adapter"
+export { getFormCreationConfig, type FormCreationSnapshot } from "./form/adapter"
 
 export type {
   SchedulerDiagnostics,
   SchedulerOptions,
   SchedulerTaskPriority,
-} from "./scheduler"
+} from "./shared/scheduler"
 
 export {
   mergeConfig,
@@ -81,7 +89,7 @@ export {
   defaultSchemxConfig,
   type SchemxConfig,
   type SchemxConfigDefinition,
-} from "./config"
+} from "./form/config"
 
 export {
   createSchemas,
@@ -89,9 +97,9 @@ export {
   type SchemxSchemas,
   type SchemxSchemasInput,
   type SchemxSchemasListener,
-} from "./createSchemas"
+} from "./form/createSchemas"
 
-export type { NodeId } from "./runtime/node"
+export type { NodeId } from "./form/runtime/node"
 
 export type {
   SchemxViewDebugMeta,
@@ -100,15 +108,15 @@ export type {
   SchemxViewFieldSchema,
   SchemxViewGroupSchema,
   SchemxViewSchema,
-} from "./runtime/view"
+} from "./form/runtime/view"
 
 export {
   isSchemxViewFieldSchema,
   isViewDynamicSchema,
   isViewGroupSchema,
-} from "./runtime/view"
+} from "./form/runtime/view"
 
-export type { FormConfig, ResolvedFormConfig } from "./config"
+export type { FormConfig, ResolvedFormConfig } from "./form/config"
 
 export type {
   RequiredOptions,
@@ -118,14 +126,9 @@ export type {
   PresetRuleName,
   FieldRule,
   FieldRules,
-  Values,
   Dynamic,
-  NamePath,
-  FieldValue,
   SetValueAction,
   SetValuesAction,
-  DeepReadonly,
-  CSSProperties,
   ValidationTrigger,
   StandardSchemaV1,
   AsyncValidatorRule,
@@ -136,8 +139,6 @@ export type {
   SchemxFieldRulesMap,
   SchemxSchemaConfig,
   SchemxSchemaConfigDefinition,
-  SchemxRendererKey,
-  SchemxRendererDefinition,
   SchemxFieldDefinition,
   SchemxGroupFieldDefinition,
   SchemxBaseComponentProps,
@@ -171,9 +172,11 @@ export type {
   FieldArrayChange,
   FieldArrayPath,
   ValidationAdapterV1,
-} from "./types"
-export type { FieldState, StoreState } from "./store"
-export type { ReadonlyState } from "./reactivity"
+} from "./form/types"
+export type { FieldState, StoreState } from "./form/store"
+export type { FieldValue, NamePath, Values } from "./shared/path/types"
+export type { DeepReadonly, CSSProperties } from "./shared/types"
+export type { ReadonlyState } from "./shared/reactivity"
 
 export {
   createWatch,
@@ -185,7 +188,7 @@ export {
   type WatchAllCallback,
   type CreateWatchOptions,
   type CreateWatchReturn,
-} from "./createWatch"
+} from "./form/createWatch"
 
 export {
   createSignalEffect,
@@ -197,18 +200,21 @@ export {
   type SignalWatchOptions,
   type DebouncedSignalWatchOptions,
   type DebouncedSignalWatchControls,
-} from "./reactivity"
+} from "./shared/reactivity"
 
 export {
   isFieldSchema,
   isGroupSchema,
   isDependencySchema,
   isDynamicSchema,
+} from "./form/utils"
+
+export {
   getByPath,
   setByPath,
   collectObjectPathsByLeaf,
   createFieldKey,
-} from "./utils"
+} from "./shared/path"
 
 export type {
   ValidationRuleContext,
@@ -228,13 +234,13 @@ export type {
   ValidationFailure,
   ValidationCancelled,
   ValidationResult,
-} from "./validator"
+} from "./form/validator"
 
 export {
   createValidationSuccess,
   createValidationFailure,
   createValidationCancelled,
-} from "./validator"
+} from "./form/validator"
 
 export {
   createSchemx,
@@ -243,4 +249,4 @@ export {
   type CreateSchemxOptions,
 } from "./createSchemx"
 
-export type { NodeSnapshot, NodeLifecycleHooks } from "./runtime/node/snapshot"
+export type { NodeSnapshot, NodeLifecycleHooks } from "./form/runtime/node/snapshot"

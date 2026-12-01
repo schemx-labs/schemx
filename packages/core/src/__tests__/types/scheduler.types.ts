@@ -1,5 +1,5 @@
 import type { SchedulerOptions, SchedulerTaskPriority } from "../../index"
-import type { Scheduler } from "../../scheduler"
+import type { Scheduler } from "../../shared/scheduler"
 
 // 新接口只有 normal/post 阶段及一种完成等待语义。
 declare const scheduler: Scheduler
