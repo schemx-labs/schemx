@@ -239,6 +239,17 @@ export default defineConfig([
         },
       },
       prettier,
+      {
+        files: ["**/*.vue"],
+        rules: {
+          // 多行自闭合标签的结束符单独一行，并与属性对齐。
+          "vue/html-closing-bracket-newline": [
+            "warn",
+            { multiline: "never", selfClosingTag: { multiline: "always" } },
+          ],
+          "vue/html-indent": ["warn", 2, { closeBracket: { selfClosingTag: 1 } }],
+        },
+      },
     ],
   },
 ])
