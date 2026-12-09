@@ -17,10 +17,10 @@ import type {
   SchemxRowComponent,
 } from "../../types"
 import type {
-  CreateSchemxOptions,
   PresetRuleRegistry,
   RendererRegistry,
   SchedulerOptions,
+  SchemxConfig,
   SchemxRendererKey,
   SchemxRendererPropsMap,
   ValidationAdapterOption,
@@ -34,8 +34,7 @@ import type {
  *
  * @typeParam TValues - 表单值类型。
  */
-export type ConfigProviderProps<TValues extends Values = Values> =
-  CreateSchemxOptions<TValues>
+export type ConfigProviderProps<TValues extends Values = Values> = SchemxConfig<TValues>
 
 const ConfigProvider = defineComponent({
   name: "SchemxConfigProvider",
@@ -46,7 +45,7 @@ const ConfigProvider = defineComponent({
     schedulerOptions: { type: Object as PropType<SchedulerOptions>, default: undefined },
     validationConcurrency: { type: Number, default: undefined },
     schemaConfig: {
-      type: Object as PropType<CreateSchemxOptions["schemaConfig"]>,
+      type: Object as PropType<SchemxConfig["schemaConfig"]>,
       default: undefined,
     },
     rendererProps: {
@@ -96,7 +95,7 @@ const ConfigProvider = defineComponent({
   setup(props, setupContext) {
     const { slots, attrs } = setupContext
 
-    const config = computed<CreateSchemxOptions>(() => ({
+    const config = computed<SchemxConfig>(() => ({
       ...props,
       ...attrs,
     }))

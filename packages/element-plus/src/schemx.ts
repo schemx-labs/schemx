@@ -1,13 +1,73 @@
-import { createSchemx, useForm as useVueForm } from "@schemx/vue"
+import {
+  createPresetRuleRegistry,
+  createSchemx as createVueSchemx,
+  mergeConfig,
+  normalizeLegacyVueFactoryOptions,
+  useForm as useVueForm,
+} from "@schemx/vue"
 
-import { defaultConfig } from "./config/defaultConfig"
+import { uiConfig } from "./config/defaultConfig"
+import { defaultRenderers } from "./renderers/defaultRenderers"
+import { elementPlusTableAdapter } from "./table/elementPlusTableAdapter"
 
 import type { Values } from "@schemx/core"
-import type { SchemxInstance, UseFormOptions } from "@schemx/vue"
+import type {
+  CreateVueSchemxFactoryOptions,
+  SchemxInstance,
+  UseFormOptions,
+  VueSchemxFactoryApi,
+} from "@schemx/vue"
 
-// 本包共享实例，组件和 Hook 使用同一个创建器。
-export const schemx = createSchemx(defaultConfig)
-export const { createForm, configureSchemx, getConfig } = schemx
+/**
+ * 创建带本包默认配置和 Renderer 的独立工厂。
+ * @param config - 分域的 Form 和 Table 配置。
+ * @example const { createForm, createTable } = createSchemx()
+ */
+export const createSchemx: typeof createVueSchemx = function createSchemx(
+  config: CreateVueSchemxFactoryOptions = {}
+): VueSchemxFactoryApi {
+  // 只将 Form 配置合并进表单默认值。
+  const { form, table } = normalizeLegacyVueFactoryOptions(config)
+
+  const defaults = mergeConfig(form, uiConfig)
+
+  // 当前工厂承接本包默认值和调用方的分域覆盖。
+  const factory = createVueSchemx({
+    form: {
+      ...defaults,
+      presetRuleRegistry: defaults.presetRuleRegistry ?? createPresetRuleRegistry(),
+    },
+    table: { ...table, adapter: table.adapter ?? elementPlusTableAdapter },
+  })
+
+  if (defaults.rendererRegistry === undefined) {
+    factory.getSchemxFormConfig().rendererRegistry.registerAll(defaultRenderers)
+  }
+
+  return factory
+}
+
+// 本包入口共享该工厂，独立创建的工厂持有自己的 Registry。
+export const schemx: ReturnType<typeof createSchemx> = createSchemx()
+export const {
+  createForm,
+  createTable,
+  getSchemxConfig,
+  getSchemxFormConfig,
+  getSchemxTableConfig,
+} = schemx
+
+// 包级兼容导出直接引用默认工厂的 Form 注册表。
+export const { rendererRegistry, presetRuleRegistry } = getSchemxFormConfig()
+
+/**
+ * 供 App 安装复用的本包基线和默认 Registry。
+ */
+export const defaultConfig = {
+  ...uiConfig,
+  rendererRegistry,
+  presetRuleRegistry,
+}
 
 /**
  * 使用本包创建器创建 Vue scope 所有的表单。

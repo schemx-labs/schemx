@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { mergeConfig, resolveSchemxConfig } from ".."
-import { createRendererRegistry } from "../../../shared/registry"
-import { createPresetRuleRegistry } from "../../validator/presetRuleRegistry"
+import { createRendererRegistry } from "../../registry/rendererRegistry"
+import { createPresetRuleRegistry } from "../../registry/presetRuleRegistry"
 
 import type { SchemxConfig } from ".."
 import type { SchemxSchemaConfig, ValidationTrigger } from "../../types"

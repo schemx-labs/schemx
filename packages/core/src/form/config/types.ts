@@ -1,6 +1,6 @@
-import type { RendererRegistry } from "../../shared/registry"
 import type { SchedulerOptions } from "../../shared/scheduler"
-import type { SchemxSchemasInput } from "../createSchemas"
+import type { SchemxSchemasInput } from "../createFormSchemas"
+import type { RendererRegistry } from "../registry/rendererRegistry"
 import type { NodeLifecycleHooks } from "../runtime/node/snapshot"
 import type {
   NamePath,
@@ -15,7 +15,7 @@ import type {
   ValidationAdapterOption,
   ValidationFailure,
 } from "../validator"
-import type { PresetRuleRegistry } from "../validator/presetRuleRegistry"
+import type { PresetRuleRegistry } from "../registry/presetRuleRegistry"
 
 /**
  * Schemx 整体配置的适配层扩展接口。

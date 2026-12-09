@@ -24,9 +24,9 @@ const form = createForm({ initialValues: { name: "" } })
 
 `@schemx/vant` 不导出独立的 `Cell` 公共组件；内置弹窗 Renderer 使用 Vant 的 `Cell`，自定义 Renderer 的只读 / 禁用状态包装请使用 `@schemx/vue` 的 `Wrapper`。
 
-本包内部使用 `@schemx/vue` 的 `createSchemx` 管理配置、Registry 与表单创建；组件、`ConfigProvider` 和插件安装由独立模块提供，根入口通过 `export *` 透传 `@schemx/vue` 的公共 API 和类型，包括 `createSchemx`；Form、`createForm`、`configureSchemx`、`getConfig`、`useForm`、默认配置与 Registry 使用本包实现。工厂类型与组件接入函数均可从本包根入口导入。`configureSchemx(options)` 每次替换本包覆盖层，仅影响新表单；无参数恢复 UI 默认配置。`getConfig()` 读取本包默认配置。Registry 引用固定，注册内容通过导出的 Registry 修改。
+本包的 `createSchemx()` 在 Vue 工厂配置上增加本包的默认 Renderer。Form 和 Table 使用本包的默认工厂，自行创建的工厂拥有独立的 Registry。根入口同时透传 Vue 的组件接入函数和公共类型。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。变更仅影响后续创建的表单。`getSchemxConfig()` 读取本包默认工厂的分域配置，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。可通过导出的 `rendererRegistry` 更新默认工厂的注册内容。
 
-UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
+UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
 
 工厂默认值、App、`ConfigProvider` 和表单局部选项均支持 `debug`、`schedulerOptions`、`validationConcurrency`。局部选项优先，显式 `debug: false` 可关闭继承值；调度对象整体替换，并保存独立快照。这些选项只在创建时生效，更新配置不会重配已有表单。共享配置过滤实例数据、生命周期及业务回调，单次创建选项不受影响。
 
@@ -38,7 +38,7 @@ UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `get
 import { createSchemx, useForm } from "@schemx/vue"
 import { defaultConfig } from "@schemx/vant"
 
-const schemx = createSchemx(defaultConfig)
+const schemx = createSchemx({ form: defaultConfig })
 const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
 ```
 
@@ -980,3 +980,7 @@ const schemas: SchemxField<AccountValues>[] = [
 字段可配置 `col: "auto"`，解除列的栅格宽度约束并自然换行；字段内部布局与控件宽度仍由 Renderer 自身样式和配置决定。也可通过 Form 的 `col="auto"` 设置字段默认值，或通过 `actionCol="auto"` 设置操作列。对象形式仍使用原有栅格规则；Group、Dynamic 外层和旧版 `layout` 仍只接受对象。
 
 Vue Search 在根级存在可见自动字段时展示全部条件并隐藏折叠按钮；Vant 当前没有独立 Search 入口。完整规则见 [Vue 布局说明](../vue/README.md#row--col-布局)。
+
+## Schema 表格
+
+`SchemxTable` 使用适合窄屏横向滚动的原生表格。列 Schema 的 `children` 用于多级表头，支持 `rows`、`row-key`、`empty-text`、全局 `cell` 和 `cell-${columnKey}` 插槽。默认单元格显示 Core 生成的文本。每个表格默认创建自己的组件注册表，工厂可通过 `table.rendererRegistry` 指定共享的表格注册表。手动加载和重试方式见 [Vue 表格文档](../vue/README.md#schema-表格)，完整用法见 [表格示例](../../examples/vant/src/table/TableExample.vue)。

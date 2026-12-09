@@ -12,7 +12,6 @@ import { useForm, useFormModel } from "./index"
 import type { SchemxFormProps, SchemxInstance } from "../types"
 import type {
   CreateFormOptions,
-  CreateSchemxOptions,
   FormConfig,
   SchemxApi,
   SchemxConfig,
@@ -35,7 +34,7 @@ export interface FormComponentRuntime<TValues extends Values> {
   /**
    * 当前展示配置，工厂继承层使用创建时快照。
    */
-  readonly config: ComputedRef<Readonly<CreateSchemxOptions<TValues>>>
+  readonly config: ComputedRef<Readonly<SchemxConfig<TValues>>>
 }
 
 /**
@@ -187,7 +186,7 @@ export function useFormComponent<TValues extends Values>(
       localConfig.value,
       isExternalForm
         ? pick(providerConfig?.value ?? {}, componentKeys)
-        : ((providerConfig?.value as CreateSchemxOptions<TValues> | undefined) ?? {}),
+        : ((providerConfig?.value as SchemxConfig<TValues> | undefined) ?? {}),
       isExternalForm
         ? (creationSnapshot?.config ?? {})
         : (creationSnapshot?.defaults ?? {}),

@@ -15,7 +15,7 @@ import type { FieldRules, NamePath, SchemxBaseField, Values } from "../../types"
 import type {
   PresetRuleEntry,
   PresetRuleFactoryContext,
-} from "../../validator/presetRuleRegistry"
+} from "../../registry/presetRuleRegistry"
 import type { FormRuntimeContext } from "../context"
 import type { FieldValidationState, NodeId } from "../node"
 

@@ -8,7 +8,7 @@ import Field from "../components/Field"
 import { provideSchemxAppConfig } from "../context"
 
 import type SchemxForm from "../formRuntime.js"
-import type { CreateSchemxOptions } from "@schemx/core"
+import type { SchemxConfig } from "@schemx/core"
 
 /**
  * SchemxForm 插件安装选项
@@ -25,7 +25,7 @@ import type { CreateSchemxOptions } from "@schemx/core"
  * })
  * ```
  */
-export interface SchemxInstallOptions extends CreateSchemxOptions {}
+export interface SchemxInstallOptions extends SchemxConfig {}
 
 /**
  * 挂载了 Vue 插件安装方法和 `Field` 子组件的 Form 组件类型。

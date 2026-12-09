@@ -5,16 +5,15 @@
  * register、registerAll、get、resolve、has、unregister、
  * keys、setFallback、getFallback、clear、size。
  *
- * @module core/registry/__tests__/rendererRegistry
+ * @module core/form/registry/__tests__/rendererRegistry
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import {
-  createRendererRegistry,
-  type RendererDescriptor,
-  type RendererPropsTransformer,
-} from ".."
+import { createSignalEffect } from "../../../shared/reactivity"
+import { createRendererRegistry } from "../rendererRegistry"
+
+import type { RendererDescriptor, RendererPropsTransformer } from "../rendererRegistry"
 
 const Comp1 = { name: "Comp1" }
 
@@ -162,6 +161,46 @@ describe("Registry", () => {
       expect(reg.getEntry("text")?.transformProps).toBe(transformProps)
     })
 
+    it("整批规范化成功后才更新条目并通知一次", () => {
+      // 预先注册条目，验证失败时保留旧组件。
+      const reg = createRendererRegistry()
+
+      reg.register("text", Comp1)
+
+      // 记录订阅者看到的完整批次。
+      const observe = vi.fn()
+
+      // 同时追踪将被替换和新建的两个条目。
+      const stop = createSignalEffect(() => {
+        observe(reg.getEntry("text")?.component, reg.getEntry("number")?.component)
+      })
+
+      // 在规范化第二项时抛出异常。
+      const invalidRenderer = {
+        component: Comp3,
+        get dictionary(): never {
+          throw new Error("读取字典配置失败")
+        },
+      }
+
+      try {
+        expect(() => reg.registerAll({ text: Comp2, number: invalidRenderer })).toThrow(
+          "读取字典配置失败"
+        )
+        expect(reg.get("text")).toBe(Comp1)
+        expect(reg.has("number")).toBe(false)
+        expect(observe.mock.calls).toEqual([[Comp1, undefined]])
+
+        reg.registerAll({ text: Comp2, number: Comp3 })
+        expect(observe.mock.calls).toEqual([
+          [Comp1, undefined],
+          [Comp2, Comp3],
+        ])
+      } finally {
+        stop()
+      }
+    })
+
     it("覆盖、取消注册和清空会同步处理描述对象", () => {
       const reg = createRendererRegistry()
 
@@ -210,9 +249,22 @@ describe("Registry", () => {
       reg.register("number", Comp2)
       reg.setFallback("text")
 
-      reg.unregister("text")
-      // 应选择剩余渲染器中的第一个
-      expect(reg.getFallback()).toBe("number")
+      // 记录移除通知发出时已经生效的回退类型。
+      const observe = vi.fn()
+
+      // 条目变化时重新读取回退状态。
+      const stop = createSignalEffect(() => {
+        void reg.getEntry("text")
+        observe(reg.getFallback())
+      })
+
+      try {
+        reg.unregister("text")
+        expect(reg.getFallback()).toBe("number")
+        expect(observe.mock.calls).toEqual([["text"], ["number"]])
+      } finally {
+        stop()
+      }
     })
 
     it("移除最后一个渲染器时回退类型保持不变", () => {

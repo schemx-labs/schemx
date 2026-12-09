@@ -1,3 +1,5 @@
+import { h } from "vue"
+
 import * as VueApi from "../../index"
 
 import type BaseForm from "../../formRuntime.js"
@@ -95,12 +97,22 @@ export type FactoryApi = VueApi.SchemxApi
 export type FactoryOptions = VueApi.CreateSchemxOptions
 // 工厂覆盖层类型随 Core 公共类型一起透传。
 export type ConfigureOptions = VueApi.SchemxConfigureOptions
+api.configureSchemx({ colComponent: defaults.colComponent })
+// @ts-expect-error Vue 表格布局通过创建配置传入。
+api.configureSchemx({ table: { adapter: { renderTable: () => h("div") } } })
 // @ts-expect-error 普通上下文不接受工厂作用域。
 VueApi.useConfigProviderContext(api)
 void providerDefaults
 void installDefaults
 
-// @ts-expect-error Vue 工厂仍不提供组件或 Hook。
+// @ts-expect-error Vue 工厂仍不提供 Form Hook。
 void api.useForm
+void api.getSchemxConfig().table.adapter
+void api.getSchemxTableConfig().adapter
+void api.getSchemxFormConfig().rowComponent
+void VueApi.createSchemx({
+  form: defaults,
+  table: { adapter: { renderTable: () => h("div") } },
+}).SchemxTable
 // @ts-expect-error Vue 工厂保留共享配置的实例数据限制。
 VueApi.createSchemx({ initialValues: { name: "A" } })

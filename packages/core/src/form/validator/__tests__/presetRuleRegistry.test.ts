@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createPresetRuleRegistry } from "../presetRuleRegistry"
+import { createPresetRuleRegistry } from "../../registry/presetRuleRegistry"
 
 import type { StandardSchemaV1 } from "../../types"
 

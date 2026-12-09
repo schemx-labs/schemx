@@ -11,14 +11,14 @@ import fc from "fast-check"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createFormStateAdapter } from "../../index"
-import { createRendererRegistry } from "../../shared/registry"
 import * as config from "../config"
 import { createForm } from "../createForm"
-import { createSchemas } from "../createSchemas"
+import { createSchemas } from "../createFormSchemas"
+import { createRendererRegistry } from "../registry/rendererRegistry"
 import { isFieldNode } from "../runtime/node"
-import { createPresetRuleRegistry } from "../validator/presetRuleRegistry"
+import { createPresetRuleRegistry } from "../registry/presetRuleRegistry"
 
-import type { RendererPropsTransformer } from "../../shared/registry"
+import type { RendererPropsTransformer } from "../registry/rendererRegistry"
 import type { StandardSchemaV1, ValidationTrigger } from "../types"
 import type { ValidationRuleContext, ValidationRuleResult } from "../validator"
 

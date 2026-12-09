@@ -1,4 +1,5 @@
-import type { RegistryOptions, RendererRegistry } from "../../shared/registry"
+import type { RegistryOptions } from "../../shared/registry"
+import type { RendererRegistry } from "../registry/rendererRegistry"
 import type { SchemxInstance, SchemxRendererKey, Values } from "../types"
 
 /**

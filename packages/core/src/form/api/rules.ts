@@ -4,7 +4,7 @@ import type { FormConfigModel } from "../config/createFormConfig"
 import type { RuntimeFieldAccess, RuntimeFieldConfig } from "../runtime"
 import type { NamePath, SchemxFormApi, SchemxInstance, Values } from "../types"
 import type { FieldValidationConfig, Validator } from "../validator"
-import type { PresetRuleRegistry } from "../validator/presetRuleRegistry"
+import type { PresetRuleRegistry } from "../registry/presetRuleRegistry"
 
 /**
  * 手动规则覆盖及命名规则的公开方法。

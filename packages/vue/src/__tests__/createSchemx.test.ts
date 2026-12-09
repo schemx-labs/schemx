@@ -53,7 +53,7 @@ afterEach(() => {
 })
 
 describe("createSchemx", () => {
-  it("Vue 工厂共享默认 Registry，配置覆盖彼此独立", () => {
+  it("Vue 工厂各自持有默认 Renderer Registry，配置覆盖彼此独立", () => {
     const first = vueApi.createSchemx({
       schemaConfig: { labelWidth: 140, col: { span: 12 } },
     })
@@ -61,20 +61,27 @@ describe("createSchemx", () => {
     const second = vueApi.createSchemx()
 
     expect(Object.keys(first).sort()).toEqual([
+      "SchemxTable",
       "configureSchemx",
       "createForm",
+      "createTable",
       "getConfig",
+      "getSchemxConfig",
+      "getSchemxFormConfig",
+      "getSchemxTableConfig",
       "presetRuleRegistry",
       "rendererRegistry",
     ])
+    expect(first.getSchemxFormConfig().rendererRegistry).toBe(first.rendererRegistry)
+    expect(first.getSchemxFormConfig().presetRuleRegistry).toBe(first.presetRuleRegistry)
     expect(first.getConfig().schemaConfig).toMatchObject({
       labelAlign: "right",
       labelWidth: 140,
       col: { span: 12 },
       validationTrigger: ["blur", "change"],
     })
-    expect(first.rendererRegistry).toBe(vueApi.rendererRegistry)
-    expect(second.rendererRegistry).toBe(first.rendererRegistry)
+    expect(first.rendererRegistry).not.toBe(vueApi.rendererRegistry)
+    expect(second.rendererRegistry).not.toBe(first.rendererRegistry)
     expect(first.presetRuleRegistry).toBe(vueApi.presetRuleRegistry)
     expect(second.presetRuleRegistry).toBe(first.presetRuleRegistry)
     first.configureSchemx({ schemaConfig: { labelWidth: 200 }, debug: true })

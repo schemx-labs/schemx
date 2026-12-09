@@ -8,12 +8,21 @@ import "./types/schemx"
 export * from "@schemx/vue"
 export * from "./renderers"
 export * from "./utils"
+export { SchemxTable } from "./table"
+export { getConfig } from "./compat/deprecated.configAccessors"
+export { configureSchemx } from "./compat/deprecated.configureSchemx"
 
 export { default, default as SchemxForm, default as schemxForm } from "./form"
-export { createForm, configureSchemx, getConfig, useForm } from "./schemx"
 export {
+  createSchemx,
+  createForm,
+  createTable,
+  getSchemxConfig,
+  getSchemxFormConfig,
+  getSchemxTableConfig,
+  useForm,
   defaultConfig,
   rendererRegistry,
   presetRuleRegistry,
-} from "./config/defaultConfig"
+} from "./schemx"
 /* eslint-enable import/export */

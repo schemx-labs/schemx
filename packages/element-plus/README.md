@@ -4,9 +4,9 @@
 
 基于 Vue 3 和 Element Plus 的 Schemx Renderer 适配包，提供预注册控件、表单布局默认值及远程选项支持。使用其他 UI 组件库或自研控件时，可改用 [`@schemx/vue`](../vue)。
 
-本包内部使用 `@schemx/vue` 的 `createSchemx` 管理配置、Registry 与表单创建；组件、`ConfigProvider` 和插件安装由独立模块提供，根入口通过 `export *` 透传 `@schemx/vue` 的公共 API 和类型，包括 `createSchemx`；Form、Search、`createForm`、`configureSchemx`、`getConfig`、`useForm`、默认配置与 Registry 使用本包实现。工厂类型与组件接入函数均可从本包根入口导入。`configureSchemx(options)` 每次替换本包覆盖层，仅影响新表单；无参数恢复 UI 默认配置。`getConfig()` 读取本包默认配置。Registry 引用固定，注册内容通过导出的 Registry 修改。
+本包的 `createSchemx()` 在 Vue 工厂配置上增加本包的默认 Renderer。Form、Search 和 Table 使用本包的默认工厂，自行创建的工厂拥有独立的 Registry。根入口同时透传 Vue 的组件接入函数和公共类型。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。变更仅影响后续创建的表单。`getSchemxConfig()` 读取本包默认工厂的分域配置，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。可通过导出的 `rendererRegistry` 更新默认工厂的注册内容。
 
-UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
+UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
 
 工厂默认值、App、`ConfigProvider` 和表单局部选项均支持 `debug`、`schedulerOptions`、`validationConcurrency`。局部选项优先，显式 `debug: false` 可关闭继承值；调度对象整体替换，并保存独立快照。这些选项只在创建时生效，更新配置不会重配已有表单。共享配置过滤实例数据、生命周期及业务回调，单次创建选项不受影响。
 
@@ -18,7 +18,7 @@ UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `get
 import { createSchemx, useForm } from "@schemx/vue"
 import { defaultConfig } from "@schemx/element-plus"
 
-const schemx = createSchemx(defaultConfig)
+const schemx = createSchemx({ form: defaultConfig })
 const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
 ```
 
@@ -232,3 +232,23 @@ Form 和 Search 的自动列由 Renderer 撑开。输入框、自动补全、下
 可在表单或字段样式中用 `--schemx-renderer-default-width` 覆盖自动列的控件默认宽度，例如 `240px`。单个 Renderer 可通过 `--schemx-renderer-width` 指定更高优先级的宽度，例如 `180px`。普通栅格列也会用 `--schemx-renderer-width` 限制控件的宽度上限。
 
 Search 根据已渲染条件的实际位置和高度折叠，自动列与栅格列混排同样生效；收起时保留第一行高度，全部可见字段保持挂载，容器尺寸变化后自动重新测量。完整规则见 [Vue 布局说明](../vue/README.md#row--col-布局)。
+
+## Schema 表格
+
+`SchemxTable` 将 Core 列 Schema 渲染为 Element Plus 表格，分组的 `children` 对应嵌套的 `ElTableColumn`。支持 `rows`、`row-key`、`empty-text`、全局 `cell` 和 `cell-${columnKey}` 插槽。表格布局属性可以直接传给组件，例如 `size="small"`。每个表格默认创建自己的组件注册表，工厂可通过 `table.rendererRegistry` 指定共享的表格注册表。用法见 [搜索示例](../../examples/element-plus/src/search/SearchExample.vue)。
+
+在列 Schema 的 `elementPlus` 中配置单元格对齐 `align`、表头对齐 `headerAlign`、固定列 `fixed` 和溢出提示 `showOverflowTooltip`。Element Plus 以顶级列决定分组的固定位置，独立固定的叶子列应放在顶层。单元格格式化及组件 ref 的字典加载方法见 [Vue 表格文档](../vue/README.md#schema-表格)。
+
+```ts
+import type { SchemxTableSchema } from "@schemx/element-plus"
+
+const statusColumn = {
+  name: "status",
+  label: "状态",
+  elementPlus: {
+    align: "center",
+    fixed: "right",
+    showOverflowTooltip: true,
+  },
+} satisfies SchemxTableSchema<{ status: string }>
+```

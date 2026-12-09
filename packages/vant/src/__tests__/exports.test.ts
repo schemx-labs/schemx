@@ -34,7 +34,16 @@ describe("@schemx/vant 根入口", () => {
     form.destroy()
   })
   test("透传 Vue API，并保留本包默认配置与 Registry", () => {
-    expect(vantPackage.createSchemx).toBe(vuePackage.createSchemx)
+    const factory = vantPackage.createSchemx()
+
+    expect(factory.presetRuleRegistry).not.toBe(presetRuleRegistry)
+    expect(presetRuleRegistry).not.toBe(vuePackage.presetRuleRegistry)
+    expect(factory.rendererRegistry).not.toBe(rendererRegistry)
+    expect(factory.rendererRegistry.get("select")).toBe(rendererRegistry.get("select"))
+    expect(
+      vantPackage.createSchemx({ rendererRegistry: vuePackage.rendererRegistry })
+        .rendererRegistry
+    ).toBe(vuePackage.rendererRegistry)
     expect(vantPackage).not.toHaveProperty("getGlobalSchemxConfig")
     expect("mergeSchemxConfig" in vantPackage).toBe(false)
 
@@ -47,6 +56,11 @@ describe("@schemx/vant 根入口", () => {
     expect(defaultConfig.presetRuleRegistry).toBe(presetRuleRegistry)
     expect(getConfig().rendererRegistry).toBe(rendererRegistry)
     expect(getConfig().presetRuleRegistry).toBe(presetRuleRegistry)
+    expect(vantPackage.getSchemxConfig().form).toBe(vantPackage.getSchemxFormConfig())
+    expect(vantPackage.getSchemxConfig().table).toEqual(
+      vantPackage.getSchemxTableConfig()
+    )
+    expect(vantPackage.getConfig).toBe(vantPackage.getSchemxFormConfig)
   })
   test("导出渲染器公共工具", () => {
     expect(vantPackage).toMatchObject({

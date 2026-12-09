@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createValidator } from ".."
 import { createStore } from "../../store"
-import { createPresetRuleRegistry } from "../presetRuleRegistry"
+import { createPresetRuleRegistry } from "../../registry/presetRuleRegistry"
 
 import type {
   CreateValidatorOptions,
@@ -16,7 +16,10 @@ import type {
 } from ".."
 import type { Store } from "../../store"
 import type { FieldRules, NamePath, Values } from "../../types"
-import type { PresetRuleFactoryContext, PresetRuleRegistry } from "../presetRuleRegistry"
+import type {
+  PresetRuleFactoryContext,
+  PresetRuleRegistry,
+} from "../../registry/presetRuleRegistry"
 
 /**
  * 覆盖字段路径、错误聚合和取消行为的测试表单。

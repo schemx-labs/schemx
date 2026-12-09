@@ -543,22 +543,22 @@ Registry 提供 `register`、`registerAll`、`get`、`resolve`、`has`、`unregi
 ```ts
 import { createSchemx } from "@schemx/core"
 
-const schemx = createSchemx({ debug: true, validationConcurrency: 2 })
+const schemx = createSchemx({ form: { debug: true, validationConcurrency: 2 } })
 const form = schemx.createForm({ initialValues: { name: "" } })
-schemx.configureSchemx({ debug: false })
-schemx.configureSchemx() // 恢复创建基线
 form.destroy()
 ```
 
-工厂返回 `createForm`、`configureSchemx`、`getConfig`、`rendererRegistry` 和 `presetRuleRegistry` 五项；不包含框架 Hook、组件或安装功能。每次创建独立推导业务值类型。所有创建入口均不读取模块级全局配置。工厂创建的配置优先级为表单显式选项、业务覆盖层、创建基线、Core 内置默认值。
+工厂返回 `createForm`、`createTable` 和三个配置读取方法。每次创建独立推导业务值类型。表单配置优先级为实例显式选项、业务覆盖层、创建基线、Core 内置默认值。
 
-`SchemxConfig` 定义可继承的共享默认配置，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`CreateSchemxOptions` 是它的工厂入参别名；`CreateFormOptions` 在共享配置上增加实例数据、回调和生命周期。共享配置过滤 `schemas`、`initialValues`、`fieldRules`、`lifecycleHooks`、`onRuleError` 和表单业务回调，完整创建选项变量可复用，单次创建选项不受过滤影响。
+`CreateSchemxFactoryOptions` 声明 `form` 和 `table`。`form` 使用 `SchemxConfig`，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`table.rendererRegistry` 可为该工厂的表格指定共享注册表。`CreateFormOptions` 额外声明实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。
 
-`configureSchemx(options)` 每次替换覆盖层，再与基线合并；无参数恢复基线，仅影响新表单。`getConfig()` 返回冻结的共享默认值，不包含内置默认值。`schemaConfig` 浅合并，Renderer Props 按类型和属性合并，adapter 按 ID 合并；Row、Col 等嵌套对象及调度对象整体替换。调度对象复制并冻结，显式 `debug: false` 保留。Registry 默认跨工厂独立，显式传入时共享；覆盖层不允许替换 Registry，失败抛出 `TypeError` 且配置不变，单个表单仍可覆盖。
+`getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。Form 工厂的 Registry 在创建时固定。Table 实例传入的 Registry 优先于工厂配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
+
+已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数。每次调用替换整个业务覆盖层，省略的字段回退到创建基线，无参数时清空覆盖层。变更仅影响后续创建的表单。
 
 `mergeConfig` 统一过滤实例字段、合并共享配置并返回冻结快照；单个配置也可直接调用。缺省字段保持缺省，不补齐内置默认值，调度对象整体替换。受管层级复制和冻结不修改输入，也不深冻结 Registry、组件及扩展对象。创建表单时将实例数据和行为保留在原始选项中，例如 `createForm({ ...options, ...mergeConfig(options, defaults) })`。原 `/adapter` 的 `normalizeCreateSchemxOptions` 已移除，改用 Core 根入口的 `mergeConfig`。
 
-框架或 UI 默认配置可作为创建基线，例如 `createSchemx(defaultConfig)`。布局组件等扩展值由 Core 保留，具体渲染由框架负责。
+框架或 UI 的 Form 默认配置可通过 `createSchemx({ form: defaultConfig })` 作为创建基线。布局组件等扩展值由 Core 保留，具体渲染由框架负责。
 
 ## 配置与响应式工具
 
@@ -586,3 +586,98 @@ form.destroy()
 | 状态适配        | `getFormAdapter`、`createFormStateAdapter`、`getFormCreationConfig`，以及 `FormAdapter`、`SnapshotSource`、`FieldSnapshotSource`、`FieldStateSnapshot`、`FormStateAdapter`、`FormCreationSnapshot` 类型。                                                                                                                                                |
 
 所有公开 API 和类型统一从 `@schemx/core` 根入口导入，包括状态适配与创建快照；包不开放代码子入口。Vue 组件的 Props、布局和图标类型见 [Vue 文档](../vue/README.md)。
+
+## Schema 表格
+
+每个 Table 默认使用独立的组件注册表。通过 `table.registerRenderer(key, component)` 注册或替换组件，`table.getRenderer(key)` 读取组件，`table.getRendererEntry(key)` 读取条目，`table.hasRenderer(key)` 检查是否已注册。查询按指定键匹配。
+
+实例和注册表也接受 `{ component, transformProps, dictionary }` 描述。`dictionary: { targetKey }` 为 renderer 声明默认字典注入目标。已声明 renderer Props 时，目标属性必须能接收标准字典选项数组。API 响应需要转换时，在列上配置 `dict.formatter`。自定义布局可通过 `getRendererEntry(key)` 读取注册条目，并调用 `transformProps(props, { row, rowIndex, columnKey, value, text })`。组件对象本身带有同名注册配置时，可以显式包为 `{ component, dictionary: undefined }`。
+
+使用 `createTableRendererRegistry()` 创建可共享的表格注册表，通过 `createSchemx({ table: { rendererRegistry } })` 为同一工厂的表格指定默认值。`factory.getSchemxTableConfig().rendererRegistry` 返回这个共享注册表。省略工厂配置时，每个表格有自己的注册表，工厂入口返回 `undefined`。实例显式传入的 `rendererRegistry` 优先。Form 的入口是 `factory.getSchemxFormConfig().rendererRegistry` 和 `factory.getSchemxFormConfig().presetRuleRegistry`。
+
+```ts
+import { createSchemx, getLeafColumns } from "@schemx/core"
+import type { SchemxTableSchema } from "@schemx/core"
+
+interface ProjectRow {
+  id: number
+  project: { name: string }
+  status: string
+}
+
+const schemas = [
+  { name: "project.name", label: "项目名称" },
+  {
+    key: "details",
+    label: "详情",
+    children: [
+      {
+        name: "status",
+        label: "状态",
+        dict: () => [{ label: "进行中", value: "active" }],
+      },
+    ],
+  },
+] satisfies SchemxTableSchema<ProjectRow>[]
+
+const factory = createSchemx()
+const table = factory.createTable<ProjectRow>({
+  schemas,
+  rows: [],
+  rowId: "id",
+})
+
+const stop = table.subscribeView((view) => {
+  const row = view.rows[0]
+  if (row)
+    console.log(getLeafColumns(view.columns).map((column) => column.getCell(row).text))
+})
+
+// 筛选或分页后用 setRows 更新行数据，已有列字典继续生效。
+table.setRows([{ id: 1, project: { name: "课程管理" }, status: "active" }])
+stop()
+table.destroy()
+```
+
+首批数据异步到达时，可用 `createTable<ProjectRow>({ schemas, rows: [] })` 创建空表，随后通过 `setRows` 写入结果。
+
+需要从表格外动态更新列时，可以把 `createTableSchemas<TRow>()` 创建的列数据源传给 Core 的 `createTable({ schemas })`。例如将上面的 `schemas` 包装为 `const columns = createTableSchemas<ProjectRow>(schemas)`，创建表格时传入 `schemas: columns`，随后使用 `columns.set(next)` 或 `columns.update(updater)`。同一个数据源可供多张表订阅，`table.setSchemas(next)` 也会向该源发布更新。`createTableSchemas` 在发布前校验候选，校验失败时保留上一版数据源、列和字典。每张表独立管理字典请求。销毁表格会停止它对数据源的订阅。
+
+`SchemxTableSchema<TRow>` 用于声明叶子列或带 `children` 的分组。单独声明分组时，可使用 `SchemxTableGroupSchema<TRow>`。分组通过显式 `key` 标识，空分组及仅包含空分组的祖先会从视图中省略。可用 `isSchemaBase`、`isSchemaGroup` 和 `isSchemaSpecial` 收窄 Schema。整棵树的标识必须唯一。`view.columns` 保留分组层级，节点通过 `kind` 区分 `group` 分组、`accessor` 数据列和 `display` 展示列。需要平铺列时，`getLeafColumns(view.columns)` 按从左到右的顺序返回树中的原有叶子对象，也可传入某个分组的 `children`。只更新一列字典时，其余叶子和无关分组保留引用。
+
+`name` 使用行内字段路径，`key` 默认取 `name`。数据列通过 `name` 读取原始值。纯展示列可只提供 `key` 和 `label`。使用 `setSchemas` 更新列时，为改动的列和字典配置提供新对象。
+
+可选的 `rowId` 接受字段路径（如 `"order.id"`）、数字属性键（如 `0`），或直接接收业务行的函数（如 `(row) => row.id`）。它可在创建选项或任意一个叶子列中声明，同时声明时以创建选项为准。业务负责保证行标识跨排序、分页和重新加载时的稳定性和唯一性。
+
+`table.getRowById(id)` 按生效的 `rowId` 在当前行中查找第一条匹配记录，数字和字符串分别匹配。未配置 `rowId` 或查不到时返回 `undefined`。`table.getRowByIndex(0)` 返回当前列表的第一行，索引无效或超出范围时返回 `undefined`。两者均返回原始行对象，并以最近一次 `setRows` 提交的列表为准。
+
+叶子视图的 `getValue(row)` 仅读取原始值，可供宿主排序、筛选或聚合。`formatValue({ row, value, rowIndex })` 直接格式化已知值，`getCell(row, rowIndex)` 一次返回原始 `value` 和展示 `text`。可选的 `rowIndex` 是宿主提供的当前展示范围内的位置，从 0 开始。序号列可用 `formatCell: ({ rowIndex }) => rowIndex === undefined ? undefined : String(rowIndex + 1)`。`getCell` 会把 `rowIndex` 传给 `formatCell`。
+
+字典数组值按元素匹配标签，以逗号连接，单个未匹配值保留其文本。`null` 和 `undefined` 依次使用列的 `emptyValueText`、`componentProps.readonlyPlaceholder` 或空字符串。`formatCell({ row, rowIndex, value, text })` 可在此基础上格式化日期、金额等内容，返回 `undefined` 时保留默认文本。
+
+列可以省略 `componentType`，此时列视图的 `componentType` 为 `undefined`，适配层负责选择默认组件。适配层可以通过 `SchemxTableRendererDefinition<TRow>` 声明组件键和对应的 `componentProps`。没有声明扩展时，注册表接受任意字符串键。注册组件后，可使用实例方法 `table.getRendererEntry(key)` 查找条目。单元格的原始值和格式化文本可通过 `column.getCell(row)` 取得。
+
+`dict` 支持完整配置、API 函数简写和 `false`。API 接收 `{ signal, columnKey }`。省略 `formatter` 时，API 必须直接返回 `{ label, value }` 选项。处理接口封装响应时，可使用 `satisfies TableDictionaryConfig<Response>` 为同步或异步 `formatter(response, context)` 推导参数类型。API、formatter 和通知回调共享同一轮请求上下文。
+
+- `immediate` 默认开启。设为 `false` 后通过 `table.loadColumnDict(key)` 手动加载，该方法复用在途请求或已有结果。
+- `table.refreshColumnDict(key)` 重新加载。传入 `{ replace: true }` 可中止在途请求并启动新一轮。两个方法都使用列 `key`，未设置时取 `name`。
+- `retryCount` 控制 API 失败后的额外尝试次数，默认不重试。`retryInterval` 默认 1000 毫秒。
+- `onSuccess(options, context)` 在提交标准选项后调用，回调异常会记录到控制台。`onError(error, context)` 在 API 最终失败或格式化失败后调用。
+
+列字典在整列共享。选项注入目标优先取列的 `dict.targetKey`，其次取 `componentType` 对应 renderer 的 `dictionary.targetKey`。远程首次成功前使用目标属性上的静态列表，成功后使用最近一次成功的远程列表，包括空列表。省略目标时，远程选项只用于映射单元格文本。只切换注入目标会复用已有选项和在途请求。叶子换组时，沿用同一个 `key` 和 `dict` 可复用字典通道。删除列、替换请求配置或销毁表格会取消旧请求，等待旧请求的调用方立即收到中止结果。刷新失败时保留最近成功的列表。调用 `loadColumnDict` 或 `refreshColumnDict` 可从请求结果读取失败原因，自动加载的错误可通过 `dict.onError` 处理。
+
+UI 适配包可以通过 TypeScript 声明合并扩展叶子列的 `SchemxTableSchemaDefinition<TRow>` 和分组的 `SchemxTableGroupSchemaDefinition<TRow>`。扩展属性直接写在对应的 Schema 上，适配包通过视图的 `column.schema` 读取。回调可使用 `TRow` 获取当前行的类型。
+
+```ts
+import type { Values } from "@schemx/core"
+
+declare module "@schemx/core" {
+  interface SchemxTableSchemaDefinition<TRow extends Values = Values> {
+    getCellClass?: (row: TRow) => string
+  }
+
+  interface SchemxTableGroupSchemaDefinition<TRow extends Values = Values> {
+    headerClass?: string
+  }
+}
+```

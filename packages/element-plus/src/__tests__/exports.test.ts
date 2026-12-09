@@ -34,7 +34,16 @@ describe("@schemx/element-plus 根入口", () => {
     form.destroy()
   })
   test("透传 Vue API，并保留本包默认配置与 Registry", () => {
-    expect(elementPlusPackage.createSchemx).toBe(vuePackage.createSchemx)
+    const factory = elementPlusPackage.createSchemx()
+
+    expect(factory.presetRuleRegistry).not.toBe(presetRuleRegistry)
+    expect(presetRuleRegistry).not.toBe(vuePackage.presetRuleRegistry)
+    expect(factory.rendererRegistry).not.toBe(rendererRegistry)
+    expect(factory.rendererRegistry.get("select")).toBe(rendererRegistry.get("select"))
+    expect(
+      elementPlusPackage.createSchemx({ rendererRegistry: vuePackage.rendererRegistry })
+        .rendererRegistry
+    ).toBe(vuePackage.rendererRegistry)
     expect(elementPlusPackage).not.toHaveProperty("getGlobalSchemxConfig")
     expect("mergeSchemxConfig" in elementPlusPackage).toBe(false)
 
@@ -49,6 +58,13 @@ describe("@schemx/element-plus 根入口", () => {
     expect(defaultConfig.presetRuleRegistry).toBe(presetRuleRegistry)
     expect(getConfig().rendererRegistry).toBe(rendererRegistry)
     expect(getConfig().presetRuleRegistry).toBe(presetRuleRegistry)
+    expect(elementPlusPackage.getSchemxConfig().form).toBe(
+      elementPlusPackage.getSchemxFormConfig()
+    )
+    expect(elementPlusPackage.getSchemxConfig().table).toEqual(
+      elementPlusPackage.getSchemxTableConfig()
+    )
+    expect(elementPlusPackage.getConfig).toBe(elementPlusPackage.getSchemxFormConfig)
   })
   test("搜索导出绑定 Element Plus 创建器，命名别名指向同一组件", () => {
     expect(elementPlusPackage.SchemxSearch).toBe(elementPlusPackage.schemxSearch)

@@ -1,6 +1,6 @@
-import { createRequiredValidationRule } from "./requiredRule"
+import { createRequiredValidationRule } from "../validator/requiredRule"
 
-import type { ValidationRule } from "./types"
+import type { ValidationRule } from "../validator/types"
 import type { RegistryOptions } from "../../shared/registry/types"
 import type {
   AsyncValidatorDescriptor,

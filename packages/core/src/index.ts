@@ -7,9 +7,9 @@
  * @module core
  */
 
-export { createRendererRegistry } from "./shared/registry"
+export { createRendererRegistry } from "./form/registry/rendererRegistry"
 
-export { createPresetRuleRegistry } from "./form/validator/presetRuleRegistry"
+export { createPresetRuleRegistry } from "./form/registry/presetRuleRegistry"
 
 export type {
   PresetRuleRegistry,
@@ -19,18 +19,21 @@ export type {
   PresetRuleMap,
   PresetRuleRegistryChange,
   PresetRuleRegistryListener,
-} from "./form/validator/presetRuleRegistry"
+} from "./form/registry/presetRuleRegistry"
 
 export type {
   RendererRegistry,
-  RegistryOptions,
   RendererDescriptor,
-  RendererDictionaryDescriptor,
   RendererEntry,
   RendererMap,
   RendererPropsTransformer,
   RendererRegistration,
   RendererTransformContext,
+} from "./form/registry/rendererRegistry"
+
+export type {
+  RegistryOptions,
+  RendererDictionaryDescriptor,
   SchemxRendererKey,
   SchemxRendererDefinition,
 } from "./shared/registry"
@@ -59,7 +62,7 @@ export type { FormAdapter } from "./form/adapter/formAdapter"
 
 export { isSchemxDictionary, normalizeSchemxDictionary } from "./form/dictionary"
 
-export type { DictionaryKeyMap } from "./shared/dictionary/keyMap"
+export type { DictionaryKeyMap } from "./shared/dictionary/types"
 
 export type {
   FieldDictionaryChannel,
@@ -97,7 +100,7 @@ export {
   type SchemxSchemas,
   type SchemxSchemasInput,
   type SchemxSchemasListener,
-} from "./form/createSchemas"
+} from "./form/createFormSchemas"
 
 export type { NodeId } from "./form/runtime/node"
 
@@ -244,9 +247,63 @@ export {
 
 export {
   createSchemx,
+  type CreateSchemxFactoryOptions,
   type SchemxApi,
-  type SchemxConfigureOptions,
-  type CreateSchemxOptions,
+  type SchemxConfigAccessors,
+  type SchemxFactoryApi,
+  type SchemxFactoryConfig,
+  type SchemxFactoryCreator,
+  type SchemxTableFactoryOptions,
 } from "./createSchemx"
+export type { SchemxFactoryFormConfig } from "./form/config/factoryConfig"
+
+export { normalizeLegacyFactoryOptions } from "./compat/deprecated.factoryOptions"
+export type {
+  CreateSchemxOptions,
+  SchemxConfigureOptions,
+} from "./compat/deprecated.types"
 
 export type { NodeSnapshot, NodeLifecycleHooks } from "./form/runtime/node/snapshot"
+
+export {
+  createTableRendererRegistry,
+  createTableSchemas,
+  getLeafColumns,
+  isSchemaBase,
+  isSchemaGroup,
+  isSchemaSpecial,
+} from "./table"
+
+export type {
+  CreateTableOptions,
+  SchemxTableBaseSchema,
+  SchemxTableCell,
+  SchemxTableCellContext,
+  SchemxTableCellFormatInput,
+  SchemxTableSchema,
+  SchemxTableSpecialSchema,
+  SchemxTableSpecialSchemaDefinition,
+  SchemxTableSchemas,
+  SchemxTableSchemasInput,
+  SchemxTableSchemaDefinition,
+  SchemxTableGroupSchemaDefinition,
+  SchemxTableGroupSchema,
+  SchemxTableInstance,
+  SchemxTableRendererDefinition,
+  SchemxTableRendererKey,
+  SchemxTableRowId,
+  SchemxTableView,
+  SchemxViewTableColumn,
+  SchemxViewTableColumnGroup,
+  SchemxViewTableColumnNode,
+  TableDictionaryApi,
+  TableDictionaryConfig,
+  TableDictionaryContext,
+  TableDictionaryInput,
+  TableDictionaryOption,
+  TableDictionaryResult,
+  TableRendererDescriptor,
+  TableRendererEntry,
+  TableRendererRegistry,
+  TableRendererTransformContext,
+} from "./table"

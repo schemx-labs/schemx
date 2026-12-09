@@ -41,6 +41,7 @@ declare module "@schemx/core" {
     date: DateRendererProps
     calendar: CalendarRendererProps
     picker: PickerRendererProps
+    select: SelectPickerRendererProps
     selectPicker: SelectPickerRendererProps
     selector: SelectorRendererProps
     sensitiveInput: SensitiveInputRendererProps

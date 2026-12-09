@@ -39,6 +39,7 @@ describe("createDictionaryChannel", () => {
     const channel = createDictionaryChannel({
       scope: createScope(),
       scheduler,
+      settleOnAbort: true,
       prepareRequest: () => ({ fetch, format: (response) => response }),
     })
 
@@ -56,6 +57,7 @@ describe("createDictionaryChannel", () => {
       expect(channel.load()).toBe(replacement)
       expect(replacement).not.toBe(first)
       expect(fetch).toHaveBeenCalledTimes(2)
+      await expect(first).resolves.toEqual({ ok: false, reason: "aborted" })
 
       // 确认等待者没有在替换过程中的同步间隙结束。
       let idleSettled = false
@@ -71,8 +73,7 @@ describe("createDictionaryChannel", () => {
       expect(await replacement).toEqual({ ok: true, options: ["new"], version: 1 })
       expect(await idle).toBe(true)
 
-      previous.resolve(["old"])
-      expect(await first).toEqual({ ok: false, reason: "aborted" })
+      previous.reject(new Error("late failure"))
       expect(channel.options()).toEqual(["new"])
     } finally {
       channel.dispose()
@@ -115,6 +116,7 @@ describe("createDictionaryChannel", () => {
       // 模拟由字段或列生命周期持有的通道。
       const channel = createDictionaryChannel({
         scope: createScope(),
+        settleOnAbort: true,
         prepareRequest: () => ({ fetch, format, onSuccess, onError }),
       })
 
@@ -135,8 +137,8 @@ describe("createDictionaryChannel", () => {
           await expect(channel.load()).resolves.toEqual({ ok: false, reason: "disposed" })
         }
 
+        await expect(initial).resolves.toEqual({ ok: false, reason: "aborted" })
         previous.resolve(["old"])
-        expect(await initial).toEqual({ ok: false, reason: "aborted" })
         expect(channel.options()).toEqual(invalidate === "replace" ? ["new"] : [])
         expect(onSuccess.mock.calls).toEqual(invalidate === "replace" ? [[["new"]]] : [])
         expect(onError).not.toHaveBeenCalled()

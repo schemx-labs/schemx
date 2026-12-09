@@ -21,9 +21,9 @@ const config = getGlobalSchemxConfig()
 ```ts
 import { createSchemx } from "@schemx/core"
 
-const api = createSchemx({ schemaConfig: { readonly: true } })
+const api = createSchemx({ form: { schemaConfig: { readonly: true } } })
 const form = api.createForm({ initialValues: { name: "" } })
-const config = api.getConfig()
+const config = api.getSchemxFormConfig()
 
 api.configureSchemx({ schemaConfig: { readonly: false } })
 // 更新只影响此工厂后续创建的表单，已有 form 保持原配置。
@@ -34,7 +34,13 @@ form.destroy()
 nextForm.destroy()
 ```
 
-`api.configureSchemx()` 每次替换业务覆盖层；它不能替换工厂的 Registry。Registry 请在 `createSchemx()` 时传入。`api.getConfig()` 返回此工厂的默认配置，不是全局配置，也不包含 Core 内置默认值。
+`api.configureSchemx()` 已弃用，仍接受平铺 Form 参数。每次调用替换整个业务覆盖层，省略的字段回退到创建基线，无参数时清空覆盖层。新代码通过 `createSchemx({ form, table })` 提供默认配置。用 `api.getSchemxConfig()` 读取 `{ form, table }`，也可以分别使用 `api.getSchemxFormConfig()` 和 `api.getSchemxTableConfig()`。
+
+`getConfig()` 保留为 Form 配置读取的弃用别名，请改用 `getSchemxFormConfig()`。旧名称计划随平铺 Form 参数在下一个大版本移除。
+
+工厂顶层的 `rendererRegistry` 和 `presetRuleRegistry` 分别迁到 `factory.getSchemxFormConfig().rendererRegistry` 和 `factory.getSchemxFormConfig().presetRuleRegistry`。旧属性仍指向原注册表，计划在下一个大版本移除。共享的 Table 注册表可从 `factory.getSchemxTableConfig().rendererRegistry` 读取。
+
+旧平铺 Form 参数仍可用，已标记为弃用，将在下一个大版本移除。例如 `{ debug: true }` 改为 `{ form: { debug: true } }`。混用时分域 Form 参数优先，旧字段仅补充缺省值，`schemaConfig` 继续按字段合并。表格共享注册表通过 `table.rendererRegistry` 配置。
 
 Vue 项目可使用 `@schemx/vue` 的 `createSchemx()` 保留 Vue 默认值，或把配置放在 App 安装选项、ConfigProvider、Form 中。Core 工厂不会自动成为 Vue App 的配置：需要使用 `createFormComponent(api.createForm)` 接入该工厂，或将创建的 Form 传给组件。具体用法见 [Vue README](../vue/README.md)。
 

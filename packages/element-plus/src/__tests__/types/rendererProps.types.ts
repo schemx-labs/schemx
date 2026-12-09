@@ -302,3 +302,27 @@ void invalidPath
 void invalidInputDict
 void legacyProps
 void invalidFormat
+
+// Table 使用自己的组件声明，字段路径来自行数据。
+const tableColumns = [
+  { name: "project.name", label: "项目名称" },
+  {
+    name: "status",
+    label: "状态",
+    componentType: "text",
+    componentProps: { options: [{ label: "进行中", value: "active" }] },
+  },
+  // @ts-expect-error 未声明的嵌套字段不能用于列。
+  { name: "project.title", label: "项目标题" },
+  // @ts-expect-error select 是表单组件键。
+  { name: "status", label: "状态", componentType: "select" },
+  // @ts-expect-error datePicker 的表单声明不会扩展表格列类型。
+  { name: "status", label: "状态", componentType: "datePicker" },
+  // @ts-expect-error clearable 是表单组件配置。
+  { name: "status", label: "状态", componentProps: { clearable: true } },
+] satisfies import("@schemx/core").SchemxTableSchema<{
+  project: { name: string }
+  status: string
+}>[]
+
+void tableColumns

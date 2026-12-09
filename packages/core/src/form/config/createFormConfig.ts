@@ -1,19 +1,19 @@
 import { omit } from "es-toolkit"
 
 import { batchUpdates, createReactiveScope, createSignal } from "../../shared/reactivity"
-import { createRendererRegistry } from "../../shared/registry"
-import { createPresetRuleRegistry } from "../validator/presetRuleRegistry"
+import { createRendererRegistry } from "../registry/rendererRegistry"
+import { createPresetRuleRegistry } from "../registry/presetRuleRegistry"
 
 import { mergeConfig, resolveSchemxConfig } from "./mergeSchemxConfig"
 
 import type { SchemxConfigSnapshot } from "./mergeSchemxConfig"
 import type { SchemxConfig } from "./types"
 import type { ReadonlyState } from "../../shared/reactivity"
-import type { RendererRegistry } from "../../shared/registry"
 import type { SchedulerOptions } from "../../shared/scheduler"
+import type { RendererRegistry } from "../registry/rendererRegistry"
 import type { SchemxSchemaConfig, Values } from "../types"
 import type { ValidationAdapterOption } from "../validator"
-import type { PresetRuleRegistry } from "../validator/presetRuleRegistry"
+import type { PresetRuleRegistry } from "../registry/presetRuleRegistry"
 
 // 子系统创建选项固定；运行期只替换消费配置，不重建 Registry、Validator 或 Scheduler。
 const creationConfigKeys = [

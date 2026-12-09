@@ -6,36 +6,16 @@
  * @module config/defaultConfig
  */
 
-import { createPresetRuleRegistry, createRendererRegistry } from "@schemx/core"
-
 import { ElementPlusButton } from "../components/Button"
 import { ElementPlusCol } from "../layout/defaultCol"
 import { ElementPlusRow } from "../layout/defaultRow"
-import { defaultRenderers } from "../renderers/defaultRenderers"
 
-import type { PresetRuleRegistry, SchemxConfig } from "@schemx/core"
-
-/** 创建 Element Plus 适配包默认使用的 Renderer Registry。 */
-function createElementPlusRendererRegistry() {
-  const registry = createRendererRegistry("input")
-
-  registry.registerAll(defaultRenderers)
-
-  return registry
-}
-
-/** Element Plus 适配包默认 Renderer Registry。 */
-export const rendererRegistry = createElementPlusRendererRegistry()
-
-/** Element Plus 适配包默认校验规则 Registry。 */
-export const presetRuleRegistry: PresetRuleRegistry = createPresetRuleRegistry()
+import type { SchemxConfig } from "@schemx/core"
 
 /**
- * 可通过 App 安装选项复用的 Element Plus 默认配置。
+ * 本包的表单展示基线。
  */
-export const defaultConfig: SchemxConfig = {
-  rendererRegistry,
-  presetRuleRegistry,
+export const uiConfig: SchemxConfig = {
   colComponent: ElementPlusCol,
   rowComponent: ElementPlusRow,
   buttonComponent: ElementPlusButton,

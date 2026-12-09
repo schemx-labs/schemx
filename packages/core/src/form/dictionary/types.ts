@@ -8,7 +8,7 @@
 
 import { resolveDictionaryTarget } from "../../shared/dictionary/target"
 
-import type { DictionaryKeyMap } from "../../shared/dictionary/keyMap"
+import type { DictionaryKeyMap } from "../../shared/dictionary/types"
 import type { NamePath, SchemxInstance, Values } from "../types"
 
 /**

@@ -17,22 +17,18 @@ import type {
   SetValuesAction,
   Values,
 } from "./index"
-import type {
-  RegistryOptions,
-  RendererDescriptor,
-  RendererEntry,
-} from "../../shared/registry"
-import type { RendererComponentOnly } from "../../shared/registry/rendererRegistry"
+import type { RegistryOptions, RendererComponentOnly } from "../../shared/registry"
 import type { FormConfig } from "../config/createFormConfig"
 import type {
   FieldDictionaryOptionsAction,
   FieldDictionaryResult,
   FieldDictionarySnapshot,
 } from "../dictionary/types"
+import type { RendererDescriptor, RendererEntry } from "../registry/rendererRegistry"
 import type { SchemxViewSchema } from "../runtime/view"
 import type { StorePending } from "../store"
 import type { ValidationResult } from "../validator"
-import type { PresetRuleEntry } from "../validator/presetRuleRegistry"
+import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
 
 /**
  * 框架层为表单实例追加方法的声明合并入口。

@@ -4,7 +4,7 @@
  * @module core/form/validator/requiredRule
  */
 
-import type { PresetRuleFactoryContext } from "./presetRuleRegistry"
+import type { PresetRuleFactoryContext } from "../registry/presetRuleRegistry"
 import type { ValidationRule } from "./types"
 import type { NamePath, Values } from "../../shared/path/types"
 

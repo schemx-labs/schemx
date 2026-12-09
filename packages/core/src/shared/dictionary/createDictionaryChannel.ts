@@ -1,151 +1,16 @@
 import { batchUpdates, createSignal } from "../reactivity"
 
 import type {
+  ActiveRequest,
+  DictionaryChannel,
+  DictionaryChannelOptions,
   DictionaryOptionsAction,
+  DictionaryRefreshOptions,
+  DictionaryRequest,
   DictionaryResult,
   DictionarySnapshot,
   DictionaryStatus,
 } from "./types"
-import type { Scheduler } from "../scheduler"
-import type { Scope } from "../scope"
-
-/**
- * 同一轮加载及重试共用的请求行为。调用方可在这些函数中捕获本轮上下文。
- * @typeParam TResponse - 远端返回的原始响应。
- * @typeParam TOption - 格式化后的选项。
- */
-export interface DictionaryRequest<TResponse, TOption> {
-  /**
-   * 决定本轮是否加载。跳过时清空选项并保留已有版本。
-   */
-  shouldFetch?(): boolean
-  /**
-   * 读取远端数据。
-   * @param signal - 本轮请求和重试共用的取消信号。
-   */
-  fetch(signal: AbortSignal): TResponse | Promise<TResponse>
-  /**
-   * 将远端响应转换为选项。
-   * @param response - 已完成的远端响应。
-   */
-  format(response: Awaited<TResponse>): TOption[] | Promise<TOption[]>
-  /**
-   * 成功提交选项后通知调用方。
-   * @param options - 本轮提交的选项。
-   */
-  onSuccess?(options: TOption[]): void
-  /**
-   * 失败状态提交后通知调用方。
-   * @param error - 本轮失败原因。
-   */
-  onError?(error: Error): void
-}
-
-/**
- * 共享字典通道的资源和加载配置。
- * @typeParam TResponse - 远端返回的原始响应。
- * @typeParam TOption - 格式化后的选项。
- */
-interface DictionaryChannelOptions<TResponse, TOption> {
-  /**
-   * 专属于该字典版本的作用域，释放通道时一起释放。
-   */
-  readonly scope: Scope
-  /**
-   * 可选的逻辑任务跟踪，使请求参与所属运行时的完成等待。
-   */
-  readonly scheduler?: Pick<Scheduler, "trackCancellable">
-  /**
-   * 每轮实际加载调用一次，用于捕获请求、格式化及回调所需的上下文。
-   */
-  prepareRequest(): DictionaryRequest<TResponse, TOption>
-  /**
-   * 远端请求失败后的额外重试次数，默认 0。
-   */
-  readonly retryCount?: number
-  /**
-   * 两次请求尝试的间隔，单位为毫秒，默认 1000。
-   */
-  readonly retryInterval?: number
-}
-
-/**
- * 字典刷新时的在途处理策略。
- */
-interface DictionaryRefreshOptions {
-  /**
-   * 中止旧请求并启动新一轮。默认复用已有请求。
-   */
-  readonly replace?: boolean
-}
-
-/**
- * 可由字段或列持有的选项加载通道。
- * @typeParam TOption - 格式化后的选项类型。
- */
-interface DictionaryChannel<TOption> {
-  /**
-   * 读取当前选项。
-   * @example channel.options()
-   */
-  options(): readonly TOption[]
-  /**
-   * 仅读取请求加载标记。
-   * @example channel.isLoading()
-   */
-  isLoading(): boolean
-  /**
-   * 读取当前请求和选项快照。
-   * @example channel.snapshot()
-   */
-  snapshot(): DictionarySnapshot<TOption>
-  /**
-   * 复用在途请求、成功结果，或按需启动请求。
-   * @example await channel.load()
-   */
-  load(): Promise<DictionaryResult<TOption>>
-  /**
-   * 重新拉取选项，默认与在途刷新合并。
-   * @param options - 在途请求的处理策略。
-   * @example await channel.refresh({ replace: true })
-   */
-  refresh(options?: DictionaryRefreshOptions): Promise<DictionaryResult<TOption>>
-  /**
-   * 取消在途工作并保留当前选项。
-   * @example channel.cancel()
-   */
-  cancel(): void
-  /**
-   * 写入本地选项，允许后续成功响应整体覆盖。
-   * @param action - 替换列表或以当前列表为输入的 updater。
-   * @example channel.setOptions([])
-   */
-  setOptions(action: DictionaryOptionsAction<TOption>): void
-  /**
-   * 释放字典的作用域并中止在途请求。
-   * @example channel.dispose()
-   */
-  dispose(): void
-}
-
-/**
- * 当前可复用的请求及其取消资源。以对象身份判定请求是否仍有效。
- * @typeParam TOption - 格式化后的选项类型。
- */
-interface ActiveRequest<TOption> {
-  /**
-   * 请求执行期间的中止控制器，执行结束后清空。
-   */
-  controller: AbortController | undefined
-  /**
-   * 并发调用共享的结算 Promise。
-   */
-  readonly promise: Promise<DictionaryResult<TOption>>
-  /**
-   * 提前结束调度器对本轮工作的跟踪。
-   */
-  readonly release?: () => void
-}
 
 /**
  * 默认重试间隔，单位为毫秒。
@@ -193,12 +58,16 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * 提前释放调度器登记并中止仍在执行的远端工作。
+ * 释放调度器登记、结算调用方并通知业务请求中止。
  * @param request - 已失效的请求。
  */
 function stopRequest<TOption>(request: ActiveRequest<TOption> | undefined): void {
   request?.release?.()
-  request?.controller?.abort()
+
+  if (request?.controller) {
+    request.settleAborted?.()
+    request.controller.abort()
+  }
 }
 
 /**
@@ -321,7 +190,7 @@ export function createDictionaryChannel<TResponse, TOption>(
     }
 
     // 只在实际启动后捕获一次上下文，保留准备失败时的 Promise 拒绝语义。
-    const request = options.prepareRequest()
+    const request = options.prepareRequest(signal)
 
     try {
       if (stale()) {
@@ -398,7 +267,10 @@ export function createDictionaryChannel<TResponse, TOption>(
 
       batchUpdates(() => {
         error.value = normalized
-        optionsSignal.value = []
+        if (!options.retainOptionsOnFailure) {
+          optionsSignal.value = []
+        }
+
         loading.value = false
         status.value = "failed"
       })
@@ -437,8 +309,12 @@ export function createDictionaryChannel<TResponse, TOption>(
     // 创建 Promise 时先保留启动函数，发布请求身份后再执行用户代码。
     let start = (): void => {}
 
+    // 业务请求可能忽略中止信号，对外结果可独立结算。
+    let settleAborted = (): void => {}
+
     // resolve 和 reject 用于交付本轮请求的执行结果。
     const promise = new Promise<DictionaryResult<TOption>>((resolve, reject) => {
+      settleAborted = () => resolve({ ok: false, reason: "aborted" })
       start = () => {
         void run(current, controller.signal).then(resolve, reject)
       }
@@ -452,6 +328,7 @@ export function createDictionaryChannel<TResponse, TOption>(
     const current: ActiveRequest<TOption> = {
       controller,
       promise,
+      settleAborted: options.settleOnAbort ? settleAborted : undefined,
       release: options.scheduler?.trackCancellable(promise).cancel,
     }
 

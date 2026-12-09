@@ -8,8 +8,8 @@
  */
 
 import type { DynamicRowState, NodeId, NodeManager } from "./node"
-import type { RendererDictionaryDescriptor } from "../../shared/registry"
 import type { Scheduler } from "../../shared/scheduler"
+import type { RendererDictionaryDescriptor } from "../../shared/registry"
 import type { Store } from "../store"
 import type {
   SchemxField,

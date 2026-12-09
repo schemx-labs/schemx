@@ -25,7 +25,7 @@ import {
   findValidationAdapter,
 } from "./index"
 
-import type { PresetRuleEntry, PresetRuleRegistry } from "./presetRuleRegistry"
+import type { PresetRuleEntry, PresetRuleRegistry } from "../registry/presetRuleRegistry"
 import type { Store } from "../store"
 import type {
   FieldValidationConfig,

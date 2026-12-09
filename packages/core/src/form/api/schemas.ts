@@ -8,7 +8,7 @@ import { reportCleanupError } from "../../shared/scope"
 
 import type { ReadonlySignal } from "../../shared/reactivity"
 import type { FormConfigModel, ResolvedFormConfig } from "../config/createFormConfig"
-import type { SchemxSchemas } from "../createSchemas"
+import type { SchemxSchemas } from "../createFormSchemas"
 import type { SchemaRuntimeTree } from "../runtime"
 import type { SchemxField, SchemxInstance, Values } from "../types"
 

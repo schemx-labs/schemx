@@ -4,6 +4,7 @@ import {
   createForm,
   createFormStateAdapter,
   createSchemx,
+  createTableRendererRegistry,
   getFormCreationConfig,
 } from "../index"
 import * as core from "../index"
@@ -50,20 +51,90 @@ describe("Core createSchemx", () => {
     standalone.destroy()
   })
 
-  it("仅返回五项配置与创建 API，独立实例不继承配置", () => {
+  it("返回 Form、Table、配置与 Registry API，独立实例不继承配置", () => {
     const api = createSchemx({ schemaConfig: { disabled: true } })
 
     expect(Object.keys(api).sort()).toEqual([
       "configureSchemx",
       "createForm",
+      "createTable",
       "getConfig",
+      "getSchemxConfig",
+      "getSchemxFormConfig",
+      "getSchemxTableConfig",
       "presetRuleRegistry",
       "rendererRegistry",
     ])
     const fresh = createSchemx()
 
     expect(fresh.getConfig().schemaConfig?.disabled).toBeUndefined()
-    expect(fresh.rendererRegistry).not.toBe(api.rendererRegistry)
+    expect(fresh.getSchemxFormConfig().rendererRegistry).not.toBe(api.rendererRegistry)
+    expect(api.getSchemxFormConfig().rendererRegistry).toBe(api.rendererRegistry)
+    expect(api.getSchemxFormConfig().presetRuleRegistry).toBe(api.presetRuleRegistry)
+    expect(fresh.getSchemxTableConfig().rendererRegistry).toBeUndefined()
+  })
+
+  it("优先使用分域参数，沿用其余旧默认值并隔离工厂快照", () => {
+    // 准备两个表格注册表，验证修改配置快照不会替换工厂实际使用的注册表。
+    const otherRegistry = createTableRendererRegistry()
+
+    const registry = createTableRendererRegistry()
+
+    // 新的 debug 和 labelWidth 覆盖旧值，旧 disabled 继续生效。
+    const factory = createSchemx({
+      debug: true,
+      schemaConfig: { labelWidth: 100, disabled: true },
+      form: { debug: false, schemaConfig: { labelWidth: 140 } },
+      table: { rendererRegistry: registry },
+    })
+
+    // 三个 getter 可以解构使用，兼容名称复用同一个方法。
+    const { getSchemxConfig, getSchemxFormConfig, getSchemxTableConfig } = factory
+
+    const snapshot = getSchemxConfig()
+
+    const table = factory.createTable({ rows: [], schemas: [] })
+
+    try {
+      expect(factory.getConfig).toBe(getSchemxFormConfig)
+      expect(snapshot.form).toBe(getSchemxFormConfig())
+      expect(snapshot.form).toMatchObject({
+        debug: false,
+        schemaConfig: { labelWidth: 140, disabled: true },
+      })
+      expect(snapshot.table.rendererRegistry).toBe(registry)
+      expect(getSchemxConfig()).not.toBe(snapshot)
+      expect(getSchemxTableConfig()).not.toBe(snapshot.table)
+      Reflect.set(snapshot.table, "rendererRegistry", otherRegistry)
+      expect(getSchemxTableConfig().rendererRegistry).toBe(registry)
+      getSchemxTableConfig().rendererRegistry?.register("badge", { name: "Cell" })
+      expect(table.getRendererEntry("badge")?.component).toEqual({ name: "Cell" })
+      expect(otherRegistry.get("badge")).toBeUndefined()
+
+      factory.configureSchemx({
+        debug: true,
+        validationConcurrency: 2,
+      })
+      expect(getSchemxFormConfig()).toMatchObject({
+        debug: true,
+        validationConcurrency: 2,
+      })
+      expect(getSchemxConfig().table.rendererRegistry).toBe(registry)
+      factory.configureSchemx()
+      expect(getSchemxFormConfig()).toBe(snapshot.form)
+    } finally {
+      table.destroy()
+    }
+
+    // 显式清除分域字段后，仅使用下层默认值。
+    const cleared = createSchemx({
+      debug: true,
+      form: { debug: undefined },
+      table: { rendererRegistry: undefined },
+    }).getSchemxConfig()
+
+    expect(cleared.form.debug).toBeUndefined()
+    expect(cleared.table.rendererRegistry).toBeUndefined()
   })
 
   it("创建和更新过滤实例属性，保留扩展值及局部实例行为", async () => {
@@ -147,13 +218,17 @@ describe("Core createSchemx", () => {
     expect(api.getConfig().debug).toBe(false)
     expect(api.getConfig().schedulerOptions).toEqual({ collectDiagnostics: false })
     api.configureSchemx({ validationConcurrency: 1 })
-    expect(api.getConfig().debug).toBe(true)
-    expect(api.getConfig().schedulerOptions).toEqual({
+    expect(api.getSchemxFormConfig()).toMatchObject({
+      debug: true,
+      validationConcurrency: 1,
+      schedulerOptions: { timeSliceMs: 3, collectDiagnostics: true },
+    })
+    api.configureSchemx()
+    expect(api.getSchemxFormConfig().schedulerOptions).toEqual({
       timeSliceMs: 3,
       collectDiagnostics: true,
     })
-    api.configureSchemx()
-    expect(api.getConfig().validationConcurrency).toBe(2)
+    expect(api.getSchemxFormConfig().validationConcurrency).toBe(2)
   })
 
   it("受控异步校验实际遵循共享并发限制", async () => {
@@ -206,7 +281,7 @@ describe("Core createSchemx", () => {
     }
   })
 
-  it("工厂之间隔离，覆盖层替换、重置仅影响新表单", () => {
+  it("工厂之间隔离，替换覆盖层和重置仅影响新表单", () => {
     const other = createSchemx({ schemaConfig: { disabled: true, readonly: true } })
 
     expect(other.getConfig().schemaConfig?.disabled).toBe(true)
@@ -229,10 +304,16 @@ describe("Core createSchemx", () => {
     })
     expect(original.getViewSchemas()[0]).toMatchObject({ readonly: false })
     api.configureSchemx({ schemaConfig: { labelWidth: 180 } })
-    expect(api.getConfig().schemaConfig?.readonly).toBeUndefined()
+    expect(api.getSchemxConfig().form.schemaConfig).toEqual({
+      labelWidth: 180,
+    })
+    expect(changed.getViewSchemas()[0]).toMatchObject({ labelWidth: 140, readonly: true })
+    api.configureSchemx({})
+    expect(api.getSchemxFormConfig().schemaConfig).toEqual({ labelWidth: 140 })
     expect(Object.isFrozen(api.getConfig())).toBe(true)
     api.configureSchemx()
     expect(api.getConfig().schemaConfig?.labelWidth).toBe(140)
+    expect(api.getSchemxFormConfig().schemaConfig?.readonly).toBeUndefined()
     original.destroy()
     changed.destroy()
   })
@@ -268,6 +349,11 @@ describe("Core createSchemx", () => {
       Reflect.apply(first.configureSchemx, undefined, [
         { presetRuleRegistry: second.presetRuleRegistry },
       ])
+    ).toThrow(TypeError)
+    expect(() =>
+      first.configureSchemx(
+        Object.defineProperty({}, "rendererRegistry", { value: undefined })
+      )
     ).toThrow(TypeError)
     expect(first.getConfig()).toBe(snapshot)
     const normal = first.createForm(options)

@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createSchemas } from "../createSchemas"
+import { createSchemas } from "../createFormSchemas"
 
 interface TestValues {
   name: string

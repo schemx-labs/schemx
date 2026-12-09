@@ -18,7 +18,7 @@ import { createFormSchemas } from "./api/schemas"
 import { createFormStore } from "./api/store"
 import { createFormValidation } from "./api/validation"
 import { createFormConfig } from "./config"
-import { createSchemas, isSchemxSchemas } from "./createSchemas"
+import { createSchemas, isSchemxSchemas } from "./createFormSchemas"
 import { createSchemaRuntime } from "./runtime"
 import { createStore } from "./store"
 

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { createForm } from "../createForm"
-import { createSchemas } from "../createSchemas"
+import { createSchemas } from "../createFormSchemas"
 
 interface TestValues {
   toggle?: boolean

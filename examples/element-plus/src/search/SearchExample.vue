@@ -1,9 +1,16 @@
 <script setup lang="ts">
   import { computed, ref } from "vue"
 
-  import { SchemxSearch } from "@schemx/element-plus"
-  import { ElButton, ElTable, ElTableColumn } from "element-plus"
+  import { SchemxSearch, SchemxTable } from "@schemx/element-plus"
+  import { ElButton, ElTag } from "element-plus"
 
+  import {
+    projects,
+    projectTableSchemas,
+    statusOptions,
+  } from "../../../shared/projectTable"
+
+  import type { ProjectStatus } from "../../../shared/projectTable"
   import type { SchemxField, SchemxInstance } from "@schemx/element-plus"
 
   /**
@@ -17,7 +24,7 @@
     /**
      * 项目当前状态，空字符串表示不限。
      */
-    status: string
+    status: ProjectStatus | ""
     /**
      * 所属部门，空字符串表示不限。
      */
@@ -34,20 +41,6 @@
      * 项目来源，空字符串表示不限。
      */
     source: string
-  }
-
-  /**
-   * 本地查询结果的展示字段。
-   */
-  interface ProjectRecord extends Omit<SearchValues, "keyword"> {
-    /**
-     * 表格行的唯一标识。
-     */
-    id: number
-    /**
-     * 供关键字搜索的项目名称。
-     */
-    name: string
   }
 
   // 提供定位能力的完整表单实例。
@@ -98,10 +91,7 @@
       componentProps: {
         placeholder: "全部状态",
         clearable: true,
-        options: [
-          { label: "进行中", value: "进行中" },
-          { label: "已完成", value: "已完成" },
-        ],
+        options: statusOptions,
       },
     },
     {
@@ -151,46 +141,6 @@
     },
   ]
 
-  // 示例查询在本地完成，不依赖网络接口。
-  const projects: ProjectRecord[] = [
-    {
-      id: 1,
-      name: "课程管理平台",
-      status: "进行中",
-      department: "研发部",
-      owner: "张明",
-      city: "上海",
-      source: "内部立项",
-    },
-    {
-      id: 2,
-      name: "学员服务中心",
-      status: "已完成",
-      department: "产品部",
-      owner: "李华",
-      city: "杭州",
-      source: "客户需求",
-    },
-    {
-      id: 3,
-      name: "教学数据看板",
-      status: "进行中",
-      department: "产品部",
-      owner: "张明",
-      city: "上海",
-      source: "客户需求",
-    },
-    {
-      id: 4,
-      name: "课程预约系统",
-      status: "已完成",
-      department: "研发部",
-      owner: "王琳",
-      city: "杭州",
-      source: "内部立项",
-    },
-  ]
-
   // 展示最近一次提交的完整条件，包括当前已折叠的字段。
   const filteredProjects = computed(() => {
     // 读取提交快照而非编辑值，保持“点击查询才更新”的行为。
@@ -199,7 +149,7 @@
     // project 是待匹配的项目，各下拉条件为空时不限制结果。
     return projects.filter(
       (project) =>
-        project.name.includes(conditions.keyword.trim()) &&
+        project.project.name.includes(conditions.keyword.trim()) &&
         project.owner.includes(conditions.owner.trim()) &&
         (!conditions.status || project.status === conditions.status) &&
         (!conditions.department || project.department === conditions.department) &&
@@ -236,6 +186,14 @@
     })
   }
 
+  // 搜索结果沿用共享列 Schema 和当前页面的表格样式。
+  const projectTableProps = {
+    schemas: projectTableSchemas,
+    rowKey: "id",
+    size: "small",
+    emptyText: "没有匹配项，请重置条件。",
+  } as const
+
   // 折叠状态和布局可直接通过 SchemxSearch 的 Props 配置。
   const usageCode = `<SchemxSearch
   ref="searchRef"
@@ -245,6 +203,11 @@
   col="auto"
   :on-finish="handleSearch"
 />
+<SchemxTable :rows="filteredProjects" :schemas="projectTableSchemas" row-key="id">
+  <template #cell-status="{ text }">
+    <ElTag size="small">{{ text }}</ElTag>
+  </template>
+</SchemxTable>
 
 // 切换栅格：:col="{ span: 8 }"
 await searchRef.value?.scrollToField("owner")`
@@ -287,22 +250,13 @@ await searchRef.value?.scrollToField("owner")`
         :on-reset="handleReset"
       />
     </div>
-    <ElTable
-      :data="filteredProjects"
-      row-key="id"
-      size="small"
-      empty-text="没有匹配项，请重置条件。"
-      ><ElTableColumn prop="name" label="项目名称" min-width="170" /><ElTableColumn
-        prop="status"
-        label="状态"
-        min-width="90" /><ElTableColumn
-        prop="department"
-        label="部门"
-        min-width="90" /><ElTableColumn
-        prop="owner"
-        label="负责人"
-        min-width="90" /><ElTableColumn prop="city" label="城市" min-width="80"
-    /></ElTable>
+    <SchemxTable :rows="filteredProjects" v-bind="projectTableProps">
+      <template #cell-status="{ row, text }">
+        <ElTag size="small" :type="row.status === 'done' ? 'info' : 'success'">
+          {{ text }}
+        </ElTag>
+      </template>
+    </SchemxTable>
     <p class="result-count" aria-live="polite">
       匹配 {{ filteredProjects.length }} / {{ projects.length }} 项
     </p>

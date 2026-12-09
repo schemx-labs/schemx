@@ -3,8 +3,11 @@
  */
 
 import type { SchemxDictionary, SchemxDictionaryInput } from "./types"
-import type { DictionaryKeyMap } from "../../shared/dictionary/keyMap"
-import type { ArrayTarget, OptionOf } from "../../shared/dictionary/target"
+import type {
+  ArrayTarget,
+  DictionaryKeyMap,
+  OptionOf,
+} from "../../shared/dictionary/types"
 import type { Values } from "../../shared/path/types"
 import type { SchemxRendererDefinition } from "../../shared/registry/rendererDefinition"
 

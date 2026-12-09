@@ -55,3 +55,30 @@
 .schemx .is-disabled {
   color: var(--schemx-color-text-disabled);
 }
+
+.schemx-table {
+  overflow-x: auto;
+}
+
+.schemx-table__grid {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.schemx-table__grid th,
+.schemx-table__grid td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--schemx-table-border, #e4e7ed);
+  text-align: start;
+}
+
+.schemx-table__grid th {
+  background: var(--schemx-table-header-bg, #f7f8fa);
+  font-weight: 600;
+}
+
+.schemx-table__grid .schemx-table__empty {
+  color: var(--schemx-table-empty-color, #606266);
+  text-align: center;
+}

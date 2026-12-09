@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createSchemx } from "../../../createSchemx"
-import { createRendererRegistry } from "../../../shared/registry"
 import { createForm as createStandaloneForm } from "../../createForm"
+import { createRendererRegistry } from "../../registry/rendererRegistry"
 
 import type { SchemxViewFieldSchema, SchemxViewSchema } from "../../runtime/view"
 import type { SchemxRendererPropsMap, Values } from "../../types"
@@ -99,6 +99,7 @@ describe("工厂默认配置", () => {
     })
 
     configureSchemx({ validatorAdapters: [] })
+    expect(getConfig().validatorAdapters).toEqual([])
 
     await expect(globalForm.validateField("email")).resolves.toMatchObject({
       errors: [{ issues: [{ message: "工厂" }] }],

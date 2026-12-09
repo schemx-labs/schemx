@@ -14,7 +14,7 @@ import type {
   FieldDictionaryResult,
   SchemxDictionary,
 } from "./types"
-import type { DictionaryRequest } from "../../shared/dictionary/createDictionaryChannel"
+import type { DictionaryRequest } from "../../shared/dictionary/types"
 import type { Scheduler } from "../../shared/scheduler"
 import type { Scope } from "../../shared/scope"
 import type { NamePath, SchemxInstance, Values } from "../types"

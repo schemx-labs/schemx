@@ -6,7 +6,7 @@
  * @module core/validator/types
  */
 
-import type { PresetRuleEntry } from "./presetRuleRegistry"
+import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
 import type {
   DefinedFieldValue,
   FieldArrayChange,

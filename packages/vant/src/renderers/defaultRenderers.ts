@@ -1,7 +1,7 @@
 /**
  * Vant 默认渲染器注册。
  *
- * `config/defaultConfig` 将这份描述注册到适配包自己的 Registry，
+ * 适配包工厂将这份描述注册到自己的 Registry，
  * 字段字典由 Core 根据 Schema 配置管理。
  *
  * @module renderers/defaultRenderers
@@ -42,6 +42,7 @@ export const defaultRenderers = {
   date: DateRenderer,
   calendar: CalendarRenderer,
   picker: PickerRenderer,
+  select: SelectPickerRenderer,
   selectPicker: SelectPickerRenderer,
   selector: SelectorRenderer,
   sensitiveInput: SensitiveInputRenderer,

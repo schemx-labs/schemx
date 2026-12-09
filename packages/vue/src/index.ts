@@ -102,7 +102,15 @@ export {
 export * from "@schemx/core"
 
 // 显式导出包含 Vue 默认配置的工厂，覆盖 Core 同名导出。
-export { createSchemx } from "./createSchemx"
+export {
+  createSchemx,
+  type CreateVueSchemxFactoryOptions,
+  type VueSchemxFactoryApi,
+  type VueSchemxFactoryConfig,
+  type VueSchemxFactoryCreator,
+  type VueSchemxTableFactoryOptions,
+} from "./createSchemx"
+export { normalizeLegacyVueFactoryOptions } from "./compat/deprecated.factoryOptions"
 
 // 显式导出 Vue 布局兼容别名与扩展后的实例类型。
 export type { SchemxLayout, SchemxInstance } from "./types"
@@ -114,3 +122,18 @@ export * from "./types"
 /* eslint-enable import/export */
 
 export { defaultConfig } from "./config"
+
+export { SchemxTable, createTable } from "./table"
+export { createTableComponent } from "./components/Table"
+export {
+  createTableAdapter,
+  type SchemxTableAdapter,
+  type SchemxTableAdapterComponents,
+  type SchemxTableAdapterOptions,
+} from "./components/Table/adapter"
+export type {
+  SchemxTableCellSlot,
+  SchemxTableComponent,
+  SchemxTableLayoutContext,
+  SchemxTableProps,
+} from "./components/Table"

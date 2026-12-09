@@ -29,7 +29,21 @@ import type {
   VirtualizedSelectRendererProps,
 } from "../renderers"
 import type { Values } from "@schemx/core"
-import type { ButtonProps, ColProps, RowProps } from "element-plus"
+import type { ButtonProps, ColProps, RowProps, TableColumnCtx } from "element-plus"
+
+/**
+ * Element Plus 表格列的布局与溢出提示配置。
+ */
+export interface SchemxElementPlusTableColumnByComp {
+  /** 单元格对齐方式。 */
+  readonly align?: "left" | "center" | "right"
+  /** 表头对齐方式，省略时沿用 align。 */
+  readonly headerAlign?: "left" | "center" | "right"
+  /** 固定列的位置，true 表示固定在左侧。 */
+  readonly fixed?: boolean | "left" | "right"
+  /** 内容溢出时使用 Element Plus Tooltip。 */
+  readonly showOverflowTooltip?: TableColumnCtx["showOverflowTooltip"]
+}
 
 declare module "@schemx/core" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -56,6 +70,16 @@ declare module "@schemx/core" {
     timePicker: TimePickerRendererProps
     timeSelect: TimeSelectRendererProps
     treeSelect: TreeSelectRendererProps
+  }
+
+  /**
+   * 增加 Element Plus 表格列配置。
+   * @typeParam TRow - 列 Schema 的行数据类型。
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface SchemxTableSchemaDefinition<TRow extends Values = Values> {
+    /** 传给 ElTableColumn 的布局与提示选项。 */
+    readonly elementPlus?: SchemxElementPlusTableColumnByComp
   }
 }
 

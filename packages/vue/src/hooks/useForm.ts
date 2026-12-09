@@ -16,12 +16,7 @@ import { createLegacyForm } from "../config"
 import { useConfigProviderContextRef } from "../context"
 
 import type { SchemxInstance } from "../types"
-import type {
-  CreateFormOptions,
-  CreateSchemxOptions,
-  SchemxApi,
-  Values,
-} from "@schemx/core"
+import type { CreateFormOptions, SchemxApi, SchemxConfig, Values } from "@schemx/core"
 
 /**
  * Vue 表单创建选项，支持嵌套 Schema 默认值及 Core 实例级配置。
@@ -86,8 +81,7 @@ export function useForm<TValues extends Values = Values>(
   // 创建器负责继承默认值；Vue 只将局部上下文作为本次选项传入。
   const configuredOptions = mergeConfig<TValues>(
     options,
-    (useConfigProviderContextRef()?.value as CreateSchemxOptions<TValues> | undefined) ??
-      {}
+    (useConfigProviderContextRef()?.value as SchemxConfig<TValues> | undefined) ?? {}
   )
 
   // 合并结果与实例选项统一通过第一个参数下传。

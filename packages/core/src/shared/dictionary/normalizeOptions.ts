@@ -1,4 +1,4 @@
-import type { DictionaryKeyMap } from "./keyMap"
+import type { DictionaryKeyMap } from "./types"
 
 /**
  * 按显式映射补齐标准选项字段，并保留原字段。

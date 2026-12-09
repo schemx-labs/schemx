@@ -1,11 +1,13 @@
+import { assignDefined } from "../../shared/merge"
+
 import { defaultSchemxConfig, defaultSchemxConfigKeys } from "./defaultSchemxConfig"
 
 import type { SchemxConfig } from "./types"
 import type { SchemxRendererPropsMap, SchemxSchemaConfig, Values } from "../types"
 import type { ValidationAdapterID, ValidationAdapterOption } from "../validator"
 
-// 只过滤已知实例字段，保留声明合并提供的共享扩展。
-const instanceOptionKeys = new Set([
+// 实例字段不参与继承，专门合并的共享字段由主循环处理。
+const excludedTopLevelKeys = new Set([
   "schemas",
   "initialValues",
   "fieldRules",
@@ -17,6 +19,9 @@ const instanceOptionKeys = new Set([
   "onLoadingChange",
   "onValuesChange",
   "onFieldsChange",
+  "schemaConfig",
+  "rendererProps",
+  "validatorAdapters",
 ])
 
 /**
@@ -131,14 +136,21 @@ export function mergeConfig<TValues extends Values = Values>(
   configs: readonly SchemxConfig<TValues>[],
   options?: MergeConfigOptions
 ): SchemxConfigSnapshot<TValues>
-// 将两种调用方式归一化；断言仅用于编译器无法关联的元组分支。
+
+/**
+ * 归一化变参和数组调用，按各字段的继承规则合并配置。
+ * @typeParam TValues - 用于关联 Schema 默认值、Renderer Props 与扩展配置的表单值类型。
+ * @param args - 高到低排列的配置变参，或配置数组及其可选 Row 策略。
+ */
 export function mergeConfig<TValues extends Values = Values>(
   ...args: MergeConfigArgs<TValues>
 ): SchemxConfigSnapshot<TValues> {
+  // 归一化后的配置层，断言用于关联两种调用方式。
   const configs = (
     Array.isArray(args[0]) ? args[0] : args
   ) as readonly SchemxConfig<TValues>[]
 
+  // 仅数组调用可以显式指定 Row 合并策略。
   const options = (Array.isArray(args[0]) ? args[1] : undefined) as
     MergeConfigOptions | undefined
 
@@ -196,18 +208,8 @@ export function mergeConfig<TValues extends Values = Values>(
       assignRendererProps<TValues>(result.rendererProps, config.rendererProps)
     }
 
-    // 声明合并增加的顶层配置与内置标量遵循相同的优先级，嵌套配置仍使用各自的合并规则。
-    for (const [key, value] of Object.entries(config)) {
-      if (
-        value !== undefined &&
-        !instanceOptionKeys.has(key) &&
-        key !== "schemaConfig" &&
-        key !== "rendererProps" &&
-        key !== "validatorAdapters"
-      ) {
-        Object.assign(result, { [key]: value })
-      }
-    }
+    // 普通顶层配置和声明合并扩展采用相同的浅层覆盖规则。
+    assignDefined(result, config, excludedTopLevelKeys)
   }
 
   // 跨层按 ID 合并，同一层的重复项仍交由 Validator 校验。

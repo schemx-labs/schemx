@@ -9,9 +9,9 @@ import type { App, ComputedRef, InjectionKey } from "vue"
 
 import { mergeConfig } from "@schemx/core"
 
-import type { CreateSchemxOptions } from "@schemx/core"
+import type { SchemxConfig } from "@schemx/core"
 
-const SCHEMX_CONFIG_PROVIDER_KEY: InjectionKey<ComputedRef<CreateSchemxOptions>> = Symbol(
+const SCHEMX_CONFIG_PROVIDER_KEY: InjectionKey<ComputedRef<SchemxConfig>> = Symbol(
   "schemx:config-provider"
 )
 
@@ -31,12 +31,12 @@ const SCHEMX_CONFIG_PROVIDER_KEY: InjectionKey<ComputedRef<CreateSchemxOptions>>
  * app.mount("#app")
  * ```
  */
-export function provideSchemxAppConfig(app: App, config: CreateSchemxOptions = {}): void {
+export function provideSchemxAppConfig(app: App, config: SchemxConfig = {}): void {
   const snapshot = mergeConfig(config)
 
   app.provide(
     SCHEMX_CONFIG_PROVIDER_KEY,
-    computed<CreateSchemxOptions>(() => snapshot)
+    computed<SchemxConfig>(() => snapshot)
   )
 }
 
@@ -56,12 +56,10 @@ export function provideSchemxAppConfig(app: App, config: CreateSchemxOptions = {
  * }
  * ```
  */
-export function provideConfigProviderContext(
-  config: ComputedRef<CreateSchemxOptions>
-): void {
+export function provideConfigProviderContext(config: ComputedRef<SchemxConfig>): void {
   const parentConfig = inject(SCHEMX_CONFIG_PROVIDER_KEY, undefined)
 
-  const mergedConfig = computed<CreateSchemxOptions>(() => {
+  const mergedConfig = computed<SchemxConfig>(() => {
     return mergeConfig(config.value, parentConfig?.value ?? {})
   })
 
@@ -74,9 +72,7 @@ export function provideConfigProviderContext(
  * @param config - 当前组件的响应式配置。
  * @example createConfigProviderContext(computed(() => ({ schemaConfig: {} })))
  */
-export function createConfigProviderContext(
-  config: ComputedRef<CreateSchemxOptions>
-): void {
+export function createConfigProviderContext(config: ComputedRef<SchemxConfig>): void {
   provideConfigProviderContext(config)
 }
 
@@ -94,7 +90,7 @@ export function createConfigProviderContext(
  * }
  * ```
  */
-export function useConfigProviderContext(): CreateSchemxOptions | undefined {
+export function useConfigProviderContext(): SchemxConfig | undefined {
   return useConfigProviderContextRef()?.value
 }
 
@@ -113,8 +109,7 @@ export function useConfigProviderContext(): CreateSchemxOptions | undefined {
  * }
  * ```
  */
-export function useConfigProviderContextRef():
-  ComputedRef<CreateSchemxOptions> | undefined {
+export function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined {
   if (getCurrentInstance() === null) {
     return undefined
   }

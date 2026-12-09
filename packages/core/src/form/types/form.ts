@@ -9,7 +9,7 @@
 import type { FieldRules, SchemxBaseField } from "./index"
 import type { FieldValue, NamePath, Values } from "../../shared/path/types"
 import type { SchemxConfigKey } from "../config"
-import type { PresetRuleEntry } from "../validator/presetRuleRegistry"
+import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
 
 /**
  * 设置字段值时使用的直接值或函数式 updater。

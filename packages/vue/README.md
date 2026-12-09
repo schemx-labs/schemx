@@ -173,9 +173,9 @@ Search 专属配置为 `collapse`，默认 `true`；设为 `false` 时显示全�
 ```ts
 import { createSchemx, createSearchComponent } from "@schemx/vue"
 
-const api = createSchemx({ schemaConfig: { col: { span: 8 } } })
+const api = createSchemx({ form: { schemaConfig: { col: { span: 8 } } } })
 const Search = createSearchComponent(api.createForm, "MySchemxSearch")
-// 使用前向 api.rendererRegistry 注册业务 Renderer。
+// 使用前向 api.getSchemxFormConfig().rendererRegistry 注册业务 Renderer。
 ```
 
 ## Schemx 组件
@@ -475,26 +475,27 @@ app.use(Schemx, {
 
 ### 使用 Vue 默认值创建独立工厂
 
-Vue 的 `createSchemx` 自动合入框架默认设置；每次调用创建独立配置，但默认复用 Vue 模块级 Renderer 和预设规则 Registry。需要隔离注册内容时，显式传入新建的两个 Registry。调用方配置优先于 Vue 默认值；`SchemxApi`、`CreateSchemxOptions` 和 `SchemxConfigureOptions` 类型也从 Vue 根入口导出。`defaultConfig` 是字段默认配置，无需手动传入工厂。
+Vue 的 `createSchemx` 自动合入框架默认设置；每次调用创建独立配置，但默认复用 Vue 模块级 Renderer 和预设规则 Registry。需要隔离注册内容时，显式传入新建的两个 Registry。调用方配置优先于 Vue 默认值；`VueSchemxFactoryApi` 和 `CreateVueSchemxFactoryOptions` 类型也从 Vue 根入口导出。`defaultConfig` 是字段默认配置，无需手动传入工厂。
 
 ```ts
 import { createSchemx, useForm } from "@schemx/vue"
 
-const schemx = createSchemx()
-schemx.configureSchemx({
-  schemaConfig: { labelWidth: 140 },
-  debug: true,
-  schedulerOptions: { timeSliceMs: 4 },
-  validationConcurrency: 2,
+const schemx = createSchemx({
+  form: {
+    schemaConfig: { labelWidth: 140 },
+    debug: true,
+    schedulerOptions: { timeSliceMs: 4 },
+    validationConcurrency: 2,
+  },
 })
 const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
 ```
 
-工厂返回 `createForm`、`configureSchemx`、`getConfig`、`rendererRegistry` 和 `presetRuleRegistry` 五项。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`；Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 不读取组件上下文，由调用方销毁。
+工厂返回 `createForm`、`createTable`、`SchemxTable` 和三个配置读取方法。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`。Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 时由调用方销毁。
 
-配置优先级为表单显式选项、普通 Provider/App、业务覆盖层、调用方创建基线、Vue 默认值、Core 默认值。工厂不读取 Core 模块级全局配置。`configureSchemx(options)` 替换业务覆盖层，无参数恢复基线；`getConfig()` 返回冻结的当前共享默认值，不包含 App/Provider 或 Core 内置默认值。
+配置优先级为表单显式选项、普通 Provider/App、业务覆盖层、调用方创建基线、Vue 默认值、Core 默认值。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。Table 的 Registry 和适配器通过 `createSchemx({ table })` 配置，Vue 工厂未提供适配器时采用原生 HTML 表格。`getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
 
-`SchemxConfig` 统一定义共享配置与扩展，包含 `debug`、`schedulerOptions`、`validationConcurrency`；`CreateSchemxOptions` 是其工厂入参别名，`CreateFormOptions` 增加实例数据、回调和生命周期。实例数据、`fieldRules`、生命周期和业务回调被静默过滤，完整 `CreateFormOptions` 变量仍可复用；每次创建的实例选项不受过滤影响。声明合并扩展字段保留。调度对象浅复制并冻结，显式 `debug: false` 可关闭继承值；`row`、`col` 和 `schedulerOptions` 跨配置层整体替换，调度遗漏项由 Scheduler 默认值补齐。
+`SchemxConfig` 定义工厂的 Form 默认值，包含 `debug`、`schedulerOptions`、`validationConcurrency`。表格注册表使用 `table.rendererRegistry`。`CreateFormOptions` 增加实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。`row`、`col` 和 `schedulerOptions` 跨配置层整体替换。
 
 Registry 引用在创建时固定；Vue 工厂默认共享模块级 Registry，显式传入时使用该引用。配置更新不能包含 Registry 键；表单、App 和 Provider 仍可局部覆盖，注册内容通过 Registry 方法修改。
 
@@ -906,7 +907,7 @@ provideFormContext({
 import { createSchemx } from "@schemx/vue"
 import { createFormComponent, provideSchemxAppConfig } from "@schemx/vue"
 
-const schemx = createSchemx({ schemaConfig: { labelWidth: 140 } })
+const schemx = createSchemx({ form: { schemaConfig: { labelWidth: 140 } } })
 const Form = createFormComponent(schemx.createForm, "MySchemxForm")
 provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
 ```
@@ -930,7 +931,7 @@ function createFieldContext<TValues extends Values = Values>(
   field: FieldInstance<TValues>
 ): void
 function useFieldContext(): FieldInstance<Values>
-function useConfigProviderContextRef(): ComputedRef<CreateSchemxOptions> | undefined
+function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined
 ```
 
 | 已弃用入口                                     | 迁移方式                                              |
@@ -1270,3 +1271,53 @@ Vue 根入口的表单命名别名为 `schemxForm`；`SchemxForm` 可用作默�
 ### Core Runtime 接口迁移
 
 `lifecycleHooks` 透传 Core 的只读 `NodeSnapshot`：字段路径从 `snapshot.name` 读取，配置从 `snapshot.compiledSchema` 读取，不再提供 Signal、Scope 或内部节点。`updated` 接收新旧两个快照。`schedulerOptions` 移除 `idleTimeout`，保留 `timeSliceMs` 和 `collectDiagnostics`；等待依赖会覆盖全部 normal/post 队列与异步工作。ViewSchema 只包含纯数据，不再携带表单实例，框架桥接继续消费同一投影。
+
+## Schema 表格
+
+`@schemx/vue`、`@schemx/element-plus` 和 `@schemx/vant` 提供相同的只读 `SchemxTable` 接口。用 `SchemxTableSchema<TRow>` 声明叶子列和分组，分组使用 `{ key, label, children }`。更新嵌套列时，替换从根到变更位置的分组对象及其 `children` 数组。
+
+```vue
+<SchemxTable :schemas="schemas" :rows="projects" row-key="id" empty-text="暂无项目">
+  <template #cell-status="{ text }">
+    <strong>{{ text }}</strong>
+  </template>
+</SchemxTable>
+```
+
+每个叶子列先查找 `#cell-${columnKey}`，再查找全局 `#cell`，最后使用 Core 解析的文本。专用插槽可以渲染空内容。两种插槽均提供 `row`、从 0 开始的 `rowIndex`、原始 `value`、`text`、`column` 和 `columnKey`。`columnKey` 优先使用显式 `key`，例如操作列 `{ key: "actions", label: "操作" }` 对应 `#cell-actions`。
+
+每个表格默认使用自己的组件注册表。自定义工厂可以通过 `createSchemx({ table: { rendererRegistry, adapter } })` 共享注册表并选择整表布局，通过 `factory.SchemxTable` 使用绑定后的组件。用 `createTableAdapter` 将 Table、可选的 Column 组件集合与 Schema 映射绑定成一个适配器。省略适配器时使用语义化 HTML 表格，仍可用 `createTableComponent(factory.createTable, renderTable)` 直接绑定布局。
+
+内置布局优先使用单元格插槽，其次渲染 `componentType` 对应的已注册组件，最后展示格式化文本。组件接收列视图的生效 Props，并在提供 `transformProps` 时使用其结果。自定义布局可通过 `context.getRendererEntry(column.componentType)` 查询注册条目。字典选项注入 `dict.targetKey` 或 renderer 声明的目标属性。
+
+字典配置设为 `immediate: false` 后，可从模板 ref 调用 `loadColumnDict(key)`。重试或主动更新时调用 `refreshColumnDict(key)`。两者使用列的 `columnKey`，即显式 `key` 或列的 `name`，并返回本次请求结果。自动加载的错误可通过 `dict.onError` 处理。
+
+```vue
+<script setup lang="ts">
+  import { ref } from "vue"
+  import { SchemxTable } from "@schemx/vue"
+  import type { SchemxTableSchema, TableDictionaryApi } from "@schemx/vue"
+
+  interface ProjectRow {
+    status: string
+  }
+
+  const rows = ref<ProjectRow[]>([])
+  const tableRef = ref<TableDictionaryApi>()
+  const schemas = [
+    {
+      name: "status",
+      label: "状态",
+      dict: {
+        immediate: false,
+        api: () => [{ label: "进行中", value: "active" }],
+      },
+    },
+  ] satisfies SchemxTableSchema<ProjectRow>[]
+</script>
+
+<template>
+  <SchemxTable ref="tableRef" :schemas="schemas" :rows="rows" />
+  <button @click="tableRef?.loadColumnDict('status')">加载状态字典</button>
+</template>
+```
