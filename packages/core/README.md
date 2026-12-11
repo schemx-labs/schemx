@@ -562,9 +562,11 @@ form.destroy()
 
 ## 配置与响应式工具
 
+`SchemxFormConfig`、`mergeFormConfig` 和 `resolveFormConfig` 对应原有的 `SchemxConfig`、`mergeConfig` 和 `resolveSchemxConfig`。两组名称使用同一类型和实现，`SchemxConfigDefinition` 继续用于声明合并。
+
 | API                                               | 说明                                 |
 | ------------------------------------------------- | ------------------------------------ |
-| `mergeConfig`、`resolveSchemxConfig`              | 供适配层合并、解析配置。             |
+| `mergeFormConfig`、`resolveFormConfig`            | 合并、解析 Form 配置。              |
 | `defaultSchemxConfig`                             | Core 内置默认配置。                  |
 | `createSignalEffect(fn)`                          | 创建底层响应式副作用，返回清理函数。 |
 | `runSignalUntracked(fn)`                          | 在不收集依赖的上下文执行函数。       |

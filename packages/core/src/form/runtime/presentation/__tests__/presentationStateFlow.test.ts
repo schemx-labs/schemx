@@ -74,6 +74,8 @@ describe("呈现状态运行时链路", () => {
     const { commitSchemas, context, formApi, root, scheduler } =
       createRuntimeGraphHarness(undefined, { show: true })
 
+    const visible = vi.fn((values: { show?: unknown }) => Boolean(values.show))
+
     // 隐藏时保留元数据并暂停校验，显示后仍能恢复同路径的手动规则。
     const setFieldConfig = vi.spyOn(context.validator, "setFieldConfig")
 
@@ -85,7 +87,7 @@ describe("呈现状态运行时链路", () => {
         label: "资料",
         dependencies: {
           triggerFields: ["show"],
-          visible: (values) => Boolean((values as any).show),
+          visible,
         },
         children: [
           {
@@ -103,7 +105,20 @@ describe("呈现状态运行时链路", () => {
 
     const field = expectField(group.childNodes.value[0])
 
-    expect(field.resolvedSchema.value.visible).toBe(true)
+    const initialField = field.resolvedSchema.value
+
+    const initialPresentation = group.presentationState.peek()
+
+    expect(initialField.visible).toBe(true)
+    setFieldConfig.mockClear()
+
+    formApi.setFieldValue("show", "still visible")
+    await flushRuntimeGraph(scheduler)
+
+    expect(visible).toHaveBeenCalledTimes(2)
+    expect(group.presentationState.peek()).toBe(initialPresentation)
+    expect(field.resolvedSchema.value).toBe(initialField)
+    expect(setFieldConfig).not.toHaveBeenCalled()
 
     formApi.setFieldValue("show", false)
     await flushRuntimeGraph(scheduler)

@@ -1,7 +1,13 @@
+import { h } from "vue"
+import type { Component } from "vue"
+
 import type {
   SchemxTable,
+  SchemxTableAdapterComponents,
+  SchemxTableAdapterOptions,
   SchemxTableCellSlot,
   SchemxTableGroupSchema,
+  SchemxTableLayoutContext,
 } from "../../index"
 
 /**
@@ -46,4 +52,26 @@ const group = {
 // @ts-expect-error 单元格插槽只接收叶子列。
 const cellColumn: SchemxTableCellSlot<ProjectRow>["column"] = group
 
-void [renderActions, renderStatus, cellColumn]
+/**
+ * 要求注册 data 列组件的布局输入。
+ */
+interface RequiredColumnComponents extends SchemxTableAdapterComponents {
+  /** 布局依赖的列组件。 */
+  readonly columnComponents: { readonly data: Component }
+}
+
+// 扩宽注册选项的类型后，布局仍须接受未注册列组件的情形。
+const invalidAdapter: SchemxTableAdapterOptions<SchemxTableAdapterComponents> = {
+  components: { tableComponent: () => h("table") },
+  /**
+   * 使用注册的 data 列组件。
+   * @param _context - 当前表格布局上下文。
+   * @param components - 该布局要求的组件。
+   */
+  // @ts-expect-error 组件配置允许省略列组件，布局不能强制要求 data 列。
+  renderTable(_context: SchemxTableLayoutContext, components: RequiredColumnComponents) {
+    return h(components.columnComponents.data)
+  },
+}
+
+void [renderActions, renderStatus, cellColumn, invalidAdapter]

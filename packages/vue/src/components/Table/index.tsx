@@ -8,15 +8,19 @@ import {
 } from "vue"
 import type { Component, PropType, PublicProps, ShallowRef, VNode, VNodeChild } from "vue"
 
-import { createSignalEffect, getLeafColumns } from "@schemx/core"
+import { createSignalEffect } from "@schemx/core"
 import { get } from "es-toolkit/compat"
 
-import { getTableHeaderRows } from "./headerRows"
+import { useTableConfigContextRef } from "../../context"
 
+import { Table } from "./TableLayout"
+
+import type { SchemxTableDisplayOptions } from "../../config/tableDisplayOptions"
 import type {
   createSchemx,
   NamePath,
   SchemxTableCellContext,
+  SchemxTableConfigDefinition,
   SchemxTableRendererKey,
   SchemxTableSchema,
   SchemxTableView,
@@ -37,7 +41,7 @@ export interface SchemxTableProps<TRow extends Values> {
   rows: readonly TRow[]
   /** 行的唯一标识路径，缺省时 Vue 原生布局使用行索引。 */
   rowKey?: NamePath<NoInfer<TRow>>
-  /** 空表提示。 */
+  /** 空表提示，优先于 Provider、App 和工厂默认值。 */
   emptyText?: string
 }
 
@@ -115,92 +119,17 @@ export interface SchemxTableLayoutContext {
 }
 
 /**
- * 缺少适配包专用布局时，使用可在窄屏横向滚动的原生表格。
- * @param context - 当前视图、插槽和透传属性。
- */
-function renderNativeTable(context: SchemxTableLayoutContext): VNode {
-  const { view, attrs, emptyText, getRowKey, renderCell } = context
-
-  // 表头需要分组层级，表体使用同一列树中的叶子。
-  const headerRows = getTableHeaderRows(view.columns)
-
-  // 每行及空态占位使用相同的叶子顺序和列数。
-  const leafColumns = getLeafColumns(view.columns)
-
-  return (
-    <div class="schemx-table">
-      <table {...attrs} class={["schemx-table__grid", attrs.class]}>
-        <thead>
-          {headerRows.map((cells, depth) => (
-            <tr key={depth}>
-              {cells.map(({ column, colSpan }) => {
-                if ("children" in column) {
-                  return (
-                    <th key={column.key} colspan={colSpan}>
-                      {column.schema.label}
-                    </th>
-                  )
-                }
-
-                // 叶子直接跨到表头最后一层，保留原有宽度配置。
-                const rowSpan = headerRows.length - depth
-
-                return (
-                  <th
-                    key={column.key}
-                    scope="col"
-                    rowspan={rowSpan > 1 ? rowSpan : undefined}
-                    style={{
-                      width: cssWidth(column.schema.width),
-                      minWidth: cssWidth(column.schema.minWidth),
-                    }}
-                  >
-                    {column.schema.label}
-                  </th>
-                )
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {view.rows.length > 0 ? (
-            view.rows.map((row, index) => (
-              <tr key={getRowKey(row, index)}>
-                {leafColumns.map((column) => (
-                  <td key={column.key}>{renderCell(row, column, index)}</td>
-                ))}
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td class="schemx-table__empty" colspan={Math.max(1, leafColumns.length)}>
-                {emptyText}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/**
- * 将数字列宽解释为像素。
- * @param width - Schema 中的宽度值。
- */
-function cssWidth(width: number | string | undefined): string | undefined {
-  return typeof width === "number" ? `${width}px` : width
-}
-
-/**
  * 将 Core Table 创建器绑定到 Vue 组件，并按组件作用域订阅和销毁实例。
  * @param createTable - 当前工厂的 Table 创建方法。
- * @param renderTable - 适配包的布局函数，缺省时使用语义化 HTML 表格。
+ * @param renderTable - 兼容的整表渲染函数，省略时由 Table 选择布局组件。
+ * @param defaults - 工厂的 Table 展示默认值。
  * @example const Table = createTableComponent(schemx.createTable)
  */
 export function createTableComponent(
   createTable: ReturnType<typeof createSchemx>["createTable"],
-  renderTable: (context: SchemxTableLayoutContext) => VNode = renderNativeTable
+  renderTable?: (context: SchemxTableLayoutContext) => VNode,
+  defaults: SchemxTableDisplayOptions &
+    Pick<SchemxTableConfigDefinition, "tableComponent" | "columnComponents"> = {}
 ): SchemxTableComponent {
   const component = defineComponent({
     name: "SchemxTable",
@@ -217,10 +146,13 @@ export function createTableComponent(
       rowKey: { type: String, default: undefined },
       emptyText: {
         type: String,
-        default: "暂无数据",
+        default: undefined,
       },
     },
     setup(props, { attrs, expose, slots }) {
+      // 当前组件树只提供展示默认值，布局组件由工厂注册。
+      const tableConfig = useTableConfigContextRef()
+
       // 组件持有表格实例，只通过模板 ref 公开字典操作。
       const table = createTable<Values>({ schemas: props.schemas, rows: props.rows })
 
@@ -346,19 +278,32 @@ export function createTableComponent(
         return h(entry.component as Component, componentProps ?? column.componentProps)
       }
 
-      return () =>
-        renderTable({
-          // 嵌套列插槽也可以订阅当前快照，由适配层在实际渲染时读取。
+      return () => {
+        // 嵌套列插槽可以在实际渲染时读取最新快照。
+        const context: SchemxTableLayoutContext = {
           get view() {
             return view.value
           },
           rowKey: props.rowKey,
-          emptyText: props.emptyText,
+          emptyText:
+            props.emptyText ??
+            tableConfig?.value.emptyText ??
+            defaults.emptyText ??
+            "暂无数据",
           attrs,
           getRendererEntry,
           getRowKey,
           renderCell,
-        })
+        }
+
+        return renderTable
+          ? renderTable(context)
+          : h(Table, {
+              context,
+              tableComponent: defaults.tableComponent,
+              columnComponents: defaults.columnComponents,
+            })
+      }
     },
   })
 

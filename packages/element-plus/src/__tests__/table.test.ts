@@ -14,7 +14,33 @@ import {
   SchemxTable,
 } from "../index"
 
-import type { SchemxTableCellSlot, SchemxTableSchema } from "../index"
+import type {
+  SchemxTableCellSlot,
+  SchemxTableLayoutProps,
+  SchemxTableSchema,
+} from "../index"
+
+it("注册无 Column 的 Table 时只传列配置", () => {
+  /**
+   * 直接读取列视图的配置式表格。
+   * @param props - 当前表格的布局上下文。
+   */
+  const ConfiguredTable = ({ context }: SchemxTableLayoutProps) =>
+    h("section", context.view.columns.map(({ schema }) => schema.label).join("、"))
+
+  const factory = createSchemx({ table: { tableComponent: ConfiguredTable } })
+
+  const wrapper = mount(factory.SchemxTable as Component, {
+    props: { rows: [{ id: 1 }], schemas: [{ name: "id", label: "编号" }] },
+  })
+
+  try {
+    expect(wrapper.get("section").text()).toBe("编号")
+    expect(factory.getSchemxTableConfig().columnComponents).toBeUndefined()
+  } finally {
+    wrapper.unmount()
+  }
+})
 
 it("使用独立的表格注册表，并保留 Element Plus 字典和列插槽", async () => {
   const rows = [

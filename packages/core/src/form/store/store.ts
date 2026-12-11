@@ -140,7 +140,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     this.fieldStates = createFieldSignalMap<TValues>({
       initialValues: options.initialValues,
       onInitialValueChanged: () => {
-        this.initialFormRevision.value += 1
+        this.initialFormRevision.value = this.initialFormRevision.peek() + 1
       },
     })
     this.state = this.fieldStates.state

@@ -8,7 +8,7 @@ import {
 
 import { uiConfig } from "./config/defaultConfig"
 import { defaultRenderers } from "./renderers/defaultRenderers"
-import { elementPlusTableAdapter } from "./table/elementPlusTableAdapter"
+import { ElementPlusColumn, ElementPlusTable } from "./table/elementPlusTableComponents"
 
 import type { Values } from "@schemx/core"
 import type {
@@ -31,13 +31,22 @@ export const createSchemx: typeof createVueSchemx = function createSchemx(
 
   const defaults = mergeConfig(form, uiConfig)
 
+  // 自定义表格只接收同一次配置提供的列，默认表格使用 Element Plus 的列。
+  const columnComponents =
+    table.columnComponents ??
+    (table.tableComponent === undefined ? { column: ElementPlusColumn } : undefined)
+
   // 当前工厂承接本包默认值和调用方的分域覆盖。
   const factory = createVueSchemx({
     form: {
       ...defaults,
       presetRuleRegistry: defaults.presetRuleRegistry ?? createPresetRuleRegistry(),
     },
-    table: { ...table, adapter: table.adapter ?? elementPlusTableAdapter },
+    table: {
+      ...table,
+      tableComponent: table.tableComponent ?? ElementPlusTable,
+      columnComponents,
+    },
   })
 
   if (defaults.rendererRegistry === undefined) {

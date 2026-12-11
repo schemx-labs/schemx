@@ -19,8 +19,14 @@ export {
   createConfigProviderContext,
   useConfigProviderContext,
   useConfigProviderContextRef,
+  useSchemxConfigContextRef,
+  useTableConfigContextRef,
   provideConfigProviderContext,
   provideSchemxAppConfig,
+} from "./configProviderContext"
+export type {
+  SchemxConfigContextValue,
+  SchemxConfigProviderOptions,
 } from "./configProviderContext"
 
 export {

@@ -4,7 +4,7 @@
  * @module types
  */
 
-import type { ClassValue, StyleValue } from "vue"
+import type { ClassValue, Component, StyleValue } from "vue"
 
 import type {
   SchemxColComponent,
@@ -17,6 +17,7 @@ import type {
   SchemxRowConfig,
 } from "./index"
 import type { SchemxButtonComponent } from "../components/Button"
+import type { SchemxTableColumnComponents } from "../components/Table/Column"
 import type { FieldValue, SchemxConditionFn, Values } from "@schemx/core"
 
 /**
@@ -27,6 +28,16 @@ import type { FieldValue, SchemxConditionFn, Values } from "@schemx/core"
 export type SchemxVueTypeAugmentations = never
 
 declare module "@schemx/core" {
+  /**
+   * Vue Table 工厂可替换的布局组件。
+   */
+  interface SchemxTableConfigDefinition {
+    /** 表格布局组件，省略时使用内置 HTML 表格。 */
+    readonly tableComponent?: Component
+    /** 当前表格按列用途选择的组件。 */
+    readonly columnComponents?: SchemxTableColumnComponents
+  }
+
   /**
    * Vue Field 的展示与事件扩展。
    */

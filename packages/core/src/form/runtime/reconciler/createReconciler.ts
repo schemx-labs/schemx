@@ -112,6 +112,12 @@ interface DesiredSchema<TValues extends Values> {
   readonly children?: readonly DesiredSchema<TValues>[]
 }
 
+interface CommittedSchemas<TValues extends Values> {
+  readonly schemas: readonly SchemxField<TValues>[]
+  readonly children?: readonly DesiredSchema<TValues>[]
+  readonly cacheRevision?: number
+}
+
 /**
  * 单次 children 协调产生的新节点和待清理旧节点。
  */
@@ -155,8 +161,8 @@ export function createReconciler<TValues extends Values>(
   // 活动节点树使用基础服务中的唯一节点管理器。
   const nodeManager = context.nodeManager
 
-  // 只保存各容器最近成功提交的原始 Schema，用于刷新与行路径重定位。
-  const committedSchemas = new Map<NodeId, readonly SchemxField<TValues>[]>()
+  // 原始 Schema 用于刷新与行路径重定位，已提交的纯配置用于判断分支是否变化。
+  const committedSchemas = new Map<NodeId, CommittedSchemas<TValues>>()
 
   // 同一次协调中的递归和同步子树提交共用旧路径队列，最外层结束后统一清理。
   let pendingValueRemovals: NamePath<TValues>[] | undefined
@@ -223,13 +229,15 @@ export function createReconciler<TValues extends Values>(
    * @param preserveValues - Store 已提交数据时跳过旧路径删值。
    * @param preparedSchemas - 父级已完成校验的静态子树；独立提交时重新校验。
    * @param preparedChildren - 父级已完成编译的 Group 子树，避免提交后才发生编译错误。
+   * @param cacheRevision - 纯配置所属的编译缓存版本。
    */
   const reconcileChildren = (
     parentId: NodeId,
     schemas: readonly SchemxField<TValues>[],
     preserveValues = false,
     preparedSchemas?: ReadonlySet<SchemxField<TValues>>,
-    preparedChildren?: readonly DesiredSchema<TValues>[]
+    preparedChildren?: readonly DesiredSchema<TValues>[],
+    cacheRevision = compiler.cacheRevision
   ): void => {
     // 只有最外层调用负责结束当前清理批次。
     const isOutermost = pendingValueRemovals === undefined
@@ -251,8 +259,40 @@ export function createReconciler<TValues extends Values>(
       }
 
       // 全部候选先完成纯编译，编译失败时尚未创建 Scope 或修改树。
+      const previous = committedSchemas.get(parent.id)
+
       const desiredSchemas =
-        preparedChildren ?? compileSchemas(parent.key, schemas, validSchemas)
+        preparedChildren ??
+        compileSchemas(
+          parent.key,
+          schemas,
+          validSchemas,
+          previous?.cacheRevision === cacheRevision ? previous.children : undefined
+        )
+
+      const committed = { schemas, children: desiredSchemas, cacheRevision }
+
+      if (desiredSchemas === previous?.children) {
+        committedSchemas.set(parent.id, committed)
+
+        return
+      }
+
+      // 保留失败时用于刷新和重定位的输入，但只能复用确认已经提交的纯配置。
+      if (previous) committedSchemas.set(parent.id, { schemas: previous.schemas })
+
+      // 单独协调一个静态 Group 时，祖先此前记录的子树配置也需要失效。
+      if (!preparedSchemas && isGroupNode(parent)) {
+        let ancestor = parent.parent
+
+        while (ancestor) {
+          const entry = committedSchemas.get(ancestor.id)
+
+          if (entry) committedSchemas.set(ancestor.id, { schemas: entry.schemas })
+          if (!isGroupNode(ancestor)) break
+          ancestor = ancestor.parent
+        }
+      }
 
       // 当前直接子节点的协调结果；config 为候选纯配置。
       const result = reconcileNode(
@@ -284,7 +324,8 @@ export function createReconciler<TValues extends Values>(
               desired.schema.children,
               preserveValues,
               validSchemas,
-              desired.children
+              desired.children,
+              cacheRevision
             )
           }
         }
@@ -292,7 +333,7 @@ export function createReconciler<TValues extends Values>(
         cleanupRemovedNodes(result.removed, preserveValues)
       }
 
-      committedSchemas.set(parent.id, schemas)
+      committedSchemas.set(parent.id, committed)
     } finally {
       if (isOutermost) {
         pendingValueRemovals = undefined
@@ -303,7 +344,7 @@ export function createReconciler<TValues extends Values>(
 
   // 数组数据已由 Store 移动；路径重定位不能再按 preserve 删除旧索引值。
   const rebaseChildren: Reconciler<TValues>["rebaseChildren"] = (parentId, from, to) => {
-    const schemas = committedSchemas.get(parentId)
+    const schemas = committedSchemas.get(parentId)?.schemas
 
     if (schemas) {
       reconcileChildren(parentId, rebaseDynamicSchemas(schemas, from, to), true)
@@ -324,6 +365,8 @@ export function createReconciler<TValues extends Values>(
    * 重新执行，而是使用上次成功结果再次协调，使默认配置能传播到已生成字段。
    */
   const refresh = (): void => {
+    const cacheRevision = compiler.cacheRevision
+
     // 根节点与已生成子树先全部编译，后续编译失败不能留下已应用的父级状态。
     const parents = [
       nodeManager.getRoot(),
@@ -334,11 +377,13 @@ export function createReconciler<TValues extends Values>(
 
     // parent 是配置刷新前已挂载的容器，只有成功提交过 Schema 的容器参与刷新。
     const prepared = parents.flatMap((parent) => {
-      const schemas = committedSchemas.get(parent.id)
+      const previous = committedSchemas.get(parent.id)
 
-      if (!schemas) {
+      if (!previous) {
         return []
       }
+
+      const { schemas } = previous
 
       // 每份输入只在准备阶段校验和编译一次，提交阶段复用结果。
       const validSchemas = prepareSchemas(parent, schemas)
@@ -350,7 +395,12 @@ export function createReconciler<TValues extends Values>(
           parentId: parent.id,
           schemas,
           validSchemas,
-          children: compileSchemas(parent.key, schemas, validSchemas),
+          children: compileSchemas(
+            parent.key,
+            schemas,
+            validSchemas,
+            previous.cacheRevision === cacheRevision ? previous.children : undefined
+          ),
         },
       ]
     })
@@ -363,7 +413,8 @@ export function createReconciler<TValues extends Values>(
           next.schemas,
           false,
           next.validSchemas,
-          next.children
+          next.children,
+          cacheRevision
         )
       }
     }
@@ -399,9 +450,8 @@ export function createReconciler<TValues extends Values>(
   /**
    * 按本次提交后的候选树检查字段路径冲突。
    *
-   * 当前 parent 子树会被候选 Schema 替换，因此先从占用表中排除该子树，再把
-   * 候选字段和仍会复用的 Dependency/Dynamic 输出加入检查，避免迁移时误报或
-   * 静态字段遮蔽已生成字段。
+   * 候选字段通过路径索引检查目标子树之外的占用。目标子树内按候选配置及仍会
+   * 复用的 Dependency/Dynamic 输出检查，允许字段在本次提交范围内迁移。
    */
   function validateRuntimeFieldNames(
     parent: ParentNode<TValues>,
@@ -414,25 +464,7 @@ export function createReconciler<TValues extends Values>(
       return
     }
 
-    const fields = new Map<
-      string,
-      { readonly location: string; readonly runtimeKey?: string }
-    >()
-
-    const excludedNodeIds = new Set(
-      nodeManager.getDescendants(parent.id).map((node) => node.id)
-    )
-
-    for (const current of nodeManager.values()) {
-      if (!isFieldNode(current) || excludedNodeIds.has(current.id)) {
-        continue
-      }
-
-      fields.set(createFieldKey(current.name.peek()), {
-        location: "runtime",
-        runtimeKey: current.key,
-      })
-    }
+    const fields = new Map<string, string>()
 
     const addField = (
       name: NamePath<TValues>,
@@ -441,23 +473,35 @@ export function createReconciler<TValues extends Values>(
     ): void => {
       const fieldKey = createFieldKey(name)
 
+      if (!isRootNode(parent)) {
+        for (const id of nodeManager.getNodeIds(name)) {
+          const node = nodeManager.get(id)
+
+          if (!isFieldNode(node)) continue
+
+          let ancestor = node.parent
+
+          while (ancestor && ancestor !== parent) ancestor = ancestor.parent
+
+          if (!ancestor) {
+            throw new CompileError(
+              `[schemx] Duplicate field name "${name}" at ${location}; it is already used by runtime node "${node.key}".`,
+              schema
+            )
+          }
+        }
+      }
+
       const previous = fields.get(fieldKey)
 
       if (previous) {
-        if (previous.runtimeKey) {
-          throw new CompileError(
-            `[schemx] Duplicate field name "${name}" at ${location}; it is already used by runtime node "${previous.runtimeKey}".`,
-            schema
-          )
-        }
-
         throw new CompileError(
-          `[schemx] Duplicate field name "${name}" at ${previous.location} and ${location}.`,
+          `[schemx] Duplicate field name "${name}" at ${previous} and ${location}.`,
           schema
         )
       }
 
-      fields.set(fieldKey, { location })
+      fields.set(fieldKey, location)
     }
 
     const visit = (
@@ -467,8 +511,8 @@ export function createReconciler<TValues extends Values>(
       location: string,
       filterDirect = false
     ): void => {
-      // 容器候选按 key 复用，普通字段不需要查找旧节点。
-      const currentByKey = indexCurrentNodes(nodeManager.getChildren(currentParent.id))
+      // 只有容器候选需要读取旧节点。
+      let currentByKey: ReturnType<typeof indexCurrentNodes<TValues>> | undefined
 
       for (let index = 0; index < items.length; index += 1) {
         const schema = items[index]
@@ -487,6 +531,7 @@ export function createReconciler<TValues extends Values>(
         // 只有容器需要读取旧节点及其已经生成的子树。
         const key = createNodeKey(schema, index, parentKey)
 
+        currentByKey ??= indexCurrentNodes(nodeManager.getChildren(currentParent.id))
         const current = currentByKey.get(key)
 
         if (isGroupSchema<TValues>(schema)) {
@@ -540,14 +585,16 @@ export function createReconciler<TValues extends Values>(
    * @param parentKey - 配置所属父节点的 key。
    * @param schemas - 待编译的直接子节点 Schema 列表。
    * @param validSchemas - 本次提交已校验的静态子树。
+   * @param previous - 同一编译缓存版本内上次提交的纯配置。
    * @returns 按有效 Schema 顺序排列的原始 Schema 和编译结果。
    * @throws 任一配置编译失败时直接抛出，当前树保持原状。
    */
   function compileSchemas(
     parentKey: string,
     schemas: readonly SchemxField<TValues>[],
-    validSchemas: ReadonlySet<SchemxField<TValues>>
-  ): DesiredSchema<TValues>[] {
+    validSchemas: ReadonlySet<SchemxField<TValues>>,
+    previous: readonly DesiredSchema<TValues>[] = []
+  ): readonly DesiredSchema<TValues>[] {
     // 每个条目保留原始输入，编译后的 Group 配置本身不保存静态 children。
     const desiredSchemas: DesiredSchema<TValues>[] = []
 
@@ -557,17 +604,37 @@ export function createReconciler<TValues extends Values>(
       const schema = schemas[index]
 
       if (schema && validSchemas.has(schema)) {
-        // 先完成此节点和静态子树编译，再允许协调阶段创建任何节点。
-        const config = compiler.compile(schema, parentKey, index)
+        const prior = previous[desiredSchemas.length]
 
-        desiredSchemas.push({
-          schema,
-          config,
-          children: isGroupSchema<TValues>(schema)
-            ? compileSchemas(config.schema.key, schema.children, validSchemas)
-            : undefined,
-        })
+        const key = createNodeKey(schema, index, parentKey)
+
+        const previousConfig = prior?.config.schema.key === key ? prior : undefined
+
+        const config =
+          previousConfig?.schema === schema
+            ? previousConfig.config
+            : compiler.compile(schema, parentKey, index)
+
+        const children = isGroupSchema<TValues>(schema)
+          ? compileSchemas(key, schema.children, validSchemas, previousConfig?.children)
+          : undefined
+
+        // 即使调用方复用 children 数组，也逐项检查其中是否替换或移除了 Schema。
+        desiredSchemas.push(
+          previousConfig?.config === config &&
+            previousConfig.schema === schema &&
+            previousConfig.children === children
+            ? previousConfig
+            : { schema, config, children }
+        )
       }
+    }
+
+    if (
+      previous.length === desiredSchemas.length &&
+      desiredSchemas.every((desired, position) => desired === previous[position])
+    ) {
+      return previous
     }
 
     return desiredSchemas
@@ -684,6 +751,15 @@ export function createReconciler<TValues extends Values>(
   ): ReconcileNodeResult<TValues> {
     const previousChildren = nodeManager.getChildren(parent.id)
 
+    if (
+      previousChildren.length === desiredConfigs.length &&
+      previousChildren.every(
+        (node, index) => node.configToken === desiredConfigs[index]?.configToken
+      )
+    ) {
+      return { children: previousChildren, removed: [], deferredValueRemovals: [] }
+    }
+
     // 只有协调阶段需要查询活动节点，编译阶段不读取或复用运行对象。
     const currentByKey = indexCurrentNodes(previousChildren)
 
@@ -731,41 +807,36 @@ export function createReconciler<TValues extends Values>(
 
       const orderChanged = !areNodeOrdersEqual(previousChildren, nextChildren)
 
-      const canReorderInPlace =
-        removedNodes.length === 0 &&
-        nextChildren.every((node) => nodeManager.has(node.id))
+      if (orderChanged) {
+        const canReorderInPlace = removedNodes.length === 0 && createdNodes.length === 0
 
-      nodeManager.transaction(() => {
-        if (orderChanged && canReorderInPlace) {
-          nodeManager.reorderChildren(parent.id, nextChildren)
-        }
+        nodeManager.transaction(() => {
+          if (canReorderInPlace) {
+            nodeManager.reorderChildren(parent.id, nextChildren)
 
-        for (let index = 0; index < nextChildren.length; index += 1) {
-          const node = nextChildren[index]
-
-          if (!node) {
-            continue
+            return
           }
 
-          if (nodeManager.has(node.id)) {
-            if (orderChanged && !canReorderInPlace) {
+          for (let index = 0; index < nextChildren.length; index += 1) {
+            const node = nextChildren[index]
+
+            if (nodeManager.has(node.id)) {
               moveNode(node.id, parent.id, index)
+              continue
             }
 
-            continue
-          }
+            if (lifecycleHooks.created) {
+              lifecycle.created(createNodeSnapshot(node))
+            }
 
-          if (lifecycleHooks.created) {
-            lifecycle.created(createNodeSnapshot(node))
+            nodeManager.insert(node, parent.id, index)
+            mountNodeResources(node, context, childReconciler)
+            if (lifecycleHooks.mounted) {
+              lifecycle.mounted(createNodeSnapshot(node))
+            }
           }
-
-          nodeManager.insert(node, parent.id, index)
-          mountNodeResources(node, context, childReconciler)
-          if (lifecycleHooks.mounted) {
-            lifecycle.mounted(createNodeSnapshot(node))
-          }
-        }
-      })
+        })
+      }
 
       for (const update of updates) {
         // 普通旧配置用于资源比较；通知快照仅在 updated hook 存在时另行捕获。
@@ -805,11 +876,13 @@ export function createReconciler<TValues extends Values>(
 
     const removed: ContainerNode<TValues>[] = []
 
-    nodeManager.transaction(() => {
-      for (const node of removedNodes) {
-        removed.push(...nodeManager.remove(node.id))
-      }
-    })
+    if (removedNodes.length > 0) {
+      nodeManager.transaction(() => {
+        for (const node of removedNodes) {
+          removed.push(...nodeManager.remove(node.id))
+        }
+      })
+    }
 
     return {
       children: nodeManager.getChildren(parent.id),

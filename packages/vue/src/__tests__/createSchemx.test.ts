@@ -396,7 +396,7 @@ describe("createSchemx", () => {
     wrapper.unmount()
   })
 
-  it("嵌套 Provider 继承标量，Row 整体替换，局部选项优先", async () => {
+  it("嵌套 Provider 继承标量，分域 Form 覆盖同层平铺项", async () => {
     const api = createSchemx()
 
     const Provider = vueApi.ConfigProvider
@@ -409,6 +409,7 @@ describe("createSchemx", () => {
       setup() {
         config = vueApi.useConfigProviderContextRef()
         expect(vueApi.useConfigProviderContext()).toBe(config?.value)
+        expect(vueApi.useSchemxConfigContextRef()?.value.form).toBe(config?.value)
         form = vueApi.useForm(
           { ...options, schemaConfig: { labelWidth: 180 } },
           api.createForm
@@ -426,10 +427,12 @@ describe("createSchemx", () => {
             Provider,
             {
               schemaConfig: {
-                readonly: true,
-                labelWidth: 160,
+                readonly: false,
+                labelWidth: 150,
                 row: { justify: "center" },
               },
+              form: { schemaConfig: { readonly: true, labelWidth: 160 } },
+              table: { emptyText: "暂无记录" },
             },
             { default: () => h(Host) }
           ),
@@ -444,6 +447,7 @@ describe("createSchemx", () => {
     expect(config?.value.schemaConfig?.row).toMatchObject({
       justify: "center",
     })
+    expect(config?.value).not.toHaveProperty("table")
     await wrapper.setProps({ schemaConfig: { disabled: false, row: { gutter: 12 } } })
     expect(config?.value.schemaConfig).toMatchObject({
       disabled: false,
@@ -453,7 +457,7 @@ describe("createSchemx", () => {
     wrapper.unmount()
   })
 
-  it("不同 App 的同一工厂安装配置隔离，组件与 Hook 创建一致", () => {
+  it("Form 和 Search 安装只更新各自 App 的 Form 域，组件与 Hook 同步继承", () => {
     const api = createSchemx()
 
     const Form = scopedForm(api)
@@ -461,9 +465,13 @@ describe("createSchemx", () => {
     api.rendererRegistry.register("input", Renderer)
     const forms: SchemxInstance<FormValues>[] = []
 
+    // 两个 App 按相反顺序配置 Form 和 Table。
+    const tableOptions: (string | undefined)[] = []
+
     const Host = defineComponent({
       setup() {
         forms.push(vueApi.useForm(options, api.createForm))
+        tableOptions.push(vueApi.useSchemxConfigContextRef()?.value.table.emptyText)
 
         return () =>
           h(Form, {
@@ -477,8 +485,12 @@ describe("createSchemx", () => {
     const first = mount(Host, {
       global: {
         plugins: [
-          (app: App) =>
-            provideSchemxAppConfig(app, { schemaConfig: { labelWidth: 220 } }),
+          (app: App) => {
+            provideSchemxAppConfig(app, { table: { emptyText: "第一个 App" } })
+            app.use<[vueApi.SchemxInstallOptions?]>(vueApi.schemxForm, {
+              schemaConfig: { labelWidth: 220 },
+            })
+          },
         ],
       },
     })
@@ -486,14 +498,19 @@ describe("createSchemx", () => {
     const second = mount(Host, {
       global: {
         plugins: [
-          (app: App) =>
-            provideSchemxAppConfig(app, { schemaConfig: { labelWidth: 320 } }),
+          (app: App) => {
+            app.use<[vueApi.SchemxInstallOptions?]>(vueApi.SchemxSearch, {
+              schemaConfig: { labelWidth: 320 },
+            })
+            provideSchemxAppConfig(app, { table: { emptyText: "第二个 App" } })
+          },
         ],
       },
     })
 
     expect(forms[0]?.getViewSchemas()[0]).toMatchObject({ labelWidth: 220 })
     expect(forms[1]?.getViewSchemas()[0]).toMatchObject({ labelWidth: 320 })
+    expect(tableOptions).toEqual(["第一个 App", "第二个 App"])
     expect(first.get(".schemx-field__label").attributes("style")).toContain(
       "width: 220px"
     )

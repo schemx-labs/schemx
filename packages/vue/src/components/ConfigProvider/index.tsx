@@ -1,7 +1,7 @@
 /**
  * ConfigProvider - Vue 组件树级默认配置。
  *
- * 不渲染额外 DOM，只为后代 Form 提供 Vue 层配置。
+ * 为后代 Form 和 Table 提供配置，不渲染额外 DOM。
  *
  * @module components/ConfigProvider
  */
@@ -10,6 +10,8 @@ import { computed, defineComponent, type PropType } from "vue"
 
 import { provideConfigProviderContext } from "../../context"
 
+import type { SchemxTableDisplayOptions } from "../../config/tableDisplayOptions"
+import type { SchemxConfigProviderOptions } from "../../context"
 import type {
   SchemxButtonComponent,
   SchemxColComponent,
@@ -34,13 +36,16 @@ import type {
  *
  * @typeParam TValues - 表单值类型。
  */
-export type ConfigProviderProps<TValues extends Values = Values> = SchemxConfig<TValues>
+export type ConfigProviderProps<TValues extends Values = Values> =
+  SchemxConfigProviderOptions<TValues>
 
 const ConfigProvider = defineComponent({
   name: "SchemxConfigProvider",
   inheritAttrs: false,
 
   props: {
+    form: { type: Object as PropType<SchemxConfig>, default: undefined },
+    table: { type: Object as PropType<SchemxTableDisplayOptions>, default: undefined },
     debug: { type: Boolean, default: undefined },
     schedulerOptions: { type: Object as PropType<SchedulerOptions>, default: undefined },
     validationConcurrency: { type: Number, default: undefined },
@@ -95,7 +100,7 @@ const ConfigProvider = defineComponent({
   setup(props, setupContext) {
     const { slots, attrs } = setupContext
 
-    const config = computed<SchemxConfig>(() => ({
+    const config = computed<ConfigProviderProps>(() => ({
       ...props,
       ...attrs,
     }))

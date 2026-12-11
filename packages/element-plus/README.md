@@ -237,6 +237,8 @@ Search 根据已渲染条件的实际位置和高度折叠，自动列与栅格�
 
 `SchemxTable` 将 Core 列 Schema 渲染为 Element Plus 表格，分组的 `children` 对应嵌套的 `ElTableColumn`。支持 `rows`、`row-key`、`empty-text`、全局 `cell` 和 `cell-${columnKey}` 插槽。表格布局属性可以直接传给组件，例如 `size="small"`。每个表格默认创建自己的组件注册表，工厂可通过 `table.rendererRegistry` 指定共享的表格注册表。用法见 [搜索示例](../../examples/element-plus/src/search/SearchExample.vue)。
 
+本包在工厂中默认注册 Element Plus 的 Table 和普通 Column 组件。调用方可通过 `table.tableComponent` 和 `table.columnComponents` 覆盖。提供自定义 Table 时，列组件由同一份配置决定。
+
 在列 Schema 的 `elementPlus` 中配置单元格对齐 `align`、表头对齐 `headerAlign`、固定列 `fixed` 和溢出提示 `showOverflowTooltip`。Element Plus 以顶级列决定分组的固定位置，独立固定的叶子列应放在顶层。单元格格式化及组件 ref 的字典加载方法见 [Vue 表格文档](../vue/README.md#schema-表格)。
 
 ```ts

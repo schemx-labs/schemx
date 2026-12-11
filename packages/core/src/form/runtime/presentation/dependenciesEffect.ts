@@ -5,7 +5,10 @@
  */
 
 import { createDependencySchedulerEffect } from "../dependencies/createDependencySchedulerEffect"
-import { resolveDependencyOverrides } from "../dependencies/resolveDependencyOverrides"
+import {
+  areDependencyOverridesEqual,
+  resolveDependencyOverrides,
+} from "../dependencies/resolveDependencyOverrides"
 
 import type { Scope } from "../../../shared/scope"
 import type { Values } from "../../types"
@@ -103,8 +106,11 @@ export function createPresentationDependenciesEffect<TValues extends Values>(
         schemaLabel
       ),
     onSuccess: (dependencyOverrides) => {
-      // 使用最新 dependencies 解析结果替换容器动态覆盖。
-      node.dependencyOverrides.value = dependencyOverrides
+      if (
+        !areDependencyOverridesEqual(node.dependencyOverrides.peek(), dependencyOverrides)
+      ) {
+        node.dependencyOverrides.value = dependencyOverrides
+      }
     },
     onError: (error) => {
       console.error(`[schemx] ${schemaLabel} dependencies 执行错误`, error)

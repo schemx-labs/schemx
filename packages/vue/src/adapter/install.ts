@@ -56,7 +56,7 @@ export function withInstall(component: typeof SchemxForm): SchemxFormPlugin {
    */
   const install = (app: App, options?: SchemxInstallOptions): void => {
     if (options !== undefined) {
-      provideSchemxAppConfig(app, options)
+      provideSchemxAppConfig(app, { form: options })
     }
 
     app.component("SchemxForm", component)

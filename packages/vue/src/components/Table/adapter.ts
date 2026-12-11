@@ -28,12 +28,15 @@ export interface SchemxTableAdapterOptions<
    */
   readonly components: TComponents
   /**
-   * 使用该套组件渲染表头、表体和单元格。
+   * 使用该套组件渲染表头、表体和单元格。方法形式的 this 指向注册选项。
    * @param context - SchemX 的表格视图和单元格渲染入口。
    * @param components - 当前适配器登记的组件。
    * @example renderTable(context, { tableComponent, columnComponents })
    */
-  renderTable(context: SchemxTableLayoutContext, components: TComponents): VNode
+  readonly renderTable: (
+    context: SchemxTableLayoutContext,
+    components: TComponents
+  ) => VNode
 }
 
 /**
@@ -41,7 +44,7 @@ export interface SchemxTableAdapterOptions<
  */
 export interface SchemxTableAdapter {
   /**
-   * 渲染当前表格。
+   * 渲染当前表格。方法形式的 this 指向当前适配器。
    * @param context - 当前表格的视图和单元格渲染入口。
    * @example adapter.renderTable(context)
    */
@@ -70,6 +73,6 @@ export function createTableAdapter<TComponents extends SchemxTableAdapterCompone
      * @param context - 当前表格视图。
      * @example adapter.renderTable(context)
      */
-    renderTable: (context) => renderTable(context, components),
+    renderTable: (context) => renderTable.call(options, context, components),
   }
 }

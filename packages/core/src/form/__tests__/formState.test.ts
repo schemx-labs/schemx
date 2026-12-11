@@ -20,6 +20,64 @@ function createTestForm() {
 }
 
 describe("Core 表单底层状态", () => {
+  it("在 effect 中写派生字段只追踪显式读取的字段", () => {
+    const form = createForm({ initialValues: { source: 1, derived: 0, unrelated: 0 } })
+
+    const run = vi.fn()
+
+    form.effect(() => {
+      const source = form.getFieldValue("source")
+
+      run(source)
+      form.setFieldValue("derived", source)
+    })
+    form.setFieldValue("unrelated", 1)
+    form.setFieldValue("derived", 10)
+
+    expect(run.mock.calls).toEqual([[1]])
+    expect(form.getFieldValue("derived")).toBe(10)
+
+    form.setFieldValue("source", 2)
+
+    expect(run.mock.calls).toEqual([[1], [2]])
+    expect(form.getFieldValue("derived")).toBe(2)
+    form.destroy()
+  })
+
+  it("父对象替换时仅按子路径值变化触发依赖，等值动态覆盖保留 ViewSchema", async () => {
+    const placeholder = vi.fn(() => "固定占位")
+
+    const renderer = vi.fn(() => [])
+
+    const form = createForm({
+      initialValues: { profile: { name: "Ada", age: 1 }, target: "" },
+      schemas: [
+        {
+          name: "target",
+          label: "目标",
+          componentType: "input",
+          dependencies: { triggerFields: ["profile.name"], placeholder },
+        },
+        { to: ["profile.name"], renderer },
+      ],
+    })
+
+    await form.validate()
+    const initialView = form.getViewSchemas()
+
+    form.setFieldValue("profile", { name: "Ada", age: 2 })
+    await form.validate()
+    expect(placeholder).toHaveBeenCalledTimes(1)
+    expect(renderer).toHaveBeenCalledTimes(1)
+
+    form.setFieldValue("profile", { name: "Grace", age: 3 })
+    await form.validate()
+    expect(placeholder).toHaveBeenCalledTimes(2)
+    expect(renderer).toHaveBeenCalledTimes(2)
+    expect(form.getViewSchemas()[0]).toBe(initialView[0])
+    form.destroy()
+  })
+
   it("状态直接来自 Model 与 Store，adapter 复用同一路径的状态来源", () => {
     const form = createForm<Values>({ initialValues: { profile: { name: "Lovelace" } } })
 

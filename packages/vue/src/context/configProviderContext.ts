@@ -7,63 +7,152 @@
 import { computed, getCurrentInstance, inject, provide } from "vue"
 import type { App, ComputedRef, InjectionKey } from "vue"
 
-import { mergeConfig } from "@schemx/core"
+import { mergeFormConfig } from "@schemx/core"
 
-import type { SchemxConfig } from "@schemx/core"
+import type { SchemxTableDisplayOptions } from "../config/tableDisplayOptions"
+import type { SchemxConfig, SchemxFormConfig, Values } from "@schemx/core"
 
-const SCHEMX_CONFIG_PROVIDER_KEY: InjectionKey<ComputedRef<SchemxConfig>> = Symbol(
+/**
+ * App 和 ConfigProvider 共享的配置选项，兼容平铺 Form 默认值。
+ * @typeParam TValues - Form 默认值关联的表单值类型。
+ */
+export interface SchemxConfigProviderOptions<
+  TValues extends Values = Values,
+> extends SchemxFormConfig<TValues> {
+  /**
+   * Form 默认值，优先于同层的平铺配置。
+   */
+  readonly form?: SchemxFormConfig<TValues>
+  /**
+   * Table 展示默认值。
+   */
+  readonly table?: SchemxTableDisplayOptions
+}
+
+/**
+ * 最近 Provider 与 App 合并后的配置。
+ */
+export interface SchemxConfigContextValue {
+  /**
+   * Form 默认值。
+   */
+  readonly form: SchemxFormConfig
+  /**
+   * Table 展示默认值。
+   */
+  readonly table: SchemxTableDisplayOptions
+}
+
+// 保留原有 Form 上下文引用，并用独立的键注入 Table 配置。
+const FORM_CONFIG_KEY: InjectionKey<ComputedRef<SchemxFormConfig>> = Symbol(
   "schemx:config-provider"
 )
 
+const TABLE_CONFIG_KEY: InjectionKey<ComputedRef<SchemxTableDisplayOptions>> = Symbol(
+  "schemx:table-config-provider"
+)
+
 /**
- * 将安装配置作为当前 Vue App 的根配置上下文。
+ * 合并 Table 展示默认值，仅复制支持的字段。
+ * @param options - 当前层的 Table 展示选项。
+ * @param defaults - 祖先提供的 Table 展示默认值。
+ */
+function mergeTableDisplayOptions(
+  options: SchemxTableDisplayOptions | undefined,
+  defaults?: SchemxTableDisplayOptions
+): SchemxTableDisplayOptions {
+  // 省略时向上继承。空字符串仍是有效配置。
+  const emptyText = options?.emptyText ?? defaults?.emptyText
+
+  return emptyText === undefined ? {} : { emptyText }
+}
+
+/**
+ * 为当前 Vue App 提供 Form 和 Table 根配置，按提交的域替换已有值。
  *
  * `schemaConfig`、`rendererProps` 和 adapter 列表会复制并冻结受管层级。
  * 扩展字段与 Registry 实例保留原引用。
  *
  * @param app - 要提供配置的 Vue App。
- * @param config - 该 App 的默认 Schemx 配置。
+ * @param config - App 默认配置。平铺参数作为 Form 配置，省略参数时清空 Form 配置。
  *
  * @example
  * ```ts
  * const app = createApp(App)
- * provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
+ * provideSchemxAppConfig(app, {
+ *   form: { schemaConfig: { readonly: true } },
+ *   table: { emptyText: "暂无记录" },
+ * })
  * app.mount("#app")
  * ```
  */
-export function provideSchemxAppConfig(app: App, config: SchemxConfig = {}): void {
-  const snapshot = mergeConfig(config)
+export function provideSchemxAppConfig(
+  app: App,
+  config: SchemxConfigProviderOptions = {}
+): void {
+  // 平铺字段只参与 Form 的配置合并。
+  const { form, table, ...flatForm } = config
 
-  app.provide(
-    SCHEMX_CONFIG_PROVIDER_KEY,
-    computed<SchemxConfig>(() => snapshot)
-  )
+  // 只提交 Table 时保留 Form；旧的空调用仍清空 Form 覆盖。
+  const tableOnly =
+    table !== undefined && form === undefined && Object.keys(flatForm).length === 0
+
+  // 分别生成快照，完成合并后再安装，避免留下一半更新的配置。
+  const formDefaults = tableOnly ? undefined : mergeFormConfig(form ?? {}, flatForm)
+
+  const tableDefaults = table === undefined ? undefined : mergeTableDisplayOptions(table)
+
+  if (formDefaults !== undefined) {
+    app.provide(
+      FORM_CONFIG_KEY,
+      computed(() => formDefaults)
+    )
+  }
+
+  if (tableDefaults !== undefined) {
+    app.provide(
+      TABLE_CONFIG_KEY,
+      computed(() => tableDefaults)
+    )
+  }
 }
 
 /**
  * 创建并注入合并后的组件树级配置上下文。
  *
  * 子级提供的配置优先于父级；省略的配置项沿用最近祖先的值。
- * 此处仅合并 Provider/App 来源，Vue 默认值在表单创建边界追加。
+ * 此处仅合并 Provider/App 来源，其余默认值在组件和工厂边界处理。
  *
  * @param config - 当前 ConfigProvider 的响应式配置。
  *
  * @example
  * ```ts
  * setup() {
- *   const config = computed(() => ({ schemaConfig: { readonly: true } }))
+ *   const config = computed(() => ({ form: { schemaConfig: { readonly: true } } }))
  *   provideConfigProviderContext(config)
  * }
  * ```
  */
-export function provideConfigProviderContext(config: ComputedRef<SchemxConfig>): void {
-  const parentConfig = inject(SCHEMX_CONFIG_PROVIDER_KEY, undefined)
+export function provideConfigProviderContext(
+  config: ComputedRef<SchemxConfigProviderOptions>
+): void {
+  const parentForm = inject(FORM_CONFIG_KEY, undefined)
 
-  const mergedConfig = computed<SchemxConfig>(() => {
-    return mergeConfig(config.value, parentConfig?.value ?? {})
+  const parentTable = inject(TABLE_CONFIG_KEY, undefined)
+
+  // Form 的分域值优先于平铺值，再沿用父级默认值。
+  const form = computed(() => {
+    const { form, table: _table, ...flatForm } = config.value
+
+    return mergeFormConfig(form ?? {}, flatForm, parentForm?.value ?? {})
   })
 
-  provide(SCHEMX_CONFIG_PROVIDER_KEY, mergedConfig)
+  const table = computed(() =>
+    mergeTableDisplayOptions(config.value.table, parentTable?.value)
+  )
+
+  provide(FORM_CONFIG_KEY, form)
+  provide(TABLE_CONFIG_KEY, table)
 }
 
 /**
@@ -95,7 +184,7 @@ export function useConfigProviderContext(): SchemxConfig | undefined {
 }
 
 /**
- * 获取最近祖先 ConfigProvider 的响应式配置引用。
+ * 获取最近祖先 ConfigProvider 的平铺 Form 配置引用。
  *
  * 只能在 Vue 组件实例中读取；其他调用位置返回 `undefined`。
  *
@@ -110,9 +199,48 @@ export function useConfigProviderContext(): SchemxConfig | undefined {
  * ```
  */
 export function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined {
+  return injectConfigContext(FORM_CONFIG_KEY)
+}
+
+/**
+ * 读取最近 Provider 或 App 的 Form 和 Table 配置引用。
+ * @returns 当前可继承的配置引用。组件树未提供配置时返回 `undefined`。
+ * @example const config = useSchemxConfigContextRef()?.value
+ */
+export function useSchemxConfigContextRef():
+  ComputedRef<SchemxConfigContextValue> | undefined {
+  // 各域独立继承，可能只存在其中一个注入值。
+  const form = useConfigProviderContextRef()
+
+  const table = useTableConfigContextRef()
+
+  if (form === undefined && table === undefined) {
+    return undefined
+  }
+
+  return computed(() => ({ form: form?.value ?? {}, table: table?.value ?? {} }))
+}
+
+/**
+ * 读取最近 Provider 或 App 的 Table 展示配置引用。
+ * @example const emptyText = useTableConfigContextRef()?.value.emptyText
+ */
+export function useTableConfigContextRef():
+  ComputedRef<SchemxTableDisplayOptions> | undefined {
+  return injectConfigContext(TABLE_CONFIG_KEY)
+}
+
+/**
+ * 在组件实例中查找对应域的配置。
+ * @typeParam TConfig - 注入的配置类型。
+ * @param key - 对应域的注入键。
+ */
+function injectConfigContext<TConfig>(
+  key: InjectionKey<ComputedRef<TConfig>>
+): ComputedRef<TConfig> | undefined {
   if (getCurrentInstance() === null) {
     return undefined
   }
 
-  return inject(SCHEMX_CONFIG_PROVIDER_KEY, undefined)
+  return inject(key, undefined)
 }

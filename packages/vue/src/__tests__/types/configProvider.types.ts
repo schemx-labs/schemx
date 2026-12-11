@@ -1,10 +1,14 @@
-import { useForm } from "../../index"
+import type { App } from "vue"
+
+import { provideSchemxAppConfig, useForm, useSchemxConfigContextRef } from "../../index"
 
 import type {
   ConfigProviderProps,
   CreateFormOptions,
   SchemxConfig,
+  SchemxFormConfig,
   SchemxFormProps,
+  SchemxInstallOptions,
   SchemxSchemaConfig,
   UseFormOptions,
 } from "../../index"
@@ -28,6 +32,31 @@ const providerProps: ConfigProviderProps<FormValues> = {
   validatorAdapters: [],
   defaultRendererType: "input",
 }
+
+// 同一 Provider 可接收新的分域字段和旧的平铺 Form 字段。
+const scopedProvider = {
+  schemaConfig: { disabled: true },
+  form: { schemaConfig: { readonly: true } },
+  table: { emptyText: "暂无记录" },
+} satisfies ConfigProviderProps
+
+declare const app: App
+
+provideSchemxAppConfig(app, scopedProvider)
+provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
+
+const context = useSchemxConfigContextRef()?.value
+
+const contextForm: SchemxFormConfig | undefined = context?.form
+
+void contextForm
+void context?.table.emptyText
+// @ts-expect-error Table 布局由工厂配置。
+provideSchemxAppConfig(app, { table: { adapter: {} } })
+// @ts-expect-error Form 插件安装仍只接受平铺 Form 配置。
+const invalidInstall: SchemxInstallOptions = { table: { emptyText: "暂无记录" } }
+
+void invalidInstall
 
 // 嵌套默认值既可用于 App 配置，也可用于创建具体表单。
 const config = {
@@ -109,9 +138,12 @@ export type FactoryComponentBoundaryCheck = AssertNoKeys<
   Extract<keyof CreateSchemxOptions<FormValues>, FormTopLevelKeys>
 >
 
-// Provider 不接受 Form 专属的顶层字段。
+// Provider 的 form 是独立配置域，仍不接受 Form 组件的其他顶层字段。
 export type ProviderComponentBoundaryCheck = AssertNoKeys<
-  Extract<keyof ConfigProviderProps<FormValues>, FormTopLevelKeys>
+  Extract<keyof ConfigProviderProps<FormValues>, Exclude<FormTopLevelKeys, "form">>
+>
+export type ProviderFormBoundaryCheck = AssertNoKeys<
+  Extract<keyof NonNullable<ConfigProviderProps<FormValues>["form"]>, FormTopLevelKeys>
 >
 
 // Core 创建入口不接受 Form 专属的顶层字段。

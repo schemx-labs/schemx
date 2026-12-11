@@ -76,9 +76,15 @@ export {
   createConfigProviderContext,
   useConfigProviderContext,
   useConfigProviderContextRef,
+  useSchemxConfigContextRef,
   provideSchemxAppConfig,
 } from "./context"
-export type { FormConfigContextValue, FormContextValue } from "./context"
+export type {
+  FormConfigContextValue,
+  FormContextValue,
+  SchemxConfigContextValue,
+  SchemxConfigProviderOptions,
+} from "./context"
 
 /**
  * 组件
@@ -125,6 +131,12 @@ export { defaultConfig } from "./config"
 
 export { SchemxTable, createTable } from "./table"
 export { createTableComponent } from "./components/Table"
+export type { SchemxTableDisplayOptions } from "./config/tableDisplayOptions"
+export type { SchemxTableLayoutProps } from "./components/Table/TableLayout"
+export type {
+  SchemxTableColumnComponents,
+  SchemxTableColumnLayoutProps,
+} from "./components/Table/Column"
 export {
   createTableAdapter,
   type SchemxTableAdapter,

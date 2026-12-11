@@ -93,6 +93,24 @@ export async function resolveDependencyOverrides<
 }
 
 /**
+ * 比较动态属性的有效结果，保留属性值本身的引用语义。
+ * @param previous - 节点当前使用的覆盖。
+ * @param next - 本轮求值结果。
+ * @returns 各属性和值均相同时返回 `true`。
+ */
+export function areDependencyOverridesEqual(previous: object, next: object): boolean {
+  const entries = Object.entries(next)
+
+  return (
+    Object.keys(previous).length === entries.length &&
+    entries.every(
+      ([key, value]) =>
+        Object.hasOwn(previous, key) && Object.is(Reflect.get(previous, key), value)
+    )
+  )
+}
+
+/**
  * 执行 dependencies 配置中的可选副作用。
  *
  * @typeParam TValues - 当前表单值类型。

@@ -112,10 +112,8 @@ describe("dependency renderer effect", () => {
 
     const renderer = vi.fn(() => [childSchema])
 
-    const { commitSchemas, formApi, root, scheduler } = createRuntimeGraphHarness(
-      {},
-      { mode: "a" }
-    )
+    const { commitSchemas, compiler, context, formApi, root, scheduler } =
+      createRuntimeGraphHarness({}, { mode: "a" })
 
     commitSchemas(root, [
       {
@@ -136,11 +134,20 @@ describe("dependency renderer effect", () => {
 
     const firstConfigToken = firstChild?.configToken
 
+    const compile = vi.spyOn(compiler, "compile")
+
+    const listAllNodes = vi.spyOn(context.nodeManager, "values")
+
+    const transaction = vi.spyOn(context.nodeManager, "transaction")
+
     formApi.setFieldValue("mode" as any, "b")
     await flushRuntimeGraph(scheduler)
 
     expect(dependency.childNodes.value[0]).toBe(firstChild)
     expect(dependency.childNodes.value[0]?.configToken).toBe(firstConfigToken)
+    expect(compile).not.toHaveBeenCalled()
+    expect(listAllNodes).not.toHaveBeenCalled()
+    expect(transaction).not.toHaveBeenCalled()
   })
 
   it("外部 compiler 失效后 renderer 应复用子节点并更新配置", async () => {

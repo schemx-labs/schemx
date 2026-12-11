@@ -6,10 +6,8 @@
  * @module core/runtime/node/nodeManager
  */
 
-import { batch } from "@preact/signals-core"
-
 import { createFieldKey } from "../../../shared/path"
-import { createSignal } from "../../../shared/reactivity"
+import { batchUpdates, createSignal } from "../../../shared/reactivity"
 import { createScope } from "../../../shared/scope"
 
 import { isDynamicNode, isFieldNode, isParentNode, isRootNode } from "./helper"
@@ -619,7 +617,7 @@ export function createNodeManager<
       nextIds.add(row.id)
     }
 
-    batch(() => {
+    batchUpdates(() => {
       for (const row of node.dynamicRows.peek()) {
         if (!nextIds.has(row.id)) {
           removePath(row.id)
@@ -656,7 +654,7 @@ export function createNodeManager<
     // 同一数组中的多个行更新只发布一次完整行列表。
     const rowUpdates = new Map<DynamicNode<TValues>, Map<NodeId, string>>()
 
-    batch(() => {
+    batchUpdates(() => {
       for (const { nodeId, path } of updates) {
         if (nodePaths.get(nodeId) === path) {
           continue
@@ -823,7 +821,7 @@ export function createNodeManager<
 
     registerSubtree(node)
 
-    batch(() => {
+    batchUpdates(() => {
       bindSubtreeParent(node, parent)
 
       children.splice(targetIndex, 0, node)
@@ -884,7 +882,7 @@ export function createNodeManager<
     sourceChildren.splice(sourceIndex, 1)
     targetChildren.splice(targetIndex, 0, node)
 
-    batch(() => {
+    batchUpdates(() => {
       node.parent = targetParent
 
       writeChildren(sourceParent, sourceChildren)
@@ -920,7 +918,7 @@ export function createNodeManager<
 
     const removed = collectSubtree(node)
 
-    batch(() => {
+    batchUpdates(() => {
       unregisterNodes(removed)
       writeChildren(parent, children)
 
@@ -952,7 +950,7 @@ export function createNodeManager<
 
   function transaction(run: () => void): void {
     assertManagerAvailable()
-    batch(run)
+    batchUpdates(run)
   }
 
   function reorderChildren(

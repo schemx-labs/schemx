@@ -14,15 +14,15 @@ import type { SchemxConfig } from "@schemx/core"
 export function normalizeLegacyVueFactoryOptions(
   options: CreateVueSchemxFactoryOptions
 ): { form: SchemxConfig; table: VueSchemxTableFactoryOptions } {
-  // 布局适配器只在 Vue 使用，Core 合并 Form 和框架无关的表格配置。
+  // Vue 保留 Table 选项，旧平铺参数由 Core 合并到 Form。
   const { table, ...remainingOptions } = options
 
-  const { adapter, ...coreTable } = table ?? {}
+  const { adapter, ...tableOptions } = table ?? {}
 
-  const config = normalizeLegacyFactoryOptions({ ...remainingOptions, table: coreTable })
+  const { form } = normalizeLegacyFactoryOptions(remainingOptions)
 
   return {
-    form: config.form,
-    table: adapter === undefined ? config.table : { ...config.table, adapter },
+    form,
+    table: adapter === undefined ? tableOptions : { ...tableOptions, adapter },
   }
 }

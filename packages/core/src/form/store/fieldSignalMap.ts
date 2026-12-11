@@ -55,8 +55,9 @@ export interface FieldSignalMapOptions<TValues extends Values> {
 interface FieldSignals<TValues extends Values> {
   // 首次创建状态时使用的路径写法。
   readonly path: NamePath<TValues>
-  // 路径段只在创建时解析一次，供批量通知的前缀比较复用。
+  // 用规范化路径比较值，字符串读法还可以命中同名的直接属性。
   readonly segments: readonly string[]
+  literalPaths?: Set<string>
   // 当前值变更版本。
   readonly valueRevision: Signal<number>
   // 只读状态附着在现有记录上，按首次访问创建。
@@ -71,6 +72,11 @@ interface FieldSignals<TValues extends Values> {
   readonly pendingMessage: Signal<readonly string[]>
   // 字段按来源独立响应的错误问题。
   readonly errors: Signal<readonly ValidationRuleIssue[]>
+}
+
+interface FieldPathBranch<TValues extends Values> {
+  children?: Map<string, FieldPathBranch<TValues>>
+  state?: FieldSignals<TValues>
 }
 
 /**
@@ -297,49 +303,16 @@ function areMessagesEqual(previous: readonly string[], next: readonly string[]):
   )
 }
 
-/**
- * 判断一组路径段是否等于另一组路径段的前缀。
- *
- * @param prefix - 候选前缀路径段。
- * @param segments - 被比较的完整路径段。
- * @returns 前缀完全一致时返回 `true`。
- */
-function isSegmentPrefix(
-  prefix: readonly string[],
-  segments: readonly string[]
-): boolean {
-  if (prefix.length > segments.length) return false
+// 遍历指定分支及其后代，状态集合仍由 Map 按登记顺序对外提供。
+function visitBranch<TValues extends Values>(
+  branch: FieldPathBranch<TValues>,
+  visit: (state: FieldSignals<TValues>) => void
+): void {
+  if (branch.state) visit(branch.state)
 
-  for (let index = 0; index < prefix.length; index += 1) {
-    if (prefix[index] !== segments[index]) return false
+  if (branch.children) {
+    for (const child of branch.children.values()) visitBranch(child, visit)
   }
-
-  return true
-}
-
-/**
- * 判断两组路径是否相同或存在父子关系。
- *
- * 语义与 `areSameOrOverlappingFieldPaths` 一致，但复用已缓存的路径段，
- * 避免每次通知重复解析字符串路径。
- *
- * @param segments - 第一组路径段。
- * @param other - 第二组路径段。
- * @returns 相同或互为父子路径时返回 `true`。
- */
-function sharesPath(segments: readonly string[], other: readonly string[]): boolean {
-  return isSegmentPrefix(segments, other) || isSegmentPrefix(other, segments)
-}
-
-/**
- * 判断两组路径段是否完全一致。
- *
- * @param segments - 第一组路径段。
- * @param other - 第二组路径段。
- * @returns 段数与每段内容都一致时返回 `true`。
- */
-function sameSegments(segments: readonly string[], other: readonly string[]): boolean {
-  return segments.length === other.length && isSegmentPrefix(segments, other)
 }
 
 // Store 专用字段路径和值状态容器实现。
@@ -363,6 +336,8 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
   private readonly onInitialValueChanged: () => void
   // 按规范化路径缓存惰性创建的字段状态。
   private readonly states = new Map<FieldKey, FieldSignals<TValues>>()
+  private readonly pathIndex: FieldPathBranch<TValues> = {}
+  private readonly literalPaths = new Map<string, FieldSignals<TValues>>()
   // 字段状态集合变化后递增，供字段集合读取建立结构依赖。
   private readonly stateRevision = createSignal(0)
 
@@ -441,39 +416,34 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
   // 仅在结构共享写入实际变化时通知相关字段依赖。
   setFieldValue(path: NamePath<TValues>, value: unknown): boolean {
-    const changed = this.writeCurrentValue(path, value)
+    const previous = this.currentValues
 
-    if (changed) this.notifyValueChanged(path)
+    if (isEqual(getByPath(previous, path), value)) return false
 
-    return changed
+    const segments = toStructuralPathSegments(path)
+
+    const next = setInWithStructuralSharing(previous, segments, value) as TValues
+
+    return this.commitCurrentValues(segments, previous, next)
   }
 
   /**
    * 删除当前值并清理指定路径的临时交互状态。
    */
   removeFieldValue(path: NamePath<TValues>): boolean {
+    const previous = this.currentValues
+
     const segments = toStructuralPathSegments(path)
 
-    const nextValues =
-      segments.length === 0
-        ? {}
-        : deleteInWithStructuralSharing(this.currentValues, segments)
+    const next = (
+      segments.length === 0 ? {} : deleteInWithStructuralSharing(previous, segments)
+    ) as TValues
 
-    const changed = !Object.is(nextValues, this.currentValues)
+    return this.commitCurrentValues(segments, previous, next, () => {
+      const state = this.states.get(createFieldKey(path))
 
-    if (changed) {
-      this.currentValues = nextValues as TValues
-      this.valuesRevision.value += 1
-      this.notifyValueChanged(path)
-    }
-
-    const state = this.states.get(createFieldKey(path))
-
-    if (state) {
-      this.clearState(state)
-    }
-
-    return changed
+      if (state) this.clearState(state)
+    })
   }
 
   // 返回当前值的深拷贝，避免调用方通过快照修改内部值树。
@@ -501,11 +471,23 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
   // 仅在初始值实际变化时通知对应路径依赖。
   setFieldInitialValue(path: NamePath<TValues>, value: unknown): boolean {
-    const changed = this.writeInitialValue(path, value)
+    const previous = this.initialValues
 
-    if (changed) this.notifyInitialChanged(path)
+    if (isEqual(getByPath(previous, path), value)) return false
 
-    return changed
+    const segments = toStructuralPathSegments(path)
+
+    const next = setInWithStructuralSharing(previous, segments, value) as Partial<TValues>
+
+    if (Object.is(previous, next)) return false
+
+    batchUpdates(() => {
+      this.initialValues = next
+      this.onInitialValueChanged()
+      this.notifyChangedValues(segments, previous, next, "initialRevision")
+    })
+
+    return true
   }
 
   // 数组根提交按引用写入，避免深度相等的克隆行被误判为无变化。
@@ -518,17 +500,17 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
     if (Object.is(previousValue, value)) return false
 
-    this.currentValues = setInWithStructuralSharing(
+    const next = setInWithStructuralSharing(
       this.currentValues,
       toStructuralPathSegments(path),
       value
     ) as TValues
 
-    this.valuesRevision.value += 1
-
-    this.clearArrayTransientState(path, change)
-    this.invalidateFieldArrayErrors(path, change)
-    this.notifyArrayValueChanged(path, change)
+    batchUpdates(() => {
+      this.currentValues = next
+      this.valuesRevision.value = this.valuesRevision.peek() + 1
+      this.notifyFieldArrayChange(path, change)
+    })
 
     return true
   }
@@ -548,16 +530,20 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     const arraySegments = toNamePathSegments(arrayPath)
 
     batchUpdates(() => {
-      for (const state of this.states.values()) {
+      const branch = this.visitPath(arraySegments)
+
+      if (!branch) return
+
+      visitBranch(branch, (state) => {
         const errors = state.errors
 
         const current = errors.peek()
 
-        if (current.length === 0) continue
+        if (current.length === 0) return
 
         let next = current
 
-        if (sameSegments(state.segments, arraySegments)) {
+        if (state === branch.state) {
           next =
             change.ranges.length > 0 || change.resetKeys === true
               ? current.filter((error) => error.type === "configuration")
@@ -569,13 +555,13 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
         } else if (isFieldArrayDescendantAffected(state.path, arrayPath, change)) {
           next = current.filter((error) => error.type === "configuration")
         } else {
-          continue
+          return
         }
 
-        if (next.length === current.length) continue
+        if (next.length === current.length) return
 
         errors.value = next
-      }
+      })
     })
   }
 
@@ -671,23 +657,22 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
   // 清理指定路径及后代的临时交互状态。
   clearFieldTransientState(path: NamePath<TValues>): void {
-    const targetSegments = toNamePathSegments(path)
+    const branch = this.visitPath(toNamePathSegments(path))
 
-    for (const state of this.states.values()) {
-      if (isSegmentPrefix(targetSegments, state.segments)) {
-        this.clearState(state)
-      }
-    }
+    if (branch) visitBranch(branch, (state) => this.clearState(state))
   }
 
   // 清空值树和所有状态；后续访问会按需重新物化状态。
   destroy(): void {
     this.scope.dispose()
     this.currentValues = {} as TValues
-    this.valuesRevision.value += 1
+    this.valuesRevision.value = this.valuesRevision.peek() + 1
     this.initialValues = {}
 
     this.states.clear()
+    this.pathIndex.children?.clear()
+    this.pathIndex.state = undefined
+    this.literalPaths.clear()
     // 集合已清空，使销毁前缓存的 touched/pending 聚合结果失效。
     this.stateRevision.value = this.stateRevision.peek() + 1
   }
@@ -746,15 +731,16 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
     const existing = this.states.get(key)
 
-    if (existing) return existing
+    if (existing) {
+      this.indexLiteralPath(path, existing)
 
-    // 路径版本只负责失效；computed 利用结构共享引用过滤无关父路径写入。
-    const valueRevision = createSignal(0)
+      return existing
+    }
 
     const state: FieldSignals<TValues> = {
       path,
       segments: toNamePathSegments(path),
-      valueRevision,
+      valueRevision: createSignal(0),
       initialRevision: createSignal(0),
       touched: createSignal(false),
       pending: createSignal(false),
@@ -763,173 +749,151 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     }
 
     this.states.set(key, state)
+    let branch = this.pathIndex
+
+    for (const segment of state.segments) {
+      const children = (branch.children ??= new Map())
+
+      let child = children.get(segment)
+
+      if (!child) {
+        child = {}
+        children.set(segment, child)
+      }
+
+      branch = child
+    }
+
+    branch.state = state
+    this.indexLiteralPath(path, state)
     this.stateRevision.value = this.stateRevision.peek() + 1
 
     return state
   }
 
-  /**
-   * 使用结构共享写入当前值，并递增值树版本。
-   *
-   * @param path - 当前值写入路径。
-   * @param value - 要写入的值。
-   * @returns 值实际发生变化时返回 `true`。
-   */
-  private writeCurrentValue(path: NamePath<TValues>, value: unknown): boolean {
-    const previousValue = getByPath<TValues>(this.currentValues, path)
+  // compat 的字符串路径优先读取同名直接属性，保留该额外的通知入口。
+  private indexLiteralPath(path: NamePath<TValues>, state: FieldSignals<TValues>): void {
+    if (typeof path !== "string" || !path || state.segments[0] === path) return
+    if (this.literalPaths.has(path)) return
 
-    if (isEqual(previousValue, value)) return false
-
-    this.currentValues = setInWithStructuralSharing(
-      this.currentValues,
-      toStructuralPathSegments(path),
-      value
-    ) as TValues
-
-    this.valuesRevision.value += 1
-
-    return true
+    state.literalPaths ??= new Set()
+    state.literalPaths.add(path)
+    this.literalPaths.set(path, state)
   }
 
-  /**
-   * 使用结构共享写入初始值，并通知 Store 更新初始值 revision。
-   *
-   * @param path - 初始值写入路径。
-   * @param value - 要写入的初始值。
-   * @returns 初始值实际发生变化时返回 `true`。
-   */
-  private writeInitialValue(path: NamePath<TValues>, value: unknown): boolean {
-    const previousValue = getByPath<TValues>(this.initialValues, path)
+  // 沿目标路径访问已登记的严格祖先，返回目标分支供调用方选择后代。
+  private visitPath(
+    segments: readonly string[],
+    visitAncestor?: (state: FieldSignals<TValues>) => void
+  ): FieldPathBranch<TValues> | undefined {
+    let branch = this.pathIndex
 
-    if (isEqual(previousValue, value)) return false
+    for (const segment of segments) {
+      if (branch.state) visitAncestor?.(branch.state)
 
-    this.initialValues = setInWithStructuralSharing(
-      this.initialValues,
-      toStructuralPathSegments(path),
-      value
-    ) as Partial<TValues>
-    this.onInitialValueChanged()
+      const child = branch.children?.get(segment)
 
-    return true
-  }
+      if (!child) return undefined
 
-  /**
-   * 通知目标路径、祖先和后代的当前值依赖。
-   *
-   * @param path - 已发生当前值变化的路径。
-   */
-  private notifyValueChanged(path: NamePath<TValues>): void {
-    const changedSegments = toNamePathSegments(path)
-
-    for (const state of this.states.values()) {
-      if (sharesPath(state.segments, changedSegments)) {
-        state.valueRevision.value += 1
-      }
+      branch = child
     }
+
+    return branch
   }
 
-  /**
-   * 通知目标路径、祖先和后代的初始值依赖。
-   *
-   * @param path - 已发生初始值变化的路径。
-   */
-  private notifyInitialChanged(path: NamePath<TValues>): void {
-    const changedSegments = toNamePathSegments(path)
+  private commitCurrentValues(
+    segments: readonly string[],
+    previous: TValues,
+    next: TValues,
+    cleanup?: () => void
+  ): boolean {
+    const changed = !Object.is(previous, next)
 
-    for (const state of this.states.values()) {
-      if (sharesPath(state.segments, changedSegments)) {
-        state.initialRevision.value += 1
+    if (!changed && !cleanup) return false
+
+    batchUpdates(() => {
+      if (changed) {
+        this.currentValues = next
+        this.valuesRevision.value = this.valuesRevision.peek() + 1
+        this.notifyChangedValues(segments, previous, next, "valueRevision")
       }
-    }
+
+      cleanup?.()
+    })
+
+    return changed
   }
 
-  /**
-   * 按数组变更范围通知数组根、祖先和受影响行的当前值依赖。
-   *
-   * @param arrayPath - 发生结构变化的数组根路径。
-   * @param change - 用于判断受影响索引范围的变更描述。
-   */
-  private notifyArrayValueChanged(
-    arrayPath: NamePath<TValues>,
-    change: FieldArrayChange
+  // 结构共享保留未修改分支的引用，比较实际读取结果后再使订阅失效。
+  private notifyChangedValues(
+    segments: readonly string[],
+    previous: Partial<TValues>,
+    next: Partial<TValues>,
+    revisionKey: "valueRevision" | "initialRevision"
   ): void {
-    const arraySegments = toNamePathSegments(arrayPath)
+    const changed = (path: NamePath<TValues>): boolean =>
+      !Object.is(getByPath(previous, path), getByPath(next, path))
 
-    for (const state of this.states.values()) {
-      const fieldSegments = state.segments
+    const notify = (state: FieldSignals<TValues>): void => {
+      if (
+        changed(state.segments as NamePath<TValues>) ||
+        (state.literalPaths &&
+          Array.from(state.literalPaths).some((path) =>
+            changed(path as NamePath<TValues>)
+          ))
+      ) {
+        const revision = state[revisionKey]
 
-      // 数组根自身及其祖先读取到的引用都会变化。
-      if (isSegmentPrefix(fieldSegments, arraySegments)) {
-        state.valueRevision.value += 1
-        continue
+        revision.value = revision.peek() + 1
       }
-
-      if (fieldSegments.length <= arraySegments.length) continue
-
-      if (!isSegmentPrefix(arraySegments, fieldSegments)) continue
-
-      const indexSegment = fieldSegments[arraySegments.length]
-
-      // 只有紧邻数组根的索引段才对应行位置。
-      if (indexSegment === undefined || !/^\d+$/.test(indexSegment)) continue
-
-      const index = Number(indexSegment)
-
-      const affected = change.ranges.some(
-        (range) => index >= range.start && index <= range.end
-      )
-
-      if (affected) state.valueRevision.value += 1
     }
-  }
 
-  /**
-   * 按数组变更范围清理数组根及受影响行的交互状态。
-   *
-   * @param arrayPath - 发生结构变化的数组根路径。
-   * @param change - 用于判断受影响索引范围的变更描述。
-   */
-  private clearArrayTransientState(
-    arrayPath: NamePath<TValues>,
-    change: FieldArrayChange
-  ): void {
-    const arraySegments = toNamePathSegments(arrayPath)
+    const branch = this.visitPath(segments, notify)
 
-    const shouldClearRoot = change.ranges.length > 0 || change.resetKeys === true
+    if (branch) visitBranch(branch, notify)
 
-    for (const state of this.states.values()) {
-      const fieldSegments = state.segments
+    // 单独写入带点号或括号的直接属性时，通知使用字符串读法的订阅。
+    const literal = this.literalPaths.get(segments[0])
 
-      if (sameSegments(fieldSegments, arraySegments)) {
-        if (shouldClearRoot) this.clearState(state)
-        continue
-      }
-
-      if (fieldSegments.length <= arraySegments.length) continue
-
-      if (!isSegmentPrefix(arraySegments, fieldSegments)) continue
-
-      const indexSegment = fieldSegments[arraySegments.length]
-
-      if (indexSegment === undefined || !/^\d+$/.test(indexSegment)) continue
-
-      const index = Number(indexSegment)
-
-      const affected = change.ranges.some(
-        (range) => index >= range.start && index <= range.end
-      )
-
-      if (affected) this.clearState(state)
-    }
+    if (literal) notify(literal)
   }
 
   /**
    * 同步数组结构变化带来的字段依赖、临时状态和过期错误。
    */
   notifyFieldArrayChange(path: NamePath<TValues>, change: FieldArrayChange): void {
-    this.clearArrayTransientState(path, change)
-    this.invalidateFieldArrayErrors(path, change)
-    this.notifyArrayValueChanged(path, change)
+    batchUpdates(() => {
+      const notify = (state: FieldSignals<TValues>): void => {
+        state.valueRevision.value = state.valueRevision.peek() + 1
+      }
+
+      const branch = this.visitPath(toNamePathSegments(path), notify)
+
+      if (!branch) return
+
+      if (branch.state) {
+        if (change.ranges.length > 0 || change.resetKeys === true) {
+          this.clearState(branch.state)
+        }
+
+        notify(branch.state)
+      }
+
+      for (const [segment, row] of branch.children ?? []) {
+        if (!/^\d+$/.test(segment)) continue
+
+        const index = Number(segment)
+
+        if (change.ranges.some((range) => index >= range.start && index <= range.end)) {
+          visitBranch(row, (state) => {
+            this.clearState(state)
+            notify(state)
+          })
+        }
+      }
+
+      this.invalidateFieldArrayErrors(path, change)
+    })
   }
 
   /**

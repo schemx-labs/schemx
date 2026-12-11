@@ -1,4 +1,4 @@
-import { createSchemx as createCoreSchemx, mergeConfig } from "@schemx/core"
+import { createSchemx as createCoreSchemx, mergeFormConfig } from "@schemx/core"
 
 import { normalizeLegacyVueFactoryOptions } from "./compat/deprecated.factoryOptions"
 import { createTableComponent } from "./components/Table"
@@ -8,6 +8,7 @@ import { presetRuleRegistry } from "./utils/presetRuleProvider"
 import type { DeprecatedFlatVueFormOptions } from "./compat/deprecated.types"
 import type { SchemxTableComponent } from "./components/Table"
 import type { SchemxTableAdapter } from "./components/Table/adapter"
+import type { SchemxTableDisplayOptions } from "./config/tableDisplayOptions"
 import type {
   CreateSchemxFactoryOptions,
   SchemxFactoryApi,
@@ -18,7 +19,8 @@ import type {
 /**
  * Vue 层可选择整套表格布局。
  */
-export interface VueSchemxTableFactoryOptions extends SchemxTableFactoryOptions {
+export interface VueSchemxTableFactoryOptions
+  extends SchemxTableFactoryOptions, SchemxTableDisplayOptions {
   /**
    * 工厂提供给新 Table 的布局适配器，未配置时采用原生 HTML 表格。
    */
@@ -83,14 +85,17 @@ export type VueSchemxFactoryCreator = (
 export const createSchemx: VueSchemxFactoryCreator = function createSchemx(
   config: CreateVueSchemxFactoryOptions = {}
 ): VueSchemxFactoryApi {
-  // 表格组件配置留在 Vue，Core 只接收注册表等框架无关的配置。
+  // 表格组件和展示默认值留在 Vue，Core 接收框架无关的配置。
   const { form, table } = normalizeLegacyVueFactoryOptions(config)
 
-  const { adapter, ...coreTable } = table
+  const { adapter, emptyText, tableComponent, columnComponents, ...coreTable } = table
+
+  // 布局函数会被组件工厂独立调用，先保留适配器方法的 this。
+  const renderTable = adapter?.renderTable.bind(adapter)
 
   // 两个创建方法共享同一 Core 工厂。
   const factory = createCoreSchemx({
-    form: mergeConfig(form, {
+    form: mergeFormConfig(form, {
       schemaConfig: defaultConfig,
       presetRuleRegistry: form.presetRuleRegistry ?? presetRuleRegistry,
     }),
@@ -98,14 +103,15 @@ export const createSchemx: VueSchemxFactoryCreator = function createSchemx(
   })
 
   /**
-   * 读取 Table 的最新快照，包含工厂绑定的 Vue 适配器。
+   * 读取 Table 的最新快照，包含工厂绑定的布局和展示默认值。
    */
-  const getSchemxTableConfig = (): Readonly<VueSchemxTableFactoryOptions> => {
-    // Core 提供框架无关的 Table 快照。
-    const snapshot = factory.getSchemxTableConfig()
-
-    return adapter === undefined ? snapshot : { ...snapshot, adapter }
-  }
+  const getSchemxTableConfig = (): Readonly<VueSchemxTableFactoryOptions> => ({
+    ...factory.getSchemxTableConfig(),
+    ...(adapter === undefined ? {} : { adapter }),
+    ...(emptyText === undefined ? {} : { emptyText }),
+    ...(tableComponent === undefined ? {} : { tableComponent }),
+    ...(columnComponents === undefined ? {} : { columnComponents }),
+  })
 
   /**
    * 汇总 Core 的当前 Form 配置及 Vue 的 Table 配置。
@@ -119,6 +125,10 @@ export const createSchemx: VueSchemxFactoryCreator = function createSchemx(
     ...factory,
     getSchemxConfig,
     getSchemxTableConfig,
-    SchemxTable: createTableComponent(factory.createTable, adapter?.renderTable),
+    SchemxTable: createTableComponent(factory.createTable, renderTable, {
+      emptyText,
+      tableComponent,
+      columnComponents,
+    }),
   }
 }

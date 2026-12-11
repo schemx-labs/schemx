@@ -493,7 +493,7 @@ const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
 
 工厂返回 `createForm`、`createTable`、`SchemxTable` 和三个配置读取方法。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`。Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 时由调用方销毁。
 
-配置优先级为表单显式选项、普通 Provider/App、业务覆盖层、调用方创建基线、Vue 默认值、Core 默认值。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。Table 的 Registry 和适配器通过 `createSchemx({ table })` 配置，Vue 工厂未提供适配器时采用原生 HTML 表格。`getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
+配置优先级为表单显式选项、普通 Provider/App、业务覆盖层、调用方创建基线、Vue 默认值、Core 默认值。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。Table 的 Registry 和布局组件通过 `createSchemx({ table })` 配置。`getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
 
 `SchemxConfig` 定义工厂的 Form 默认值，包含 `debug`、`schedulerOptions`、`validationConcurrency`。表格注册表使用 `table.rendererRegistry`。`CreateFormOptions` 增加实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。`row`、`col` 和 `schedulerOptions` 跨配置层整体替换。
 
@@ -503,7 +503,7 @@ App 与 ConfigProvider 共用普通 Vue 配置上下文，没有工厂作用域�
 
 已有 Form 保存创建时的工厂默认值，随后 Provider/Props 的展示更新仍响应式生效，撤销覆盖会回退到捕获的默认值。工厂更新不会进入旧表单计算。调试、调度、并发、Registry 和 adapter 仅在创建时生效；外部 Form 不重建、不重配性能配置，也不由组件销毁。
 
-需要对组件树内多个表单统一设置展示默认值时，可以使用 `ConfigProvider`：
+`ConfigProvider` 为组件树内的 Form、Search 和 Table 提供默认配置。
 
 ```vue
 <script setup lang="ts">
@@ -511,13 +511,18 @@ App 与 ConfigProvider 共用普通 Vue 配置上下文，没有工厂作用域�
 </script>
 
 <template>
-  <ConfigProvider :schema-config="{ readonly: true, showRequiredMark: false }">
+  <ConfigProvider
+    :form="{ schemaConfig: { readonly: true, showRequiredMark: false } }"
+    :table="{ emptyText: '暂无记录' }"
+  >
     <Schemx :schemas="schemas" />
   </ConfigProvider>
 </template>
 ```
 
-`ConfigProvider` 不渲染额外 DOM；子级 Provider 的非空配置会覆盖父级同名配置。`schemaConfig`（包含 `row`、`col` 和 `actionCol`）、`rowComponent`、`colComponent` 和 `iconComponent` 的变化会同步到已挂载的内部 `<Schemx>`，Registry、校验 adapter 和默认 Renderer 类型只在 Form 创建时解析。
+`ConfigProvider` 不渲染额外 DOM。原有 `schema-config` 等平铺 Form props 仍可用，混用时同层的 `form` 值优先。子级 Provider 继承父级或 App 中未覆盖的值。`schemaConfig`（包含 `row`、`col` 和 `actionCol`）、`rowComponent`、`colComponent` 和 `iconComponent` 的变化会同步到已挂载的内部 `<Schemx>`，Registry、校验 adapter 和默认 Renderer 类型只在 Form 创建时解析。
+
+Table 的 `emptyText` 优先级依次为实例 prop、最近提供该值的 Provider、App、`createSchemx({ table: { emptyText } })` 和内置的「暂无数据」。传入空字符串可以隐藏提示文字。Table 的 Registry 和布局组件在创建工厂时配置。
 
 ## Schema 写法
 
@@ -909,10 +914,15 @@ import { createFormComponent, provideSchemxAppConfig } from "@schemx/vue"
 
 const schemx = createSchemx({ form: { schemaConfig: { labelWidth: 140 } } })
 const Form = createFormComponent(schemx.createForm, "MySchemxForm")
-provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
+provideSchemxAppConfig(app, {
+  form: { schemaConfig: { readonly: true } },
+  table: { emptyText: "暂无记录" },
+})
 ```
 
-`createFormComponent(creator, name?, ui?)` 默认名称为 `SchemxForm`，保留基础 Form 的泛型 Props、事件、插槽和公开实例，并统一挂载 `install` 与 `Field`；`app.use(Form, options)` 注册该组件并应用 App 配置。`provideSchemxAppConfig(app, config?)` 将共享默认配置安装到指定 App，省略配置时使用空配置。普通组件或业务调用优先使用 `app.use(SchemxForm, options)` 与 `ConfigProvider`。
+`createFormComponent(creator, name?, ui?)` 默认名称为 `SchemxForm`，保留基础 Form 的泛型 Props、事件、插槽和公开实例，并统一挂载 `install` 与 `Field`。`app.use(SchemxForm, options)` 和 `app.use(SchemxSearch, options)` 继续接收平铺 Form 选项，只更新 App 的 Form 默认值。`provideSchemxAppConfig(app, config?)` 接收分域配置或旧的平铺 Form 配置。安装时替换提交的域，省略配置时清空 App 的 Form 默认值。`table: {}` 可清空 App 的 Table 默认值。
+
+如果 Vue 的 `app.use()` 类型推断将安装选项识别为空元组，可显式写为 `app.use<[SchemxInstallOptions?]>(Form, options)`。
 
 `createFormComponent` 和 `createSearchComponent` 的可选 `ui` 参数绑定根节点的 `data-schemx-ui`，供自定义适配包使用；内置 UI 包已自动配置，业务表单无需手动传入。
 
@@ -920,7 +930,7 @@ provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
 
 Form、Field 和 ConfigProvider 是 3 组 Context。Form 与 Field 的 Reader 要求对应 Context 存在；ConfigProvider Reader 在没有 Provider 时返回 `undefined`。`provideFormContext()` 和 `create*Context()` 必须在 Provider 组件的 `setup()` 同步阶段调用，且只对后代可见；`use*Context()` 仅读取最近祖先提供的值。
 
-推荐使用以下五个入口。已发布的七个旧入口继续导出并带有 `@deprecated` 标记，不产生运行时警告。
+以下入口按需读取对应的上下文。`useConfigProviderContextRef()` 继续返回平铺 Form 配置，`useSchemxConfigContextRef()` 返回 `{ form, table }`。
 
 ```ts
 function provideFormContext<TValues extends Values = Values>(
@@ -932,6 +942,7 @@ function createFieldContext<TValues extends Values = Values>(
 ): void
 function useFieldContext(): FieldInstance<Values>
 function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined
+function useSchemxConfigContextRef(): ComputedRef<SchemxConfigContextValue> | undefined
 ```
 
 | 已弃用入口                                     | 迁移方式                                              |
@@ -1286,7 +1297,20 @@ Vue 根入口的表单命名别名为 `schemxForm`；`SchemxForm` 可用作默�
 
 每个叶子列先查找 `#cell-${columnKey}`，再查找全局 `#cell`，最后使用 Core 解析的文本。专用插槽可以渲染空内容。两种插槽均提供 `row`、从 0 开始的 `rowIndex`、原始 `value`、`text`、`column` 和 `columnKey`。`columnKey` 优先使用显式 `key`，例如操作列 `{ key: "actions", label: "操作" }` 对应 `#cell-actions`。
 
-每个表格默认使用自己的组件注册表。自定义工厂可以通过 `createSchemx({ table: { rendererRegistry, adapter } })` 共享注册表并选择整表布局，通过 `factory.SchemxTable` 使用绑定后的组件。用 `createTableAdapter` 将 Table、可选的 Column 组件集合与 Schema 映射绑定成一个适配器。省略适配器时使用语义化 HTML 表格，仍可用 `createTableComponent(factory.createTable, renderTable)` 直接绑定布局。
+每个表格默认使用自己的单元格 Renderer 注册表。通过 `table.rendererRegistry` 可在工厂内共享。Vue 通过 `SchemxTableConfigDefinition` 为工厂增加表格和列组件配置。
+
+```ts
+const { SchemxTable } = createSchemx({
+  table: {
+    tableComponent: MyTable,
+    columnComponents: { column: MyColumn, group: MyGroupColumn },
+  },
+})
+```
+
+注册的 Table 接收 `SchemxTableLayoutProps.context`。组件式 Table 渲染默认插槽中的列定义，列组件接收 `SchemxTableColumnLayoutProps` 的 `column` 和 `context`，分组的默认插槽包含子列。分组缺少 `group` 时使用 `column`，特殊列优先使用 Schema `type` 对应的组件。配置式 Table 可以省略 `columnComponents`，直接读取 `context.view.columns`。
+
+省略 `tableComponent` 时使用内置 HTML 表格，可通过 `columnComponents.header` 或 `columnComponents.cell` 单独替换原生表头或数据单元格。替换组件接收原生属性和内容插槽，缺省分别使用 `th` 和 `td`。已有的 `table.adapter` 与 `createTableComponent(factory.createTable, renderTable)` 继续可用。显式传入的整表渲染函数优先。
 
 内置布局优先使用单元格插槽，其次渲染 `componentType` 对应的已注册组件，最后展示格式化文本。组件接收列视图的生效 Props，并在提供 `transformProps` 时使用其结果。自定义布局可通过 `context.getRendererEntry(column.componentType)` 查询注册条目。字典选项注入 `dict.targetKey` 或 renderer 声明的目标属性。
 

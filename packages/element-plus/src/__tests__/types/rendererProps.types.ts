@@ -303,21 +303,32 @@ void invalidInputDict
 void legacyProps
 void invalidFormat
 
-// Table 使用自己的组件声明，字段路径来自行数据。
+// Table 的字段路径来自行数据。未声明 Table Renderer 时，字符串键使用公共 Props。
 const tableColumns = [
   { name: "project.name", label: "项目名称" },
   {
     name: "status",
     label: "状态",
     componentType: "text",
-    componentProps: { options: [{ label: "进行中", value: "active" }] },
+    componentProps: { readonlyPlaceholder: "暂无状态" },
   },
+  { name: "status", key: "customStatus", label: "自定义状态", componentType: "select" },
   // @ts-expect-error 未声明的嵌套字段不能用于列。
   { name: "project.title", label: "项目标题" },
-  // @ts-expect-error select 是表单组件键。
-  { name: "status", label: "状态", componentType: "select" },
-  // @ts-expect-error datePicker 的表单声明不会扩展表格列类型。
-  { name: "status", label: "状态", componentType: "datePicker" },
+  {
+    name: "status",
+    label: "状态",
+    componentType: "select",
+    // @ts-expect-error 同名的 Form Select 不会为 Table 提供 options。
+    componentProps: { options: [] },
+  },
+  {
+    name: "status",
+    label: "状态",
+    componentType: "datePicker",
+    // @ts-expect-error 同名的 Form DatePicker 不会为 Table 提供 format。
+    componentProps: { format: "YYYY-MM-DD" },
+  },
   // @ts-expect-error clearable 是表单组件配置。
   { name: "status", label: "状态", componentProps: { clearable: true } },
 ] satisfies import("@schemx/core").SchemxTableSchema<{

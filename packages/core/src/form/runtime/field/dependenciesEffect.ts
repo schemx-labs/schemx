@@ -9,7 +9,10 @@
  */
 
 import { createDependencySchedulerEffect } from "../dependencies/createDependencySchedulerEffect"
-import { resolveDependencyOverrides } from "../dependencies/resolveDependencyOverrides"
+import {
+  areDependencyOverridesEqual,
+  resolveDependencyOverrides,
+} from "../dependencies/resolveDependencyOverrides"
 import { updateFieldDiagnostics } from "../node/helper"
 
 import type { Scope } from "../../../shared/scope"
@@ -145,7 +148,12 @@ export function createFieldDependenciesEffect<TValues extends Values = Values>(
         }
       : undefined,
     onSuccess: (dependencyOverrides) => {
-      node.dependencyOverrides.value = dependencyOverrides
+      if (
+        !areDependencyOverridesEqual(node.dependencyOverrides.peek(), dependencyOverrides)
+      ) {
+        node.dependencyOverrides.value = dependencyOverrides
+      }
+
       updateFieldDiagnostics(node, {
         lastUpdatedBy: "dependencies",
         triggerFields,

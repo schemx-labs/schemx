@@ -7,11 +7,10 @@
  *
  * @module core/__tests__/createSignalEffect
  */
-import { batch, signal } from "@preact/signals-core"
 import fc from "fast-check"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createSignalEffect } from ".."
+import { batchUpdates as batch, createSignalEffect, createSignal as signal } from ".."
 
 import type { SignalEffectDispose } from ".."
 

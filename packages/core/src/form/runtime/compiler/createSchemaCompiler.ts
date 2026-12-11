@@ -45,6 +45,8 @@ export function createSchemaCompiler<TValues extends Values = Values>(
   // 只缓存纯配置，节点的 Signal 和 Scope 始终独立创建。
   let compiledCache: CompiledConfigCache<TValues> = new WeakMap()
 
+  let cacheRevision = 0
+
   /**
    * 将原始 Schema 编译为不含节点身份和运行资源的配置。
    * @param schema - 按对象引用识别变更的原始 Schema。
@@ -136,6 +138,7 @@ export function createSchemaCompiler<TValues extends Values = Values>(
    */
   const invalidateConfigCache = (): void => {
     compiledCache = new WeakMap()
+    cacheRevision += 1
   }
 
   /**
@@ -148,6 +151,9 @@ export function createSchemaCompiler<TValues extends Values = Values>(
   }
 
   return {
+    get cacheRevision() {
+      return cacheRevision
+    },
     compile,
     invalidateConfigCache,
     setConfig,

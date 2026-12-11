@@ -85,12 +85,15 @@ export type {
 
 export {
   mergeConfig,
+  mergeConfig as mergeFormConfig,
   resolveSchemxConfig,
+  resolveSchemxConfig as resolveFormConfig,
   type MergedSchemxConfig,
   type MergeConfigOptions,
   type SchemxConfigSnapshot,
   defaultSchemxConfig,
   type SchemxConfig,
+  type SchemxConfig as SchemxFormConfig,
   type SchemxConfigDefinition,
 } from "./form/config"
 
@@ -253,6 +256,7 @@ export {
   type SchemxFactoryApi,
   type SchemxFactoryConfig,
   type SchemxFactoryCreator,
+  type SchemxTableConfigDefinition,
   type SchemxTableFactoryOptions,
 } from "./createSchemx"
 export type { SchemxFactoryFormConfig } from "./form/config/factoryConfig"

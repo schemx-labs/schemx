@@ -35,7 +35,7 @@ export function withSearchInstall(component: typeof SchemxSearch): SchemxSearchP
    */
   const install = (app: App, options?: SchemxInstallOptions): void => {
     if (options !== undefined) {
-      provideSchemxAppConfig(app, options)
+      provideSchemxAppConfig(app, { form: options })
     }
 
     app.component("SchemxSearch", component)

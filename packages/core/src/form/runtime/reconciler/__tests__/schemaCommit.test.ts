@@ -6,7 +6,7 @@
  * @module core/runtime/reconciler/__tests__/schemaCommit.test
  */
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { isFieldNode, isGroupNode } from "../../node"
 import {
@@ -16,6 +16,77 @@ import {
 
 // 验证原始 Schema 提交后的 Node 树行为。
 describe("commitSchemas", () => {
+  it("单个字段更新只编译变化的配置，并跳过未变化的兄弟分支", () => {
+    const updated = vi.fn()
+
+    const { commitSchemas, compiler, context, root } = createRuntimeGraphHarness({
+      updated,
+    })
+
+    const groups = Array.from({ length: 10 }, (_, index) => ({
+      key: `group${index}`,
+      label: `分组 ${index}`,
+      children: Array.from({ length: 9 }, (_, field) =>
+        createRawFieldSchema(`field${index}_${field}`)
+      ),
+    }))
+
+    commitSchemas(root, groups)
+    const siblings = root.childNodes.peek().slice(1)
+
+    const compile = vi.spyOn(compiler, "compile")
+
+    const getChildren = vi.spyOn(context.nodeManager, "getChildren")
+
+    const transaction = vi.spyOn(context.nodeManager, "transaction")
+
+    const group = {
+      ...groups[0],
+      children: [
+        { ...createRawFieldSchema("field0_0"), label: "新标签" },
+        ...groups[0].children.slice(1),
+      ],
+    }
+
+    commitSchemas(root, [group, ...groups.slice(1)])
+
+    expect(compile).toHaveBeenCalledTimes(2)
+    expect(updated).toHaveBeenCalledTimes(2)
+    expect(transaction).not.toHaveBeenCalled()
+    for (const [index, sibling] of siblings.entries()) {
+      expect(getChildren).not.toHaveBeenCalledWith(sibling.id)
+      expect(root.childNodes.peek()[index + 1]).toBe(sibling)
+    }
+
+    // 保留 Group 和 children 引用，仍需识别其中替换的条目。
+    compile.mockClear()
+    group.children[0] = { ...createRawFieldSchema("field0_0"), label: "再次更新" }
+    commitSchemas(root, [group, ...groups.slice(1)])
+    expect(compile).toHaveBeenCalledTimes(1)
+    expect(updated).toHaveBeenCalledTimes(3)
+  })
+
+  it("直接协调分组后，根提交仍可恢复原来的子树", () => {
+    const { commitSchemas, root } = createRuntimeGraphHarness()
+
+    const original = {
+      key: "group",
+      label: "分组",
+      children: [createRawFieldSchema("before")],
+    }
+
+    commitSchemas(root, [original])
+    const group = root.childNodes.peek()[0]
+
+    if (!isGroupNode(group)) throw new Error("缺少分组节点")
+
+    commitSchemas(group, [createRawFieldSchema("after")])
+    expect(group.childNodes.peek()[0]?.key).toBe("after")
+
+    commitSchemas(root, [original])
+    expect(group.childNodes.peek()[0]?.key).toBe("before")
+  })
+
   it("创建、复用并按最新 schema 排列子节点", () => {
     const { commitSchemas, root } = createRuntimeGraphHarness()
 

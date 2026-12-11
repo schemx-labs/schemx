@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { createFieldSignalMap } from ".."
 import { createSignal, createSignalEffect } from "../../../shared/reactivity"
 
-import type { NamePath } from "../../types"
+import type { NamePath, Values } from "../../types"
 import type { ValidationRuleIssue } from "../../validator"
 
 interface TestValues {
@@ -165,6 +165,45 @@ describe("FieldSignalMap", () => {
     for (const dispose of disposes) dispose()
   })
 
+  it("单字段写入只定位目标分支，不访问其他已登记的路径", () => {
+    const map = createFieldSignalMap<Record<string, number>>()
+
+    for (let index = 0; index < 1000; index += 1) {
+      map.registerFieldPath(`field${index}`)
+    }
+
+    const readSegments = vi.fn()
+
+    for (const state of map.getFieldStates().slice(1)) {
+      const segments = state.segments
+
+      Object.defineProperty(state, "segments", {
+        get: () => {
+          readSegments()
+
+          return segments
+        },
+      })
+    }
+
+    map.setFieldValue("field0", 1)
+
+    expect(readSegments).not.toHaveBeenCalled()
+  })
+
+  it("保留带点号直接属性的字符串读取通知", () => {
+    const map = createFieldSignalMap<Values>({ initialValues: { "profile.name": "Ada" } })
+
+    const listener = vi.fn()
+
+    const dispose = createSignalEffect(() => listener(map.getFieldValue("profile.name")))
+
+    map.setFieldValue(["profile.name"] as unknown as NamePath<Values>, "Grace")
+
+    expect(listener.mock.calls).toEqual([["Ada"], ["Grace"]])
+    dispose()
+  })
+
   it("删除当前值并清理字段交互状态，但保留初始值", () => {
     const map = createFieldSignalMap<TestValues>({ initialValues })
 
@@ -210,6 +249,12 @@ describe("FieldSignalMap", () => {
       initialRuns += 1
       map.getFieldInitialValue("profile.name")
     })
+
+    map.setFieldInitialValue("profile", {
+      ...initialValues.profile,
+      email: "new@example.com",
+    })
+    expect(initialRuns).toBe(1)
 
     map.setFieldInitialValue("profile.name", "Grace")
 

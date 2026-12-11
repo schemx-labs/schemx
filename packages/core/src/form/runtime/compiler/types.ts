@@ -57,11 +57,15 @@ export interface SchemaCompileResult<TValues extends Values = Values> {
 /**
  * Schema compiler 门面。
  *
- * 封装节点配置 token 缓存；缓存生命周期是 compiler 私有实现。
+ * 封装节点配置 token 缓存。
  *
  * @typeParam TValues - 表单值类型。
  */
 export interface SchemaCompiler<TValues extends Values = Values> {
+  /**
+   * 编译缓存失效时递增，供协调器判断上一轮纯配置能否复用。
+   */
+  readonly cacheRevision: number
   /**
    * 编译并缓存纯配置，不创建节点、Scope 或响应式资源。
    * @param schema - 按对象引用识别变更的原始 Schema。

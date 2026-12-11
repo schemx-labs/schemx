@@ -1,13 +1,186 @@
 import { defineComponent, h, nextTick } from "vue"
-import type { Component } from "vue"
+import type { App, Component, FunctionalComponent } from "vue"
 
 import { createTableRendererRegistry, getLeafColumns } from "@schemx/core"
 import { mount } from "@vue/test-utils"
 import { expect, it } from "vite-plus/test"
 
 import { createTableComponent } from ".."
+import { provideSchemxAppConfig } from "../../../context"
 import { createSchemx } from "../../../createSchemx"
+import ConfigProvider from "../../ConfigProvider"
 import { createTableAdapter } from "../adapter"
+
+import type { SchemxTableColumnLayoutProps } from "../Column"
+import type { SchemxTableLayoutProps } from "../TableLayout"
+
+it("空态文字依次继承实例、最近 Provider、App、工厂和内置展示默认值", async () => {
+  // 空表使用同一组列，允许分别检查原生表格和绑定工厂的 Table。
+  const props = { schemas: [{ name: "id", label: "编号" }], rows: [] }
+
+  const factory = createSchemx({ table: { emptyText: "工厂空态" } })
+
+  const Table = factory.SchemxTable as Component
+
+  const factoryTable = mount(Table, { props })
+
+  const nativeTable = mount(createTableComponent(factory.createTable) as Component, {
+    props,
+  })
+
+  const provider = mount(ConfigProvider, {
+    props: { table: { emptyText: "父级空态" } },
+    global: {
+      plugins: [
+        (app: App) => provideSchemxAppConfig(app, { table: { emptyText: "App 空态" } }),
+      ],
+    },
+    slots: {
+      default: () => [
+        h(Table, props),
+        h(Table, { ...props, emptyText: "实例空态" }),
+        h(Table, { ...props, emptyText: "" }),
+        h(ConfigProvider, { table: { emptyText: "子级空态" } }, () => h(Table, props)),
+      ],
+    },
+  })
+
+  try {
+    expect(factory.getSchemxTableConfig().emptyText).toBe("工厂空态")
+    expect(factoryTable.get("td").text()).toBe("工厂空态")
+    expect(nativeTable.get("td").text()).toBe("暂无数据")
+    expect(provider.findAll("td").map((cell) => cell.text())).toEqual([
+      "父级空态",
+      "实例空态",
+      "",
+      "子级空态",
+    ])
+    await provider.setProps({ table: {} })
+    expect(provider.findAll("td").map((cell) => cell.text())).toEqual([
+      "App 空态",
+      "实例空态",
+      "",
+      "子级空态",
+    ])
+  } finally {
+    provider.unmount()
+    nativeTable.unmount()
+    factoryTable.unmount()
+  }
+})
+
+it("通过工厂调用直接传入的适配器时保留布局方法的 this", () => {
+  // 布局方法从适配器实例读取渲染内容。
+  const adapter = {
+    text: "实例布局",
+    renderTable() {
+      return h("section", this.text)
+    },
+  }
+
+  const factory = createSchemx({ table: { adapter } })
+
+  const wrapper = mount(factory.SchemxTable as Component, {
+    props: { rows: [], schemas: [{ name: "id", label: "编号" }] },
+  })
+
+  try {
+    expect(wrapper.get("section").text()).toBe("实例布局")
+  } finally {
+    wrapper.unmount()
+  }
+})
+
+it("直接注册的 Table 按列用途渲染组件，无 Column 时交给 Table 处理列配置", () => {
+  // 组件式 Table 消费 Vue 提供的默认列插槽。
+  const RegisteredTable = defineComponent({
+    inheritAttrs: false,
+    setup:
+      (_props, { slots }) =>
+      () =>
+        h("section", slots.default?.()),
+  })
+
+  /**
+   * 普通列使用共享单元格渲染，也处理未注册专用组件的分组。
+   * @param props - 当前列和表格视图。
+   * @param setupContext - 分组的子列插槽。
+   */
+  const DataColumn: FunctionalComponent<SchemxTableColumnLayoutProps> = (
+    { column, context },
+    { slots }
+  ) => {
+    if ("children" in column) {
+      return h("section", { class: "group" }, slots.default?.())
+    }
+
+    const row = context.view.rows[0]
+
+    return h("span", row ? [context.renderCell(row, column, 0)] : [])
+  }
+
+  // 特殊列使用 Schema type 对应的组件。
+  const ActionColumn = () => h("button", "查看")
+
+  // 配置式 Table 不依赖列组件和默认插槽。
+  const ConfiguredTable = ({ context }: SchemxTableLayoutProps) =>
+    h("article", context.view.columns.map(({ schema }) => schema.label).join("、"))
+
+  const columns = { column: DataColumn, actions: ActionColumn }
+
+  const componentFactory = createSchemx({
+    table: { tableComponent: RegisteredTable, columnComponents: columns },
+  })
+
+  const configFactory = createSchemx({ table: { tableComponent: ConfiguredTable } })
+
+  // 同一份 Schema 包含分组、数据列和可单独注册的操作列。
+  const props = {
+    schemas: [
+      { key: "info", label: "详情", children: [{ name: "id", label: "编号" }] },
+      { key: "action", label: "操作", type: "actions" },
+    ],
+    rows: [{ id: 42 }],
+  }
+
+  const componentTable = mount(componentFactory.SchemxTable as Component, { props })
+
+  const configTable = mount(configFactory.SchemxTable as Component, { props })
+
+  try {
+    expect(componentTable.get(".group span").text()).toBe("42")
+    expect(componentTable.get("button").text()).toBe("查看")
+    expect(configTable.get("article").text()).toBe("详情、操作")
+    expect(componentFactory.getSchemxTableConfig().tableComponent).toBe(RegisteredTable)
+    expect(componentFactory.getSchemxTableConfig().columnComponents).toBe(columns)
+  } finally {
+    componentTable.unmount()
+    configTable.unmount()
+  }
+})
+
+it("内置 Table 可单独覆写表头 Column，未注册的表体保持原生标签", () => {
+  // 表头替换组件接收原生表头属性及标题插槽。
+  const Header = defineComponent({
+    setup:
+      (_props, { slots }) =>
+      () =>
+        h("th", { class: "custom-header" }, slots.default?.()),
+  })
+
+  const factory = createSchemx({ table: { columnComponents: { header: Header } } })
+
+  const wrapper = mount(factory.SchemxTable as Component, {
+    props: { schemas: [{ name: "id", label: "编号" }], rows: [{ id: 42 }] },
+  })
+
+  try {
+    expect(wrapper.get("table th.custom-header").text()).toBe("编号")
+    expect(wrapper.get("table td").text()).toBe("42")
+  } finally {
+    wrapper.unmount()
+  }
+})
 
 it("工厂分别绑定多列组件、配置式表格和缺省原生布局", () => {
   // 组件式布局按用途使用两个列组件。
@@ -24,13 +197,19 @@ it("工厂分别绑定多列组件、配置式表格和缺省原生布局", () =
         cell: () => h("main", "内容"),
       },
     },
-    renderTable: ({ view }, { tableComponent, columnComponents }) =>
-      h(tableComponent, null, {
+    /**
+     * 从注册选项读取表格组件，从回调参数读取列组件。
+     * @param context - 当前表格视图。
+     * @param components - 已注册的组件集合。
+     */
+    renderTable({ view }, { columnComponents }) {
+      return h(this.components.tableComponent, null, {
         default: () => [
           h(columnComponents.header, { label: view.columns[0]?.schema.label ?? "" }),
           h(columnComponents.cell),
         ],
-      }),
+      })
+    },
   })
 
   // 配置式布局将列信息交给表格组件，不登记列组件。
