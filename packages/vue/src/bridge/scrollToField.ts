@@ -4,8 +4,8 @@
  * @module bridge/scrollToField
  */
 
-import type { SchemxInstance, ScrollToFieldOptions } from "../types"
-import type { NamePath, Values } from "@schemx/core"
+import type { SchemxInstance, ScrollToFieldOptions } from '../types'
+import type { NamePath, Values } from '@schemx/core'
 
 /**
  * 已挂载的 `<Schemx>` 组件提供的字段滚动实现。
@@ -59,13 +59,13 @@ const handlersByDispatcher = new WeakMap<object, ScrollToFieldRegistration[]>()
  */
 export function createVueScrollToFieldDispatcher<
   TValues extends Values,
->(): SchemxInstance<TValues>["scrollToField"] {
+>(): SchemxInstance<TValues>['scrollToField'] {
   /**
    * 按方法身份查找最近注册的实现，不在桥接层读取 DOM。
    * @param name - 本次请求的字段路径。
    * @param options - 原样交给挂载组件的滚动选项。
    */
-  const scrollToField: SchemxInstance<TValues>["scrollToField"] = (name, options) => {
+  const scrollToField: SchemxInstance<TValues>['scrollToField'] = (name, options) => {
     // 共享同一个实例的组件按注册顺序保留，最后一项拥有处理优先级。
     const registrations = handlersByDispatcher.get(scrollToField)
 

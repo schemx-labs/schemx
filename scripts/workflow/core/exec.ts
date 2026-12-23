@@ -1,9 +1,9 @@
 /**
  * 子进程执行。统一 spawn 行为、退出码语义与取消传播。
  */
-import { constants } from "node:os"
+import { constants } from 'node:os'
 
-import { createTerminal } from "../ui/index.ts"
+import { createTerminal } from '../ui/index.ts'
 
 /** 一次子进程执行的结果。 */
 export interface RunResult {
@@ -23,7 +23,7 @@ export interface RunResult {
 }
 
 /** 原始输出块回调；携带来源流，可与捕获同时使用。 */
-export type OutputHandler = (chunk: string, stream: "stdout" | "stderr") => void
+export type OutputHandler = (chunk: string, stream: 'stdout' | 'stderr') => void
 
 /** 子进程执行选项。 */
 export interface RunOptions {
@@ -67,7 +67,7 @@ export async function run(
       cwd: options.cwd,
       env: options.env,
       input: options.input,
-      outputMode: options.capture === false ? "inherit" : "capture",
+      outputMode: options.capture === false ? 'inherit' : 'capture',
     })
 
     return {
@@ -104,7 +104,7 @@ export async function runOrThrow(
     const detail = (result.stderr || result.stdout).trim()
 
     throw new Error(
-      `命令失败（exit ${result.code}）：${command} ${args.join(" ")}${detail ? `\n${detail}` : ""}`
+      `命令失败（exit ${result.code}）：${command} ${args.join(' ')}${detail ? `\n${detail}` : ''}`
     )
   }
 

@@ -4,16 +4,18 @@
  * @module hooks/__tests__/useFormSelector
  */
 
-import { effectScope, nextTick, watch } from "vue"
+import { effectScope, nextTick, watch } from 'vue'
 
-import { createForm } from "@schemx/core"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { createSchemx } from '@schemx/core'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { useFormSelector } from ".."
+import { useFormSelector } from '..'
 
-describe("useFormSelector", () => {
-  it("提供初始 selector 结果，并使其可被 Vue watch 捕获", async () => {
-    const form = createForm({ initialValues: { name: "Ada" } })
+const { createForm } = createSchemx()
+
+describe('useFormSelector', () => {
+  it('提供初始 selector 结果，并使其可被 Vue watch 捕获', async () => {
+    const form = createForm({ initialValues: { name: 'Ada' } })
 
     const scope = effectScope()
 
@@ -29,33 +31,33 @@ describe("useFormSelector", () => {
       return result
     })
 
-    expect(selected?.value).toBe("Ada")
+    expect(selected?.value).toBe('Ada')
 
-    form.setFieldValue("name", "Grace")
+    form.setFieldValue('name', 'Grace')
     await nextTick()
 
-    expect(selected?.value).toBe("Grace")
-    expect(observed).toEqual(["Grace"])
+    expect(selected?.value).toBe('Grace')
+    expect(observed).toEqual(['Grace'])
 
     scope.stop()
   })
 
-  it("字段更新会传播给依赖该字段的 selector", () => {
+  it('字段更新会传播给依赖该字段的 selector', () => {
     const form = createForm({ initialValues: { count: 1 } })
 
     const scope = effectScope()
 
     const selected = scope.run(() => useFormSelector(form, (values) => values.count ?? 0))
 
-    form.setFieldValue("count", 2)
+    form.setFieldValue('count', 2)
 
     expect(selected?.value).toBe(2)
 
     scope.stop()
   })
 
-  it("无关字段变化且 selector 结果相等时不通知消费者", async () => {
-    const form = createForm({ initialValues: { name: "Ada", age: 30 } })
+  it('无关字段变化且 selector 结果相等时不通知消费者', async () => {
+    const form = createForm({ initialValues: { name: 'Ada', age: 30 } })
 
     const scope = effectScope()
 
@@ -67,7 +69,7 @@ describe("useFormSelector", () => {
       watch(selected, observed)
     })
 
-    form.setFieldValue("age", 31)
+    form.setFieldValue('age', 31)
     await nextTick()
 
     expect(observed).not.toHaveBeenCalled()
@@ -75,8 +77,8 @@ describe("useFormSelector", () => {
     scope.stop()
   })
 
-  it("批量写入只将最终状态暴露给 selector", async () => {
-    const form = createForm({ initialValues: { firstName: "Ada", lastName: "Lovelace" } })
+  it('批量写入只将最终状态暴露给 selector', async () => {
+    const form = createForm({ initialValues: { firstName: 'Ada', lastName: 'Lovelace' } })
 
     const scope = effectScope()
 
@@ -95,17 +97,17 @@ describe("useFormSelector", () => {
       return result
     })
 
-    form.setFieldsValue({ firstName: "Grace", lastName: "Hopper" })
+    form.setFieldsValue({ firstName: 'Grace', lastName: 'Hopper' })
     await nextTick()
 
-    expect(selected?.value).toBe("Grace Hopper")
-    expect(observed).toEqual(["Grace Hopper"])
+    expect(selected?.value).toBe('Grace Hopper')
+    expect(observed).toEqual(['Grace Hopper'])
 
     scope.stop()
   })
 
-  it("支持以自定义 equals 忽略等价结果", () => {
-    const form = createForm({ initialValues: { name: "Ada" } })
+  it('支持以自定义 equals 忽略等价结果', () => {
+    const form = createForm({ initialValues: { name: 'Ada' } })
 
     const scope = effectScope()
 
@@ -117,18 +119,18 @@ describe("useFormSelector", () => {
       return useFormSelector(form, (values) => values.name, { equals })
     })
 
-    form.setFieldValue("name", "ADA")
+    form.setFieldValue('name', 'ADA')
 
-    expect(equals).toHaveBeenCalledWith("Ada", "ADA")
-    expect(selected?.value).toBe("Ada")
+    expect(equals).toHaveBeenCalledWith('Ada', 'ADA')
+    expect(selected?.value).toBe('Ada')
 
     scope.stop()
   })
 
-  it("同一表单复用一份 Core 订阅，并在最后一个 scope 销毁后释放", () => {
+  it('同一表单复用一份 Core 订阅，并在最后一个 scope 销毁后释放', () => {
     const form = createForm({ initialValues: { count: 1 } })
 
-    const subscribe = vi.spyOn(form, "effect")
+    const subscribe = vi.spyOn(form, 'effect')
 
     const firstScope = effectScope()
 
@@ -142,11 +144,11 @@ describe("useFormSelector", () => {
     expect(subscribe).toHaveBeenCalledTimes(1)
 
     firstScope.stop()
-    form.setFieldValue("count", 2)
+    form.setFieldValue('count', 2)
     expect(second?.value).toBe(2)
 
     secondScope.stop()
-    form.setFieldValue("count", 3)
+    form.setFieldValue('count', 3)
 
     expect(second?.value).toBe(2)
     expect(first?.value).toBe(1)

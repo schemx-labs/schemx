@@ -4,7 +4,7 @@
  * @module renderers/NumberRenderer/types
  */
 
-import type { InputValue, SchemxInputProps } from "../../components/Input/types"
+import type { InputValue, SchemxInputProps } from '../../components/Input/types'
 
 export type NumberValue = InputValue
 
@@ -15,7 +15,7 @@ export type NumberValue = InputValue
  */
 export interface NumberRendererProps extends Omit<
   SchemxInputProps,
-  "value" | "type" | "onChange"
+  'value' | 'type' | 'onChange'
 > {
   /** 当前值 */
   value?: NumberValue
@@ -28,7 +28,7 @@ export interface NumberRendererProps extends Omit<
   /** 自定义 CSS 类名 */
   className?: string
   /** 输入类型：number 支持小数，digit 仅支持整数 */
-  type?: "number" | "digit"
+  type?: 'number' | 'digit'
   /** 是否只读 */
   readonly?: boolean
   /** 只读时的占位文本 */
@@ -36,7 +36,7 @@ export interface NumberRendererProps extends Omit<
   /** 是否禁用 */
   disabled?: boolean
   /** 文本对齐方式 */
-  align?: "left" | "center" | "right"
+  align?: 'left' | 'center' | 'right'
   /** 是否可清除 */
   clearable?: boolean
   /** 最小值 */

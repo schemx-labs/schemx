@@ -15,12 +15,12 @@
  * @deprecated 请改用字段顶层的 `dict` 配置（由 `@schemx/core` 提供）。
  */
 
-import { onMounted, onScopeDispose, ref, shallowRef } from "vue"
+import { onMounted, onScopeDispose, ref, shallowRef } from 'vue'
 
-import { readFormContextInstance } from "../context"
-import { useWatchFields } from "../hooks"
+import { readFormContextInstance } from '../context'
+import { useWatchFields } from '../hooks'
 
-import type { NamePath, SchemxInstance, Values } from "@schemx/core"
+import type { NamePath, SchemxInstance, Values } from '@schemx/core'
 
 export type {
   SchemxDictionary,
@@ -29,7 +29,7 @@ export type {
   FieldDictionaryChannel,
   FieldDictionaryResult,
   FieldDictionaryStatus,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * 为 Props 类型注入可选的 `dict` 字段。
@@ -42,8 +42,8 @@ export type {
  */
 export type SchemxWithDictionary<TProps, TValues extends Values = Values> = TProps & {
   dict?:
-    | import("@schemx/core").SchemxDictionary<TValues>
-    | import("@schemx/core").SchemxDictionary<TValues>["api"]
+    | import('@schemx/core').SchemxDictionary<TValues>
+    | import('@schemx/core').SchemxDictionary<TValues>['api']
 }
 
 /**
@@ -54,11 +54,11 @@ export type SchemxWithDictionary<TProps, TValues extends Values = Values> = TPro
  */
 export interface UseDictionaryReturn<TOption = unknown> {
   /** 远程加载的字典选项列表（响应式） */
-  list: import("vue").Ref<TOption[]>
+  list: import('vue').Ref<TOption[]>
   /** 请求加载状态（响应式） */
-  loading: import("vue").Ref<boolean>
+  loading: import('vue').Ref<boolean>
   /** 请求错误信息（响应式） */
-  error: import("vue").Ref<Error | undefined>
+  error: import('vue').Ref<Error | undefined>
   /** 触发字典选项加载 */
   loadDict: () => Promise<void>
   /** 使用当前配置重新执行 api */
@@ -97,7 +97,7 @@ export const useDictionary = <
   TResponse = unknown,
   TOption = unknown,
 >(
-  options: import("@schemx/core").SchemxDictionary<TValues, TResponse, TOption>,
+  options: import('@schemx/core').SchemxDictionary<TValues, TResponse, TOption>,
   fieldName?: TName
 ): UseDictionaryReturn<TOption> => {
   const instance = readFormContextInstance<TValues>()
@@ -113,13 +113,13 @@ export const useDictionary = <
   let activeController: AbortController | null = null
 
   const format = async (res: Awaited<TResponse>): Promise<TOption[]> => {
-    if (typeof options?.formatter === "function") {
+    if (typeof options?.formatter === 'function') {
       return await options.formatter(res, instance)
     }
 
     if (!Array.isArray(res)) {
       throw new Error(
-        "[schemx] Dictionary api must return an array when formatter is not provided."
+        '[schemx] Dictionary api must return an array when formatter is not provided.'
       )
     }
 
@@ -134,12 +134,12 @@ export const useDictionary = <
 
     const retryDelay = options.retryInterval ?? 1000
 
-    let lastError: Error = new Error("Unknown error")
+    let lastError: Error = new Error('Unknown error')
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         if (signal.aborted) {
-          throw new Error("Dictionary request aborted")
+          throw new Error('Dictionary request aborted')
         }
 
         return await callDictionaryApi(formValues, instance, options.api, signal)
@@ -167,7 +167,7 @@ export const useDictionary = <
     try {
       const formValues = instance.getFieldsSnapshot()
 
-      if (typeof options.shouldFetch === "function" && !options.shouldFetch(formValues)) {
+      if (typeof options.shouldFetch === 'function' && !options.shouldFetch(formValues)) {
         list.value = []
         loading.value = false
 
@@ -188,7 +188,7 @@ export const useDictionary = <
       list.value = formatted
       error.value = undefined
 
-      if (typeof options.onSuccess === "function") {
+      if (typeof options.onSuccess === 'function') {
         options.onSuccess(formatted, instance)
       }
 
@@ -204,7 +204,7 @@ export const useDictionary = <
       list.value = []
       loading.value = false
 
-      if (typeof options.onError === "function") {
+      if (typeof options.onError === 'function') {
         options.onError(normalized, instance)
       }
     } finally {
@@ -224,7 +224,7 @@ export const useDictionary = <
     useWatchFields(
       options.dependsOn,
       (latestSnapshot, _payload) => {
-        if (typeof options.onDepsChange === "function") {
+        if (typeof options.onDepsChange === 'function') {
           options.onDepsChange(latestSnapshot as TValues, instance)
         }
 
@@ -264,7 +264,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
 
     const cleanup = (): void => {
       clearTimeout(timeoutId)
-      signal.removeEventListener("abort", abort)
+      signal.removeEventListener('abort', abort)
     }
 
     const complete = (): void => {
@@ -276,7 +276,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
 
     abort = (): void => {
       cleanup()
-      reject(new Error("Dictionary request aborted"))
+      reject(new Error('Dictionary request aborted'))
     }
 
     if (signal.aborted) {
@@ -285,7 +285,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
       return
     }
 
-    signal.addEventListener("abort", abort, { once: true })
+    signal.addEventListener('abort', abort, { once: true })
   })
 }
 
@@ -295,7 +295,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
 function callDictionaryApi<TValues extends Values, TResponse>(
   values: TValues,
   form: SchemxInstance<TValues>,
-  api: import("@schemx/core").SchemxDictionary<TValues, TResponse>["api"],
+  api: import('@schemx/core').SchemxDictionary<TValues, TResponse>['api'],
   signal: AbortSignal
 ): TResponse | Promise<TResponse> {
   if (api.length >= 3) {

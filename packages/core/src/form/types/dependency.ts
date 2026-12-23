@@ -5,14 +5,10 @@
  *
  * @module types/dependency
  */
-
-import type {
-  NamePath,
-  SchemxDependencyDependencies,
-  SchemxField,
-  SchemxFormApi,
-  Values,
-} from "./index"
+import type { SchemxDependencyDependencies } from './dependencies'
+import type { SchemxFormApi } from './instance'
+import type { SchemxField } from './schema'
+import type { NamePath, Values } from '../../shared/path'
 
 /**
  * dependency schema renderer 执行上下文。

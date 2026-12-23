@@ -4,16 +4,16 @@
  * @module hooks/useGroupCollapse
  */
 
-import { computed, nextTick, ref, watch } from "vue"
-import type { ComputedRef } from "vue"
+import { computed, nextTick, ref, watch } from 'vue'
+import type { ComputedRef } from 'vue'
 
 import {
   provideGroupScrollPath,
   useFieldScrollRegistry,
   useGroupScrollPath,
-} from "../context"
+} from '../context'
 
-import type { SchemxViewGroupSchema } from "@schemx/core"
+import type { SchemxViewGroupSchema } from '@schemx/core'
 
 /** 初始化 Group 折叠控制所需的响应式 Schema getter。 */
 interface UseGroupCollapseOptions {

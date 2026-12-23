@@ -1,9 +1,9 @@
-import { debounce } from "es-toolkit"
+import { debounce } from 'es-toolkit'
 
 /**
  * Debounce 执行边缘。
  */
-export type DebounceEdge = "leading" | "trailing"
+export type DebounceEdge = 'leading' | 'trailing'
 
 /**
  * Debounce 函数配置。
@@ -77,7 +77,7 @@ export function createDebouncedFn<TArgs extends unknown[]>(
   fn: (...args: TArgs) => unknown,
   options: DebouncedFnOptions = {}
 ): DebouncedFnControls<TArgs> {
-  const { wait = 16, edges = ["trailing"] } = options
+  const { wait = 16, edges = ['trailing'] } = options
 
   const debounced = debounce(fn, wait, {
     edges,

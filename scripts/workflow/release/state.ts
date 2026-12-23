@@ -8,24 +8,24 @@
  * 且退出码 2 在两个调用点被吞掉，最终会回滚全部已发布包的版本。这里统一为：
  * 任何读取失败都抛出错误，由调用方决定中止流程，绝不在状态不可信时执行回滚。
  */
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 
-import { type PlanPackage, type ReleasePlan } from "./plan.ts"
+import { type PlanPackage, type ReleasePlan } from './plan.ts'
 
 /** 状态文件的 schema 版本。 */
 export const STATE_SCHEMA_VERSION = 1
 
 /** 不可逆的发布步骤。 */
-export const STATE_STEPS = ["published", "tagged", "released"] as const
+export const STATE_STEPS = ['published', 'tagged', 'released'] as const
 
 /** 不可逆的发布步骤。 */
 export type StateStep = (typeof STATE_STEPS)[number]
 
 /** 步骤的中文标签。 */
 const STEP_LABELS: Readonly<Record<StateStep, string>> = {
-  published: "已发布",
-  tagged: "已建 Tag",
-  released: "已建 Release",
+  published: '已发布',
+  tagged: '已建 Tag',
+  released: '已建 Release',
 }
 
 /** 状态文件中一个包的进度。 */
@@ -89,7 +89,7 @@ export function readState(planFile: string): ReleaseState | undefined {
     return undefined
   }
 
-  const state = JSON.parse(readFileSync(file, "utf8")) as ReleaseState
+  const state = JSON.parse(readFileSync(file, 'utf8')) as ReleaseState
 
   if (state.schemaVersion !== STATE_SCHEMA_VERSION || !Array.isArray(state.packages)) {
     throw new Error(`发布进度状态无效：${file}`)
@@ -153,10 +153,10 @@ export function markStep(
     package: target,
     name: planned.name,
     version:
-      step === "published" ? planned.version : (existing?.version ?? planned.version),
-    published: step === "published" ? true : (existing?.published ?? false),
-    tagged: step === "tagged" ? true : (existing?.tagged ?? false),
-    released: step === "released" ? true : (existing?.released ?? false),
+      step === 'published' ? planned.version : (existing?.version ?? planned.version),
+    published: step === 'published' ? true : (existing?.published ?? false),
+    tagged: step === 'tagged' ? true : (existing?.tagged ?? false),
+    released: step === 'released' ? true : (existing?.released ?? false),
   }
 
   const packages = [...state.packages.filter((item) => item.package !== target), entry]
@@ -222,9 +222,9 @@ export function progressText(plan: ReleasePlan, planFile: string): string {
   const progress = new Map((state?.packages ?? []).map((item) => [item.package, item]))
 
   const applies: readonly StateStep[] = [
-    "published",
-    ...(plan.createTag ? (["tagged"] as const) : []),
-    ...(plan.createGithubRelease ? (["released"] as const) : []),
+    'published',
+    ...(plan.createTag ? (['tagged'] as const) : []),
+    ...(plan.createGithubRelease ? (['released'] as const) : []),
   ]
 
   return plan.packages
@@ -239,9 +239,9 @@ export function progressText(plan: ReleasePlan, planFile: string): string {
         .filter((step) => entry[step] === true)
         .map((step) => STEP_LABELS[step])
 
-      return `${item.name}@${item.version}  ${done.length > 0 ? done.join("、") : "进行中"}`
+      return `${item.name}@${item.version}  ${done.length > 0 ? done.join('、') : '进行中'}`
     })
-    .join("\n")
+    .join('\n')
 }
 
 /**
@@ -263,9 +263,9 @@ export function assertMatchesPlan(plan: ReleasePlan, planFile: string): void {
   for (const item of state.packages) {
     const expected = planned.get(item.package)
 
-    if (expected === undefined || (item.version !== "" && item.version !== expected)) {
+    if (expected === undefined || (item.version !== '' && item.version !== expected)) {
       throw new Error(
-        `发布进度与冻结计划不一致：${item.package}@${item.version}，计划为 ${expected ?? "未包含"}`
+        `发布进度与冻结计划不一致：${item.package}@${item.version}，计划为 ${expected ?? '未包含'}`
       )
     }
   }

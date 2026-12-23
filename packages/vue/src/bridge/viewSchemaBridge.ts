@@ -4,12 +4,12 @@
  * @module vue/bridge/viewSchemaBridge
  */
 
-import { computed } from "vue"
+import { computed } from 'vue'
 
-import { isViewDynamicSchema, isViewGroupSchema } from "@schemx/core"
+import { isViewDynamicSchema, isViewGroupSchema } from '@schemx/core'
 
-import type { VueStateBridge, VueViewSchemaState } from "./index"
-import type { FormStateAdapter, SchemxViewSchema, Values } from "@schemx/core"
+import type { VueStateBridge, VueViewSchemaState } from './index'
+import type { FormStateAdapter, SchemxViewSchema, Values } from '@schemx/core'
 
 /**
  * 创建一个 Form 的共享 ViewSchema 状态。
@@ -33,7 +33,7 @@ export function createVueViewSchemaState<TValues extends Values>(
   // adapter 保留原始 Schema 引用；按既有渲染契约读取，不更改组件定义身份。
   const viewSchemas = states.bind(
     adapter.viewSchemas
-  ) as VueViewSchemaState<TValues>["viewSchemas"]
+  ) as VueViewSchemaState<TValues>['viewSchemas']
 
   // 索引随列表惰性重建；Schema key 用于查询，不承担组件节点身份。
   const schemasByKey = computed<ReadonlyMap<string, SchemxViewSchema<TValues>>>(() => {

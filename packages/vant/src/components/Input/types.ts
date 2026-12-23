@@ -4,11 +4,11 @@
  * @module components/Input/types
  */
 
-import type { FieldAutosizeConfig, FieldProps } from "vant"
+import type { FieldAutosizeConfig, FieldProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type InputValue = FieldProps["modelValue"]
+export type InputValue = FieldProps['modelValue']
 
 /**
  * 文本域自适应高度配置
@@ -36,7 +36,7 @@ export interface TextAreaAutosize {
  */
 export interface SchemxInputProps extends Omit<
   SchemxBaseComponentProps,
-  "onChange" | "onBlur" | "value" | "onUpdate:value"
+  'onChange' | 'onBlur' | 'value' | 'onUpdate:value'
 > {
   /** 当前值 */
   value?: InputValue
@@ -47,7 +47,7 @@ export interface SchemxInputProps extends Omit<
   /** 聚焦回调 */
   onFocus?: (event: FocusEvent) => void
   /** 输入类型 */
-  type?: FieldProps["type"]
+  type?: FieldProps['type']
   /** 是否只读 */
   readonly?: boolean
   /** 是否禁用 */
@@ -65,21 +65,21 @@ export interface SchemxInputProps extends Omit<
   /** 文本域自适应高度配置 */
   autosize?: boolean | FieldAutosizeConfig | TextAreaAutosize
   /** 自定义格式化函数 */
-  formatter?: FieldProps["formatter"]
+  formatter?: FieldProps['formatter']
   /** 格式化触发时机 */
-  formatTrigger?: FieldProps["formatTrigger"]
+  formatTrigger?: FieldProps['formatTrigger']
   /** 是否可清除 */
-  clearable?: FieldProps["clearable"]
+  clearable?: FieldProps['clearable']
   /** 清除图标名称 */
-  clearIcon?: FieldProps["clearIcon"]
+  clearIcon?: FieldProps['clearIcon']
   /** 清除按钮触发方式 */
-  clearTrigger?: FieldProps["clearTrigger"]
+  clearTrigger?: FieldProps['clearTrigger']
   /** 左侧图标名称 */
-  leftIcon?: FieldProps["leftIcon"]
+  leftIcon?: FieldProps['leftIcon']
   /** 右侧图标名称 */
-  rightIcon?: FieldProps["rightIcon"]
+  rightIcon?: FieldProps['rightIcon']
   /** 是否显示字数统计 */
-  showWordLimit?: FieldProps["showWordLimit"]
+  showWordLimit?: FieldProps['showWordLimit']
   /** 自定义 CSS 类名 */
   className?: string
   /** 只读时的占位文本 */
@@ -91,13 +91,13 @@ export interface SchemxInputProps extends Omit<
   /** 自动纠正属性 */
   autocorrect?: string
   /** 回车键类型提示 */
-  enterkeyhint?: FieldProps["enterkeyhint"]
+  enterkeyhint?: FieldProps['enterkeyhint']
   /** 拼写检查 */
   spellcheck?: boolean | null
   /** 输入模式 */
-  inputmode?: FieldProps["inputmode"]
+  inputmode?: FieldProps['inputmode']
   /** 文本对齐方式 */
-  align?: "left" | "right" | "center"
+  align?: 'left' | 'right' | 'center'
 }
 
 /** @deprecated 请使用 {@link SchemxInputProps}。 */
@@ -118,28 +118,29 @@ export type InputRendererProps = SchemxInputProps
  */
 export function formatNumber(value: string, allowDot = true, allowMinus = true): string {
   if (allowDot) {
-    value = value.replace(/[^-0-9.]/g, "")
+    value = value.replace(/[^-0-9.]/g, '')
+
     // 只保留第一个小数点
-    const dotIndex = value.indexOf(".")
+    const dotIndex = value.indexOf('.')
 
     if (dotIndex !== -1) {
-      value = value.slice(0, dotIndex + 1) + value.slice(dotIndex + 1).replace(/\./g, "")
+      value = value.slice(0, dotIndex + 1) + value.slice(dotIndex + 1).replace(/\./g, '')
     }
   } else {
-    value = value.replace(/[^-0-9]/g, "")
+    value = value.replace(/[^-0-9]/g, '')
   }
 
   if (allowMinus) {
     // 负号只能在开头
-    const minusIndex = value.indexOf("-")
+    const minusIndex = value.indexOf('-')
 
     if (minusIndex > 0) {
-      value = value.replace(/-/g, "")
+      value = value.replace(/-/g, '')
     } else if (minusIndex === 0) {
-      value = "-" + value.slice(1).replace(/-/g, "")
+      value = '-' + value.slice(1).replace(/-/g, '')
     }
   } else {
-    value = value.replace(/-/g, "")
+    value = value.replace(/-/g, '')
   }
 
   return value

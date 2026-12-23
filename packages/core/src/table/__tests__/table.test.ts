@@ -1,5 +1,6 @@
-import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
+import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test'
 
+import { createTable } from '..'
 import {
   createSchemx,
   createTableRendererRegistry,
@@ -8,8 +9,7 @@ import {
   isSchemaBase,
   isSchemaGroup,
   isSchemaSpecial,
-} from "../../index"
-import { createTableWithRegistry } from "../createTable"
+} from '../..'
 
 import type {
   SchemxTableGroupSchema,
@@ -18,9 +18,9 @@ import type {
   TableDictionaryContext,
   TableDictionaryOption,
   Values,
-} from "../../index"
+} from '../..'
 
-declare module "../../index" {
+declare module '../../index' {
   /**
    * 测试适配层声明的列展示配置。
    * @typeParam TRow - 回调使用的行类型。
@@ -34,8 +34,8 @@ declare module "../../index" {
   }
 }
 
-describe("Core Table", () => {
-  it("共享列数据源但分别管理已提交列和请求", async () => {
+describe('Core Table', () => {
+  it('共享列数据源但分别管理已提交列和请求', async () => {
     // 模拟仍在进行的字典响应，分别记录两张表的取消信号。
     const loaded = Promise.withResolvers<readonly TableDictionaryOption[]>()
 
@@ -43,15 +43,15 @@ describe("Core Table", () => {
     const api = vi.fn((_context: TableDictionaryContext) => loaded.promise)
 
     // 活动状态列的同一份定义供两张表使用。
-    const status = { name: "status", label: "状态", dict: api } as const
+    const status = { name: 'status', label: '状态', dict: api } as const
 
     const schemas = createTableSchemas<{ status: string }>([status])
 
     const factory = createSchemx()
 
-    const first = factory.createTable({ rows: [{ status: "active" }], schemas })
+    const first = factory.createTable({ rows: [{ status: 'active' }], schemas })
 
-    const second = factory.createTable({ rows: [{ status: "active" }], schemas })
+    const second = factory.createTable({ rows: [{ status: 'active' }], schemas })
 
     // 保存两个实例各自的成功视图和请求。
     const firstView = first.getView()
@@ -62,9 +62,9 @@ describe("Core Table", () => {
 
     const secondSignal = api.mock.calls[1]?.[0].signal
 
-    const firstRequest = first.loadColumnDict("status")
+    const firstRequest = first.loadColumnDict('status')
 
-    const secondRequest = second.loadColumnDict("status")
+    const secondRequest = second.loadColumnDict('status')
 
     expect(api).toHaveBeenCalledTimes(2)
     expect(firstSignal).not.toBe(secondSignal)
@@ -74,12 +74,15 @@ describe("Core Table", () => {
     const stopSource = schemas.subscribe(sourceListener)
 
     expect(() => schemas.set([status, status])).toThrow(/Duplicate table column key/)
+
     expect(() => schemas.update((current) => [...current, status])).toThrow(
       /Duplicate table column key/
     )
+
     expect(() => createTableSchemas([status, status])).toThrow(
       /Duplicate table column key/
     )
+
     expect(schemas.peek()).toEqual([status])
     expect(sourceListener).not.toHaveBeenCalled()
     stopSource()
@@ -88,13 +91,13 @@ describe("Core Table", () => {
     expect(firstSignal?.aborted).toBe(false)
     expect(secondSignal?.aborted).toBe(false)
 
-    const third = factory.createTable({ rows: [{ status: "active" }], schemas })
+    const third = factory.createTable({ rows: [{ status: 'active' }], schemas })
 
     expect(third.getView().columns[0]?.schema).toBe(status)
     third.destroy()
     expect(api).toHaveBeenCalledTimes(3)
 
-    const renamed = { ...status, label: "项目状态" }
+    const renamed = { ...status, label: '项目状态' }
 
     second.setSchemas([renamed])
     expect(schemas.peek()).toEqual([renamed])
@@ -112,13 +115,13 @@ describe("Core Table", () => {
     expect(secondSignal?.aborted).toBe(true)
 
     // 两个调用方都可以在远端完成前取得中止结果。
-    await expect(firstRequest).resolves.toMatchObject({ ok: false, reason: "aborted" })
-    await expect(secondRequest).resolves.toMatchObject({ ok: false, reason: "aborted" })
-    loaded.resolve([{ label: "进行中", value: "active" }])
+    await expect(firstRequest).resolves.toMatchObject({ ok: false, reason: 'aborted' })
+    await expect(secondRequest).resolves.toMatchObject({ ok: false, reason: 'aborted' })
+    loaded.resolve([{ label: '进行中', value: 'active' }])
     second.destroy()
   })
 
-  it("释放旧通道时可以同步读取并加载已提交的新列字典", async () => {
+  it('释放旧通道时可以同步读取并加载已提交的新列字典', async () => {
     // 延后两轮请求的结果，以便观察在途复用及取消。
     const previous = Promise.withResolvers<readonly TableDictionaryOption[]>()
 
@@ -126,18 +129,18 @@ describe("Core Table", () => {
 
     const loadFromAbort = vi.fn(() => ({
       label: table.getView().columns[0]?.schema.label,
-      request: table.loadColumnDict("status"),
+      request: table.loadColumnDict('status'),
     }))
 
     const table = createSchemx().createTable({
-      rows: [{ status: "active" }],
+      rows: [{ status: 'active' }],
       schemas: [
         {
-          name: "status",
-          label: "旧状态",
+          name: 'status',
+          label: '旧状态',
           // signal 在旧通道释放时同步通知回调。
           dict: ({ signal }) => {
-            signal.addEventListener("abort", loadFromAbort, { once: true })
+            signal.addEventListener('abort', loadFromAbort, { once: true })
 
             return previous.promise
           },
@@ -145,45 +148,45 @@ describe("Core Table", () => {
       ],
     })
 
-    const oldRequest = table.loadColumnDict("status")
+    const oldRequest = table.loadColumnDict('status')
 
     const nextApi = vi.fn(() => next.promise)
 
-    table.setSchemas([{ name: "status", label: "新状态", dict: nextApi }])
+    table.setSchemas([{ name: 'status', label: '新状态', dict: nextApi }])
 
-    const currentRequest = table.loadColumnDict("status")
+    const currentRequest = table.loadColumnDict('status')
 
-    expect(loadFromAbort.mock.results[0]?.value.label).toBe("新状态")
+    expect(loadFromAbort.mock.results[0]?.value.label).toBe('新状态')
     expect(loadFromAbort.mock.results[0]?.value.request).toBe(currentRequest)
     expect(nextApi).toHaveBeenCalledOnce()
 
     previous.resolve([])
-    next.resolve([{ label: "进行中", value: "active" }])
-    await expect(oldRequest).resolves.toMatchObject({ ok: false, reason: "aborted" })
+    next.resolve([{ label: '进行中', value: 'active' }])
+    await expect(oldRequest).resolves.toMatchObject({ ok: false, reason: 'aborted' })
     await expect(currentRequest).resolves.toMatchObject({ ok: true })
     table.destroy()
   })
 
-  it("通过 columns 读取混合深度列树并按显示顺序派生叶子", () => {
-    const row = { id: 1, status: "active", owner: "Ada" }
+  it('通过 columns 读取混合深度列树并按显示顺序派生叶子', () => {
+    const row = { id: 1, status: 'active', owner: 'Ada' }
 
     const table = createSchemx().createTable({
       rows: [row],
       schemas: [
-        { name: "id", label: "编号" },
+        { name: 'id', label: '编号' },
         {
-          key: "details",
-          label: "详情",
+          key: 'details',
+          label: '详情',
           children: [
-            { name: "status", label: "状态" },
+            { name: 'status', label: '状态' },
             {
-              key: "staff",
-              label: "人员",
-              children: [{ name: "owner", label: "负责人" }],
+              key: 'staff',
+              label: '人员',
+              children: [{ name: 'owner', label: '负责人' }],
             },
           ],
         },
-        { key: "actions", label: "操作" },
+        { key: 'actions', label: '操作' },
       ],
     })
 
@@ -192,32 +195,33 @@ describe("Core Table", () => {
     // 第二个顶层节点包含不同深度的叶子。
     const details = view.columns[1]
 
-    if (!details || !("children" in details)) {
-      throw new Error("详情分组未生成")
+    if (!details || !('children' in details)) {
+      throw new Error('详情分组未生成')
     }
 
     const staff = details.children[1]
 
-    if (!staff || !("children" in staff)) {
-      throw new Error("人员子分组未生成")
+    if (!staff || !('children' in staff)) {
+      throw new Error('人员子分组未生成')
     }
 
     // 平铺工具返回列树的原始叶子，保持显示顺序和对象引用。
     const leaves = getLeafColumns(view.columns)
 
-    expect(view.columns.map(({ key }) => key)).toEqual(["id", "details", "actions"])
-    expect(leaves.map(({ key }) => key)).toEqual(["id", "status", "owner", "actions"])
+    expect(view.columns.map(({ key }) => key)).toEqual(['id', 'details', 'actions'])
+    expect(leaves.map(({ key }) => key)).toEqual(['id', 'status', 'owner', 'actions'])
     expect(view.columns[0]).toBe(leaves[0])
     expect(details.children[0]).toBe(leaves[1])
     expect(staff.children[0]).toBe(leaves[2])
     expect(getLeafColumns(staff.children)[0]).toBe(leaves[2])
-    expect(staff.children[0]).toMatchObject({ schema: { name: "owner" } })
-    expect(details.kind).toBe("group")
+    expect(staff.children[0]).toMatchObject({ schema: { name: 'owner' } })
+    expect(details.kind).toBe('group')
+
     expect(leaves.map(({ kind }) => kind)).toEqual([
-      "accessor",
-      "accessor",
-      "accessor",
-      "display",
+      'accessor',
+      'accessor',
+      'accessor',
+      'display',
     ])
 
     table.setRows([])
@@ -225,12 +229,12 @@ describe("Core Table", () => {
     table.destroy()
   })
 
-  it("拒绝跨分组重复标识，并在视图中略过空分组", () => {
+  it('拒绝跨分组重复标识，并在视图中略过空分组', () => {
     const row = { id: 1 }
 
     const api = vi.fn(() => [])
 
-    const leaf = { name: "id", label: "编号" } satisfies SchemxTableSchema<typeof row>
+    const leaf = { name: 'id', label: '编号' } satisfies SchemxTableSchema<typeof row>
 
     const table = createSchemx().createTable({
       rows: [row],
@@ -242,44 +246,51 @@ describe("Core Table", () => {
     const listener = vi.fn()
 
     table.subscribeView(listener)
+
     expect(() =>
       table.setSchemas([
-        { key: "left", label: "左侧", children: [{ ...leaf, dict: api }] },
-        { key: "right", label: "右侧", children: [leaf] },
+        { key: 'left', label: '左侧', children: [{ ...leaf, dict: api }] },
+        { key: 'right', label: '右侧', children: [leaf] },
       ])
     ).toThrow('Duplicate table column key "id"')
+
     expect(() =>
-      table.setSchemas([{ key: "id", label: "同名分组", children: [leaf] }])
+      table.setSchemas([{ key: 'id', label: '同名分组', children: [leaf] }])
     ).toThrow('Duplicate table column key "id"')
+
     expect(listener).toHaveBeenCalledOnce()
     expect(table.getView()).toBe(view)
     expect(api).not.toHaveBeenCalled()
+
     const emptyGroup = {
-      key: "outer",
-      label: "外层",
-      children: [{ key: "empty", label: "空", children: [] }],
+      key: 'outer',
+      label: '外层',
+      children: [{ key: 'empty', label: '空', children: [] }],
     } satisfies SchemxTableSchema<typeof row>
 
-    const special = { key: "sequence", label: "序号" }
+    const special = { key: 'sequence', label: '序号' }
 
     const schemas: SchemxTableSchema<typeof row>[] = [emptyGroup, leaf, special]
 
     expect(schemas.filter(isSchemaGroup)).toEqual([emptyGroup])
     expect(schemas.filter(isSchemaBase)).toEqual([leaf])
     expect(schemas.filter(isSchemaSpecial)).toEqual([special])
+
     expectTypeOf(schemas.filter(isSchemaGroup)).toEqualTypeOf<
       SchemxTableGroupSchema<typeof row>[]
     >()
+
     expectTypeOf(schemas.filter(isSchemaSpecial)).toEqualTypeOf<
       SchemxTableSpecialSchema<typeof row>[]
     >()
+
     table.setSchemas(schemas)
-    expect(table.getView().columns.map(({ key }) => key)).toEqual(["id", "sequence"])
+    expect(table.getView().columns.map(({ key }) => key)).toEqual(['id', 'sequence'])
     table.destroy()
   })
 
-  it("叶子换组时复用在途及已加载字典，删除子树后取消刷新", async () => {
-    const row = { status: "active" }
+  it('叶子换组时复用在途及已加载字典，删除子树后取消刷新', async () => {
+    const row = { status: 'active' }
 
     const first = Promise.withResolvers<TableDictionaryOption[]>()
 
@@ -290,93 +301,94 @@ describe("Core Table", () => {
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(next.promise)
 
-    const leaf = { name: "status", key: "state", label: "状态", dict: api } as const
+    const leaf = { name: 'status', key: 'state', label: '状态', dict: api } as const
 
     const destination = {
-      key: "new",
-      label: "新分组",
-      children: [{ key: "nested", label: "子分组", children: [leaf] }],
+      key: 'new',
+      label: '新分组',
+      children: [{ key: 'nested', label: '子分组', children: [leaf] }],
     } satisfies SchemxTableGroupSchema<typeof row>
 
     const table = createSchemx().createTable({
       rows: [row],
-      schemas: [{ key: "old", label: "原分组", children: [leaf] }],
+      schemas: [{ key: 'old', label: '原分组', children: [leaf] }],
     })
 
-    const loading = table.loadColumnDict("state")
+    const loading = table.loadColumnDict('state')
 
     // 换组前生成叶子视图，验证同一 Schema 在移动后保留引用。
     const leafView = getLeafColumns(table.getView().columns)[0]
 
     table.setSchemas([destination])
-    expect(table.loadColumnDict("state")).toBe(loading)
+    expect(table.loadColumnDict('state')).toBe(loading)
     expect(getLeafColumns(table.getView().columns)[0]).toBe(leafView)
     expect(api.mock.calls[0]?.[0].signal.aborted).toBe(false)
-    first.resolve([{ label: "进行中", value: "active" }])
+    first.resolve([{ label: '进行中', value: 'active' }])
     await loading
     table.setSchemas([leaf])
-    expect(getLeafColumns(table.getView().columns)[0]?.getCell(row).text).toBe("进行中")
+    expect(getLeafColumns(table.getView().columns)[0]?.getCell(row).text).toBe('进行中')
     expect(api).toHaveBeenCalledOnce()
 
     table.setSchemas([destination])
-    const refreshing = table.refreshColumnDict("state")
+
+    const refreshing = table.refreshColumnDict('state')
 
     table.setSchemas([])
     expect(api.mock.calls[1]?.[0].signal.aborted).toBe(true)
     next.resolve([])
-    await expect(refreshing).resolves.toEqual({ ok: false, reason: "aborted" })
+    await expect(refreshing).resolves.toEqual({ ok: false, reason: 'aborted' })
     expect(table.getView()).toEqual({ rows: [row], columns: [] })
     expect(getLeafColumns(table.getView().columns)).toEqual([])
     table.destroy()
   })
 
-  it("支持从空表加载数据，并统一处理自定义展示、字典数组和空值", () => {
+  it('支持从空表加载数据，并统一处理自定义展示、字典数组和空值', () => {
     // 接口返回后填入的行，包含可空日期和多选状态。
     const row = {
       price: 12,
       quantity: 3,
       date: null,
-      statuses: ["active", 0, false, "other"],
+      statuses: ['active', 0, false, 'other'],
     }
 
     // 单元格按组件的静态选项匹配数组中的各项。
     const statusColumn = {
-      name: "statuses",
-      key: "status-labels",
-      label: "状态",
-      componentType: "badge",
+      name: 'statuses',
+      key: 'status-labels',
+      label: '状态',
+      componentType: 'badge',
       componentProps: {
-        text: ({ statuses }: typeof row) => statuses.join(","),
+        text: ({ statuses }: typeof row) => statuses.join(','),
         items: [
-          { label: "进行中", value: "active" },
-          { label: "未开始", value: 0 },
-          { label: "关闭", value: false },
+          { label: '进行中', value: 'active' },
+          { label: '未开始', value: 0 },
+          { label: '关闭', value: false },
         ],
       },
-      dict: { api: () => [], targetKey: "items", immediate: false },
+      dict: { api: () => [], targetKey: 'items', immediate: false },
     } as const
 
     const table = createSchemx().createTable<typeof row>({
       rows: [],
       schemas: [
         {
-          key: "total",
-          label: "合计",
+          key: 'total',
+          label: '合计',
           formatCell: ({ row }) => `¥${row.price * row.quantity}（${row.quantity} 件）`,
         },
-        { key: "actions", label: "操作" },
+        { key: 'actions', label: '操作' },
         {
-          name: "date",
-          label: "日期",
-          emptyValueText: "—",
-          componentProps: { readonlyPlaceholder: "无日期" },
+          name: 'date',
+          label: '日期',
+          emptyValueText: '—',
+          componentProps: { readonlyPlaceholder: '无日期' },
           formatCell: () => undefined,
         },
         {
-          name: "date",
-          key: "fallback-date",
-          label: "备用日期",
-          componentProps: { readonlyPlaceholder: "无日期" },
+          name: 'date',
+          key: 'fallback-date',
+          label: '备用日期',
+          componentProps: { readonlyPlaceholder: '无日期' },
         },
         statusColumn,
       ],
@@ -389,23 +401,25 @@ describe("Core Table", () => {
     const leaves = getLeafColumns(table.getView().columns)
 
     expect(leaves.map(({ key }) => key)).toEqual([
-      "total",
-      "actions",
-      "date",
-      "fallback-date",
-      "status-labels",
+      'total',
+      'actions',
+      'date',
+      'fallback-date',
+      'status-labels',
     ])
+
     expect(leaves.map((column) => column.getCell(row))).toEqual([
-      { value: undefined, text: "¥36（3 件）" },
-      { value: undefined, text: "" },
-      { value: null, text: "—" },
-      { value: null, text: "无日期" },
-      { value: row.statuses, text: "进行中,未开始,关闭,other" },
+      { value: undefined, text: '¥36（3 件）' },
+      { value: undefined, text: '' },
+      { value: null, text: '—' },
+      { value: null, text: '无日期' },
+      { value: row.statuses, text: '进行中,未开始,关闭,other' },
     ])
+
     table.destroy()
   })
 
-  it("独立读取和格式化，保留 getCell 对行位置的转发", () => {
+  it('独立读取和格式化，保留 getCell 对行位置的转发', () => {
     // 可传给宿主表格的原始业务数据。
     const row = { amount: 1200 }
 
@@ -416,10 +430,10 @@ describe("Core Table", () => {
     const table = createSchemx().createTable({
       rows: [row],
       schemas: [
-        { name: "amount", label: "金额", formatCell },
+        { name: 'amount', label: '金额', formatCell },
         {
-          key: "number",
-          label: "序号",
+          key: 'number',
+          label: '序号',
           formatCell: ({ rowIndex }) =>
             rowIndex === undefined ? undefined : String(rowIndex + 1),
         } satisfies SchemxTableSpecialSchema<typeof row>,
@@ -429,8 +443,8 @@ describe("Core Table", () => {
     // 金额和序号叶子采用不同的列角色。
     const [amount, number] = getLeafColumns(table.getView().columns)
 
-    if (amount?.kind !== "accessor" || number?.kind !== "display") {
-      throw new Error("金额列或序号列的类型不正确")
+    if (amount?.kind !== 'accessor' || number?.kind !== 'display') {
+      throw new Error('金额列或序号列的类型不正确')
     }
 
     expectTypeOf(number.schema).toEqualTypeOf<SchemxTableSpecialSchema<typeof row>>()
@@ -439,16 +453,16 @@ describe("Core Table", () => {
     expectTypeOf(number.getValue(row)).toEqualTypeOf<undefined>()
     expect([row].map(amount.getValue)).toEqual([1200])
     expect(formatCell).not.toHaveBeenCalled()
-    expect(amount.formatValue({ row, value: 800 })).toBe("¥800")
-    expect(amount.getCell(row, 2)).toEqual({ value: 1200, text: "¥1200" })
+    expect(amount.formatValue({ row, value: 800 })).toBe('¥800')
+    expect(amount.getCell(row, 2)).toEqual({ value: 1200, text: '¥1200' })
     expect(number.getValue(row)).toBeUndefined()
-    expect(number.getCell(row, 2)).toEqual({ value: undefined, text: "3" })
+    expect(number.getCell(row, 2)).toEqual({ value: undefined, text: '3' })
     table.destroy()
   })
 
-  it("在列视图中保留 rowId 声明，实例只提供表格操作", () => {
+  it('在列视图中保留 rowId 声明，实例只提供表格操作', () => {
     // 不同字段可用来声明表格级和列级行标识。
-    const row = { 0: 47, id: "A-47", status: "active" }
+    const row = { 0: 47, id: 'A-47', status: 'active' }
 
     // 在 Core 创建和读取视图时保持声明原样。
     const selectId = vi.fn((row: { id: string }) => row.id)
@@ -458,22 +472,22 @@ describe("Core Table", () => {
       rowId: selectId,
       schemas: [
         {
-          key: "detail",
-          label: "详情",
-          children: [{ name: "status", label: "状态", rowId: 0 }],
+          key: 'detail',
+          label: '详情',
+          children: [{ name: 'status', label: '状态', rowId: 0 }],
         },
       ],
     })
 
-    expect(table).not.toHaveProperty("rowId")
+    expect(table).not.toHaveProperty('rowId')
     expect(getLeafColumns(table.getView().columns)[0]?.schema.rowId).toBe(0)
-    table.setSchemas([{ name: "status", label: "状态", rowId: selectId }])
+    table.setSchemas([{ name: 'status', label: '状态', rowId: selectId }])
     expect(getLeafColumns(table.getView().columns)[0]?.schema.rowId).toBe(selectId)
     expect(selectId).not.toHaveBeenCalled()
     table.destroy()
   })
 
-  it("按零基索引读取当前行，行替换后以新列表为准", () => {
+  it('按零基索引读取当前行，行替换后以新列表为准', () => {
     // 按原始对象引用验证读取结果。
     const first = { id: 7 }
 
@@ -497,61 +511,61 @@ describe("Core Table", () => {
     table.destroy()
   })
 
-  it("按业务 ID 查找当前行，顶层配置优先", () => {
+  it('按业务 ID 查找当前行，顶层配置优先', () => {
     // 编号相同但类型不同的两行应独立匹配。
-    const first = { id: 0, code: "A" }
+    const first = { id: 0, code: 'A' }
 
-    const second = { id: "0", code: "B" }
+    const second = { id: '0', code: 'B' }
 
     const table = createSchemx().createTable({
       rows: [first, second],
-      schemas: [{ name: "code", label: "代码", rowId: "code" }],
+      schemas: [{ name: 'code', label: '代码', rowId: 'code' }],
       rowId: (row) => row.id,
     })
 
     expect(table.getRowById(0)).toBe(first)
-    expect(table.getRowById("0")).toBe(second)
-    expect(table.getRowById("A")).toBeUndefined()
+    expect(table.getRowById('0')).toBe(second)
+    expect(table.getRowById('A')).toBeUndefined()
 
     table.setRows([second])
     expect(table.getRowById(0)).toBeUndefined()
-    expect(table.getRowById("0")).toBe(second)
+    expect(table.getRowById('0')).toBe(second)
     table.destroy()
   })
 
-  it("按列声明的嵌套路径或数字键查找，并随 Schema 更新", () => {
+  it('按列声明的嵌套路径或数字键查找，并随 Schema 更新', () => {
     // 尚未生成业务 ID 的草稿应允许与普通订单共存。
     const draft = { 0: 11, details: null }
 
-    const order = { 0: 22, details: { id: "SO-22" } }
+    const order = { 0: 22, details: { id: 'SO-22' } }
 
     const table = createSchemx().createTable({
       rows: [draft, order],
       schemas: [
         {
-          key: "group",
-          label: "明细",
-          children: [{ key: "order", label: "订单", rowId: "details.id" }],
+          key: 'group',
+          label: '明细',
+          children: [{ key: 'order', label: '订单', rowId: 'details.id' }],
         },
       ],
     })
 
-    expect(table.getRowById("SO-22")).toBe(order)
-    table.setSchemas([{ key: "order", label: "订单", rowId: 0 }])
-    expect(table.getRowById("SO-22")).toBeUndefined()
+    expect(table.getRowById('SO-22')).toBe(order)
+    table.setSchemas([{ key: 'order', label: '订单', rowId: 0 }])
+    expect(table.getRowById('SO-22')).toBeUndefined()
     expect(table.getRowById(11)).toBe(draft)
     table.setSchemas([])
     expect(table.getRowById(11)).toBeUndefined()
     table.destroy()
   })
 
-  it("拒绝多个 rowId 列声明并保留上一版列", () => {
+  it('拒绝多个 rowId 列声明并保留上一版列', () => {
     // 两个业务字段都可以用于标识，但列配置只能声明一个。
-    const row = { id: 1, code: "A-1" }
+    const row = { id: 1, code: 'A-1' }
 
     const table = createSchemx().createTable({
       rows: [row],
-      schemas: [{ name: "id", label: "编号", rowId: "id" }],
+      schemas: [{ name: 'id', label: '编号', rowId: 'id' }],
     })
 
     // 无效配置不得覆盖上一版快照。
@@ -559,40 +573,41 @@ describe("Core Table", () => {
 
     expect(() =>
       table.setSchemas([
-        { name: "id", label: "编号", rowId: "id" },
-        { name: "code", label: "代码", rowId: "code" },
+        { name: 'id', label: '编号', rowId: 'id' },
+        { name: 'code', label: '代码', rowId: 'code' },
       ])
     ).toThrow(TypeError)
+
     expect(table.getView()).toBe(previous)
-    expect(getLeafColumns(previous.columns)[0]?.schema.rowId).toBe("id")
+    expect(getLeafColumns(previous.columns)[0]?.schema.rowId).toBe('id')
     expect(table.getRowById(1)).toBe(row)
     table.destroy()
   })
 
-  it("单列字典更新时复用兄弟列和兄弟分组的引用", async () => {
+  it('单列字典更新时复用兄弟列和兄弟分组的引用', async () => {
     // 数据行的状态列有字典，其余两列属于不同分组。
-    const row = { status: "active", amount: 1200, id: 1 }
+    const row = { status: 'active', amount: 1200, id: 1 }
 
     // 手动加载期间可以比较字典各阶段的快照。
     const table = createSchemx().createTable({
       rows: [row],
       schemas: [
         {
-          key: "order",
-          label: "订单",
+          key: 'order',
+          label: '订单',
           children: [
             {
-              name: "status",
-              label: "状态",
+              name: 'status',
+              label: '状态',
               dict: {
                 immediate: false,
-                api: () => [{ value: "active", label: "进行中" }],
+                api: () => [{ value: 'active', label: '进行中' }],
               },
             },
-            { name: "amount", label: "金额" },
+            { name: 'amount', label: '金额' },
           ],
         },
-        { key: "basic", label: "基本信息", children: [{ name: "id", label: "编号" }] },
+        { key: 'basic', label: '基本信息', children: [{ name: 'id', label: '编号' }] },
       ],
     })
 
@@ -608,7 +623,7 @@ describe("Core Table", () => {
     const beforeLeaves = getLeafColumns(before.columns)
 
     // 加载期间选项未变，继续复用整份表格视图。
-    const load = table.loadColumnDict("status")
+    const load = table.loadColumnDict('status')
 
     expect(table.getView()).toBe(before)
     expect(listener).toHaveBeenCalledOnce()
@@ -627,17 +642,17 @@ describe("Core Table", () => {
     expect(afterLeaves[0]).not.toBe(beforeLeaves[0])
     expect(afterLeaves[1]).toBe(beforeLeaves[1])
     expect(afterLeaves[2]).toBe(beforeLeaves[2])
-    expect(afterLeaves[0]?.formatValue({ row, value: "active" })).toBe("进行中")
-    expect(beforeLeaves[0]?.formatValue({ row, value: "active" })).toBe("active")
+    expect(afterLeaves[0]?.formatValue({ row, value: 'active' })).toBe('进行中')
+    expect(beforeLeaves[0]?.formatValue({ row, value: 'active' })).toBe('active')
     table.destroy()
   })
 
-  it("按行类型约束列扩展，并在列视图中保留原始配置", () => {
-    const row = { status: "active" }
+  it('按行类型约束列扩展，并在列视图中保留原始配置', () => {
+    const row = { status: 'active' }
 
     const schema = {
-      name: "status",
-      label: "状态",
+      name: 'status',
+      label: '状态',
       getCellClass: (value) => {
         expectTypeOf(value).toEqualTypeOf<typeof row>()
 
@@ -645,34 +660,34 @@ describe("Core Table", () => {
       },
     } satisfies SchemxTableSchema<typeof row>
 
-    const getCellClass = vi.spyOn(schema, "getCellClass")
+    const getCellClass = vi.spyOn(schema, 'getCellClass')
 
     const table = createSchemx().createTable({ rows: [row], schemas: [schema] })
 
     const column = getLeafColumns(table.getView().columns)[0]
 
     expect(column?.schema.getCellClass).toBe(getCellClass)
-    expect(column?.getCell(row)).toEqual({ value: "active", text: "active" })
+    expect(column?.getCell(row)).toEqual({ value: 'active', text: 'active' })
     expect(getCellClass).not.toHaveBeenCalled()
-    expect(column?.schema.getCellClass?.(row)).toBe("active")
+    expect(column?.schema.getCellClass?.(row)).toBe('active')
     table.destroy()
   })
 
-  it("列视图保留显式组件键，并将缺省组件交给适配层选择", () => {
-    const rows = [{ status: "active" }]
+  it('列视图保留显式组件键，并将缺省组件交给适配层选择', () => {
+    const rows = [{ status: 'active' }]
 
     const schemas = [
-      { name: "status", label: "状态" },
+      { name: 'status', label: '状态' },
       {
-        name: "status",
-        key: "props",
-        label: "文本配置",
-        componentProps: { readonlyPlaceholder: "未知" },
+        name: 'status',
+        key: 'props',
+        label: '文本配置',
+        componentProps: { readonlyPlaceholder: '未知' },
       },
-      { name: "status", key: "badge", label: "徽章", componentType: "badge" },
+      { name: 'status', key: 'badge', label: '徽章', componentType: 'badge' },
     ] satisfies SchemxTableSchema<(typeof rows)[number]>[]
 
-    const table = createTableWithRegistry({ rows, schemas })
+    const table = createTable({ rows, schemas })
 
     // 列视图中的组件键来自原始 Schema。
     const leaves = getLeafColumns(table.getView().columns)
@@ -680,16 +695,17 @@ describe("Core Table", () => {
     expect(leaves.map((column) => column.componentType)).toEqual([
       undefined,
       undefined,
-      "badge",
+      'badge',
     ])
-    expect(leaves[0]).not.toHaveProperty("renderer")
-    expect(leaves[0]).not.toHaveProperty("options")
-    expect(leaves[0]).not.toHaveProperty("dictionaryStatus")
-    expect(leaves[0]).not.toHaveProperty("dictionaryError")
-    expect(table).not.toHaveProperty("rendererRegistry")
-    expect(table.hasRenderer("badge")).toBe(false)
-    expect(table.getRenderer("badge")).toBeUndefined()
-    expect(table.getRendererEntry("badge")).toBeUndefined()
+
+    expect(leaves[0]).not.toHaveProperty('renderer')
+    expect(leaves[0]).not.toHaveProperty('options')
+    expect(leaves[0]).not.toHaveProperty('dictionaryStatus')
+    expect(leaves[0]).not.toHaveProperty('dictionaryError')
+    expect(table).not.toHaveProperty('rendererRegistry')
+    expect(table.hasRenderer('badge')).toBe(false)
+    expect(table.getRenderer('badge')).toBeUndefined()
+    expect(table.getRendererEntry('badge')).toBeUndefined()
 
     // 仅含 component 属性的组件对象仍可直接注册。
     const badgeRenderer = { component: {} }
@@ -697,54 +713,61 @@ describe("Core Table", () => {
     // 解构后的操作保留同一份注册表状态。
     const { registerRenderer, getRendererEntry } = table
 
-    registerRenderer("badge", badgeRenderer)
-    expect(table.hasRenderer("badge")).toBe(true)
-    expect(table.getRenderer("badge")).toBe(badgeRenderer)
-    expect(getRendererEntry("badge")).toStrictEqual({ component: badgeRenderer })
+    registerRenderer('badge', badgeRenderer)
+    expect(table.hasRenderer('badge')).toBe(true)
+    expect(table.getRenderer('badge')).toBe(badgeRenderer)
+    expect(getRendererEntry('badge')).toStrictEqual({ component: badgeRenderer })
+
     expect(
       getLeafColumns(table.getView().columns).map((column) => column.componentType)
-    ).toEqual([undefined, undefined, "badge"])
+    ).toEqual([undefined, undefined, 'badge'])
+
     expect(getLeafColumns(table.getView().columns)[1]?.schema.componentProps).toBe(
       schemas[1]?.componentProps
     )
+
     expect(
       getLeafColumns(table.getView().columns)[0]?.schema.componentType
     ).toBeUndefined()
+
     // 同名注册替换此前绑定的组件。
-    const updatedRenderer = { name: "UpdatedBadgeCell" }
+    const updatedRenderer = { name: 'UpdatedBadgeCell' }
 
     // 显式字典目标与组件一起进入注册描述。
     const transformProps = vi.fn((props) => props)
 
-    table.registerRenderer("badge", {
+    table.registerRenderer('badge', {
       component: updatedRenderer,
       transformProps,
-      dictionary: { targetKey: "items" },
+      dictionary: { targetKey: 'items' },
     })
-    expect(table.getRenderer("badge")).toBe(updatedRenderer)
-    expect(getRendererEntry("badge")).toEqual({
+
+    expect(table.getRenderer('badge')).toBe(updatedRenderer)
+
+    expect(getRendererEntry('badge')).toEqual({
       component: updatedRenderer,
       transformProps,
-      dictionary: { targetKey: "items" },
+      dictionary: { targetKey: 'items' },
     })
 
     // 显式包裹含同名属性的组件，保留其原始对象。
     const componentWithDictionary = { component: {}, dictionary: true }
 
-    registerRenderer("badge", {
+    registerRenderer('badge', {
       component: componentWithDictionary,
       dictionary: undefined,
     })
-    expect(table.getRenderer("badge")).toBe(componentWithDictionary)
+
+    expect(table.getRenderer('badge')).toBe(componentWithDictionary)
     table.destroy()
   })
 
-  it("同工厂的表格默认独立，注册变更不通知列视图订阅者", () => {
+  it('同工厂的表格默认独立，注册变更不通知列视图订阅者', () => {
     const factory = createSchemx()
 
-    const rows = [{ status: "active" }] as const
+    const rows = [{ status: 'active' }] as const
 
-    const schemas = [{ name: "status", label: "状态", componentType: "badge" }] as const
+    const schemas = [{ name: 'status', label: '状态', componentType: 'badge' }] as const
 
     const table = factory.createTable({ rows, schemas })
 
@@ -756,19 +779,19 @@ describe("Core Table", () => {
 
     const stop = table.subscribeView(listener)
 
-    const formBadge = { name: "FormBadge" }
+    const formBadge = { name: 'FormBadge' }
 
-    const tableBadge = { name: "TableBadge" }
+    const tableBadge = { name: 'TableBadge' }
 
-    factory.rendererRegistry.register("badge", formBadge)
-    expect(form.getRenderer("badge")).toBe(formBadge)
-    expect(table.getRenderer("badge")).toBeUndefined()
+    factory.rendererRegistry.register('badge', formBadge)
+    expect(form.getRenderer('badge')).toBe(formBadge)
+    expect(table.getRenderer('badge')).toBeUndefined()
     expect(listener).toHaveBeenCalledOnce()
 
-    table.registerRenderer("badge", tableBadge)
-    expect(table.getRenderer("badge")).toBe(tableBadge)
-    expect(other.getRenderer("badge")).toBeUndefined()
-    expect(form.getRenderer("badge")).toBe(formBadge)
+    table.registerRenderer('badge', tableBadge)
+    expect(table.getRenderer('badge')).toBe(tableBadge)
+    expect(other.getRenderer('badge')).toBeUndefined()
+    expect(form.getRenderer('badge')).toBe(formBadge)
     expect(listener).toHaveBeenCalledOnce()
 
     stop()
@@ -777,7 +800,7 @@ describe("Core Table", () => {
     form.destroy()
   })
 
-  it("复用显式传入的注册表，并允许单个表格覆盖工厂配置", () => {
+  it('复用显式传入的注册表，并允许单个表格覆盖工厂配置', () => {
     const shared = createTableRendererRegistry()
 
     const local = createTableRendererRegistry()
@@ -786,34 +809,37 @@ describe("Core Table", () => {
 
     const options = {
       rows: [{ id: 1 }],
-      schemas: [{ name: "id", label: "编号" }],
+      schemas: [{ name: 'id', label: '编号' }],
     } as const
 
-    const direct = createTableWithRegistry({ ...options, rendererRegistry: shared })
+    const direct = createTable({ ...options, rendererRegistry: shared })
 
     const inherited = factory.createTable(options)
 
     const overridden = factory.createTable({ ...options, rendererRegistry: local })
 
-    const sharedBadge = { name: "SharedBadge" }
+    const sharedBadge = { name: 'SharedBadge' }
 
-    shared.register("badge", {
+    shared.register('badge', {
       component: sharedBadge,
-      dictionary: { targetKey: "items" },
+      dictionary: { targetKey: 'items' },
     })
-    expect(shared.get("badge")).toBe(direct.getRendererEntry("badge"))
-    expect(inherited.getRendererEntry("badge")?.dictionary).toEqual({
-      targetKey: "items",
+
+    expect(shared.get('badge')).toBe(direct.getRendererEntry('badge'))
+
+    expect(inherited.getRendererEntry('badge')?.dictionary).toEqual({
+      targetKey: 'items',
     })
-    expect(inherited.getRenderer("badge")).toBe(sharedBadge)
-    expect(overridden.hasRenderer("badge")).toBe(false)
+
+    expect(inherited.getRenderer('badge')).toBe(sharedBadge)
+    expect(overridden.hasRenderer('badge')).toBe(false)
 
     // 实例级覆盖的注册操作只写入显式传入的注册表。
-    const localBadge = { name: "LocalBadge" }
+    const localBadge = { name: 'LocalBadge' }
 
-    overridden.registerRenderer("badge", localBadge)
-    expect(local.get("badge")?.component).toBe(localBadge)
-    expect(inherited.getRenderer("badge")).toBe(sharedBadge)
+    overridden.registerRenderer('badge', localBadge)
+    expect(local.get('badge')?.component).toBe(localBadge)
+    expect(inherited.getRenderer('badge')).toBe(sharedBadge)
 
     factory.configureSchemx({ debug: true })
 
@@ -823,8 +849,9 @@ describe("Core Table", () => {
       form: { debug: true },
       table: { rendererRegistry: shared },
     })
-    expect(updated.getRenderer("badge")).toBe(sharedBadge)
-    expect(inherited.getRenderer("badge")).toBe(sharedBadge)
+
+    expect(updated.getRenderer('badge')).toBe(sharedBadge)
+    expect(inherited.getRenderer('badge')).toBe(sharedBadge)
 
     factory.configureSchemx()
     expect(factory.getSchemxTableConfig().rendererRegistry).toBe(shared)
@@ -836,10 +863,10 @@ describe("Core Table", () => {
     updated.destroy()
   })
 
-  it("解析行内路径并复用函数简写创建的列字典", async () => {
+  it('解析行内路径并复用函数简写创建的列字典', async () => {
     const rows = [
-      { project: { name: "课程" }, status: 0, active: false },
-      { project: { name: "排课" }, status: 0, active: true },
+      { project: { name: '课程' }, status: 0, active: false },
+      { project: { name: '排课' }, status: 0, active: true },
     ] as const
 
     const loaded = Promise.withResolvers<readonly TableDictionaryOption[]>()
@@ -848,9 +875,9 @@ describe("Core Table", () => {
     const dict = vi.fn(() => loaded.promise)
 
     const schemas = [
-      { name: "project.name", label: "名称" },
-      { name: "status", label: "状态", dict },
-      { name: "active", label: "启用" },
+      { name: 'project.name', label: '名称' },
+      { name: 'status', label: '状态', dict },
+      { name: 'active', label: '启用' },
     ] satisfies SchemxTableSchema<(typeof rows)[number]>[]
 
     const table = createSchemx().createTable({ rows, schemas })
@@ -860,9 +887,9 @@ describe("Core Table", () => {
     // 按显示顺序读取首版快照中的数据列。
     const leaves = getLeafColumns(view.columns)
 
-    expect(leaves[0]?.getCell(rows[0])).toEqual({ text: "课程", value: "课程" })
-    expect(leaves[1]?.getCell(rows[1])).toEqual({ text: "0", value: 0 })
-    expect(leaves[2]?.getCell(rows[0])).toEqual({ text: "false", value: false })
+    expect(leaves[0]?.getCell(rows[0])).toEqual({ text: '课程', value: '课程' })
+    expect(leaves[1]?.getCell(rows[1])).toEqual({ text: '0', value: 0 })
+    expect(leaves[2]?.getCell(rows[0])).toEqual({ text: 'false', value: false })
     expect(dict).toHaveBeenCalledOnce()
     expect(leaves[1]?.componentProps).toEqual({})
 
@@ -870,18 +897,19 @@ describe("Core Table", () => {
     expect(table.getView().columns).toBe(view.columns)
     table.setSchemas([...schemas].reverse())
     expect(dict).toHaveBeenCalledOnce()
-    loaded.resolve([{ label: "未开始", value: 0 }])
+    loaded.resolve([{ label: '未开始', value: 0 }])
 
     await vi.waitFor(() => {
       const status = getLeafColumns(table.getView().columns)[1]
 
-      expect(status?.getCell(rows[0])).toEqual({ text: "未开始", value: 0 })
-      expect(status?.getCell(rows[1])).toEqual({ text: "未开始", value: 0 })
+      expect(status?.getCell(rows[0])).toEqual({ text: '未开始', value: 0 })
+      expect(status?.getCell(rows[1])).toEqual({ text: '未开始', value: 0 })
     })
+
     table.destroy()
   })
 
-  it("取消被替换或移除的列字典并忽略旧响应", async () => {
+  it('取消被替换或移除的列字典并忽略旧响应', async () => {
     const initial = Promise.withResolvers<readonly TableDictionaryOption[]>()
 
     const pending = Promise.withResolvers<readonly TableDictionaryOption[]>()
@@ -890,9 +918,9 @@ describe("Core Table", () => {
 
     const nextApi = vi.fn((_context: { signal: AbortSignal }) => pending.promise)
 
-    const rows = [{ status: "active" }] as const
+    const rows = [{ status: 'active' }] as const
 
-    const schema = { name: "status", label: "状态" } as const
+    const schema = { name: 'status', label: '状态' } as const
 
     const table = createSchemx().createTable({
       rows,
@@ -900,14 +928,15 @@ describe("Core Table", () => {
     })
 
     table.setSchemas([
-      { ...schema, dict: { api: () => [{ label: "新值", value: "active" }] } },
+      { ...schema, dict: { api: () => [{ label: '新值', value: 'active' }] } },
     ])
+
     expect(oldApi.mock.calls[0]?.[0].signal.aborted).toBe(true)
-    initial.resolve([{ label: "旧值", value: "active" }])
+    initial.resolve([{ label: '旧值', value: 'active' }])
 
     await vi.waitFor(() => {
       expect(getLeafColumns(table.getView().columns)[0]?.getCell(rows[0]).text).toBe(
-        "新值"
+        '新值'
       )
     })
 
@@ -918,6 +947,7 @@ describe("Core Table", () => {
     const destroyApi = vi.fn((_context: { signal: AbortSignal }) => pending.promise)
 
     table.setSchemas([{ ...schema, dict: { api: destroyApi } }])
+
     const listener = vi.fn()
 
     table.subscribeView(listener)
@@ -927,18 +957,19 @@ describe("Core Table", () => {
     expect(listener).toHaveBeenCalledOnce()
   })
 
-  it("拒绝重复列标识，字典失败时保留字段原值", async () => {
-    const api = vi.fn(() => Promise.reject(new Error("字典不可用")))
+  it('拒绝重复列标识，字典失败时保留字段原值', async () => {
+    const api = vi.fn(() => Promise.reject(new Error('字典不可用')))
 
-    const rows = [{ status: "active" }] as const
+    const rows = [{ status: 'active' }] as const
 
-    const schema = { name: "status", label: "状态", dict: { api } } as const
+    const schema = { name: 'status', label: '状态', dict: { api } } as const
 
     const factory = createSchemx()
 
     expect(() => factory.createTable({ rows, schemas: [schema, schema] })).toThrow(
       'Duplicate table column key "status"'
     )
+
     expect(api).not.toHaveBeenCalled()
 
     const table = factory.createTable({ rows, schemas: [schema] })
@@ -948,13 +979,15 @@ describe("Core Table", () => {
     expect(() => table.setSchemas([schema, schema])).toThrow(TypeError)
     expect(table.getView()).toBe(view)
 
-    await expect(table.loadColumnDict("status")).resolves.toMatchObject({
+    await expect(table.loadColumnDict('status')).resolves.toMatchObject({
       ok: false,
-      reason: "failed",
+      reason: 'failed',
     })
+
     expect(getLeafColumns(table.getView().columns)[0]?.getCell(rows[0]).text).toBe(
-      "active"
+      'active'
     )
+
     table.destroy()
   })
 })

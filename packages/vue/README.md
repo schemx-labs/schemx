@@ -310,7 +310,7 @@ Search 的自动列和栅格列共用实测高度折叠：内容超过第一行�
 - 传入外部 `form` 时，`onReset` 与 `onLoadingChange` 同样不会重新配置该实例；请在创建该实例时传入回调。
 - `onFinish`、`onFinishFailed`、`onValuesChange` 和 `onFieldsChange` 是声明过的回调 Props，不在 `defineEmits` 的事件列表中。模板中的 `@finish` 等写法会按 Vue listener Prop 规则映射到这些 Props，但 TypeScript 用户更适合显式传回调。
 
-内部表单模式会把 `props.onFinish(values)` 的返回值交给 Core，因此 `submit()` 会等待业务回调返回的 Promise；业务回调同步抛错或异步拒绝时，`submit()` 也会拒绝。传入外部 `form` 时组件不会重新配置这层回调，等待和错误传播完全取决于外部实例创建者；Core `createForm()` 同样会等待直接传入的 `onFinish`。
+内部表单模式会把 `props.onFinish(values)` 的返回值交给 Core，因此 `submit()` 会等待业务回调返回的 Promise；业务回调同步抛错或异步拒绝时，`submit()` 也会拒绝。传入外部 `form` 时组件不会重新配置这层回调，等待和错误传播完全取决于外部实例创建者；Core 工厂的 `createForm()` 同样会等待直接传入的 `onFinish`。
 
 唯一通过 `defineEmits` 声明的组件事件如下：
 
@@ -491,11 +491,11 @@ const schemx = createSchemx({
 const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
 ```
 
-工厂返回 `createForm`、`createTable`、`SchemxTable` 和三个配置读取方法。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`。Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 时由调用方销毁。
+工厂返回 `createForm`、`createTable`、`SchemxTable` 和三个配置读取方法。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`。Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 时由调用方销毁。应用配置和适配器默认配置可按优先级传入 `createSchemx(high, low)`。
 
 配置优先级为表单显式选项、普通 Provider/App、业务覆盖层、调用方创建基线、Vue 默认值、Core 默认值。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。Table 的 Registry 和布局组件通过 `createSchemx({ table })` 配置。`getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
 
-`SchemxConfig` 定义工厂的 Form 默认值，包含 `debug`、`schedulerOptions`、`validationConcurrency`。表格注册表使用 `table.rendererRegistry`。`CreateFormOptions` 增加实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。`row`、`col` 和 `schedulerOptions` 跨配置层整体替换。
+`SchemxFormConfig` 定义工厂的 Form 默认值，包含 `debug`、`schedulerOptions`、`validationConcurrency`。表格注册表使用 `table.rendererRegistry`。`CreateFormOptions` 增加实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。`row`、`col` 和 `schedulerOptions` 跨配置层整体替换。
 
 Registry 引用在创建时固定；Vue 工厂默认共享模块级 Registry，显式传入时使用该引用。配置更新不能包含 Registry 键；表单、App 和 Provider 仍可局部覆盖，注册内容通过 Registry 方法修改。
 
@@ -881,7 +881,7 @@ function useForm<TValues extends Values = Values>(
 ): SchemxInstance<TValues>
 ```
 
-`options` 可选；提供 `creator` 时使用其默认配置，未提供时沿用原有 Vue/Core 创建路径。函数同步返回 `SchemxInstance<TValues>`，其中 `getFieldValue()`、`getFieldErrors()`、`isFieldTouched()`、`isFieldPending()`、`getFieldsValue()` 和聚合状态读取可被 Vue effect 追踪。`useForm()` 会读取 ConfigProvider / App 的配置上下文，但**不会自动提供表单上下文**；当前 Vue effect scope 销毁时会释放 Runtime 并销毁 Form。非 Vue scope 场景应改用 Core `createForm()` 并自行销毁。
+`options` 可选；提供 `creator` 时使用其默认配置，未提供时沿用原有 Vue/Core 创建路径。函数同步返回 `SchemxInstance<TValues>`，其中 `getFieldValue()`、`getFieldErrors()`、`isFieldTouched()`、`isFieldPending()`、`getFieldsValue()` 和聚合状态读取可被 Vue effect 追踪。`useForm()` 会读取 ConfigProvider / App 的配置上下文，但**不会自动提供表单上下文**；当前 Vue effect scope 销毁时会释放 Runtime 并销毁 Form。非 Vue scope 场景应改用 Core 工厂的 `createForm()` 并自行销毁。
 
 ```ts
 import { provideFormContext, useForm } from "@schemx/vue"
@@ -941,7 +941,7 @@ function createFieldContext<TValues extends Values = Values>(
   field: FieldInstance<TValues>
 ): void
 function useFieldContext(): FieldInstance<Values>
-function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined
+function useConfigProviderContextRef(): ComputedRef<SchemxFormConfig> | undefined
 function useSchemxConfigContextRef(): ComputedRef<SchemxConfigContextValue> | undefined
 ```
 
@@ -1228,30 +1228,30 @@ const form = useForm({ rendererRegistry: renderers, presetRuleRegistry: validato
 
 Vue 根入口提供以下常用类型：
 
-| 类型                                            | 定义与用途                                                                                                                |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `FormContextValue<TValues>`                     | Form Context，包含表单实例和展示配置。见 [Composition API](#formcontextvalue-与-formconfigcontextvalue-的边界)。          |
-| `FormConfigContextValue`                        | 表单展示配置 Context。                                                                                                    |
-| `SchemxDictionary<TValues, TResponse, TOption>` | 函数式选项源配置；`TResponse` 从 `api` 传递到 `formatter`，`TOption` 是格式化后的选项类型。见 [Dictionary](#dictionary)。 |
-| `SchemxInstallOptions`                          | 基于共享 `SchemxConfig` 的 App 配置；布局默认值位于 `schemaConfig`，布局组件由顶层 `rowComponent` / `colComponent` 指定。 |
-| `SchemxFormProps<TValues>`                      | `Schemx` 组件 Props 类型，由 Core 表单选项和 Vue 专属 `modelValue`、`form`、`class`、`style` 等属性组合而成。             |
-| `ScrollToFieldHighlightOptions`                 | `scrollToField()` 的高亮类型与持续时间配置。                                                                              |
-| `ScrollToFieldOptions`                          | `scrollToField()` 的滚动、对齐和高亮选项。                                                                                |
-| `VueSchemxInstance<TValues>`                    | `SchemxInstance<TValues>` 的弃用别名。                                                                                    |
-| `FieldInstance<TValues>`                        | Vue Ref / Computed 桥接后的字段控制器类型，由 `useField()` 返回。                                                         |
-| `SchemxFieldSlotProps<TValues>`                 | 字段整体、Label、Before、After 插槽的公共参数。                                                                           |
-| `SchemxFieldContentSlotProps<TValues>`          | Content 插槽参数，额外包含默认 Renderer 的 `columnElement`。                                                              |
-| `SchemxFieldErrorSlotProps<TValues>`            | Error 插槽参数，额外包含当前字段的 `errors`。                                                                             |
-| `SchemxFieldSlots<TValues>`                     | `Field` 组件接收的动态字段插槽与 Renderer 子插槽类型。                                                                    |
-| `SchemxFieldSlotValue<TValues>`                 | 字段区域插槽的参数联合类型。                                                                                              |
-| `SchemxGroupSlotProps<TValues>`                 | Group Header、Label、Content 插槽参数。                                                                                   |
-| `SchemxGroupSlots<TValues>`                     | Group 动态插槽类型映射。                                                                                                  |
-| `SchemxBaseComponentProps`                      | Renderer 公共 Props。                                                                                                     |
-| `SchemxVueBaseComponentProps<TValues>`          | `SchemxBaseComponentProps<TValues>` 的弃用别名。                                                                          |
-| `SchemxVueLayout`                               | `SchemxColConfig` 的弃用别名。                                                                                            |
-| `SchemxVueConfig<TValues>`                      | `SchemxConfig<TValues>` 的弃用别名。                                                                                      |
-| `SchemxConfig`                                  | Core 表单配置；Vue 通过 `SchemxConfigDefinition` 扩展布局组件配置。                                                       |
-| `SchemxFormActionConfig`、`SchemxFormAction`    | 内置提交 / 重置按钮配置。                                                                                                 |
+| 类型                                            | 定义与用途                                                                                                                    |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `FormContextValue<TValues>`                     | Form Context，包含表单实例和展示配置。见 [Composition API](#formcontextvalue-与-formconfigcontextvalue-的边界)。              |
+| `FormConfigContextValue`                        | 表单展示配置 Context。                                                                                                        |
+| `SchemxDictionary<TValues, TResponse, TOption>` | 函数式选项源配置；`TResponse` 从 `api` 传递到 `formatter`，`TOption` 是格式化后的选项类型。见 [Dictionary](#dictionary)。     |
+| `SchemxInstallOptions`                          | 基于共享 `SchemxFormConfig` 的 App 配置；布局默认值位于 `schemaConfig`，布局组件由顶层 `rowComponent` / `colComponent` 指定。 |
+| `SchemxFormProps<TValues>`                      | `Schemx` 组件 Props 类型，由 Core 表单选项和 Vue 专属 `modelValue`、`form`、`class`、`style` 等属性组合而成。                 |
+| `ScrollToFieldHighlightOptions`                 | `scrollToField()` 的高亮类型与持续时间配置。                                                                                  |
+| `ScrollToFieldOptions`                          | `scrollToField()` 的滚动、对齐和高亮选项。                                                                                    |
+| `VueSchemxInstance<TValues>`                    | `SchemxInstance<TValues>` 的弃用别名。                                                                                        |
+| `FieldInstance<TValues>`                        | Vue Ref / Computed 桥接后的字段控制器类型，由 `useField()` 返回。                                                             |
+| `SchemxFieldSlotProps<TValues>`                 | 字段整体、Label、Before、After 插槽的公共参数。                                                                               |
+| `SchemxFieldContentSlotProps<TValues>`          | Content 插槽参数，额外包含默认 Renderer 的 `columnElement`。                                                                  |
+| `SchemxFieldErrorSlotProps<TValues>`            | Error 插槽参数，额外包含当前字段的 `errors`。                                                                                 |
+| `SchemxFieldSlots<TValues>`                     | `Field` 组件接收的动态字段插槽与 Renderer 子插槽类型。                                                                        |
+| `SchemxFieldSlotValue<TValues>`                 | 字段区域插槽的参数联合类型。                                                                                                  |
+| `SchemxGroupSlotProps<TValues>`                 | Group Header、Label、Content 插槽参数。                                                                                       |
+| `SchemxGroupSlots<TValues>`                     | Group 动态插槽类型映射。                                                                                                      |
+| `SchemxBaseComponentProps`                      | Renderer 公共 Props。                                                                                                         |
+| `SchemxVueBaseComponentProps<TValues>`          | `SchemxBaseComponentProps<TValues>` 的弃用别名。                                                                              |
+| `SchemxVueLayout`                               | `SchemxColConfig` 的弃用别名。                                                                                                |
+| `SchemxVueConfig<TValues>`                      | `SchemxFormConfig<TValues>` 的弃用别名。                                                                                      |
+| `SchemxFormConfig`                              | Core 表单配置；Vue 通过 `SchemxConfigDefinition` 扩展布局组件配置。                                                           |
+| `SchemxFormActionConfig`、`SchemxFormAction`    | 内置提交 / 重置按钮配置。                                                                                                     |
 
 除上述类型外，不要从 `@schemx/vue/src/*` 或 `@schemx/vue/dist/*` 深层导入。
 
@@ -1275,7 +1275,7 @@ Vue 根入口提供以下常用类型：
 | 布局       | `normalizeSchemxGutter`、`SchemxNormalizedGutter`、`SchemxGutter`、`SchemxRowConfig`、`SchemxColConfig`             | Row / Col 间距和布局配置。                                           |
 | 图标       | `SchemxIconComponent`、`SchemxIconValue`、`SchemxIconProps`                                                         | 自定义图标适配器的类型。                                             |
 | 集成       | `createFormComponent`、`createSearchComponent`、`provideSchemxAppConfig`                                            | 创建绑定工厂的 Form / Search，或安装 App 配置。                      |
-| Core API   | `createForm`、`createSchemas`、`createRendererRegistry` 等                                                          | 通过根入口传递导出，完整语义见 [Core README](../core/README.md)。    |
+| Core API   | `createSchemx`、`createSchemas`、`createRendererRegistry` 等                                                        | 通过根入口传递导出，完整语义见 [Core README](../core/README.md)。    |
 
 Vue 根入口的表单命名别名为 `schemxForm`；`SchemxForm` 可用作默认导入的本地名称。Core 状态适配 API 同样由根入口透传。
 

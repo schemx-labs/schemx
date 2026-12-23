@@ -1,16 +1,16 @@
-import { createBaseRendererRegistry } from "../../shared/registry"
+import { createBaseRendererRegistry } from '../../shared/registry'
 
-import type { ArrayTarget } from "../../shared/dictionary/types"
-import type { Values } from "../../shared/path/types"
+import type { ArrayTarget } from '../../shared/dictionary'
+import type { Values } from '../../shared/path'
 import type {
   RendererComponentOnly,
   RendererDescriptor,
   RendererDictionaryDescriptor,
   RendererEntry,
-} from "../../shared/registry/rendererDescriptor"
-import type { TableDictionaryOption } from "../dictionary/types"
-import type { SchemxTableCellContext } from "../types/cell"
-import type { TableCellComponentProps } from "../types/componentProps"
+} from '../../shared/registry'
+import type { TableDictionaryOption } from '../dictionary'
+import type { SchemxTableCellContext } from '../types'
+import type { TableCellComponentProps } from '../types'
 
 /**
  * 自定义单元格组件的 Props 映射，由业务或表格适配层扩展。
@@ -20,16 +20,20 @@ import type { TableCellComponentProps } from "../types/componentProps"
 export interface SchemxTableRendererDefinition<TRow extends Values = Values> {}
 
 /**
- * 表格渲染器扩展接口声明的字符串键。
+ * 表格渲染器的组件键类型。
+ *
+ * 未通过 `SchemxTableRendererDefinition` 声明任何组件时退化为 `string`，接受任意字符串键；
+ * 声明组件后收窄为全部声明键的联合，为 `componentType` 提供精确类型检查与自动补全提示。
+ *
+ * @typeParam TRow - 用于解析 Renderer 声明合并的表格行数据类型。
+ * @example
+ * const key: SchemxTableRendererKey = "tag"
  */
-type DeclaredTableRendererKey = Extract<keyof SchemxTableRendererDefinition, string>
-
-/**
- * 表格渲染器的组件键。没有声明扩展时，注册表接受任意字符串键。
- */
-export type SchemxTableRendererKey = [DeclaredTableRendererKey] extends [never]
+export type SchemxTableRendererKey<TRow extends Values = Values> = [
+  Extract<keyof SchemxTableRendererDefinition<TRow>, string>,
+] extends [never]
   ? string
-  : DeclaredTableRendererKey
+  : Extract<keyof SchemxTableRendererDefinition<TRow>, string>
 
 /**
  * Table 组件 Props 转换器可读取的单元格上下文。
@@ -67,7 +71,7 @@ type TableDictionaryArrayTarget<TProps> = {
  */
 export type TableRendererDictionaryTarget<
   TRow extends Values,
-  TKey extends SchemxTableRendererKey | undefined,
+  TKey extends string | undefined,
 > = TKey extends keyof SchemxTableRendererDefinition<TRow>
   ? TableDictionaryArrayTarget<TableCellComponentProps<TRow, TKey>>
   : string
@@ -87,13 +91,13 @@ export type TableRendererDescriptor<
     TableRendererTransformContext,
     never
   >,
-  "dictionary"
+  'dictionary'
 > & {
   /** 显式声明字典的默认注入目标。响应转换使用列的 dict.formatter。 */
   dictionary?:
     | Pick<
         RendererDictionaryDescriptor<TableRendererDictionaryTarget<Values, TKey>>,
-        "targetKey"
+        'targetKey'
       >
     | undefined
 }
@@ -106,10 +110,10 @@ export interface TableRendererEntry<
   TKey extends SchemxTableRendererKey = SchemxTableRendererKey,
 > extends Omit<
   RendererEntry<unknown, TableRendererProps<TKey>, TableRendererTransformContext>,
-  "dictionary"
+  'dictionary'
 > {
   /** 当前 renderer 提供的默认字典目标。 */
-  readonly dictionary?: Pick<RendererDictionaryDescriptor, "targetKey">
+  readonly dictionary?: Pick<RendererDictionaryDescriptor, 'targetKey'>
 }
 
 /**
@@ -170,26 +174,26 @@ export function createTableRendererRegistry(): TableRendererRegistry {
    * @param type - renderer 的注册键。
    * @param registration - 组件或 renderer 描述。
    */
-  const register: TableRendererRegistry["register"] = (
+  const register: TableRendererRegistry['register'] = (
     type: SchemxTableRendererKey,
     registration: unknown
   ): void => {
     if (
-      typeof registration === "object" &&
+      typeof registration === 'object' &&
       registration !== null &&
-      "component" in registration &&
-      "dictionary" in registration &&
-      Object.hasOwn(registration, "dictionary") &&
+      'component' in registration &&
+      'dictionary' in registration &&
+      Object.hasOwn(registration, 'dictionary') &&
       registration.dictionary !== undefined
     ) {
       const { dictionary } = registration
 
       if (
-        typeof dictionary !== "object" ||
+        typeof dictionary !== 'object' ||
         dictionary === null ||
-        !("targetKey" in dictionary) ||
-        typeof dictionary.targetKey !== "string" ||
-        "keys" in dictionary
+        !('targetKey' in dictionary) ||
+        typeof dictionary.targetKey !== 'string' ||
+        'keys' in dictionary
       ) {
         throw new TypeError(
           `[schemx] Table renderer "${type}" dictionary requires a targetKey. Use dict.formatter to convert responses.`
@@ -226,7 +230,7 @@ export interface TableRendererApi {
    * @example
    * table.registerRenderer("badge", BadgeCell)
    */
-  registerRenderer: TableRendererRegistry["register"]
+  registerRenderer: TableRendererRegistry['register']
   /**
    * 读取已注册的组件。指定键未注册时返回 undefined。
    * @param type - 表格组件键。
@@ -240,7 +244,7 @@ export interface TableRendererApi {
    * @example
    * const component = table.getRendererEntry("badge")?.component
    */
-  getRendererEntry: TableRendererRegistry["get"]
+  getRendererEntry: TableRendererRegistry['get']
   /**
    * 检查指定键是否有注册条目。
    * @param type - 表格组件键。

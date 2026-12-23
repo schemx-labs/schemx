@@ -1,42 +1,44 @@
-import { defineComponent, effectScope, h, markRaw, nextTick, reactive, ref } from "vue"
-import type { ComputedRef } from "vue"
+import { defineComponent, effectScope, h, markRaw, nextTick, reactive, ref } from 'vue'
+import type { ComputedRef } from 'vue'
 
+import { createSchemx } from '@schemx/core'
 import {
-  createForm,
   createRendererRegistry,
   isSchemxViewFieldSchema,
-  type SchemxConfig,
+  type SchemxFormConfig,
   type ValidationAdapter,
-} from "@schemx/core"
-import { mount, type VueWrapper } from "@vue/test-utils"
-import { describe, expect, it, vi } from "vite-plus/test"
+} from '@schemx/core'
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import ConfigProvider from "../components/ConfigProvider"
-import Schemx from "../form"
-import { useForm } from "../hooks"
-import { rendererRegistry as vueRendererRegistry } from "../utils"
+import ConfigProvider from '../components/ConfigProvider'
+import Schemx from '../form'
+import { useForm } from '../hooks'
+import { rendererRegistry as vueRendererRegistry } from '../utils'
 
-import type { SchemxInstance } from "@schemx/core"
+import type { SchemxInstance } from '@schemx/core'
+
+const { createForm } = createSchemx()
 
 const ConfiguredRenderer = defineComponent({
-  name: "ConfiguredRenderer",
+  name: 'ConfiguredRenderer',
   setup() {
-    return () => h("input")
+    return () => h('input')
   },
 })
 
 const RendererPropsProbe = defineComponent({
-  name: "RendererPropsProbe",
+  name: 'RendererPropsProbe',
   props: {
     marker: String,
     shared: String,
   },
   setup(props) {
     return () =>
-      h("div", {
-        "data-testid": "renderer-props-probe",
-        "data-marker": props.marker,
-        "data-shared": props.shared,
+      h('div', {
+        'data-testid': 'renderer-props-probe',
+        'data-marker': props.marker,
+        'data-shared': props.shared,
       })
   },
 })
@@ -61,14 +63,14 @@ function createTestAdapter(id: string, message: string): ValidationAdapter<strin
       return rule
     },
     isRule(value) {
-      return typeof value === "object" && value !== null && rules.has(value)
+      return typeof value === 'object' && value !== null && rules.has(value)
     },
     resolve() {
       return [
         {
           validate: () => ({
             valid: false as const,
-            issues: [{ type: "validation" as const, message }],
+            issues: [{ type: 'validation' as const, message }],
           }),
         },
       ]
@@ -92,11 +94,11 @@ function mountUseForm(
 
   // 只负责调用 useForm 的测试宿主组件。
   const Host = defineComponent({
-    name: "UseFormHost",
+    name: 'UseFormHost',
     setup() {
       form = useForm(formOptions)
 
-      return () => h("div")
+      return () => h('div')
     },
   })
 
@@ -109,17 +111,18 @@ function mountUseForm(
 
   if (form === undefined) {
     wrapper.unmount()
-    throw new Error("测试宿主未创建 Form 实例")
+
+    throw new Error('测试宿主未创建 Form 实例')
   }
 
   return { form, wrapper }
 }
 
-describe("Schemx Vue 插件安装", () => {
-  it("createForm 与 useForm 使用相同的嵌套字段默认值", () => {
+describe('Schemx Vue 插件安装', () => {
+  it('createForm 与 useForm 使用相同的嵌套字段默认值', () => {
     const options = {
       schemaConfig: { labelWidth: 120, col: { span: 12 }, row: { gutter: 8 } },
-      schemas: [{ name: "name", label: "姓名", componentType: "input" }],
+      schemas: [{ name: 'name', label: '姓名', componentType: 'input' }],
     }
 
     const coreForm = createForm(options)
@@ -130,20 +133,23 @@ describe("Schemx Vue 插件安装", () => {
       labelWidth: 120,
       col: { span: 12 },
     })
+
     expect(coreForm.getViewSchemas()[0]).toMatchObject({
       labelWidth: 120,
       col: { span: 12 },
     })
+
     wrapper.unmount()
     coreForm.destroy()
   })
 
-  it("Vue 组件使用展示默认值，缺省字段状态由 Core 处理", () => {
-    const schemas = [{ name: "name", label: "姓名", componentType: "input" }]
+  it('Vue 组件使用展示默认值，缺省字段状态由 Core 处理', () => {
+    const schemas = [{ name: 'name', label: '姓名', componentType: 'input' }]
 
     const rendererRegistry = createRendererRegistry()
 
-    rendererRegistry.register("input", markRaw(ConfiguredRenderer))
+    rendererRegistry.register('input', markRaw(ConfiguredRenderer))
+
     const formRef = ref<SchemxInstance>()
 
     const Host = defineComponent(
@@ -154,46 +160,52 @@ describe("Schemx Vue 插件安装", () => {
 
     expect(formRef.value?.getViewSchemas()[0]).toMatchObject({
       visible: true,
-      validationTrigger: ["blur", "change"],
+      validationTrigger: ['blur', 'change'],
       readonly: false,
-      labelAlign: "right",
+      labelAlign: 'right',
     })
+
     wrapper.unmount()
+
     const defaults = mount(Host)
 
     expect(formRef.value?.getViewSchemas()[0]).toMatchObject({
       visible: true,
-      validationTrigger: ["blur", "change"],
+      validationTrigger: ['blur', 'change'],
     })
+
     defaults.unmount()
   })
 
-  it("useForm 使用 Vue 展示与 Registry 默认值，Core 仍提供未设置的字段状态", () => {
+  it('useForm 使用 Vue 展示与 Registry 默认值，Core 仍提供未设置的字段状态', () => {
     const coreRegistry = createRendererRegistry()
 
-    coreRegistry.register("core-only", markRaw(ConfiguredRenderer))
+    coreRegistry.register('core-only', markRaw(ConfiguredRenderer))
+
     const { form, wrapper } = mountUseForm(
       {},
       {
-        schemas: [{ name: "name", label: "姓名", componentType: "input" }],
+        schemas: [{ name: 'name', label: '姓名', componentType: 'input' }],
       }
     )
 
     expect(form.getViewSchemas()[0]).toMatchObject({
       readonly: false,
-      labelAlign: "right",
+      labelAlign: 'right',
       col: { span: 24 },
     })
-    expect(form.hasRenderer("core-only")).toBe(false)
+
+    expect(form.hasRenderer('core-only')).toBe(false)
     wrapper.unmount()
   })
 
-  it("无关 Vue 配置变化保留显式字段状态", async () => {
-    const schemas = [{ name: "name", label: "姓名", componentType: "input" }]
+  it('无关 Vue 配置变化保留显式字段状态', async () => {
+    const schemas = [{ name: 'name', label: '姓名', componentType: 'input' }]
 
     const rendererRegistry = createRendererRegistry()
 
-    rendererRegistry.register("input", markRaw(ConfiguredRenderer))
+    rendererRegistry.register('input', markRaw(ConfiguredRenderer))
+
     const wrapper = mount(Schemx, {
       props: {
         schemas,
@@ -207,29 +219,32 @@ describe("Schemx Vue 插件安装", () => {
     const form = wrapper.vm as unknown as SchemxInstance
 
     await wrapper.setProps({ labelWidth: 140 })
+
     expect(form.getViewSchemas()[0]).toMatchObject({
       readonly: true,
       disabled: true,
       labelWidth: 140,
     })
+
     wrapper.unmount()
   })
 
-  it("external form 只同步显式字段，撤销覆盖不改变生命周期", async () => {
-    const schemas = [{ name: "name", label: "姓名", componentType: "input" }]
+  it('external form 只同步显式字段，撤销覆盖不改变生命周期', async () => {
+    const schemas = [{ name: 'name', label: '姓名', componentType: 'input' }]
 
     const rendererRegistry = createRendererRegistry()
 
-    rendererRegistry.register("input", markRaw(ConfiguredRenderer))
+    rendererRegistry.register('input', markRaw(ConfiguredRenderer))
+
     const externalForm = createForm({
       schemas,
       rendererRegistry,
       schemaConfig: { readonly: true, disabled: true },
     })
 
-    const update = vi.spyOn(externalForm, "updateSchemaConfig")
+    const update = vi.spyOn(externalForm, 'updateSchemaConfig')
 
-    const destroy = vi.spyOn(externalForm, "destroy")
+    const destroy = vi.spyOn(externalForm, 'destroy')
 
     const wrapper = mount(Schemx, {
       props: { form: externalForm, schemas },
@@ -239,32 +254,37 @@ describe("Schemx Vue 插件安装", () => {
     })
 
     expect(update).not.toHaveBeenCalled()
+
     expect(externalForm.getViewSchemas()[0]).toMatchObject({
       readonly: true,
       disabled: true,
     })
+
     await wrapper.setProps({ readonly: false })
     expect(update).toHaveBeenLastCalledWith({ readonly: false })
     await wrapper.setProps({ readonly: undefined })
     expect(update).toHaveBeenLastCalledWith({ readonly: undefined })
+
     expect(externalForm.getViewSchemas()[0]).toMatchObject({
       readonly: false,
       disabled: true,
     })
+
     wrapper.unmount()
     expect(destroy).not.toHaveBeenCalled()
     externalForm.destroy()
   })
 
-  it("同一对象内的嵌套修改仍同步，标量变化整批提交当前显式配置", async () => {
-    const schemas = [{ name: "name", label: "姓名", componentType: "input" }]
+  it('同一对象内的嵌套修改仍同步，标量变化整批提交当前显式配置', async () => {
+    const schemas = [{ name: 'name', label: '姓名', componentType: 'input' }]
 
     const rendererRegistry = createRendererRegistry()
 
-    rendererRegistry.register("input", markRaw(ConfiguredRenderer))
+    rendererRegistry.register('input', markRaw(ConfiguredRenderer))
+
     const externalForm = createForm({ schemas, rendererRegistry })
 
-    const update = vi.spyOn(externalForm, "updateSchemaConfig")
+    const update = vi.spyOn(externalForm, 'updateSchemaConfig')
 
     const col = reactive({ span: 12 })
 
@@ -283,7 +303,8 @@ describe("Schemx Vue 插件安装", () => {
     wrapper.unmount()
     externalForm.destroy()
   })
-  it("注册组件并将安装配置限制在当前 App", () => {
+
+  it('注册组件并将安装配置限制在当前 App', () => {
     // 模拟 Vue App 的组件注册和 App 级 provide 能力。
     const app = {
       component: vi.fn(),
@@ -293,29 +314,30 @@ describe("Schemx Vue 插件安装", () => {
     const rendererRegistry = createRendererRegistry()
 
     Schemx.install(app as never, {
-      defaultRendererType: "configured",
+      defaultRendererType: 'configured',
       rendererRegistry,
       schemaConfig: { readonly: true },
     })
 
-    expect(app.component).toHaveBeenCalledWith("SchemxForm", expect.any(Object))
+    expect(app.component).toHaveBeenCalledWith('SchemxForm', expect.any(Object))
     expect(app.provide).toHaveBeenCalledWith(expect.any(Symbol), expect.any(Object))
 
-    const providedConfig = app.provide.mock.calls[0]?.[1] as ComputedRef<SchemxConfig>
+    const providedConfig = app.provide.mock.calls[0]?.[1] as ComputedRef<SchemxFormConfig>
 
     expect(providedConfig.value).toMatchObject({
-      defaultRendererType: "configured",
+      defaultRendererType: 'configured',
       rendererRegistry,
       schemaConfig: { readonly: true },
     })
-    expect(createForm().hasRenderer("configured")).toBe(false)
+
+    expect(createForm().hasRenderer('configured')).toBe(false)
   })
 
-  it("useForm 使用当前 App 的 Renderer Registry 和 schemaConfig", () => {
+  it('useForm 使用当前 App 的 Renderer Registry 和 schemaConfig', () => {
     // 当前 App 的 Renderer Registry 与字段默认配置。
     const configuredRegistry = createRendererRegistry()
 
-    configuredRegistry.register("configured", markRaw(ConfiguredRenderer))
+    configuredRegistry.register('configured', markRaw(ConfiguredRenderer))
 
     const { form, wrapper } = mountUseForm(
       {
@@ -325,37 +347,37 @@ describe("Schemx Vue 插件安装", () => {
       {
         schemas: [
           {
-            name: "name",
-            label: "姓名",
-            componentType: "configured",
+            name: 'name',
+            label: '姓名',
+            componentType: 'configured',
           },
         ],
       }
     )
 
-    expect(form.getRenderer("configured")).toBe(ConfiguredRenderer)
+    expect(form.getRenderer('configured')).toBe(ConfiguredRenderer)
     expect(form.getViewSchemas()[0]).toMatchObject({ readonly: true })
 
     wrapper.unmount()
   })
 
-  it("ConfigProvider 在 App 配置基础上合并局部配置", () => {
+  it('ConfigProvider 在 App 配置基础上合并局部配置', () => {
     let form: SchemxInstance | undefined
 
     const Host = defineComponent({
-      name: "ConfigProviderAppHost",
+      name: 'ConfigProviderAppHost',
       setup() {
         form = useForm({
           schemas: [
             {
-              name: "name",
-              label: "姓名",
-              componentType: "input",
+              name: 'name',
+              label: '姓名',
+              componentType: 'input',
             },
           ],
         })
 
-        return () => h("div")
+        return () => h('div')
       },
     })
 
@@ -371,7 +393,7 @@ describe("Schemx Vue 插件安装", () => {
           [
             Schemx,
             {
-              schemaConfig: { readonly: true, labelAlign: "left" },
+              schemaConfig: { readonly: true, labelAlign: 'left' },
             },
           ],
         ],
@@ -380,96 +402,97 @@ describe("Schemx Vue 插件安装", () => {
 
     if (form === undefined) {
       wrapper.unmount()
-      throw new Error("测试宿主未创建 Form 实例")
+
+      throw new Error('测试宿主未创建 Form 实例')
     }
 
     expect(form.getViewSchemas()[0]).toMatchObject({
       readonly: true,
       disabled: true,
-      labelAlign: "left",
+      labelAlign: 'left',
     })
 
     wrapper.unmount()
   })
 
-  it("App 安装 Registry 优先于 Vue 模块级 Registry", () => {
+  it('App 安装 Registry 优先于 Vue 模块级 Registry', () => {
     // Vue 包级默认 Registry 中的同级候选项。
-    vueRendererRegistry.register("vue-default", markRaw(ConfiguredRenderer))
+    vueRendererRegistry.register('vue-default', markRaw(ConfiguredRenderer))
 
     // 当前 App 的 Registry 只包含 App 级候选项。
     const appRegistry = createRendererRegistry()
 
-    appRegistry.register("app-default", markRaw(ConfiguredRenderer))
+    appRegistry.register('app-default', markRaw(ConfiguredRenderer))
 
     try {
       const { form, wrapper } = mountUseForm({ rendererRegistry: appRegistry })
 
-      expect(form.hasRenderer("app-default")).toBe(true)
-      expect(form.hasRenderer("vue-default")).toBe(false)
+      expect(form.hasRenderer('app-default')).toBe(true)
+      expect(form.hasRenderer('vue-default')).toBe(false)
 
       wrapper.unmount()
     } finally {
-      vueRendererRegistry.unregister("vue-default")
+      vueRendererRegistry.unregister('vue-default')
     }
   })
 
-  it("useForm 的显式配置优先于当前 App 配置", () => {
+  it('useForm 的显式配置优先于当前 App 配置', () => {
     // App 级 Renderer Registry。
     const configuredRegistry = createRendererRegistry()
 
-    configuredRegistry.register("configured", markRaw(ConfiguredRenderer))
+    configuredRegistry.register('configured', markRaw(ConfiguredRenderer))
 
     // Form 级 Renderer Registry。
     const localRegistry = createRendererRegistry()
 
-    localRegistry.register("local", markRaw(ConfiguredRenderer))
+    localRegistry.register('local', markRaw(ConfiguredRenderer))
 
     const { form, wrapper } = mountUseForm(
       { rendererRegistry: configuredRegistry },
       { rendererRegistry: localRegistry }
     )
 
-    expect(form.getRenderer("local")).toBe(ConfiguredRenderer)
-    expect(form.hasRenderer("configured")).toBe(false)
+    expect(form.getRenderer('local')).toBe(ConfiguredRenderer)
+    expect(form.hasRenderer('configured')).toBe(false)
 
     wrapper.unmount()
   })
 
-  it("不同 Vue App 使用彼此隔离的安装 Registry", () => {
+  it('不同 Vue App 使用彼此隔离的安装 Registry', () => {
     // 第一个 App 的独立 Registry。
     const firstRegistry = createRendererRegistry()
 
-    firstRegistry.register("first", markRaw(ConfiguredRenderer))
+    firstRegistry.register('first', markRaw(ConfiguredRenderer))
 
     // 第二个 App 的独立 Registry。
     const secondRegistry = createRendererRegistry()
 
-    secondRegistry.register("second", markRaw(ConfiguredRenderer))
+    secondRegistry.register('second', markRaw(ConfiguredRenderer))
 
     const first = mountUseForm({ rendererRegistry: firstRegistry })
 
     const second = mountUseForm({ rendererRegistry: secondRegistry })
 
-    expect(first.form.hasRenderer("first")).toBe(true)
-    expect(first.form.hasRenderer("second")).toBe(false)
-    expect(second.form.hasRenderer("first")).toBe(false)
-    expect(second.form.hasRenderer("second")).toBe(true)
+    expect(first.form.hasRenderer('first')).toBe(true)
+    expect(first.form.hasRenderer('second')).toBe(false)
+    expect(second.form.hasRenderer('first')).toBe(false)
+    expect(second.form.hasRenderer('second')).toBe(true)
 
     first.wrapper.unmount()
     second.wrapper.unmount()
   })
 
-  it("不同 Vue App 使用彼此隔离的安装 validatorAdapters", async () => {
-    const firstAdapter = createTestAdapter("app-isolated-adapter", "第一个 App")
+  it('不同 Vue App 使用彼此隔离的安装 validatorAdapters', async () => {
+    const firstAdapter = createTestAdapter('app-isolated-adapter', '第一个 App')
 
-    const secondAdapter = createTestAdapter("app-isolated-adapter", "第二个 App")
+    const secondAdapter = createTestAdapter('app-isolated-adapter', '第二个 App')
 
     const firstRule = firstAdapter.rule
 
     const secondRule = secondAdapter.rule
 
     if (!firstRule || !secondRule) {
-      throw new Error("测试 adapter 必须提供 rule")
+      throw new Error('测试 adapter 必须提供 rule')
     }
 
     const first = mountUseForm(
@@ -477,10 +500,10 @@ describe("Schemx Vue 插件安装", () => {
       {
         schemas: [
           {
-            name: "email",
-            label: "邮箱",
-            componentType: "input",
-            rules: firstRule("invalid"),
+            name: 'email',
+            label: '邮箱',
+            componentType: 'input',
+            rules: firstRule('invalid'),
           },
         ],
       }
@@ -491,10 +514,10 @@ describe("Schemx Vue 插件安装", () => {
       {
         schemas: [
           {
-            name: "email",
-            label: "邮箱",
-            componentType: "input",
-            rules: secondRule("invalid"),
+            name: 'email',
+            label: '邮箱',
+            componentType: 'input',
+            rules: secondRule('invalid'),
           },
         ],
       }
@@ -505,60 +528,61 @@ describe("Schemx Vue 插件安装", () => {
     const secondResult = await second.form.validate()
 
     expect(firstResult.errors[0]?.issues).toEqual([
-      { type: "validation", message: "第一个 App" },
+      { type: 'validation', message: '第一个 App' },
     ])
+
     expect(secondResult.errors[0]?.issues).toEqual([
-      { type: "validation", message: "第二个 App" },
+      { type: 'validation', message: '第二个 App' },
     ])
 
     first.wrapper.unmount()
     second.wrapper.unmount()
   })
 
-  it("无组件注入上下文时回退到 Vue 模块级 Registry", () => {
+  it('无组件注入上下文时回退到 Vue 模块级 Registry', () => {
     // setup 外的 effect scope 不具备 App 注入上下文。
     const scope = effectScope()
 
     const registry = createRendererRegistry()
 
-    registry.register("local", markRaw(ConfiguredRenderer))
+    registry.register('local', markRaw(ConfiguredRenderer))
 
     const form = scope.run(() => useForm({ rendererRegistry: registry }))
 
-    expect(form?.getRenderer("local")).toBe(ConfiguredRenderer)
+    expect(form?.getRenderer('local')).toBe(ConfiguredRenderer)
 
     scope.stop()
   })
 
-  it("Vue 表单通过 App 配置设置字段默认值", () => {
+  it('Vue 表单通过 App 配置设置字段默认值', () => {
     // 共享字段状态显式放入当前 App，避免跨 App 共享。
 
     const { form, wrapper } = mountUseForm(
       {
         rendererProps: {
           configured: {
-            appOnly: "app",
-            shared: "app",
-            nested: { source: "app" },
+            appOnly: 'app',
+            shared: 'app',
+            nested: { source: 'app' },
           },
         } as never,
       },
       {
         rendererProps: {
           configured: {
-            formOnly: "form",
-            shared: "form",
-            nested: { source: "form" },
+            formOnly: 'form',
+            shared: 'form',
+            nested: { source: 'form' },
           },
         } as never,
         schemas: [
           {
-            name: "name",
-            label: "姓名",
-            componentType: "configured",
+            name: 'name',
+            label: '姓名',
+            componentType: 'configured',
             componentProps: {
-              fieldOnly: "field",
-              shared: "field",
+              fieldOnly: 'field',
+              shared: 'field',
             } as never,
           },
         ],
@@ -568,25 +592,25 @@ describe("Schemx Vue 插件安装", () => {
     const fieldSchema = form.getViewSchemas()[0]
 
     if (!fieldSchema || !isSchemxViewFieldSchema(fieldSchema)) {
-      throw new Error("测试字段未生成 Field ViewSchema")
+      throw new Error('测试字段未生成 Field ViewSchema')
     }
 
     expect(fieldSchema.componentProps).toMatchObject({
-      appOnly: "app",
-      formOnly: "form",
-      fieldOnly: "field",
-      shared: "field",
-      nested: { source: "form" },
+      appOnly: 'app',
+      formOnly: 'form',
+      fieldOnly: 'field',
+      shared: 'field',
+      nested: { source: 'form' },
     })
 
     wrapper.unmount()
   })
 
-  it("App rendererProps 使用只冻结一层的配置快照", () => {
-    const nested = { source: "nested" }
+  it('App rendererProps 使用只冻结一层的配置快照', () => {
+    const nested = { source: 'nested' }
 
     const configuredProps = {
-      marker: "app",
+      marker: 'app',
       nested,
     }
 
@@ -601,7 +625,7 @@ describe("Schemx Vue 插件安装", () => {
 
     Schemx.install(app as never, { rendererProps: rendererProps as never })
 
-    const providedConfig = app.provide.mock.calls[0]?.[1] as ComputedRef<SchemxConfig>
+    const providedConfig = app.provide.mock.calls[0]?.[1] as ComputedRef<SchemxFormConfig>
 
     const normalizedRendererProps = providedConfig.value.rendererProps as
       Record<string, Record<string, unknown>> | undefined
@@ -614,41 +638,42 @@ describe("Schemx Vue 插件安装", () => {
     expect(normalizedConfiguredProps).not.toBe(configuredProps)
     expect(normalizedConfiguredProps?.nested).toBe(nested)
 
-    configuredProps.marker = "mutated"
+    configuredProps.marker = 'mutated'
+
     ;(rendererProps as Record<string, Record<string, unknown>>).later = {
-      marker: "later",
+      marker: 'later',
     }
 
-    expect(normalizedConfiguredProps?.marker).toBe("app")
-    expect(normalizedRendererProps).not.toHaveProperty("later")
+    expect(normalizedConfiguredProps?.marker).toBe('app')
+    expect(normalizedRendererProps).not.toHaveProperty('later')
   })
 
-  it("dependencies.componentProps 覆盖 rendererProps 默认值", async () => {
+  it('dependencies.componentProps 覆盖 rendererProps 默认值', async () => {
     const { form, wrapper } = mountUseForm(
       {},
       {
-        initialValues: { mode: "dynamic" },
+        initialValues: { mode: 'dynamic' },
         rendererProps: {
           configured: {
-            defaultOnly: "default",
-            shared: "default",
+            defaultOnly: 'default',
+            shared: 'default',
           },
         } as never,
         schemas: [
           {
-            name: "mode",
-            label: "模式",
-            componentType: "configured",
+            name: 'mode',
+            label: '模式',
+            componentType: 'configured',
           },
           {
-            name: "target",
-            label: "目标",
-            componentType: "configured",
+            name: 'target',
+            label: '目标',
+            componentType: 'configured',
             dependencies: {
-              triggerFields: ["mode"],
+              triggerFields: ['mode'],
               componentProps: (() => ({
-                dynamicOnly: "dynamic",
-                shared: "dynamic",
+                dynamicOnly: 'dynamic',
+                shared: 'dynamic',
               })) as never,
             },
           },
@@ -660,37 +685,37 @@ describe("Schemx Vue 插件安装", () => {
 
     const target = form
       .getViewSchemas()
-      .find((schema) => isSchemxViewFieldSchema(schema) && schema.name === "target")
+      .find((schema) => isSchemxViewFieldSchema(schema) && schema.name === 'target')
 
     if (!target || !isSchemxViewFieldSchema(target)) {
-      throw new Error("依赖测试字段未生成 Field ViewSchema")
+      throw new Error('依赖测试字段未生成 Field ViewSchema')
     }
 
     expect(target.componentProps).toMatchObject({
-      defaultOnly: "default",
-      dynamicOnly: "dynamic",
-      shared: "dynamic",
+      defaultOnly: 'default',
+      dynamicOnly: 'dynamic',
+      shared: 'dynamic',
     })
 
     wrapper.unmount()
   })
 
-  it("SchemxForm 将 rendererProps 传给内部创建的 Form", async () => {
+  it('SchemxForm 将 rendererProps 传给内部创建的 Form', async () => {
     const rendererRegistry = createRendererRegistry()
 
-    rendererRegistry.register("probe", markRaw(RendererPropsProbe))
+    rendererRegistry.register('probe', markRaw(RendererPropsProbe))
 
     const wrapper = mount(Schemx, {
       props: {
         rendererRegistry,
         rendererProps: {
-          probe: { marker: "component" },
+          probe: { marker: 'component' },
         } as never,
         schemas: [
           {
-            name: "name",
-            label: "姓名",
-            componentType: "probe",
+            name: 'name',
+            label: '姓名',
+            componentType: 'probe',
           },
         ],
       },
@@ -699,29 +724,29 @@ describe("Schemx Vue 插件安装", () => {
     await nextTick()
 
     expect(
-      wrapper.get('[data-testid="renderer-props-probe"]').attributes("data-marker")
-    ).toBe("component")
+      wrapper.get('[data-testid="renderer-props-probe"]').attributes('data-marker')
+    ).toBe('component')
 
     wrapper.unmount()
   })
 
-  it("SchemxForm 不向 external form 追加组件或 App rendererProps", async () => {
+  it('SchemxForm 不向 external form 追加组件或 App rendererProps', async () => {
     const rendererRegistry = createRendererRegistry()
 
     const schemas = [
       {
-        name: "name",
-        label: "姓名",
-        componentType: "probe",
+        name: 'name',
+        label: '姓名',
+        componentType: 'probe',
       },
     ]
 
-    rendererRegistry.register("probe", markRaw(RendererPropsProbe))
+    rendererRegistry.register('probe', markRaw(RendererPropsProbe))
 
     const externalForm = createForm({
       rendererRegistry,
       rendererProps: {
-        probe: { marker: "external" },
+        probe: { marker: 'external' },
       } as never,
       schemas,
     })
@@ -730,7 +755,7 @@ describe("Schemx Vue 插件安装", () => {
       props: {
         form: externalForm,
         rendererProps: {
-          probe: { marker: "component" },
+          probe: { marker: 'component' },
         } as never,
         schemas,
       },
@@ -740,7 +765,7 @@ describe("Schemx Vue 插件安装", () => {
             Schemx,
             {
               rendererProps: {
-                probe: { marker: "app" },
+                probe: { marker: 'app' },
               } as never,
             },
           ],
@@ -751,8 +776,8 @@ describe("Schemx Vue 插件安装", () => {
     await nextTick()
 
     expect(
-      wrapper.get('[data-testid="renderer-props-probe"]').attributes("data-marker")
-    ).toBe("external")
+      wrapper.get('[data-testid="renderer-props-probe"]').attributes('data-marker')
+    ).toBe('external')
 
     wrapper.unmount()
     externalForm.destroy()

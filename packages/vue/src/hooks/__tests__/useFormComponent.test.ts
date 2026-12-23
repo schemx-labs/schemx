@@ -4,23 +4,29 @@
  * @module hooks/__tests__/useFormComponent
  */
 
-import { defineComponent, h, markRaw, nextTick, reactive, shallowReactive } from "vue"
-import type { App, Component } from "vue"
+import { defineComponent, h, markRaw, nextTick, reactive, shallowReactive } from 'vue'
+import type { App, Component } from 'vue'
 
-import { createForm, createFormStateAdapter, createRendererRegistry } from "@schemx/core"
-import { mount } from "@vue/test-utils"
-import { describe, expect, it, vi } from "vite-plus/test"
+import {
+  createSchemx as createCoreSchemx,
+  createFormStateAdapter,
+  createRendererRegistry,
+} from '@schemx/core'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { useFormComponent } from ".."
-import ConfigProvider from "../../components/ConfigProvider"
-import { provideSchemxAppConfig, useOptionalFormContextValue } from "../../context"
-import { createSchemx } from "../../createSchemx"
+import { useFormComponent } from '..'
+import ConfigProvider from '../../components/ConfigProvider'
+import { provideSchemxAppConfig, useOptionalFormContextValue } from '../../context'
+import { createSchemx } from '../../createSchemx'
 
-import type { FormComponentRuntime } from ".."
-import type { FormContextValue } from "../../context"
-import type { SchemxFormProps } from "../../types"
-import type { CreateSchemxOptions, SchemxApi } from "@schemx/core"
-import type { VueWrapper } from "@vue/test-utils"
+import type { FormComponentRuntime } from '..'
+import type { FormContextValue } from '../../context'
+import type { SchemxFormProps } from '../../types'
+import type { CreateSchemxOptions, SchemxApi } from '@schemx/core'
+import type { VueWrapper } from '@vue/test-utils'
+
+const { createForm } = createCoreSchemx()
 
 // 测试表单使用一个字符串字段。
 interface FormValues {
@@ -29,7 +35,7 @@ interface FormValues {
 
 // 与主组件补齐默认值后的接入参数保持一致。
 type TestFormProps = SchemxFormProps<FormValues> &
-  Required<Pick<SchemxFormProps<FormValues>, "modelValue" | "initialValues" | "schemas">>
+  Required<Pick<SchemxFormProps<FormValues>, 'modelValue' | 'initialValues' | 'schemas'>>
 
 // 分别配置 App、Provider 和当前组件的输入。
 interface MountFormOptions {
@@ -37,7 +43,7 @@ interface MountFormOptions {
   config?: CreateSchemxOptions
   props?: SchemxFormProps<FormValues>
   // 可选工厂用于验证创建时继承快照。
-  creator?: SchemxApi["createForm"]
+  creator?: SchemxApi['createForm']
 }
 
 // 暴露接入结果及响应式 Props，供测试验证配置覆盖和实例所有权。
@@ -57,8 +63,8 @@ function mountForm(options: MountFormOptions = {}): MountedForm {
   // 模拟主组件的默认模型；空对象表示未提供受控值。
   const props = shallowReactive<TestFormProps>({
     modelValue: {} as FormValues,
-    initialValues: { name: "Ada" },
-    schemas: [{ name: "name", label: "Name", componentType: "input" }],
+    initialValues: { name: 'Ada' },
+    schemas: [{ name: 'name', label: 'Name', componentType: 'input' }],
     ...options.props,
   })
 
@@ -72,7 +78,7 @@ function mountForm(options: MountFormOptions = {}): MountedForm {
     setup() {
       context = useOptionalFormContextValue<FormValues>()
 
-      return () => h("div")
+      return () => h('div')
     },
   })
 
@@ -105,7 +111,8 @@ function mountForm(options: MountFormOptions = {}): MountedForm {
 
   if (!runtime || !context) {
     wrapper.unmount()
-    throw new Error("Form 测试上下文未建立")
+
+    throw new Error('Form 测试上下文未建立')
   }
 
   return { wrapper, props, runtime, context }
@@ -117,75 +124,84 @@ function mountForm(options: MountFormOptions = {}): MountedForm {
  * @returns 不参与深度响应式转换的组件。
  */
 function createComponent(name: string): Component {
-  return markRaw(defineComponent({ name, setup: () => () => h("div") }))
+  return markRaw(defineComponent({ name, setup: () => () => h('div') }))
 }
 
 // 使用原生规则抛出异常，验证 onRuleError 的真实调用路径。
-const failingSchemas: NonNullable<SchemxFormProps<FormValues>["schemas"]> = [
+const failingSchemas: NonNullable<SchemxFormProps<FormValues>['schemas']> = [
   {
-    name: "name",
-    label: "Name",
-    componentType: "input",
+    name: 'name',
+    label: 'Name',
+    componentType: 'input',
     rules: [
       {
         validate() {
-          throw new Error("rule failure")
+          throw new Error('rule failure')
         },
       },
     ],
   },
 ]
 
-describe("useFormComponent", () => {
-  it("Renderer Props 支持响应式覆盖与撤销，按 Form、Provider、App 顺序回退", async () => {
+describe('useFormComponent', () => {
+  it('Renderer Props 支持响应式覆盖与撤销，按 Form、Provider、App 顺序回退', async () => {
     const result = mountForm({
-      appConfig: { rendererProps: { input: { placeholder: "App" } } },
-      config: { rendererProps: { input: { placeholder: "Provider" } } },
-      props: { rendererProps: { input: { placeholder: "Form" } } },
+      appConfig: { rendererProps: { input: { placeholder: 'App' } } },
+      config: { rendererProps: { input: { placeholder: 'Provider' } } },
+      props: { rendererProps: { input: { placeholder: 'Form' } } },
     })
 
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "Form" },
+      componentProps: { placeholder: 'Form' },
     })
-    result.props.rendererProps = { input: { placeholder: "Updated" } }
+
+    result.props.rendererProps = { input: { placeholder: 'Updated' } }
     await nextTick()
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "Updated" },
+      componentProps: { placeholder: 'Updated' },
     })
+
     result.props.rendererProps = undefined
     await nextTick()
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "Provider" },
+      componentProps: { placeholder: 'Provider' },
     })
+
     await result.wrapper.setProps({
-      rendererProps: { input: { placeholder: "New provider" } },
+      rendererProps: { input: { placeholder: 'New provider' } },
     })
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "New provider" },
+      componentProps: { placeholder: 'New provider' },
     })
+
     await result.wrapper.setProps({ rendererProps: undefined })
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "App" },
+      componentProps: { placeholder: 'App' },
     })
 
     result.wrapper.unmount()
   })
 
-  it("Schema 与 Renderer Props 在一次更新内成批提交，保留字段状态", async () => {
+  it('Schema 与 Renderer Props 在一次更新内成批提交，保留字段状态', async () => {
     const result = mountForm({
-      props: { rendererProps: { input: { placeholder: "Before" } } },
+      props: { rendererProps: { input: { placeholder: 'Before' } } },
     })
 
     const form = result.runtime.form
 
-    form.setFieldErrors("name", ["外部错误"])
-    form.setFieldTouched("name", true)
-    form.setFieldPending("name", true)
+    form.setFieldErrors('name', ['外部错误'])
+    form.setFieldTouched('name', true)
+    form.setFieldPending('name', true)
+
     const adapter = createFormStateAdapter(form)
 
     const values = adapter.values.getSnapshot()
 
-    const submit = vi.spyOn(form, "setConfig")
+    const submit = vi.spyOn(form, 'setConfig')
 
     const configChanges = vi.fn()
 
@@ -193,54 +209,59 @@ describe("useFormComponent", () => {
 
     configChanges.mockClear()
     result.props.labelWidth = 180
-    result.props.labelAlign = "left"
-    result.props.rendererProps = { input: { placeholder: "After" } }
+    result.props.labelAlign = 'left'
+    result.props.rendererProps = { input: { placeholder: 'After' } }
     await nextTick()
 
     expect(submit).toHaveBeenCalledTimes(1)
     expect(configChanges).toHaveBeenCalledTimes(1)
+
     expect(form.getViewSchemas()[0]).toMatchObject({
       labelWidth: 180,
-      labelAlign: "left",
-      componentProps: { placeholder: "After" },
+      labelAlign: 'left',
+      componentProps: { placeholder: 'After' },
     })
+
     expect(adapter.values.getSnapshot()).toBe(values)
-    expect(form.getFieldErrors("name")).toEqual(["外部错误"])
-    expect(form.isFieldTouched("name")).toBe(true)
-    expect(form.isFieldPending("name")).toBe(true)
+    expect(form.getFieldErrors('name')).toEqual(['外部错误'])
+    expect(form.isFieldTouched('name')).toBe(true)
+    expect(form.isFieldPending('name')).toBe(true)
 
     stop()
     result.wrapper.unmount()
   })
 
-  it("Renderer Props 的原地修改也提交，并回退到创建时工厂快照", async () => {
-    const api = createSchemx({ rendererProps: { input: { placeholder: "Factory" } } })
+  it('Renderer Props 的原地修改也提交，并回退到创建时工厂快照', async () => {
+    const api = createSchemx({ rendererProps: { input: { placeholder: 'Factory' } } })
 
-    const rendererProps = reactive({ input: { placeholder: "Local" } })
+    const rendererProps = reactive({ input: { placeholder: 'Local' } })
 
     const result = mountForm({ creator: api.createForm, props: { rendererProps } })
 
-    rendererProps.input.placeholder = "Mutated"
+    rendererProps.input.placeholder = 'Mutated'
     await nextTick()
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "Mutated" },
+      componentProps: { placeholder: 'Mutated' },
     })
-    api.configureSchemx({ rendererProps: { input: { placeholder: "Future factory" } } })
+
+    api.configureSchemx({ rendererProps: { input: { placeholder: 'Future factory' } } })
     result.props.rendererProps = undefined
     await nextTick()
+
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({
-      componentProps: { placeholder: "Factory" },
+      componentProps: { placeholder: 'Factory' },
     })
 
     result.wrapper.unmount()
   })
 
-  it("创建选项的后续 Props 变化不会替换引擎或重新提交消费配置", async () => {
+  it('创建选项的后续 Props 变化不会替换引擎或重新提交消费配置', async () => {
     const original = createRendererRegistry()
 
     const result = mountForm({ props: { rendererRegistry: original, debug: false } })
 
-    const submit = vi.spyOn(result.runtime.form, "setConfig")
+    const submit = vi.spyOn(result.runtime.form, 'setConfig')
 
     const view = result.runtime.form.getViewSchemas()[0]
 
@@ -256,8 +277,8 @@ describe("useFormComponent", () => {
     result.wrapper.unmount()
   })
 
-  it("外部 Form 在同一批内修改对象和撤销标量配置时只发布一次配置", async () => {
-    const external = createForm<FormValues>({ initialValues: { name: "External" } })
+  it('外部 Form 在同一批内修改对象和撤销标量配置时只发布一次配置', async () => {
+    const external = createForm<FormValues>({ initialValues: { name: 'External' } })
 
     const col = reactive({ span: 12 })
 
@@ -275,27 +296,27 @@ describe("useFormComponent", () => {
     await nextTick()
 
     expect(changes).toHaveBeenCalledTimes(1)
-    expect(adapter.config.getSnapshot().schemaConfig.col).toEqual({ span: 8 })
-    expect(external.getFieldsValue()).toEqual({ name: "External" })
+    expect(adapter.config.getSnapshot().schemaConfig?.col).toEqual({ span: 8 })
+    expect(external.getFieldsValue()).toEqual({ name: 'External' })
 
     stop()
     result.wrapper.unmount()
     external.destroy()
   })
 
-  it("从嵌套配置继承布局，保留 Provider 高于 App 的优先级", () => {
+  it('从嵌套配置继承布局，保留 Provider 高于 App 的优先级', () => {
     const result = mountForm({
       appConfig: { schemaConfig: { col: { span: 12 }, row: { gutter: 4 } } },
-      config: { schemaConfig: { col: { span: 8 }, row: { justify: "center" } } },
+      config: { schemaConfig: { col: { span: 8 }, row: { justify: 'center' } } },
     })
 
     expect(result.context.schemaConfig.col).toEqual({ span: 8 })
-    expect(result.context.schemaConfig.row).toEqual({ justify: "center" })
+    expect(result.context.schemaConfig.row).toEqual({ justify: 'center' })
     expect(result.runtime.form.getViewSchemas()[0]).toMatchObject({ col: { span: 8 } })
     result.wrapper.unmount()
   })
 
-  it("Form 平铺布局覆盖共享配置，撤销后恢复继承值", async () => {
+  it('Form 平铺布局覆盖共享配置，撤销后恢复继承值', async () => {
     const result = mountForm({
       config: { schemaConfig: { col: { span: 8 }, row: { gutter: 12 } } },
       props: { col: { span: 6 }, row: { gutter: 4 } },
@@ -315,12 +336,12 @@ describe("useFormComponent", () => {
     result.wrapper.unmount()
   })
 
-  it("顶层组件实现按 Form、Provider、App 的顺序解析", async () => {
-    const appComponent = createComponent("AppComponent")
+  it('顶层组件实现按 Form、Provider、App 的顺序解析', async () => {
+    const appComponent = createComponent('AppComponent')
 
-    const providerComponent = createComponent("ProviderComponent")
+    const providerComponent = createComponent('ProviderComponent')
 
-    const formComponent = createComponent("FormComponent")
+    const formComponent = createComponent('FormComponent')
 
     const result = mountForm({
       appConfig: {
@@ -344,10 +365,10 @@ describe("useFormComponent", () => {
     })
 
     for (const key of [
-      "colComponent",
-      "rowComponent",
-      "buttonComponent",
-      "iconComponent",
+      'colComponent',
+      'rowComponent',
+      'buttonComponent',
+      'iconComponent',
     ] as const) {
       expect(result.context[key]).toBe(formComponent)
       result.props[key] = undefined
@@ -356,10 +377,10 @@ describe("useFormComponent", () => {
     await nextTick()
 
     for (const key of [
-      "colComponent",
-      "rowComponent",
-      "buttonComponent",
-      "iconComponent",
+      'colComponent',
+      'rowComponent',
+      'buttonComponent',
+      'iconComponent',
     ] as const) {
       expect(result.context[key]).toBe(providerComponent)
     }
@@ -372,10 +393,10 @@ describe("useFormComponent", () => {
     })
 
     for (const key of [
-      "colComponent",
-      "rowComponent",
-      "buttonComponent",
-      "iconComponent",
+      'colComponent',
+      'rowComponent',
+      'buttonComponent',
+      'iconComponent',
     ] as const) {
       expect(result.context[key]).toBe(appComponent)
     }
@@ -383,14 +404,14 @@ describe("useFormComponent", () => {
     result.wrapper.unmount()
   })
 
-  it("内部 Form 接收规则错误处理器和挂载、卸载 Hook", async () => {
-    const onRuleError = vi.fn(() => "自定义规则错误")
+  it('内部 Form 接收规则错误处理器和挂载、卸载 Hook', async () => {
+    const onRuleError = vi.fn(() => '自定义规则错误')
 
     const mounted = vi.fn()
 
     const unmounted = vi.fn()
 
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const result = mountForm({
       props: {
@@ -402,13 +423,15 @@ describe("useFormComponent", () => {
 
     try {
       expect(mounted).toHaveBeenCalled()
+
       expect(await result.runtime.form.validate()).toMatchObject({
         valid: false,
-        errors: [{ issues: [{ message: "自定义规则错误" }] }],
+        errors: [{ issues: [{ message: '自定义规则错误' }] }],
       })
+
       expect(onRuleError).toHaveBeenCalledWith(
         expect.any(Error),
-        expect.objectContaining({ name: "name" })
+        expect.objectContaining({ name: 'name' })
       )
     } finally {
       result.wrapper.unmount()
@@ -418,28 +441,29 @@ describe("useFormComponent", () => {
     expect(unmounted).toHaveBeenCalled()
   })
 
-  it("保留默认规则错误消息及生命周期异常隔离", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined)
+  it('保留默认规则错误消息及生命周期异常隔离', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const result = mountForm({
       props: {
         schemas: failingSchemas,
         lifecycleHooks: {
           mounted() {
-            throw new Error("mount failure")
+            throw new Error('mount failure')
           },
           unmounted() {
-            throw new Error("unmount failure")
+            throw new Error('unmount failure')
           },
         },
       },
     })
 
     try {
-      expect(result.runtime.form.getFieldValue("name")).toBe("Ada")
+      expect(result.runtime.form.getFieldValue('name')).toBe('Ada')
+
       expect(await result.runtime.form.validate()).toMatchObject({
         valid: false,
-        errors: [{ issues: [{ message: "校验执行失败" }] }],
+        errors: [{ issues: [{ message: '校验执行失败' }] }],
       })
     } finally {
       expect(() => result.wrapper.unmount()).not.toThrow()
@@ -447,28 +471,28 @@ describe("useFormComponent", () => {
     }
   })
 
-  it("外部 Form 保留原回调、生命周期、字段配置及所有权", async () => {
-    const externalOnRuleError = vi.fn(() => "外部规则错误")
+  it('外部 Form 保留原回调、生命周期、字段配置及所有权', async () => {
+    const externalOnRuleError = vi.fn(() => '外部规则错误')
 
     const externalUnmounted = vi.fn()
 
-    const onRuleError = vi.fn(() => "组件规则错误")
+    const onRuleError = vi.fn(() => '组件规则错误')
 
     const mounted = vi.fn()
 
     const unmounted = vi.fn()
 
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const external = createForm<FormValues>({
       schemas: failingSchemas,
-      initialValues: { name: "external" },
+      initialValues: { name: 'external' },
       schemaConfig: { col: { span: 12 } },
       onRuleError: externalOnRuleError,
       lifecycleHooks: { unmounted: externalUnmounted },
     })
 
-    const destroy = vi.spyOn(external, "destroy")
+    const destroy = vi.spyOn(external, 'destroy')
 
     const result = mountForm({
       config: { schemaConfig: { col: { span: 8 }, readonly: true } },
@@ -481,15 +505,18 @@ describe("useFormComponent", () => {
     })
 
     try {
-      expect(result.runtime.form.getFieldValue("name")).toBe("external")
+      expect(result.runtime.form.getFieldValue('name')).toBe('external')
+
       expect(external.getViewSchemas()[0]).toMatchObject({
         col: { span: 12 },
         readonly: false,
       })
+
       expect(await result.runtime.form.validate()).toMatchObject({
         valid: false,
-        errors: [{ issues: [{ message: "外部规则错误" }] }],
+        errors: [{ issues: [{ message: '外部规则错误' }] }],
       })
+
       expect(externalOnRuleError).toHaveBeenCalled()
       expect(onRuleError).not.toHaveBeenCalled()
     } finally {

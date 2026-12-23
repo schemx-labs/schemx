@@ -4,9 +4,9 @@
  * @remarks 原实现靠 `workflow_root`、`BATCH_CURRENT_TARGET`、`WORKSPACE_BATCH_*` 等
  * 全局变量在层之间传递上下文，这些契约没有任何检查；这里改为显式参数。
  */
-import { Catalog } from "./catalog.ts"
+import { Catalog } from './catalog.ts'
 
-import type { ParentId, Terminal } from "../ui/index.ts"
+import type { ParentId, Terminal } from '../ui/index.ts'
 
 /** 一个命令执行所需的全部上下文。 */
 export interface Context {

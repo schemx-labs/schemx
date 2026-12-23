@@ -27,25 +27,26 @@ import type {
   TreeSelectRendererProps,
   UploadRendererProps,
   VirtualizedSelectRendererProps,
-} from "../renderers"
-import type { Values } from "@schemx/core"
-import type { ButtonProps, ColProps, RowProps, TableColumnCtx } from "element-plus"
+} from '../form-renderers'
+import type { TagRendererProps } from '../table-renderers/TagRenderer'
+import type { Values } from '@schemx/core'
+import type { ButtonProps, ColProps, RowProps, TableColumnCtx } from 'element-plus'
 
 /**
  * Element Plus 表格列的布局与溢出提示配置。
  */
 export interface SchemxElementPlusTableColumnByComp {
   /** 单元格对齐方式。 */
-  readonly align?: "left" | "center" | "right"
+  readonly align?: 'left' | 'center' | 'right'
   /** 表头对齐方式，省略时沿用 align。 */
-  readonly headerAlign?: "left" | "center" | "right"
+  readonly headerAlign?: 'left' | 'center' | 'right'
   /** 固定列的位置，true 表示固定在左侧。 */
-  readonly fixed?: boolean | "left" | "right"
+  readonly fixed?: boolean | 'left' | 'right'
   /** 内容溢出时使用 Element Plus Tooltip。 */
-  readonly showOverflowTooltip?: TableColumnCtx["showOverflowTooltip"]
+  readonly showOverflowTooltip?: TableColumnCtx['showOverflowTooltip']
 }
 
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface SchemxRendererDefinition<TValues extends Values> {
     input: InputRendererProps
@@ -72,6 +73,11 @@ declare module "@schemx/core" {
     treeSelect: TreeSelectRendererProps
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface SchemxTableRendererDefinition<TRow extends Values = Values> {
+    tag: TagRendererProps
+  }
+
   /**
    * 增加 Element Plus 表格列配置。
    * @typeParam TRow - 列 Schema 的行数据类型。
@@ -83,7 +89,7 @@ declare module "@schemx/core" {
   }
 }
 
-declare module "@schemx/vue" {
+declare module '@schemx/vue' {
   interface SchemxButtonDefinition extends Partial<ButtonProps> {}
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -92,6 +98,6 @@ declare module "@schemx/vue" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface SchemxRowDefinition<TValues extends Values = Values> extends Omit<
     RowProps,
-    "gutter"
+    'gutter'
   > {}
 }

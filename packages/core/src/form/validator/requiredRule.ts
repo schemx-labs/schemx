@@ -3,10 +3,9 @@
  *
  * @module core/form/validator/requiredRule
  */
-
-import type { PresetRuleFactoryContext } from "../registry/presetRuleRegistry"
-import type { ValidationRule } from "./types"
-import type { NamePath, Values } from "../../shared/path/types"
+import type { PresetRuleFactoryContext } from '../registry'
+import type { ValidationRule } from './types'
+import type { NamePath, Values } from '../../shared/path'
 
 /**
  * 必填规则使用的字段配置与提示文本。
@@ -14,7 +13,7 @@ import type { NamePath, Values } from "../../shared/path/types"
  */
 type RequiredRuleContext<TValue = unknown> = Pick<
   PresetRuleFactoryContext<PropertyKey, TValue>,
-  "required" | "label" | "placeholder"
+  'required' | 'label' | 'placeholder'
 >
 
 /**
@@ -26,7 +25,7 @@ type RequiredRuleContext<TValue = unknown> = Pick<
 const defaultIsEmpty = (value: unknown): boolean =>
   value === undefined ||
   value === null ||
-  value === "" ||
+  value === '' ||
   (Array.isArray(value) && value.length === 0)
 
 /**
@@ -71,7 +70,7 @@ export function createRequiredValidationRule<
 
   // 未自定义时使用字段标签生成可展示消息。
   const message =
-    config.message ?? (context.label ? `${context.label}为必填项` : "此项为必填项")
+    config.message ?? (context.label ? `${context.label}为必填项` : '此项为必填项')
 
   return {
     // value 是当前字段待校验的值。
@@ -80,7 +79,7 @@ export function createRequiredValidationRule<
       return isEmpty(value)
         ? {
             valid: false,
-            issues: [{ type: "validation", message, code: "required" }],
+            issues: [{ type: 'validation', message, code: 'required' }],
             bail: true,
           }
         : { valid: true }

@@ -3,14 +3,14 @@
  * @module core/form/schemas
  */
 
-import { batchUpdates } from "../../shared/reactivity"
-import { reportCleanupError } from "../../shared/scope"
+import { reportCleanupError } from '../../shared'
+import { batchUpdates } from '../../shared/reactivity'
 
-import type { ReadonlySignal } from "../../shared/reactivity"
-import type { FormConfigModel, ResolvedFormConfig } from "../config/createFormConfig"
-import type { SchemxSchemas } from "../createFormSchemas"
-import type { SchemaRuntimeTree } from "../runtime"
-import type { SchemxField, SchemxInstance, Values } from "../types"
+import type { SchemxSchemas } from '..'
+import type { ReadonlySignal } from '../../shared/reactivity'
+import type { FormConfigModel, SchemxFormConfig } from '../config'
+import type { SchemaRuntimeTree } from '../runtime'
+import type { SchemxField, SchemxInstance, Values } from '../types'
 
 /**
  * Schema source、配置提交和公开视图的操作。
@@ -18,12 +18,12 @@ import type { SchemxField, SchemxInstance, Values } from "../types"
  */
 export type FormSchemasApi<TValues extends Values> = Pick<
   SchemxInstance<TValues>,
-  | "setSchemas"
-  | "updateSchemas"
-  | "updateSchemaConfig"
-  | "setConfig"
-  | "getViewSchemas"
-  | "subscribeViewSchemas"
+  | 'setSchemas'
+  | 'updateSchemas'
+  | 'updateSchemaConfig'
+  | 'setConfig'
+  | 'getViewSchemas'
+  | 'subscribeViewSchemas'
 >
 
 /**
@@ -42,7 +42,7 @@ export interface CreateFormSchemasOptions<TValues extends Values> {
    */
   readonly schemas: SchemxSchemas<TValues>
   /**
-   * 固定继承层和当前生效配置的模型。
+   * 持有初始回退基线和当前生效配置的模型。
    */
   readonly configuration: FormConfigModel<TValues>
 }
@@ -111,6 +111,7 @@ export function createFormSchemas<TValues extends Values>(
     }
 
     pending = schemas
+
     if (applying) {
       return
     }
@@ -119,6 +120,7 @@ export function createFormSchemas<TValues extends Values>(
     let failure: { error: unknown } | undefined
 
     applying = true
+
     try {
       while (pending && !disposed && !runtimeDisposed.peek()) {
         // 本次协调独占的候选；钩子可以提交下一份。
@@ -128,6 +130,7 @@ export function createFormSchemas<TValues extends Values>(
 
         if (candidate === committed) {
           rejected = undefined
+
           continue
         }
 
@@ -204,7 +207,7 @@ export function createFormSchemas<TValues extends Values>(
    * 在配置模型发布新状态前刷新节点，失败时恢复 Compiler 的旧配置。
    * @param next - 模型生成的完整候选配置。
    */
-  const applyConfig = (next: ResolvedFormConfig<TValues>): void => {
+  const applyConfig = (next: SchemxFormConfig<TValues>): void => {
     if (runtimeDisposed.value) {
       return
     }
@@ -216,14 +219,14 @@ export function createFormSchemas<TValues extends Values>(
   }
 
   // 替换 source，供共享该 source 的表单各自提交。
-  const setSchemas: SchemxInstance<TValues>["setSchemas"] = (schemas) => {
+  const setSchemas: SchemxInstance<TValues>['setSchemas'] = (schemas) => {
     if (!runtimeDisposed.value) {
       schemaSource.set(schemas)
     }
   }
 
   // 未提交的同批候选仍可派生；已拒绝的输入回退到成功版本。
-  const updateSchemas: SchemxInstance<TValues>["updateSchemas"] = (updater) => {
+  const updateSchemas: SchemxInstance<TValues>['updateSchemas'] = (updater) => {
     if (!runtimeDisposed.value) {
       // current 为 source 的最新输入，包括批次内尚未发布的版本。
       schemaSource.update((current) =>
@@ -233,14 +236,14 @@ export function createFormSchemas<TValues extends Values>(
   }
 
   // 委托更新表单级 Schema 默认配置。
-  const updateSchemaConfig: SchemxInstance<TValues>["updateSchemaConfig"] = (partial) => {
+  const updateSchemaConfig: SchemxInstance<TValues>['updateSchemaConfig'] = (partial) => {
     if (!runtimeDisposed.value) {
       configuration.updateSchemaConfig(partial, applyConfig)
     }
   }
 
-  // 只替换消费配置，固定库默认值不受更新影响。
-  const setConfig: SchemxInstance<TValues>["setConfig"] = (config) => {
+  // 只替换消费配置，未提交属性回退到模型捕获的初始基线，创建选项不受更新影响。
+  const setConfig: SchemxInstance<TValues>['setConfig'] = (config) => {
     if (!runtimeDisposed.value) {
       configuration.setConfig(config, applyConfig)
     }

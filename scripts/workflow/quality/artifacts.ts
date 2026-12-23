@@ -1,15 +1,15 @@
 /**
  * 包配置与实际发布文件的共享检查。
  */
-import { existsSync, readFileSync } from "node:fs"
-import path from "node:path"
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 
-import { checkBundleBoundaries } from "../packages/check-bundle-boundaries.ts"
-import { checkPackageConfig } from "../packages/check-config.ts"
-import { executeWorkflowCommand } from "../presentation.ts"
+import { checkBundleBoundaries } from '../packages/check-bundle-boundaries.ts'
+import { checkPackageConfig } from '../packages/check-config.ts'
+import { executeWorkflowCommand } from '../presentation.ts'
 
-import type { Context } from "../core/context.ts"
-import type { RunResult } from "../core/exec.ts"
+import type { Context } from '../core/context.ts'
+import type { RunResult } from '../core/exec.ts'
 
 /**
  * 可注入的打包预览命令。
@@ -32,12 +32,12 @@ export async function checkQualityArtifacts(
   const boundary = await checkBundleBoundaries(context.root, [directory])
 
   if (!boundary.ok) {
-    throw new Error(boundary.failures.join("\n"))
+    throw new Error(boundary.failures.join('\n'))
   }
 
   // 当前包的原始发布清单。
   const manifest = JSON.parse(
-    readFileSync(path.join(context.root, directory, "package.json"), "utf8")
+    readFileSync(path.join(context.root, directory, 'package.json'), 'utf8')
   ) as Record<string, unknown>
 
   // exports 与传统入口引用的发布文件。
@@ -47,9 +47,9 @@ export async function checkQualityArtifacts(
    * @param value - exports 条件树、main、module 或 types 的当前节点。
    */
   const collect = (value: unknown): void => {
-    if (typeof value === "string") {
-      targets.add(value.replace(/^\.\//, ""))
-    } else if (value && typeof value === "object") {
+    if (typeof value === 'string') {
+      targets.add(value.replace(/^\.\//, ''))
+    } else if (value && typeof value === 'object') {
       for (const child of Object.values(value)) {
         collect(child)
       }
@@ -57,12 +57,13 @@ export async function checkQualityArtifacts(
   }
 
   collect(manifest.exports)
-  for (const key of ["main", "module", "types"]) {
+
+  for (const key of ['main', 'module', 'types']) {
     collect(manifest[key])
   }
 
   for (const target of targets) {
-    if (target.includes("*")) {
+    if (target.includes('*')) {
       throw new Error(`暂不支持通配 exports 产物检查：${target}`)
     }
 
@@ -86,11 +87,11 @@ export async function checkQualityArtifacts(
   const record = Array.isArray(packed) ? packed[0] : packed
 
   if (!Array.isArray(record?.files)) {
-    throw new Error("打包预览未返回 files 文件清单")
+    throw new Error('打包预览未返回 files 文件清单')
   }
 
   // 规范化后的实际发布路径。
-  const files = new Set(record.files.map((file) => file.path.replace(/^\.\//, "")))
+  const files = new Set(record.files.map((file) => file.path.replace(/^\.\//, '')))
 
   for (const target of targets) {
     if (!files.has(target)) {
@@ -110,7 +111,7 @@ export async function checkQualityConfig(root: string, directory: string): Promi
   const result = await checkPackageConfig(root, [directory])
 
   if (!result.ok) {
-    throw new Error(result.failures.join("\n"))
+    throw new Error(result.failures.join('\n'))
   }
 }
 
@@ -126,10 +127,10 @@ export async function previewQualityPackage(
 ): Promise<RunResult> {
   return await executeWorkflowCommand({
     terminal: context.terminal,
-    command: "pnpm",
-    args: ["--dir", directory, "pack", "--dry-run", "--json"],
+    command: 'pnpm',
+    args: ['--dir', directory, 'pack', '--dry-run', '--json'],
     cwd: context.root,
-    outputMode: "capture",
-    env: { ...context.env, npm_config_ignore_scripts: "true" },
+    outputMode: 'capture',
+    env: { ...context.env, npm_config_ignore_scripts: 'true' },
   })
 }

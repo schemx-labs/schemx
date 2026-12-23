@@ -1,6 +1,6 @@
-import type { TerminalSignal } from "./session.ts"
-import type { Key } from "node:readline"
-import type { Readable } from "node:stream"
+import type { TerminalSignal } from './session.ts'
+import type { Key } from 'node:readline'
+import type { Readable } from 'node:stream'
 // 进程级信号协调，仅在第一个启用实例订阅时安装监听。
 
 /**
@@ -38,14 +38,15 @@ let processing = false
  * 等待全部实例清理后，只退出一次。
  * @param signal - 收到的系统信号。
  */
-async function handleSignal(signal: "SIGINT" | "SIGTERM"): Promise<void> {
+async function handleSignal(signal: 'SIGINT' | 'SIGTERM'): Promise<void> {
   if (processing) {
     return
   }
 
   processing = true
+
   // 保留 CLI 通常使用的 128 + 信号号退出约定。
-  const event: TerminalSignal = { signal, exitCode: signal === "SIGINT" ? 130 : 143 }
+  const event: TerminalSignal = { signal, exitCode: signal === 'SIGINT' ? 130 : 143 }
 
   // 本轮使用快照，清理回调注销实例时不影响剩余阶段。
   const active = [...participants]
@@ -89,15 +90,15 @@ async function handleSignal(signal: "SIGINT" | "SIGTERM"): Promise<void> {
  * @param signal - 要处理的进程信号。
  * @example dispatchSignal("SIGINT")
  */
-export function dispatchSignal(signal: "SIGINT" | "SIGTERM"): void {
+export function dispatchSignal(signal: 'SIGINT' | 'SIGTERM'): void {
   void handleSignal(signal)
 }
 
 // OS 信号回调复用同一分发器，raw mode 的 Ctrl+C 也走这条路径。
-const onInterrupt = (): void => dispatchSignal("SIGINT")
+const onInterrupt = (): void => dispatchSignal('SIGINT')
 
 // SIGTERM 使用独立函数引用，以便最后一个实例注销时移除监听。
-const onTerminate = (): void => dispatchSignal("SIGTERM")
+const onTerminate = (): void => dispatchSignal('SIGTERM')
 
 // 同时管理单个实例的输入监听和共享进程信号订阅。
 interface SubscribeSignalsOptions {
@@ -131,25 +132,28 @@ export function subscribeSignals(options: SubscribeSignalsOptions): () => void {
    * @param key - 用于识别 Ctrl+C 的可选按键描述。
    */
   const onKeypress = (_text: string, key?: Key): void => {
-    if (key?.ctrl === true && key.name === "c") {
-      dispatchSignal("SIGINT")
+    if (key?.ctrl === true && key.name === 'c') {
+      dispatchSignal('SIGINT')
     }
   }
 
-  input.on("keypress", onKeypress)
+  input.on('keypress', onKeypress)
+
   if (participants.size === 0) {
-    process.on("SIGINT", onInterrupt)
-    process.on("SIGTERM", onTerminate)
+    process.on('SIGINT', onInterrupt)
+    process.on('SIGTERM', onTerminate)
   }
 
   participants.add(participant)
+
   // 重复注销不影响其他实例，最后一个实例才移除系统监听。
   const unsubscribe = (): void => {
-    input.off("keypress", onKeypress)
+    input.off('keypress', onKeypress)
     participants.delete(participant)
+
     if (participants.size === 0 && !processing) {
-      process.off("SIGINT", onInterrupt)
-      process.off("SIGTERM", onTerminate)
+      process.off('SIGINT', onInterrupt)
+      process.off('SIGTERM', onTerminate)
     }
   }
 

@@ -5,8 +5,7 @@
  *
  * @module core/validator/types
  */
-
-import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
+import type { PresetRuleEntry } from '../registry'
 import type {
   DefinedFieldValue,
   FieldArrayChange,
@@ -15,7 +14,7 @@ import type {
   RequiredConfig,
   ValidationAdapterV1,
   Values,
-} from "../types"
+} from '../types'
 
 /**
  * 由 adapter 创建、且只能由创建它的 adapter 实例识别的规则声明。
@@ -168,7 +167,7 @@ export interface ValidationRuleIssue {
   /**
    * 标识错误来自规则校验、规则配置或外部调用方。
    */
-  readonly type?: "validation" | "configuration" | "external"
+  readonly type?: 'validation' | 'configuration' | 'external'
   /**
    * 面向用户的错误提示。
    */
@@ -196,14 +195,14 @@ export type ValidationRuleResult =
 
 /** 字段级校验错误；`scope` 用于与表单级错误区分。 */
 export interface FieldValidationError<TName extends PropertyKey = string> {
-  readonly scope: "field"
+  readonly scope: 'field'
   readonly name: TName
   readonly issues: readonly [ValidationRuleIssue, ...ValidationRuleIssue[]]
 }
 
 /** 表单级校验错误，适用于不归属于某个字段的失败。 */
 export interface FormValidationError {
-  readonly scope: "form"
+  readonly scope: 'form'
   readonly issues: readonly [ValidationRuleIssue, ...ValidationRuleIssue[]]
 }
 

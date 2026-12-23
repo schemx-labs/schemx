@@ -1,10 +1,10 @@
-import type { NamePath, Values } from "../types"
+import type { NamePath, Values } from '../types'
 import type {
   ValidationCancelled,
   ValidationError,
   ValidationFailure,
   ValidationSuccess,
-} from "./index"
+} from './types'
 
 /**
  * 创建没有错误的校验成功结果；直接保留传入的值引用。
@@ -48,7 +48,7 @@ export function createValidationFailure<
   const [first, ...rest] = errors
 
   if (first === undefined) {
-    throw new TypeError("校验失败结果必须包含至少一个错误")
+    throw new TypeError('校验失败结果必须包含至少一个错误')
   }
 
   return { valid: false, values, errors: [first, ...rest] }

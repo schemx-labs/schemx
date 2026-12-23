@@ -1,29 +1,26 @@
-import { resolveDictionaryTarget } from "../../../shared/dictionary/target"
-import { getByPath } from "../../../shared/path"
-import { createComputed } from "../../../shared/reactivity"
-import { getDefaultCellText } from "../../cell"
-import { isSchemaBase } from "../../columns/schemaGuards"
-import { isTableDictionaryOption } from "../../dictionary/options"
+import { resolveDictionaryTarget } from '../../../shared/dictionary'
+import { getByPath } from '../../../shared/path'
+import { createComputed } from '../../../shared/reactivity'
+import { getDefaultCellText } from '../../cell'
+import { isSchemaBase } from '../../columns'
+import { isTableDictionaryOption } from '../../dictionary'
 
-import type { Values } from "../../../shared/path/types"
-import type { ComputedSignal } from "../../../shared/reactivity"
-import type { RendererDictionaryDescriptor } from "../../../shared/registry"
+import type { Values } from '../../../shared/path'
+import type { ComputedSignal } from '../../../shared/reactivity'
+import type { RendererDictionaryDescriptor } from '../../../shared/registry'
 import type {
   ResolvedColumnGroup,
   ResolvedColumnNode,
   ResolvedLeafColumn,
-} from "../../columns/resolveColumnSchemas"
-import type {
-  ColumnDictionaryChannel,
-  TableDictionaryOption,
-} from "../../dictionary/types"
-import type { SchemxTableRendererKey } from "../../registry"
-import type { SchemxTableCell, SchemxTableCellFormatInput } from "../../types/cell"
+} from '../../columns'
+import type { ColumnDictionaryChannel, TableDictionaryOption } from '../../dictionary'
+import type { SchemxTableRendererKey } from '../../registry'
+import type { SchemxTableCell, SchemxTableCellFormatInput } from '../../types'
 import type {
   SchemxViewTableColumn,
   SchemxViewTableColumnGroup,
   SchemxViewTableColumnNode,
-} from "../../types/view"
+} from '../../types'
 
 /**
  * 将已提交的列树投影为列视图。
@@ -45,7 +42,7 @@ type ReadRendererDictionary = (
 /**
  * 列视图使用的字典快照读取入口。
  */
-type ColumnDictionarySnapshot = Pick<ColumnDictionaryChannel, "snapshot">
+type ColumnDictionarySnapshot = Pick<ColumnDictionaryChannel, 'snapshot'>
 
 /**
  * 按列标识读取已提交的字典。
@@ -89,8 +86,8 @@ function createLeafColumnView<TRow extends Values>(
 
   // 同一叶子版本固定 Schema 和原始取值入口。
   const valueAccess = isAccessor
-    ? { kind: "accessor" as const, schema, getValue }
-    : { kind: "display" as const, schema, getValue: getDisplayValue }
+    ? { kind: 'accessor' as const, schema, getValue }
+    : { kind: 'display' as const, schema, getValue: getDisplayValue }
 
   // 提供稳定的空列表，避免仅加载状态变化时重新生成列视图。
   const fallbackOptions: readonly unknown[] | undefined = dictionary ? [] : undefined
@@ -98,7 +95,7 @@ function createLeafColumnView<TRow extends Values>(
   // 列目标优先，其次使用 renderer 显式声明的目标。
   const targetKey = createComputed(() => {
     const explicitTarget =
-      schema.dict && typeof schema.dict !== "function" ? schema.dict.targetKey : undefined
+      schema.dict && typeof schema.dict !== 'function' ? schema.dict.targetKey : undefined
 
     if (explicitTarget !== undefined) {
       return explicitTarget
@@ -151,7 +148,7 @@ function createLeafColumnView<TRow extends Values>(
     const target = targetKey.value
 
     // 复制选项列表，保留单项引用并隔离视图 Props 与字典通道。
-    const componentProps: SchemxViewTableColumn<TRow>["componentProps"] = {
+    const componentProps: SchemxViewTableColumn<TRow>['componentProps'] = {
       ...schema.componentProps,
       ...(target !== undefined && effectiveOptions !== undefined
         ? { [target]: [...effectiveOptions] }
@@ -163,7 +160,7 @@ function createLeafColumnView<TRow extends Values>(
       schema.emptyValueText ?? schema.componentProps?.readonlyPlaceholder
 
     // 自定义目标可以承载组件自己的数据，只有标准选项参与文本映射。
-    const labels = new Map<TableDictionaryOption["value"], string>()
+    const labels = new Map<TableDictionaryOption['value'], string>()
 
     if (effectiveOptions) {
       for (const option of effectiveOptions) {
@@ -248,6 +245,7 @@ export function createColumnViewProjector<TRow extends Values>(
         getDictionary(column.key),
         readRendererDictionary
       )
+
       leaves.set(column, view)
     }
 
@@ -261,7 +259,7 @@ export function createColumnViewProjector<TRow extends Values>(
   const projectNode = (
     node: ResolvedColumnNode<TRow>
   ): SchemxViewTableColumnNode<TRow> => {
-    if (!("children" in node)) {
+    if (!('children' in node)) {
       return projectLeaf(node)
     }
 
@@ -270,11 +268,12 @@ export function createColumnViewProjector<TRow extends Values>(
 
     if (!view) {
       view = createComputed(() => ({
-        kind: "group",
+        kind: 'group',
         key: node.key,
         schema: node.schema,
         children: node.children.map(projectNode),
       }))
+
       groups.set(node, view)
     }
 

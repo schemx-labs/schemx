@@ -3,12 +3,12 @@
  *
  * @module core/runtime/compiler/helper
  */
+import { defaultSchemxConfig } from '../../config'
+import { normalizeSchemxDictionary } from '../../dictionary'
+import { isDependencySchema, isGroupSchema, NormalizedTrigger } from '../../utils'
 
-import { normalizeSchemxDictionary } from "../../dictionary/types"
-import { isDependencySchema, isGroupSchema, NormalizedTrigger } from "../../utils"
-
-import type { SchemaCompilerOptions } from "./types"
-import type { SchemxDictionaryInput } from "../../dictionary/types"
+import type { SchemaCompilerOptions } from './types'
+import type { SchemxDictionaryInput } from '../../dictionary'
 import type {
   NamePath,
   SchemxBaseField,
@@ -17,14 +17,14 @@ import type {
   SchemxSchemaConfig,
   ValidationTrigger,
   Values,
-} from "../../types"
+} from '../../types'
 import type {
   FieldRuntimeDiagnostics,
   FieldValidationState,
   PresentationDependencyOverrides,
   PresentationState,
   ResolvedFieldSchema,
-} from "../node"
+} from '../node'
 
 /**
  * 没有祖先容器时使用的默认呈现状态。
@@ -47,15 +47,15 @@ export const DEFAULT_PRESENTATION_STATE: PresentationState = {
  */
 function applyFieldSchemaDefaults<TValues extends Values>(
   schema: SchemxBaseField<TValues>,
-  schemaConfig: SchemxSchemaConfig<TValues>
+  schemaConfig: Partial<SchemxSchemaConfig<TValues>>
 ): SchemxBaseField<TValues> {
   const inheritedEntries = Object.entries(schemaConfig).filter(([key]) => {
     // 兼容期内，字段显式使用旧 layout 时不能被 Vue 层默认 col 覆盖；否则旧配置会
     // 失去原有列宽。Core 只按 key 保留这一条兼容规则，不持有布局类型。
     if (
-      key === "col" &&
-      !Object.prototype.hasOwnProperty.call(schema, "col") &&
-      Object.prototype.hasOwnProperty.call(schema, "layout")
+      key === 'col' &&
+      !Object.prototype.hasOwnProperty.call(schema, 'col') &&
+      Object.prototype.hasOwnProperty.call(schema, 'layout')
     ) {
       return false
     }
@@ -103,7 +103,7 @@ export function compileFieldSchema<TValues extends Values>(
     validationTrigger,
     dependencies: _dependencies,
     ...rest
-  } = applyFieldSchemaDefaults(schema, schemaConfig)
+  } = applyFieldSchemaDefaults(schema, schemaConfig ?? defaultSchemxConfig)
 
   const rendererComponentProps = rendererProps?.[schema.componentType]
 
@@ -112,8 +112,8 @@ export function compileFieldSchema<TValues extends Values>(
     ...componentProps,
   } as SchemxComponentProps<TValues>
 
-  if (Object.hasOwn(mergedComponentProps, "dict")) {
-    throw new TypeError("[schemx] componentProps.dict 已移除，请将 dict 移至字段顶层。")
+  if (Object.hasOwn(mergedComponentProps, 'dict')) {
+    throw new TypeError('[schemx] componentProps.dict 已移除，请将 dict 移至字段顶层。')
   }
 
   // 编译阶段先校验静态配置，避免无效 Schema 进入节点资源协调。
@@ -133,7 +133,7 @@ export function compileFieldSchema<TValues extends Values>(
     key,
     readonlyPlaceholder: mergedReadonlyPlaceholder,
     placeholder: mergedPlaceholder,
-    validationTrigger: normalizeTrigger(validationTrigger ?? "blur"),
+    validationTrigger: normalizeTrigger(validationTrigger ?? 'blur'),
   } as SchemxBaseField<TValues>
 
   // 字典是节点资源配置，展示 Props 只保留字段元数据。
@@ -173,14 +173,14 @@ export function createNodeKey<TValues extends Values>(
   index: number,
   parentKey: string
 ): string {
-  const schemaParentKey = parentKey === "schemx:root" ? "" : parentKey
+  const schemaParentKey = parentKey === 'schemx:root' ? '' : parentKey
 
   if (schema.key) {
     return schema.key
   }
 
   if (isDependencySchema(schema)) {
-    const triggerKey = schema.to.map(serializeNamePath).join(",")
+    const triggerKey = schema.to.map(serializeNamePath).join(',')
 
     return schemaParentKey
       ? `dependency:${schemaParentKey}/${index}/${triggerKey}`
@@ -245,7 +245,7 @@ export function resolvePresentationState(
 // Renderer 与 Field 共同消费的最终展示属性。
 type RendererStateProps = Pick<
   ResolvedFieldSchema,
-  "disabled" | "readonly" | "placeholder" | "readonlyPlaceholder"
+  'disabled' | 'readonly' | 'placeholder' | 'readonlyPlaceholder'
 >
 
 interface ResolveComponentPropsOptions<TValues extends Values> {
@@ -365,7 +365,7 @@ export function createInitialDiagnostics<
   TValues extends Values,
 >(): FieldRuntimeDiagnostics<TValues> {
   return {
-    lastUpdatedBy: "static-schema",
+    lastUpdatedBy: 'static-schema',
     version: 0,
     triggerFields: [],
     overriddenKeys: [],
@@ -394,7 +394,7 @@ function getPlaceholder<TValues extends Values>(
     return placeholder
   }
 
-  return ["input", "text", "textarea"].some((i) => schema.componentType.includes(i))
+  return ['input', 'text', 'textarea'].some((i) => schema.componentType.includes(i))
     ? `请输入${schema.label || schema.name}`
     : `请选择${schema.label || schema.name}`
 }
@@ -406,7 +406,7 @@ function getPlaceholder<TValues extends Values>(
  * @returns 字符串形式的字段路径。
  */
 function serializeNamePath(name: NamePath): string {
-  return Array.isArray(name) ? name.join(".") : String(name)
+  return Array.isArray(name) ? name.join('.') : String(name)
 }
 
 /**
@@ -419,15 +419,15 @@ function normalizeTrigger(
   trigger: ValidationTrigger | ValidationTrigger[]
 ): NormalizedTrigger | NormalizedTrigger[] {
   const normalized: Record<ValidationTrigger, NormalizedTrigger> = {
-    onBlur: "blur",
-    onChange: "change",
-    onSubmit: "submit",
-    blur: "blur",
-    change: "change",
-    submit: "submit",
+    onBlur: 'blur',
+    onChange: 'change',
+    onSubmit: 'submit',
+    blur: 'blur',
+    change: 'change',
+    submit: 'submit',
   }
 
   const triggers = Array.isArray(trigger) ? trigger : [trigger]
 
-  return triggers.map((item) => normalized[item] ?? "submit")
+  return triggers.map((item) => normalized[item] ?? 'submit')
 }

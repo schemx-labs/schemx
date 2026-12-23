@@ -1,9 +1,9 @@
-import { batchUpdates, createSignal } from "../reactivity"
+import { batchUpdates, createSignal } from '../reactivity'
 
-import { normalizeRenderer } from "./rendererDescriptor"
+import { normalizeRenderer } from './rendererDescriptor'
 
-import type { RendererEntry } from "./rendererDescriptor"
-import type { RegistryOptions } from "./types"
+import type { RendererEntry } from './rendererDescriptor'
+import type { RegistryOptions } from './types'
 
 /**
  * 管理独立注册表的条目、回退和响应式变更。

@@ -1,12 +1,12 @@
-import { defineComponent, h } from "vue"
+import { defineComponent, h } from 'vue'
 
-import { ElButton } from "element-plus"
+import { ElButton } from 'element-plus'
 
 /**
  * 使用 Element Plus 自身的外观类型和尺寸，补充 Schemx 加载文案与插槽。
  */
 export const ElementPlusButton = defineComponent({
-  name: "SchemxElementPlusButton",
+  name: 'SchemxElementPlusButton',
   inheritAttrs: false,
   props: {
     loadingText: { type: String, default: undefined },

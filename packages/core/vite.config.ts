@@ -1,16 +1,16 @@
-import { defineConfig } from "vite-plus"
-import { resolve } from "path"
-import { workspaceSource } from "vite-plugin-workspace-source"
-import { createVitePlugins } from "./vite.plugins"
+import { defineConfig } from 'vite-plus'
+import { resolve } from 'path'
+import { workspaceSource } from 'vite-plugin-workspace-source'
+import { createVitePlugins } from './vite.plugins'
 
-const externalPackages = ["es-toolkit", "@preact/signals-core", "async-validator"]
+const externalPackages = ['es-toolkit', '@preact/signals-core', 'async-validator']
 
 function isExternal(id: string) {
   return externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`))
 }
 
 export default defineConfig(({ mode }) => {
-  const analyze = mode === "analyze"
+  const analyze = mode === 'analyze'
 
   return {
     test: {
@@ -27,27 +27,27 @@ export default defineConfig(({ mode }) => {
     build: {
       lib: {
         entry: {
-          index: resolve(__dirname, "src/index.ts"),
+          index: resolve(__dirname, 'src/index.ts'),
         },
-        name: "schemxCore",
-        formats: ["es", "cjs"],
+        name: 'schemxCore',
+        formats: ['es', 'cjs'],
         fileName: (format, entryName) => {
-          if (format === "es") return `${entryName}.mjs`
+          if (format === 'es') return `${entryName}.mjs`
           return `${entryName}.cjs`
         },
       },
       rollupOptions: {
         external: isExternal,
         output: {
-          exports: "named",
+          exports: 'named',
           assetFileNames: (assetInfo) => {
-            if (assetInfo.name === "style.css") return "style.css"
-            return assetInfo.name || "asset"
+            if (assetInfo.name === 'style.css') return 'style.css'
+            return assetInfo.name || 'asset'
           },
         },
       },
       sourcemap: true,
-      minify: "terser",
+      minify: 'terser',
     },
   }
 })

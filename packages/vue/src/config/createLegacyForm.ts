@@ -1,6 +1,6 @@
-import { defaultSchemx } from "../utils/rendererProvider"
+import { defaultSchemx } from '../utils/rendererProvider'
 
-import type { CreateFormOptions, SchemxInstance, Values } from "@schemx/core"
+import type { CreateFormOptions, SchemxInstance, Values } from '@schemx/core'
 
 /**
  * 让旧 Vue 创建入口使用默认工厂的配置和 Registry。

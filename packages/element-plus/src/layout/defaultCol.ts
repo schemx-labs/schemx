@@ -6,15 +6,15 @@
  * @module layout/defaultCol
  */
 
-import { defineComponent, h } from "vue"
+import { defineComponent, h } from 'vue'
 
-import { ElCol } from "element-plus"
+import { ElCol } from 'element-plus'
 
 /**
  * Element Plus 列的间距适配不依赖 Vue 内部组件的样式。
  */
 export const ElementPlusCol = defineComponent({
-  name: "SchemxElementPlusCol",
+  name: 'SchemxElementPlusCol',
   inheritAttrs: false,
   /**
    * 将四边 gutter 变量应用到适配器自身。
@@ -33,10 +33,10 @@ export const ElementPlusCol = defineComponent({
           style: [
             attrs.style,
             {
-              paddingTop: "var(--schemx-gutter-top, 0px)",
-              paddingRight: "var(--schemx-gutter-right, 0px)",
-              paddingBottom: "var(--schemx-gutter-bottom, 0px)",
-              paddingLeft: "var(--schemx-gutter-left, 0px)",
+              paddingTop: 'var(--schemx-gutter-top, 0px)',
+              paddingRight: 'var(--schemx-gutter-right, 0px)',
+              paddingBottom: 'var(--schemx-gutter-bottom, 0px)',
+              paddingLeft: 'var(--schemx-gutter-left, 0px)',
             },
           ],
         },

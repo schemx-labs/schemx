@@ -1,18 +1,18 @@
 <script setup lang="ts">
-  import { onScopeDispose, ref } from "vue"
+  import { onScopeDispose, ref } from 'vue'
 
-  import logo from "../../../logo.png"
+  import logo from '../../../logo.png'
 
-  import AutoColExample from "./AutoColExample.vue"
-  import RenderersExample from "./renderers/RenderersExample.vue"
-  import SearchExample from "./search/SearchExample.vue"
+  import AutoColExample from './AutoColExample.vue'
+  import RenderersExample from './renderers/RenderersExample.vue'
+  import SearchExample from './search/SearchExample.vue'
 
-  import "./styles/demo.css"
+  import './styles/demo.css'
 
   /**
    * 可独立访问的三个示例页面。
    */
-  type ExamplePage = "search" | "renderers" | "layout"
+  type ExamplePage = 'search' | 'renderers' | 'layout'
 
   /**
    * 导航和页面标题使用同一份展示配置。
@@ -30,9 +30,9 @@
 
   // 只按 API 用途划分示例，不增加独立站点的介绍和导航层级。
   const pages: PageDefinition[] = [
-    { id: "renderers", label: "表单与 Renderer" },
-    { id: "search", label: "搜索与折叠" },
-    { id: "layout", label: "列布局" },
+    { id: 'renderers', label: '表单与 Renderer' },
+    { id: 'search', label: '搜索与折叠' },
+    { id: 'layout', label: '列布局' },
   ]
 
   /**
@@ -43,7 +43,7 @@
     const hash = window.location.hash.slice(1)
 
     // page 是已有的示例配置，过滤未知页面 ID。
-    return pages.find((page) => page.id === hash)?.id ?? "renderers"
+    return pages.find((page) => page.id === hash)?.id ?? 'renderers'
   }
 
   // 三个示例保持挂载，切换导航时保留用户输入。
@@ -59,8 +59,8 @@
     }
 
     activePage.value = page
-    window.history.pushState(null, "", `#${page}`)
-    window.scrollTo({ top: 0, behavior: "instant" })
+    window.history.pushState(null, '', `#${page}`)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   /**
@@ -70,11 +70,12 @@
     activePage.value = getPageFromHash()
   }
 
-  window.addEventListener("popstate", syncPage)
-  window.addEventListener("hashchange", syncPage)
+  window.addEventListener('popstate', syncPage)
+  window.addEventListener('hashchange', syncPage)
+
   onScopeDispose(() => {
-    window.removeEventListener("popstate", syncPage)
-    window.removeEventListener("hashchange", syncPage)
+    window.removeEventListener('popstate', syncPage)
+    window.removeEventListener('hashchange', syncPage)
   })
 </script>
 
@@ -88,7 +89,9 @@
         @click.prevent="navigate('renderers')"
         ><img :src="logo" alt="Schemx"
       /></a>
+
       <h1>Element Plus 示例</h1>
+
       <a
         class="repository-link"
         href="https://github.com/Jiohon/schemx"

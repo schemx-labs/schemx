@@ -4,11 +4,11 @@
  * @module renderers/RadioRenderer/types
  */
 
-import type { RadioProps } from "vant"
+import type { RadioProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type RadioValue = RadioProps["name"]
+export type RadioValue = RadioProps['name']
 
 /**
  * 单选选项
@@ -16,7 +16,7 @@ export type RadioValue = RadioProps["name"]
  * 描述单个单选项的配置信息。
  */
 export interface RadioOption extends Partial<
-  Omit<RadioProps, "modelValue" | "onUpdate:modelValue" | "name">
+  Omit<RadioProps, 'modelValue' | 'onUpdate:modelValue' | 'name'>
 > {
   /** 选项标签 */
   label?: string
@@ -34,9 +34,9 @@ export interface RadioOption extends Partial<
 export interface RadioRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<RadioProps, "modelValue" | "onUpdate:modelValue" | "name">> {
+    Partial<Omit<RadioProps, 'modelValue' | 'onUpdate:modelValue' | 'name'>> {
   /** 当前值 */
   value?: RadioValue
   /** 值变化回调 */

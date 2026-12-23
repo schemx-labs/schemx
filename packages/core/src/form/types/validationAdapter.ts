@@ -6,9 +6,8 @@
  *
  * @module types/validationAdapter
  */
-
-import type { NamePath, Values } from "./index"
-import type { ValidationRule } from "../validator"
+import type { NamePath, Values } from '../../shared/path'
+import type { ValidationRule } from '../validator'
 
 // 将版本化 adapter 协议及其嵌套契约集中在同一命名空间中。
 

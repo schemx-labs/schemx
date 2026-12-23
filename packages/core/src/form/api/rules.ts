@@ -1,10 +1,10 @@
-import { isFieldInteractive } from "../utils/validation"
+import { isFieldInteractive } from '../utils'
 
-import type { FormConfigModel } from "../config/createFormConfig"
-import type { RuntimeFieldAccess, RuntimeFieldConfig } from "../runtime"
-import type { NamePath, SchemxFormApi, SchemxInstance, Values } from "../types"
-import type { FieldValidationConfig, Validator } from "../validator"
-import type { PresetRuleRegistry } from "../registry/presetRuleRegistry"
+import type { FormConfigModel } from '../config'
+import type { PresetRuleRegistry } from '../registry'
+import type { RuntimeFieldAccess, RuntimeFieldConfig } from '../runtime'
+import type { NamePath, SchemxFormApi, SchemxInstance, Values } from '../types'
+import type { FieldValidationConfig, Validator } from '../validator'
 
 /**
  * 手动规则覆盖及命名规则的公开方法。
@@ -12,13 +12,13 @@ import type { PresetRuleRegistry } from "../registry/presetRuleRegistry"
  */
 export type FormRulesApi<TValues extends Values> = Pick<
   SchemxInstance<TValues>,
-  | "setFieldRules"
-  | "setFieldsRules"
-  | "removeFieldRules"
-  | "removeFieldsRules"
-  | "getPresetRule"
-  | "registerPresetRule"
-  | "hasPresetRule"
+  | 'setFieldRules'
+  | 'setFieldsRules'
+  | 'removeFieldRules'
+  | 'removeFieldsRules'
+  | 'getPresetRule'
+  | 'registerPresetRule'
+  | 'hasPresetRule'
 >
 
 /**
@@ -37,7 +37,7 @@ export interface CreateFormRulesOptions<TValues extends Values> {
   /**
    * 读取字段的有效配置。
    */
-  readonly fields: Pick<RuntimeFieldAccess<TValues>, "getFieldConfig">
+  readonly fields: Pick<RuntimeFieldAccess<TValues>, 'getFieldConfig'>
   /**
    * 当前 Form 使用的命名规则表。
    */
@@ -86,7 +86,7 @@ export function createFormRules<TValues extends Values>(
   const getFieldContext = (
     name: NamePath<TValues>
   ): Partial<RuntimeFieldConfig<TValues>> =>
-    fields.getFieldConfig(name) ?? configuration.getConfig().schemaConfig
+    fields.getFieldConfig(name) ?? configuration.getConfig().schemaConfig ?? {}
 
   /**
    * 为 Schema 校验与手动规则构造同一份元数据。
@@ -99,21 +99,22 @@ export function createFormRules<TValues extends Values>(
     context: RuntimeFieldConfig<TValues> | undefined
   ): FieldValidationConfig<TValues, TName> => ({
     name,
-    label: context?.label ?? "",
-    placeholder: context?.placeholder ?? "",
+    label: context?.label ?? '',
+    placeholder: context?.placeholder ?? '',
     // Runtime 已按当前路径定位字段；断言只恢复该路径对应的值类型。
     required: (context?.required ?? false) as FieldValidationConfig<
       TValues,
       TName
-    >["required"],
+    >['required'],
     active: context === undefined || isFieldInteractive(context),
   })
 
   // 手动规则覆盖复用与显式校验相同的字段元数据解析。
-  const setFieldRules: FormRulesApi<TValues>["setFieldRules"] = (name, rules) => {
+  const setFieldRules: FormRulesApi<TValues>['setFieldRules'] = (name, rules) => {
     validator.setFieldConfig(
       createFieldValidationConfig(name, fields.getFieldConfig(name))
     )
+
     validator.setManualFieldRules(name, rules)
   }
 
@@ -122,7 +123,7 @@ export function createFormRules<TValues extends Values>(
    * @param fields - 字段地址及其消费端规则。
    * @example formApi.setFieldsRules([{ name: "email", rules: [] }])
    */
-  const setFieldsRules: SchemxFormApi<TValues>["setFieldsRules"] = (fields) => {
+  const setFieldsRules: SchemxFormApi<TValues>['setFieldsRules'] = (fields) => {
     // field 是本次设置的字段和规则。
     for (const field of fields) {
       setFieldRules(field.name, field.rules)
@@ -134,7 +135,7 @@ export function createFormRules<TValues extends Values>(
    * @param names - 需要撤销覆盖的字段地址。
    * @example formApi.removeFieldsRules(["email"])
    */
-  const removeFieldsRules: SchemxFormApi<TValues>["removeFieldsRules"] = (names) => {
+  const removeFieldsRules: SchemxFormApi<TValues>['removeFieldsRules'] = (names) => {
     // name 是当前要撤销覆盖的字段。
     for (const name of names) {
       validator.removeManualFieldRules(name)
@@ -144,12 +145,12 @@ export function createFormRules<TValues extends Values>(
   // Form 支持运行期规则名称；Registry 的类型增强只约束其直接调用者。
   const getPresetRule = presetRuleRegistry.get.bind(
     presetRuleRegistry
-  ) as SchemxInstance<TValues>["getPresetRule"]
+  ) as SchemxInstance<TValues>['getPresetRule']
 
   // 命名规则在运行期按字符串保存，此边界保留 Form 原有的注册契约。
   const registerPresetRule = presetRuleRegistry.register.bind(
     presetRuleRegistry
-  ) as SchemxInstance<TValues>["registerPresetRule"]
+  ) as SchemxInstance<TValues>['registerPresetRule']
 
   /**
    * 显式校验仅刷新仍然挂载的 Schema 字段。

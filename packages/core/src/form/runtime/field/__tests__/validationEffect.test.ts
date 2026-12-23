@@ -4,21 +4,21 @@
  * @module core/runtime/field/__tests__/validationEffect.test
  */
 
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createValidationEffect } from ".."
-import { createSignal, createSignalEffect } from "../../../../shared/reactivity"
-import { createScheduler } from "../../../../shared/scheduler"
-import { createScope } from "../../../../shared/scope"
-import { createNodeManager } from "../../node"
+import { createValidationEffect } from '..'
+import { createScope } from '../../../../shared'
+import { createSignal, createSignalEffect } from '../../../../shared/reactivity'
+import { createScheduler } from '../../../../shared/scheduler'
+import { createNodeManager } from '../../node'
 import {
   createFieldRuntimeSignals,
   setFieldCompiledSchema,
   setFieldDependencyOverrides,
-} from "../../node/__tests__/signalsTestUtils"
+} from '../../node/__tests__/signalsTestUtils'
 
-import type { SchemxBaseField } from "../../../types"
-import type { FormRuntimeContext } from "../../context"
+import type { FormRuntimeContext } from '../..'
+import type { SchemxBaseField } from '../../../types'
 
 interface TestValues {
   field?: string
@@ -32,9 +32,9 @@ interface FieldConfig {
 const createSchema = (
   overrides: Partial<SchemxBaseField<TestValues>> = {}
 ): SchemxBaseField<TestValues> => ({
-  name: "field",
-  label: "字段",
-  componentType: "input",
+  name: 'field',
+  label: '字段',
+  componentType: 'input',
   visible: true,
   readonly: false,
   disabled: false,
@@ -43,7 +43,7 @@ const createSchema = (
 })
 
 const createFieldConfig = (schema = createSchema()): FieldConfig => ({
-  key: "field:0:field",
+  key: 'field:0:field',
   compiledSchema: schema as SchemxBaseField<TestValues>,
 })
 
@@ -79,8 +79,8 @@ const createFormConfigContext = () => {
 }
 
 // createValidationEffect 基本功能：规则注册与可见性/只读/禁用联动
-describe("createValidationEffect", () => {
-  it("应该创建只负责规则注册的 ValidationEffect", async () => {
+describe('createValidationEffect', () => {
+  it('应该创建只负责规则注册的 ValidationEffect', async () => {
     const scope = createScope()
 
     const config = createFieldConfig()
@@ -97,27 +97,29 @@ describe("createValidationEffect", () => {
     const validation = createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
 
     await scheduler.flush()
 
-    expect(validation).not.toHaveProperty("registered")
-    expect(validation).not.toHaveProperty("validating")
-    expect(validation).not.toHaveProperty("validate")
+    expect(validation).not.toHaveProperty('registered')
+    expect(validation).not.toHaveProperty('validating')
+    expect(validation).not.toHaveProperty('validate')
+
     expect(controller.setFieldConfig).toHaveBeenCalledWith({
-      name: "field",
-      label: "字段",
-      placeholder: "",
+      name: 'field',
+      label: '字段',
+      placeholder: '',
       required: true,
       active: true,
     })
-    expect(controller.setFieldRules).toHaveBeenCalledWith("field", [])
+
+    expect(controller.setFieldRules).toHaveBeenCalledWith('field', [])
   })
 
-  it("showRequiredMark=false 时仍应注册 required 校验", async () => {
+  it('showRequiredMark=false 时仍应注册 required 校验', async () => {
     const scope = createScope()
 
     const config = createFieldConfig(
@@ -136,7 +138,7 @@ describe("createValidationEffect", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
@@ -144,16 +146,17 @@ describe("createValidationEffect", () => {
     await scheduler.flush()
 
     expect(controller.setFieldConfig).toHaveBeenCalledWith({
-      name: "field",
-      label: "字段",
-      placeholder: "",
+      name: 'field',
+      label: '字段',
+      placeholder: '',
       required: true,
       active: true,
     })
-    expect(controller.setFieldRules).toHaveBeenCalledWith("field", [])
+
+    expect(controller.setFieldRules).toHaveBeenCalledWith('field', [])
   })
 
-  it("仅更新 placeholder 不会重新同步校验规则", async () => {
+  it('仅更新 placeholder 不会重新同步校验规则', async () => {
     const scope = createScope()
 
     const config = createFieldConfig()
@@ -170,18 +173,20 @@ describe("createValidationEffect", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
+
     await scheduler.flush()
     controller.setFieldConfig.mockClear()
     controller.setFieldRules.mockClear()
 
     setFieldCompiledSchema(runtimeSignals, {
-      name: "field",
-      compiledSchema: { ...config.compiledSchema, placeholder: "新的提示" },
+      name: 'field',
+      compiledSchema: { ...config.compiledSchema, placeholder: '新的提示' },
     })
+
     await scheduler.flush()
 
     expect(controller.setFieldConfig).not.toHaveBeenCalled()
@@ -190,8 +195,8 @@ describe("createValidationEffect", () => {
 })
 
 // 非交互字段暂停校验，保留手动规则；字段卸载才注销规则。
-describe("rule management", () => {
-  it("visible=false 时按路径暂停校验", async () => {
+describe('rule management', () => {
+  it('visible=false 时按路径暂停校验', async () => {
     const scope = createScope()
 
     const config = createFieldConfig(createSchema({ visible: false }))
@@ -208,7 +213,7 @@ describe("rule management", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
@@ -216,12 +221,13 @@ describe("rule management", () => {
     await scheduler.flush()
 
     expect(controller.setFieldConfig).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "field", active: false })
+      expect.objectContaining({ name: 'field', active: false })
     )
+
     expect(controller.removeField).not.toHaveBeenCalled()
   })
 
-  it("readonly=true 时按路径暂停校验", async () => {
+  it('readonly=true 时按路径暂停校验', async () => {
     const scope = createScope()
 
     const config = createFieldConfig(createSchema({ readonly: true }))
@@ -238,7 +244,7 @@ describe("rule management", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
@@ -246,11 +252,11 @@ describe("rule management", () => {
     await scheduler.flush()
 
     expect(controller.setFieldConfig).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "field", active: false })
+      expect.objectContaining({ name: 'field', active: false })
     )
   })
 
-  it("disabled=true 时按路径暂停校验", async () => {
+  it('disabled=true 时按路径暂停校验', async () => {
     const scope = createScope()
 
     const config = createFieldConfig(createSchema({ disabled: true }))
@@ -267,7 +273,7 @@ describe("rule management", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
@@ -275,11 +281,11 @@ describe("rule management", () => {
     await scheduler.flush()
 
     expect(controller.setFieldConfig).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "field", active: false })
+      expect.objectContaining({ name: 'field', active: false })
     )
   })
 
-  it("字段呈现态在响应式 effect 中变化时不应同步写 Validator 造成循环", async () => {
+  it('字段呈现态在响应式 effect 中变化时不应同步写 Validator 造成循环', async () => {
     const scope = createScope()
 
     const config = createFieldConfig()
@@ -298,7 +304,7 @@ describe("rule management", () => {
     createValidationEffect({
       context,
       nodeId: 1,
-      name: "field",
+      name: 'field',
       validationState: runtimeSignals.validationState,
       scope,
     })
@@ -311,8 +317,8 @@ describe("rule management", () => {
             visible: false,
           },
           {
-            source: "dependencies",
-            triggerFields: ["status" as any],
+            source: 'dependencies',
+            triggerFields: ['status' as any],
           }
         )
       }
@@ -325,7 +331,7 @@ describe("rule management", () => {
     await scheduler.flush()
 
     expect(controller.setFieldConfig).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "field", active: false })
+      expect.objectContaining({ name: 'field', active: false })
     )
 
     dispose()
@@ -336,42 +342,42 @@ function createTestSchemaForUS2(
   overrides: Partial<SchemxBaseField<TestValues>> = {}
 ): SchemxBaseField<TestValues> {
   return {
-    componentType: "input",
-    label: "测试字段",
+    componentType: 'input',
+    label: '测试字段',
     visible: true,
     disabled: false,
     readonly: false,
     required: false,
-    placeholder: "请输入",
+    placeholder: '请输入',
     componentProps: {},
     rules: [],
-    validationTrigger: "onChange",
+    validationTrigger: 'onChange',
     ...overrides,
   } as SchemxBaseField<TestValues>
 }
 
 // validationEffect 从 resolvedSchema 读取 rules、visible/readonly/disabled 和 label 信息
-describe("validationEffect 读取 resolvedSchema (US2)", () => {
-  it("resolvedSchema 应包含 rules 信息供 validation 读取", () => {
+describe('validationEffect 读取 resolvedSchema (US2)', () => {
+  it('resolvedSchema 应包含 rules 信息供 validation 读取', () => {
     const schema = createTestSchemaForUS2({ required: true })
 
     const state = createFieldRuntimeSignals<TestValues>({
       nodeId: 1,
-      key: "field-1",
-      name: "email" as any,
+      key: 'field-1',
+      name: 'email' as any,
       compiledSchema: schema,
     })
 
     expect(state.resolvedSchema.value.required).toBe(true)
   })
 
-  it("dependencyOverrides 更新 rules 后 resolvedSchema 应反映新 rules", () => {
+  it('dependencyOverrides 更新 rules 后 resolvedSchema 应反映新 rules', () => {
     const schema = createTestSchemaForUS2({ required: true })
 
     const state = createFieldRuntimeSignals<TestValues>({
       nodeId: 1,
-      key: "field-1",
-      name: "email" as any,
+      key: 'field-1',
+      name: 'email' as any,
       compiledSchema: schema,
     })
 
@@ -379,15 +385,15 @@ describe("validationEffect 读取 resolvedSchema (US2)", () => {
       state,
       { rules: [{ min: 3 }] as any },
       {
-        source: "dependencies",
-        triggerFields: ["type" as any],
+        source: 'dependencies',
+        triggerFields: ['type' as any],
       }
     )
 
     expect(state.resolvedSchema.value.rules).toEqual([{ min: 3 }])
   })
 
-  it("resolvedSchema 应包含 visible/readonly/disabled 供 validation 判断", () => {
+  it('resolvedSchema 应包含 visible/readonly/disabled 供 validation 判断', () => {
     const schema = createTestSchemaForUS2({
       visible: true,
       readonly: false,
@@ -396,8 +402,8 @@ describe("validationEffect 读取 resolvedSchema (US2)", () => {
 
     const state = createFieldRuntimeSignals<TestValues>({
       nodeId: 1,
-      key: "field-1",
-      name: "email" as any,
+      key: 'field-1',
+      name: 'email' as any,
       compiledSchema: schema,
     })
 
@@ -409,8 +415,8 @@ describe("validationEffect 读取 resolvedSchema (US2)", () => {
       state,
       { visible: false, readonly: true },
       {
-        source: "dependencies",
-        triggerFields: ["status" as any],
+        source: 'dependencies',
+        triggerFields: ['status' as any],
       }
     )
 
@@ -418,16 +424,16 @@ describe("validationEffect 读取 resolvedSchema (US2)", () => {
     expect(state.resolvedSchema.value.readonly).toBe(true)
   })
 
-  it("resolvedSchema 应包含 label 供 validation 错误消息使用", () => {
-    const schema = createTestSchemaForUS2({ label: "邮箱地址" })
+  it('resolvedSchema 应包含 label 供 validation 错误消息使用', () => {
+    const schema = createTestSchemaForUS2({ label: '邮箱地址' })
 
     const state = createFieldRuntimeSignals<TestValues>({
       nodeId: 1,
-      key: "field-1",
-      name: "email" as any,
+      key: 'field-1',
+      name: 'email' as any,
       compiledSchema: schema,
     })
 
-    expect(state.resolvedSchema.value.label).toBe("邮箱地址")
+    expect(state.resolvedSchema.value.label).toBe('邮箱地址')
   })
 })

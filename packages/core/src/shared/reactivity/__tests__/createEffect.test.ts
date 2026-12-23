@@ -7,18 +7,18 @@
  *
  * @module core/__tests__/createSignalEffect
  */
-import fc from "fast-check"
-import { describe, expect, it, vi } from "vite-plus/test"
+import fc from 'fast-check'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { batchUpdates as batch, createSignalEffect, createSignal as signal } from ".."
+import { batchUpdates as batch, createSignalEffect, createSignal as signal } from '..'
 
-import type { SignalEffectDispose } from ".."
+import type { SignalEffectDispose } from '..'
 
 // 属性测试：通过 fast-check 验证 createSignalEffect 对信号依赖追踪、dispose 清理、batch 协同的正确性
-describe("createSignalEffect 属性测试", () => {
+describe('createSignalEffect 属性测试', () => {
   // 功能：create-effect-api；属性 1：创建后立即执行一次回调
   // **验证：需求 1.1、1.4**
-  it("Property 1: 创建后立即执行一次回调并返回 dispose 函数", () => {
+  it('Property 1: 创建后立即执行一次回调并返回 dispose 函数', () => {
     fc.assert(
       fc.property(fc.integer(), (initial) => {
         const s = signal(initial)
@@ -31,7 +31,7 @@ describe("createSignalEffect 属性测试", () => {
         })
 
         expect(callCount).toBe(1)
-        expect(typeof dispose).toBe("function")
+        expect(typeof dispose).toBe('function')
 
         dispose()
       }),
@@ -41,7 +41,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 2：依赖追踪与重新执行
   // **验证：需求 1.2、1.3**
-  it("Property 2: 依赖追踪与重新执行", () => {
+  it('Property 2: 依赖追踪与重新执行', () => {
     fc.assert(
       fc.property(
         fc.integer(),
@@ -74,7 +74,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 3：dispose 后停止响应
   // **验证：需求 2.1**
-  it("Property 3: dispose 后停止响应", () => {
+  it('Property 3: dispose 后停止响应', () => {
     fc.assert(
       fc.property(fc.integer(), fc.integer(), (initial, newVal) => {
         const s = signal(initial)
@@ -98,7 +98,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 4：dispose 幂等性
   // **验证：需求 2.2**
-  it("Property 4: dispose 幂等性", () => {
+  it('Property 4: dispose 幂等性', () => {
     fc.assert(
       fc.property(fc.nat({ max: 10 }), (extraCalls) => {
         const s = signal(0)
@@ -112,6 +112,7 @@ describe("createSignalEffect 属性测试", () => {
         })
 
         dispose()
+
         const cleanupCallCount = cleanupFn.mock.calls.length
 
         for (let i = 0; i < extraCalls; i++) {
@@ -126,7 +127,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 5：重新执行前调用 cleanup
   // **验证：需求 3.1**
-  it("Property 5: 重新执行前调用 cleanup", () => {
+  it('Property 5: 重新执行前调用 cleanup', () => {
     fc.assert(
       fc.property(
         fc.integer(),
@@ -138,17 +139,17 @@ describe("createSignalEffect 属性测试", () => {
 
           const dispose = createSignalEffect(() => {
             void s.value
-            order.push("effect")
+            order.push('effect')
 
             return () => {
-              order.push("cleanup")
+              order.push('cleanup')
             }
           })
 
-          expect(order).toEqual(["effect"])
+          expect(order).toEqual(['effect'])
 
           s.value = initial + delta
-          expect(order).toEqual(["effect", "cleanup", "effect"])
+          expect(order).toEqual(['effect', 'cleanup', 'effect'])
 
           dispose()
         }
@@ -159,7 +160,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 6：dispose 时调用 cleanup
   // **验证：需求 3.2**
-  it("Property 6: dispose 时调用 cleanup", () => {
+  it('Property 6: dispose 时调用 cleanup', () => {
     fc.assert(
       fc.property(fc.integer(), (initial) => {
         const s = signal(initial)
@@ -183,7 +184,7 @@ describe("createSignalEffect 属性测试", () => {
 
   // 功能：create-effect-api；属性 7：batch 合并触发且读取最新值
   // **验证：需求 4.1、4.2**
-  it("Property 7: batch 合并触发且读取最新值", () => {
+  it('Property 7: batch 合并触发且读取最新值', () => {
     fc.assert(
       fc.property(
         fc
@@ -226,8 +227,8 @@ describe("createSignalEffect 属性测试", () => {
 })
 
 // 单元测试：验证 createSignalEffect 的边界情况，如无 cleanup 回调、undefined 返回值、batch 防抖等
-describe("createSignalEffect 单元测试", () => {
-  it("回调不返回清理函数时正常工作", () => {
+describe('createSignalEffect 单元测试', () => {
+  it('回调不返回清理函数时正常工作', () => {
     const s = signal(0)
 
     let callCount = 0
@@ -246,7 +247,7 @@ describe("createSignalEffect 单元测试", () => {
     expect(callCount).toBe(2)
   })
 
-  it("回调返回 undefined 时不报错", () => {
+  it('回调返回 undefined 时不报错', () => {
     const dispose = createSignalEffect(() => {
       return undefined
     })
@@ -254,16 +255,16 @@ describe("createSignalEffect 单元测试", () => {
     expect(() => dispose()).not.toThrow()
   })
 
-  it("SignalEffectDispose 类型可正确赋值", () => {
+  it('SignalEffectDispose 类型可正确赋值', () => {
     const dispose: SignalEffectDispose = createSignalEffect(() => {})
 
-    expect(typeof dispose).toBe("function")
+    expect(typeof dispose).toBe('function')
     dispose()
   })
 
-  it("与 form.getFieldValue 等方法配合使用", () => {
+  it('与 form.getFieldValue 等方法配合使用', () => {
     // 模拟 form 内部的 ReactiveMap 行为
-    const nameSignal = signal("Alice")
+    const nameSignal = signal('Alice')
 
     let captured: string | undefined
 
@@ -271,18 +272,18 @@ describe("createSignalEffect 单元测试", () => {
       captured = nameSignal.value
     })
 
-    expect(captured).toBe("Alice")
+    expect(captured).toBe('Alice')
 
-    nameSignal.value = "Bob"
-    expect(captured).toBe("Bob")
+    nameSignal.value = 'Bob'
+    expect(captured).toBe('Bob')
 
     dispose()
 
-    nameSignal.value = "Charlie"
-    expect(captured).toBe("Bob")
+    nameSignal.value = 'Charlie'
+    expect(captured).toBe('Bob')
   })
 
-  it("batch 内更新不触发 effect 时不执行 cleanup", () => {
+  it('batch 内更新不触发 effect 时不执行 cleanup', () => {
     const a = signal(0)
 
     const b = signal(0)
@@ -311,7 +312,7 @@ describe("createSignalEffect 单元测试", () => {
     dispose()
   })
 
-  it("batch 内写入相同值时不重新触发 effect", () => {
+  it('batch 内写入相同值时不重新触发 effect', () => {
     const a = signal(0)
 
     const b = signal(0)

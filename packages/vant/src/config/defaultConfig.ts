@@ -6,37 +6,37 @@
  * @module config/defaultConfig
  */
 
-import { VantButton } from "../components/Button"
-import { VantCol } from "../layout/defaultCol"
-import { VantRow } from "../layout/defaultRow"
+import { VantButton } from '../components/Button'
+import { VantCol } from '../layout/defaultCol'
+import { VantRow } from '../layout/defaultRow'
 
-import type { SchemxConfig } from "@schemx/core"
+import type { SchemxFormConfig } from '@schemx/core'
 
 /**
  * 本包的表单展示基线。
  */
-export const uiConfig: Readonly<SchemxConfig> = Object.freeze<SchemxConfig>({
+export const uiConfig: Readonly<SchemxFormConfig> = Object.freeze<SchemxFormConfig>({
   colComponent: VantCol,
   rowComponent: VantRow,
   buttonComponent: VantButton,
   submitter: {
     buttonProps: {
-      type: "primary",
-      class: "schemx-vant-button",
+      type: 'primary',
+      class: 'schemx-vant-button',
     },
   },
   resetter: {
     buttonProps: {
-      class: "schemx-vant-button",
+      class: 'schemx-vant-button',
     },
   },
-  schemaConfig: Object.freeze<NonNullable<SchemxConfig["schemaConfig"]>>({
+  schemaConfig: Object.freeze<NonNullable<SchemxFormConfig['schemaConfig']>>({
     col: { span: 24 },
     row: { gutter: [0, 0] },
-    labelAlign: "right",
-    labelPosition: "left",
-    contentAlign: "right",
-    errorAlign: "right",
+    labelAlign: 'right',
+    labelPosition: 'left',
+    contentAlign: 'right',
+    errorAlign: 'right',
     bordered: true,
   }),
 })

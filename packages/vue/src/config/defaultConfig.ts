@@ -1,4 +1,4 @@
-import { SchemxSchemaConfig } from "@schemx/core"
+import { SchemxSchemaConfig } from '@schemx/core'
 
 /**
  * Vue 适配层的字段展示默认值。
@@ -9,27 +9,27 @@ export const defaultConfig = Object.freeze({
   /**
    * 表单级标签图标默认值。
    */
-  labelIcon: "",
+  labelIcon: '',
   /**
    * 表单级标签对齐默认值。
    */
-  labelAlign: "right",
+  labelAlign: 'right',
   /**
    * 表单级标签位置默认值。
    */
-  labelPosition: "left",
+  labelPosition: 'left',
   /**
    * 表单级标签宽度默认值。
    */
-  labelWidth: "auto",
+  labelWidth: 'auto',
   /**
    * 表单级内容对齐默认值。
    */
-  contentAlign: "left",
+  contentAlign: 'left',
   /**
    * 表单级校验错误对齐默认值。
    */
-  errorAlign: "left",
+  errorAlign: 'left',
   /**
    * 表单级标签冒号默认值。
    */
@@ -58,7 +58,7 @@ export const defaultConfig = Object.freeze({
 
   visible: true,
 
-  validationTrigger: ["blur", "change"],
+  validationTrigger: ['blur', 'change'],
 } as const) as unknown as SchemxSchemaConfig
 
 /**
@@ -71,22 +71,22 @@ export const defaultConfigKeys = Object.keys(
  * 组件平铺 Props 转换为 Schema 默认值时使用的键；Row 同时用于根级和容器布局。
  */
 export const vueSchemaConfigKeys = [
-  "required",
-  "readonly",
-  "disabled",
-  "visible",
-  "validationTrigger",
-  "labelIcon",
-  "labelAlign",
-  "labelPosition",
-  "labelWidth",
-  "contentAlign",
-  "errorAlign",
-  "colon",
-  "showRequiredMark",
-  "col",
-  "layout",
-  "bordered",
-  "row",
-  "actionCol",
+  'required',
+  'readonly',
+  'disabled',
+  'visible',
+  'validationTrigger',
+  'labelIcon',
+  'labelAlign',
+  'labelPosition',
+  'labelWidth',
+  'contentAlign',
+  'errorAlign',
+  'colon',
+  'showRequiredMark',
+  'col',
+  'layout',
+  'bordered',
+  'row',
+  'actionCol',
 ] as const

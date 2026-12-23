@@ -4,11 +4,11 @@
  * @module components/Input
  */
 
-export { default } from "./index.vue"
+export { default } from './index.vue'
 export type {
   InputRendererProps,
   InputValue,
   SchemxInputProps,
   TextAreaAutosize,
-} from "./types"
-export { cutString, formatNumber, getStringLength } from "./types"
+} from './types'
+export { cutString, formatNumber, getStringLength } from './types'

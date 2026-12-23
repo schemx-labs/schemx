@@ -6,13 +6,13 @@
  * 结果是回滚全部已发布包的版本。现在把「能否安全回滚」变成显式判断：
  * 状态不可信时保留备份并中止，由使用者决定，而不是猜测。
  */
-import { copyFileSync, existsSync, mkdtempSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
-import path from "node:path"
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
-import { type Catalog } from "../core/catalog.ts"
+import { type Catalog } from '../core/catalog.ts'
 
-import { type PlanPackage } from "./plan.ts"
+import { type PlanPackage } from './plan.ts'
 
 /** 备份中的一个包条目。 */
 interface BackupEntry {
@@ -25,6 +25,7 @@ interface BackupEntry {
 /** 一次发布过程中的版本备份。 */
 export class VersionBackup {
   readonly #entries: readonly BackupEntry[]
+
   #directory: string | undefined
 
   /**
@@ -45,7 +46,7 @@ export class VersionBackup {
    * @throws {Error} 备份写入失败时抛出。
    */
   static create(catalog: Catalog, packages: readonly PlanPackage[]): VersionBackup {
-    const directory = mkdtempSync(path.join(tmpdir(), "schemx-release-versions-"))
+    const directory = mkdtempSync(path.join(tmpdir(), 'schemx-release-versions-'))
 
     const publishable = catalog.publishable()
 
@@ -66,7 +67,7 @@ export class VersionBackup {
 
   /** 备份目录路径。 */
   get directory(): string {
-    return this.#directory ?? ""
+    return this.#directory ?? ''
   }
 
   /** 备份是否仍然有效。 */
@@ -120,7 +121,7 @@ export class VersionBackup {
    * @param entry - 包条目。
    */
   #restoreOne(entry: BackupEntry): void {
-    const source = path.join(this.#directory ?? "", `${entry.target}.json`)
+    const source = path.join(this.#directory ?? '', `${entry.target}.json`)
 
     if (existsSync(source)) {
       copyFileSync(source, entry.manifestPath)

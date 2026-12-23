@@ -1,15 +1,15 @@
 <script lang="ts" setup generic="TValues extends Values = Values">
-  import { computed, useSlots } from "vue"
+  import { computed, useSlots } from 'vue'
 
-  import Col from "../Col"
+  import Col from '../Col'
 
-  import ActionButtons from "./buttons.vue"
+  import ActionButtons from './buttons.vue'
 
-  import type { ActionProps } from "./types"
-  import type { SchemxColConfig } from "../../types"
-  import type { Values } from "@schemx/core"
+  import type { ActionProps } from './types'
+  import type { SchemxColConfig } from '../../types'
+  import type { Values } from '@schemx/core'
 
-  defineOptions({ name: "SchemxAction" })
+  defineOptions({ name: 'SchemxAction' })
 
   // 保留 Form 的操作列配置，按钮主体可独立用于 Search。
   const props = defineProps<ActionProps<TValues>>()
@@ -43,6 +43,7 @@
       <template v-if="slots.resetter" #resetter="slotProps">
         <slot name="resetter" v-bind="slotProps" />
       </template>
+
       <template v-if="slots.submitter" #submitter="slotProps">
         <slot name="submitter" v-bind="slotProps" />
       </template>

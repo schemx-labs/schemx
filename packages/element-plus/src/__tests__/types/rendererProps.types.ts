@@ -1,6 +1,6 @@
-import { createRendererRegistry } from "@schemx/core"
+import { createRendererRegistry } from '@schemx/core'
 
-import SchemxForm, { useForm } from "../../index"
+import SchemxForm, { useForm } from '../../index'
 
 import type {
   CreateFormOptions,
@@ -8,8 +8,8 @@ import type {
   SchemxFormItemProps,
   SchemxFormProps,
   SchemxRendererPropsMap,
-} from "../../index"
-import type { SchemxFormPlugin, SchemxInstance } from "@schemx/vue"
+} from '../../index'
+import type { SchemxFormPlugin, SchemxInstance } from '@schemx/vue'
 
 interface FormValues {
   name: string
@@ -33,14 +33,14 @@ const rendererProps: SchemxRendererPropsMap<FormValues> = {
     options: [],
   },
   autocomplete: {
-    options: [{ label: "Ada", value: "ada" }],
+    options: [{ label: 'Ada', value: 'ada' }],
     onSelect: (item) => item.value,
   },
   colorPicker: {
     onClear: () => undefined,
   },
   datetimePicker: {
-    type: "datetime",
+    type: 'datetime',
   },
   inputTag: {
     onAddTag: (value) => value,
@@ -50,32 +50,32 @@ const rendererProps: SchemxRendererPropsMap<FormValues> = {
     onFinish: (value) => value,
   },
   mention: {
-    options: [{ label: "Ada", value: "ada" }],
+    options: [{ label: 'Ada', value: 'ada' }],
     onSearch: (pattern, prefix) => `${prefix}${pattern}`,
   },
   select: {
-    options: [{ label: "A", value: "a" }],
+    options: [{ label: 'A', value: 'a' }],
     multiple: true,
     onRemoveTag: (value) => value,
   },
   virtualizedSelect: {
-    options: [{ label: "A", value: "a" }],
+    options: [{ label: 'A', value: 'a' }],
     height: 300,
   },
   timePicker: {
     isRange: true,
-    format: "HH:mm:ss",
+    format: 'HH:mm:ss',
   },
   timeSelect: {
-    start: "08:00",
-    end: "18:00",
-    step: "00:30",
+    start: '08:00',
+    end: '18:00',
+    step: '00:30',
   },
   treeSelect: {
-    options: [{ label: "A", value: "a" }],
-    props: { label: "label", children: "children" },
-    nodeKey: "value",
-    valueKey: "value",
+    options: [{ label: 'A', value: 'a' }],
+    props: { label: 'label', children: 'children' },
+    nodeKey: 'value',
+    valueKey: 'value',
     onCheck: (data) => data,
   },
 }
@@ -119,9 +119,9 @@ const removedRendererProps: SchemxRendererPropsMap<FormValues> = {
 const createFormOptions: CreateFormOptions<FormValues> = {
   schemas: [
     {
-      name: "city",
-      label: "城市",
-      componentType: "select",
+      name: 'city',
+      label: '城市',
+      componentType: 'select',
       dict: {
         api(values) {
           // @ts-expect-error 字典回调保留 FormValues。
@@ -129,7 +129,7 @@ const createFormOptions: CreateFormOptions<FormValues> = {
 
           return [{ label: values.province, value: values.province }]
         },
-        dependsOn: ["province"],
+        dependsOn: ['province'],
       },
     },
   ],
@@ -138,9 +138,9 @@ const createFormOptions: CreateFormOptions<FormValues> = {
 const formProps: SchemxFormProps<FormValues> = {
   schemas: [
     {
-      name: "city",
-      label: "城市",
-      componentType: "select",
+      name: 'city',
+      label: '城市',
+      componentType: 'select',
       // values 来自本次表单。
       dict: (values) => [{ label: values.name, value: values.name }],
     },
@@ -165,7 +165,7 @@ interface UiFormValues {
 const uiPlugin: SchemxFormPlugin = SchemxForm
 
 SchemxForm<UiFormValues>({
-  initialValues: { name: "" },
+  initialValues: { name: '' },
   onFinish: (values) => {
     values.name.trim()
     // @ts-expect-error 未声明的字段不能出现在包装组件的回调中。
@@ -174,7 +174,7 @@ SchemxForm<UiFormValues>({
 })
 
 const uiForm: SchemxInstance<UiFormValues> = useForm<UiFormValues>({
-  initialValues: { name: "" },
+  initialValues: { name: '' },
   schemaConfig: {
     required: {
       isEmpty: (value) => {
@@ -193,24 +193,24 @@ void uiForm
 
 // 公共 Field Props 解开类型循环后仍保留组件 key 与动态组件 Props 约束。
 const fieldProps: SchemxFormItemProps<FormValues> = {
-  name: "city",
-  label: "城市",
-  componentType: "select",
+  name: 'city',
+  label: '城市',
+  componentType: 'select',
   dependencies: {
-    triggerFields: ["province"],
+    triggerFields: ['province'],
     componentProps: () => ({ multiple: true }),
   },
 }
 
 // @ts-expect-error 不能因公共 Props 推导而放宽为任意组件名。
-fieldProps.componentType = "unknownRenderer"
+fieldProps.componentType = 'unknownRenderer'
 
 void fieldProps
 
 // 使用普通 Props 声明测试精确的数组元素与受控属性排除。
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface SchemxRendererDefinition<TValues extends import("@schemx/core").Values> {
+  interface SchemxRendererDefinition<TValues extends import('@schemx/core').Values> {
     typedChoice: {
       options?: readonly { id: number }[]
       columns?: { text: string }[]
@@ -222,23 +222,23 @@ declare module "@schemx/core" {
 // 已知目标可推导请求、动态字典和结果回调。
 const typedSchemas: SchemxField<FormValues>[] = [
   {
-    name: "city",
-    label: "城市",
-    componentType: "typedChoice",
+    name: 'city',
+    label: '城市',
+    componentType: 'typedChoice',
     dict: {
-      targetKey: "columns",
+      targetKey: 'columns',
       api: (values) => [{ text: values.province }],
       onSuccess: (options) => options[0].text.trim(),
     },
     dependencies: {
-      triggerFields: ["province"],
+      triggerFields: ['province'],
       dict: (values) => (values.province ? { api: () => [{ id: 1 }] } : false),
     },
   },
   {
-    name: "city",
-    label: "城市",
-    componentType: "typedChoice",
+    name: 'city',
+    label: '城市',
+    componentType: 'typedChoice',
     dict: {
       api: () => ({ list: [{ id: 1 }] }),
       formatter: (response) => {
@@ -253,23 +253,23 @@ const typedSchemas: SchemxField<FormValues>[] = [
 
 void typedSchemas
 
-type Choice = Extract<SchemxField<FormValues>, { componentType: "typedChoice" }>
-type Input = Extract<SchemxField<FormValues>, { componentType: "input" }>
+type Choice = Extract<SchemxField<FormValues>, { componentType: 'typedChoice' }>
+type Input = Extract<SchemxField<FormValues>, { componentType: 'input' }>
 
 // @ts-expect-error 默认目标要求 id 为数字。
-const invalidOptions: Choice["dict"] = { api: () => [{ id: "wrong" }] }
+const invalidOptions: Choice['dict'] = { api: () => [{ id: 'wrong' }] }
 
 // @ts-expect-error value 是受控属性。
-const invalidTarget: Choice["dict"] = { targetKey: "value", api: () => [] }
+const invalidTarget: Choice['dict'] = { targetKey: 'value', api: () => [] }
 
 // @ts-expect-error 依赖字段必须来自 FormValues。
-const invalidPath: Choice["dict"] = { api: () => [], dependsOn: ["unknownField"] }
+const invalidPath: Choice['dict'] = { api: () => [], dependsOn: ['unknownField'] }
 
 // @ts-expect-error input 不声明合法数组目标。
-const invalidInputDict: Input["dict"] = { api: () => [] }
+const invalidInputDict: Input['dict'] = { api: () => [] }
 
 // @ts-expect-error 字典已移至字段顶层。
-const legacyProps: Choice["componentProps"] = { dict: { api: () => [] } }
+const legacyProps: Choice['componentProps'] = { dict: { api: () => [] } }
 
 // Renderer 默认目标必须接收字段省略 targetKey 时推导出的选项。
 const choiceRegistry = createRendererRegistry<FormValues>()
@@ -279,21 +279,21 @@ choiceRegistry.registerAll({
   input: {},
 })
 
-choiceRegistry.register("typedChoice", {
+choiceRegistry.register('typedChoice', {
   component: {},
-  dictionary: { targetKey: "options" },
+  dictionary: { targetKey: 'options' },
 })
 
 // @ts-expect-error columns 与默认的 options 选项类型不同，应在字段上显式指定。
-choiceRegistry.register("typedChoice", {
+choiceRegistry.register('typedChoice', {
   component: {},
-  dictionary: { targetKey: "columns" },
+  dictionary: { targetKey: 'columns' },
 })
 
 // @ts-expect-error formatter 应返回该目标的数组元素。
-const invalidFormat: Choice["dict"] = {
+const invalidFormat: Choice['dict'] = {
   api: () => [],
-  formatter: () => [{ id: "wrong" }],
+  formatter: () => [{ id: 'wrong' }],
 }
 
 void invalidOptions
@@ -303,35 +303,36 @@ void invalidInputDict
 void legacyProps
 void invalidFormat
 
-// Table 的字段路径来自行数据。未声明 Table Renderer 时，字符串键使用公共 Props。
+// Table 的字段路径来自行数据。声明 SchemxTableRendererDefinition 后按声明组件键收窄，公共 Props 仍可用。
 const tableColumns = [
-  { name: "project.name", label: "项目名称" },
+  { name: 'project.name', label: '项目名称' },
   {
-    name: "status",
-    label: "状态",
-    componentType: "text",
-    componentProps: { readonlyPlaceholder: "暂无状态" },
+    name: 'status',
+    label: '状态',
+    componentType: 'tag',
+    componentProps: { type: 'success', readonlyPlaceholder: '暂无状态' },
   },
-  { name: "status", key: "customStatus", label: "自定义状态", componentType: "select" },
+  {
+    name: 'status',
+    // @ts-expect-error select 未在 SchemxTableRendererDefinition 中声明。
+    componentType: 'select',
+  },
   // @ts-expect-error 未声明的嵌套字段不能用于列。
-  { name: "project.title", label: "项目标题" },
+  { name: 'project.title', label: '项目标题' },
   {
-    name: "status",
-    label: "状态",
-    componentType: "select",
-    // @ts-expect-error 同名的 Form Select 不会为 Table 提供 options。
-    componentProps: { options: [] },
+    name: 'status',
+    label: '状态',
+    // @ts-expect-error text 未在 SchemxTableRendererDefinition 中声明。
+    componentType: 'text',
   },
   {
-    name: "status",
-    label: "状态",
-    componentType: "datePicker",
-    // @ts-expect-error 同名的 Form DatePicker 不会为 Table 提供 format。
-    componentProps: { format: "YYYY-MM-DD" },
+    name: 'status',
+    // @ts-expect-error datePicker 未在 SchemxTableRendererDefinition 中声明。
+    componentType: 'datePicker',
   },
   // @ts-expect-error clearable 是表单组件配置。
-  { name: "status", label: "状态", componentProps: { clearable: true } },
-] satisfies import("@schemx/core").SchemxTableSchema<{
+  { name: 'status', label: '状态', componentProps: { clearable: true } },
+] satisfies import('@schemx/core').SchemxTableSchema<{
   project: { name: string }
   status: string
 }>[]

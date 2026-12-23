@@ -1,15 +1,15 @@
 // 基础消息展示和摘要组合，不管理范围状态。
-import { UI_ERROR_TEXT, UI_ICON, UI_LAYOUT, UI_SEPARATOR } from "./config.ts"
-import { UI_MESSAGE_ROLE, UI_SUMMARY_ROLE } from "./theme.ts"
+import { UI_ERROR_TEXT, UI_ICON, UI_LAYOUT, UI_SEPARATOR } from './config.ts'
+import { UI_MESSAGE_ROLE, UI_SUMMARY_ROLE } from './theme.ts'
 
-import type { Renderer } from "./renderer.ts"
-import type { ParentId } from "./scope-state.ts"
-import type { Formatter, TerminalRole } from "./theme.ts"
+import type { Renderer } from './renderer.ts'
+import type { ParentId } from './scope-state.ts'
+import type { Formatter, TerminalRole } from './theme.ts'
 
 /**
  * 消息语气。
  */
-export type Tone = "neutral" | "info" | "success" | "warning" | "error"
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'error'
 
 /**
  * 独立格式化，不触发输出。
@@ -236,7 +236,7 @@ export function errorMessage(failure: unknown): string {
     return failure.message
   }
 
-  if (failure !== null && typeof failure === "object") {
+  if (failure !== null && typeof failure === 'object') {
     try {
       return JSON.stringify(failure) ?? UI_ERROR_TEXT.UNKNOWN
     } catch {
@@ -274,15 +274,15 @@ export function createMessages(environment: MessageEnvironment): Messages {
    * @param tone - 消息语气或流程结果。
    */
   const symbol = (tone: Tone): string => {
-    if (tone === "success") {
+    if (tone === 'success') {
       return UI_ICON.SUCCESS
     }
 
-    if (tone === "error") {
+    if (tone === 'error') {
       return UI_ICON.ERROR
     }
 
-    if (tone === "warning") {
+    if (tone === 'warning') {
       return UI_ICON.WARNING
     }
 
@@ -290,24 +290,25 @@ export function createMessages(environment: MessageEnvironment): Messages {
   }
 
   // 只调用主题格式化，不修改渲染器状态。
-  const formatText: TerminalMessages["formatText"] = ({ content, role }) =>
+  const formatText: TerminalMessages['formatText'] = ({ content, role }) =>
     format(content, role)
 
   // 标题使用基础缩进，后续换行由统一渲染器补导轨。
-  const heading: TerminalMessages["heading"] = ({ title, parentId }) => {
+  const heading: TerminalMessages['heading'] = ({ title, parentId }) => {
     checkParent(parentId)
-    renderer.write({ content: format(title, "heading") })
+    renderer.write({ content: format(title, 'heading') })
   }
 
   // 正文使用第二档缩进，内容不做关键词识别。
-  const text: TerminalMessages["text"] = ({ content, parentId }) => {
+  const text: TerminalMessages['text'] = ({ content, parentId }) => {
     checkParent(parentId)
     renderer.write({ content, detail: true })
   }
 
   // 标记和消息使用同一语义色。
-  const status: TerminalMessages["status"] = ({ tone, message, parentId }) => {
+  const status: TerminalMessages['status'] = ({ tone, message, parentId }) => {
     checkParent(parentId)
+
     // 本条状态消息统一使用的语义色。
     const role = UI_MESSAGE_ROLE[tone]
 
@@ -315,35 +316,37 @@ export function createMessages(environment: MessageEnvironment): Messages {
   }
 
   // 普通信息复用 status，避免维护第二套标记规则。
-  const info: TerminalMessages["info"] = (options) => status({ ...options, tone: "info" })
+  const info: TerminalMessages['info'] = (options) => status({ ...options, tone: 'info' })
 
   // 成功信息复用 status 的固定成功语气。
-  const success: TerminalMessages["success"] = (options) =>
-    status({ ...options, tone: "success" })
+  const success: TerminalMessages['success'] = (options) =>
+    status({ ...options, tone: 'success' })
 
   // 警告信息复用 status 的固定警告语气。
-  const warning: TerminalMessages["warning"] = (options) =>
-    status({ ...options, tone: "warning" })
+  const warning: TerminalMessages['warning'] = (options) =>
+    status({ ...options, tone: 'warning' })
 
   // 错误展示不抛出异常，由消费端决定控制流。
-  const error: TerminalMessages["error"] = (options) =>
-    status({ ...options, tone: "error" })
+  const error: TerminalMessages['error'] = (options) =>
+    status({ ...options, tone: 'error' })
 
   // 字段只做展示转换，不解释路径、版本或业务对象。
-  const fields: TerminalMessages["fields"] = ({ items, parentId }) => {
+  const fields: TerminalMessages['fields'] = ({ items, parentId }) => {
     checkParent(parentId)
+
     // 项目顺序和重复项均由消费端决定。
     for (const item of items) {
       text({
-        content: `${format(`${item.label}${UI_SEPARATOR.FIELD}`, "muted")}${format(String(item.value), "value")}`,
+        content: `${format(`${item.label}${UI_SEPARATOR.FIELD}`, 'muted')}${format(String(item.value), 'value')}`,
         parentId,
       })
     }
   }
 
   // 列表项复用正文换行和缩进规则。
-  const list: TerminalMessages["list"] = ({ items, parentId }) => {
+  const list: TerminalMessages['list'] = ({ items, parentId }) => {
     checkParent(parentId)
+
     // 项目顺序和重复项均由消费端决定。
     for (const item of items) {
       text({ content: `${UI_ICON.LIST} ${item}`, parentId })
@@ -351,25 +354,27 @@ export function createMessages(environment: MessageEnvironment): Messages {
   }
 
   // 命令仅上色和展示，不交给进程执行器。
-  const code: TerminalMessages["code"] = ({ content, parentId }) =>
-    text({ content: format(content, "command"), parentId })
+  const code: TerminalMessages['code'] = ({ content, parentId }) =>
+    text({ content: format(content, 'command'), parentId })
 
   // 摘要平铺组合基础操作，不使用卡片边框或宽度降级。
-  const summary: TerminalMessages["summary"] = (options) => {
+  const summary: TerminalMessages['summary'] = (options) => {
     checkParent(options.parentId)
     renderer.space(UI_LAYOUT.SUMMARY_GAP_LINES)
+
     // 中性摘要仍用强调色突出标题。
     let role: TerminalRole = UI_SUMMARY_ROLE.DEFAULT
 
     if (options.tone !== undefined) {
       role =
-        options.tone === "neutral"
+        options.tone === 'neutral'
           ? UI_SUMMARY_ROLE.NEUTRAL
           : UI_MESSAGE_ROLE[options.tone]
     }
 
     heading({ title: format(options.title, role), parentId: options.parentId })
-    if (options.content !== "") {
+
+    if (options.content !== '') {
       text({ content: options.content, parentId: options.parentId })
     }
 

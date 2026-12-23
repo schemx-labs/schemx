@@ -7,6 +7,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(modelValue, props.readonlyPlaceholder) }}
     </template>
+
     <SchemxInput
       ref="inputRef"
       v-bind="inputProps"
@@ -16,12 +17,15 @@
       <template v-if="$slots['left-icon']" #left-icon>
         <slot name="left-icon" />
       </template>
+
       <template v-if="$slots['right-icon']" #right-icon>
         <slot name="right-icon" />
       </template>
+
       <template v-if="$slots.button" #button>
         <slot name="button" />
       </template>
+
       <template v-if="$slots.extra" #extra>
         <slot name="extra" />
       </template>
@@ -30,27 +34,27 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from "vue"
+  import { computed, ref } from 'vue'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import SchemxInput from "../../components/Input"
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import SchemxInput from '../../components/Input'
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import type { InputRendererProps, InputValue } from "./types"
+  import type { InputRendererProps, InputValue } from './types'
 
   defineOptions({
-    name: "InputRendererComponent",
+    name: 'InputRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<InputRendererProps>(), {
-    value: "",
+    value: '',
     onChange: undefined,
     onBlur: undefined,
     onFocus: undefined,
-    type: "text",
-    placeholder: "",
+    type: 'text',
+    placeholder: '',
     disabled: false,
     readonly: false,
     autofocus: false,
@@ -60,12 +64,12 @@
     rows: undefined,
     autosize: false,
     formatter: undefined,
-    formatTrigger: "onChange",
+    formatTrigger: 'onChange',
     clearable: false,
-    clearIcon: "clear",
-    clearTrigger: "focus",
-    leftIcon: "",
-    rightIcon: "",
+    clearIcon: 'clear',
+    clearTrigger: 'focus',
+    leftIcon: '',
+    rightIcon: '',
     showWordLimit: false,
     autocomplete: undefined,
     autocapitalize: undefined,
@@ -73,21 +77,21 @@
     enterkeyhint: undefined,
     spellcheck: null,
     inputmode: undefined,
-    align: "left",
-    className: "",
-    readonlyPlaceholder: "-",
+    align: 'left',
+    className: '',
+    readonlyPlaceholder: '-',
   })
 
-  const inputValue = defineModel<InputValue>("value")
+  const inputValue = defineModel<InputValue>('value')
 
   const inputRef = ref<InstanceType<typeof SchemxInput> | null>(null)
 
-  const modelValue = computed(() => String(inputValue.value ?? props.value ?? ""))
+  const modelValue = computed(() => String(inputValue.value ?? props.value ?? ''))
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(props, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(props, 'align', 'right')
   ) as any
 
   const inputProps = computed(() => {

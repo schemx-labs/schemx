@@ -9,18 +9,18 @@ import {
   scopeLabel,
   WORKSPACE_SCOPES,
   type WorkspacePackage,
-} from "./core/catalog.ts"
-import { usageError } from "./core/errors.ts"
-import { hasScript, type PackageManifest } from "./core/package-json.ts"
-import { WORKFLOW_TASK_LABEL, WORKFLOW_TEXT } from "./display-config.ts"
+} from './core/catalog.ts'
+import { usageError } from './core/errors.ts'
+import { hasScript, type PackageManifest } from './core/package-json.ts'
+import { WORKFLOW_TASK_LABEL, WORKFLOW_TEXT } from './display-config.ts'
 
-import type { ChoiceGroup } from "./ui/index.ts"
-import type { Terminal } from "./ui/index.ts"
+import type { ChoiceGroup } from './ui/index.ts'
+import type { Terminal } from './ui/index.ts'
 
 /** 任务到候选 npm script 的映射。 */
 const TASK_SCRIPTS: Readonly<Record<string, readonly string[]>> = {
-  build: ["build", "build:h5"],
-  dev: ["dev", "dev:h5"],
+  build: ['build', 'build:h5'],
+  dev: ['dev', 'dev:h5'],
 }
 
 /**
@@ -51,7 +51,7 @@ export interface TaskTarget {
 }
 
 /** 目标选择模式。 */
-export type SelectionMode = "multi" | "single"
+export type SelectionMode = 'multi' | 'single'
 
 /** 目标选择选项。 */
 export interface TargetSelectionOptions {
@@ -85,23 +85,23 @@ export interface BatchArguments {
  * @throws {WorkflowError} 出现未知选项或多个目标时抛出。
  */
 export function parseBatchArguments(args: readonly string[]): BatchArguments {
-  let target = ""
+  let target = ''
 
   let keepGoing = false
 
   let help = false
 
   for (const argument of args) {
-    if (argument === "--keep-going") {
+    if (argument === '--keep-going') {
       keepGoing = true
-    } else if (argument === "-h" || argument === "--help" || argument === "help") {
+    } else if (argument === '-h' || argument === '--help' || argument === 'help') {
       help = true
-    } else if (argument.startsWith("-")) {
+    } else if (argument.startsWith('-')) {
       throw usageError(`未知 workspace 选项：${argument}`)
-    } else if (target === "") {
+    } else if (target === '') {
       target = argument
     } else {
-      throw usageError("workspace 有限任务最多接受一个 target。")
+      throw usageError('workspace 有限任务最多接受一个 target。')
     }
   }
 
@@ -120,9 +120,9 @@ export async function discoverTaskTargets(
   catalog: Catalog,
   task: string
 ): Promise<readonly TaskTarget[]> {
-  if (["lint", "lint:fix", "format", "format:check", "check"].includes(task)) {
+  if (['lint', 'lint:fix', 'format', 'format:check', 'check'].includes(task)) {
     // 目标范围来自实际文件，不再取决于包是否声明同名 script。
-    const pattern = task.startsWith("lint")
+    const pattern = task.startsWith('lint')
       ? LINT_FILE_PATTERN
       : /\.(?:[cm]?[jt]sx?|vue|json|css|scss)$/
 
@@ -186,7 +186,7 @@ function toGroups(candidates: readonly TaskTarget[]): ChoiceGroup<string>[] {
  * @returns 逗号分隔的目标串；未解析时为空串。
  */
 function resolveRequested(requested: string, env: NodeJS.ProcessEnv): string {
-  return requested || env.SCHEMX_WORKFLOW_TARGETS || env.SCHEMX_WORKFLOW_TARGET || ""
+  return requested || env.SCHEMX_WORKFLOW_TARGETS || env.SCHEMX_WORKFLOW_TARGET || ''
 }
 
 /**
@@ -202,27 +202,27 @@ export async function selectTargetIdentifiers(
   options: TargetSelectionOptions,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<string> {
-  const mode = options.mode ?? "multi"
+  const mode = options.mode ?? 'multi'
 
-  const selected = resolveRequested(options.requested ?? "", env)
+  const selected = resolveRequested(options.requested ?? '', env)
 
-  if (selected !== "") {
-    if (mode === "single" && selected.includes(",")) {
-      throw usageError("当前流程仅支持选择一个目标。")
+  if (selected !== '') {
+    if (mode === 'single' && selected.includes(',')) {
+      throw usageError('当前流程仅支持选择一个目标。')
     }
 
     return selected
   }
 
   if (!terminal.isInteractive) {
-    return options.nonInteractiveDefault ?? "all"
+    return options.nonInteractiveDefault ?? 'all'
   }
 
   if (options.candidates.length === 0) {
-    return ""
+    return ''
   }
 
-  if (mode === "single") {
+  if (mode === 'single') {
     return await terminal.select({
       title: options.title,
       options: options.candidates.map((item) => ({
@@ -241,7 +241,7 @@ export async function selectTargetIdentifiers(
     throw usageError(WORKFLOW_TEXT.EMPTY_SELECTION)
   }
 
-  return values.join(",")
+  return values.join(',')
 }
 
 /**
@@ -262,11 +262,11 @@ export async function selectTaskTargets(
   catalog: Catalog,
   task: string,
   requested: string,
-  mode: SelectionMode = "multi",
+  mode: SelectionMode = 'multi',
   env: NodeJS.ProcessEnv = process.env
 ): Promise<readonly TaskTarget[]> {
   const candidates = await terminal.runTask({
-    title: "发现任务目标",
+    title: '发现任务目标',
     execute: () => discoverTaskTargets(catalog, task),
   })
 
@@ -281,16 +281,16 @@ export async function selectTaskTargets(
     env
   )
 
-  if (selected === "" || selected === "all") {
+  if (selected === '' || selected === 'all') {
     return candidates
   }
 
-  if (mode === "single" && selected.includes(",")) {
-    throw usageError("当前流程仅支持选择一个目标。")
+  if (mode === 'single' && selected.includes(',')) {
+    throw usageError('当前流程仅支持选择一个目标。')
   }
 
   // 精确匹配三种可接受的标识形式，避免目录名互为前缀时误命中。
-  const wanted = new Set(selected.split(",").map((item) => item.trim()))
+  const wanted = new Set(selected.split(',').map((item) => item.trim()))
 
   // 校验每个显式目标，避免拼错目标或缺少 script 被误报为检查通过。
   for (const identifier of wanted) {
@@ -303,7 +303,7 @@ export async function selectTaskTargets(
       )
     ) {
       throw usageError(
-        `目标 ${identifier || "(空)"} 不存在、没有可处理文件或未定义 ${task} script。`
+        `目标 ${identifier || '(空)'} 不存在、没有可处理文件或未定义 ${task} script。`
       )
     }
   }

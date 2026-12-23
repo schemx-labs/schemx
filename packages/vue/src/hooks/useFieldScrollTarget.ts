@@ -4,14 +4,14 @@
  * @module hooks/useFieldScrollTarget
  */
 
-import { onBeforeUnmount, watch } from "vue"
-import type { ComponentPublicInstance } from "vue"
+import { onBeforeUnmount, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 
-import { createFieldKey } from "@schemx/core"
+import { createFieldKey } from '@schemx/core'
 
-import { useFieldScrollRegistry } from "../context"
+import { useFieldScrollRegistry } from '../context'
 
-import type { NamePath, Values } from "@schemx/core"
+import type { NamePath, Values } from '@schemx/core'
 
 /** 接收 Vue 模板 ref 值的字段容器回调。 */
 export type FieldScrollTargetRef = (

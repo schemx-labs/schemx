@@ -6,13 +6,13 @@
  * @module components/Icon
  */
 
-import { defineComponent, h, markRaw, toRaw, useAttrs } from "vue"
-import type { PropType } from "vue"
+import { defineComponent, h, markRaw, toRaw, useAttrs } from 'vue'
+import type { PropType } from 'vue'
 
-import type { SchemxIconComponent, SchemxIconValue } from "../../types"
+import type { SchemxIconComponent, SchemxIconValue } from '../../types'
 
 const Icon = defineComponent({
-  name: "SchemxIcon",
+  name: 'SchemxIcon',
   inheritAttrs: false,
 
   props: {
@@ -36,7 +36,7 @@ const Icon = defineComponent({
     const attrs = useAttrs()
 
     return () => {
-      if (typeof props.icon !== "string") {
+      if (typeof props.icon !== 'string') {
         return h(markRaw(toRaw(props.icon)) as SchemxIconComponent, attrs)
       }
 
@@ -44,8 +44,8 @@ const Icon = defineComponent({
 
       if (adapter === undefined) {
         return h(
-          "span",
-          { ...attrs, class: ["schemx-icon-text", attrs.class] },
+          'span',
+          { ...attrs, class: ['schemx-icon-text', attrs.class] },
           props.icon
         )
       }

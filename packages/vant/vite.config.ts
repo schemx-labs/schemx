@@ -1,16 +1,16 @@
-import { defineConfig } from "vite-plus"
-import { resolve } from "path"
-import { workspaceSource } from "vite-plugin-workspace-source"
-import { createVitePlugins } from "./vite.plugins"
+import { defineConfig } from 'vite-plus'
+import { resolve } from 'path'
+import { workspaceSource } from 'vite-plugin-workspace-source'
+import { createVitePlugins } from './vite.plugins'
 
 const externalPackages = [
-  "vue",
-  "vant",
-  "@schemx/core",
-  "@schemx/vue",
-  "classnames",
-  "dayjs",
-  "es-toolkit",
+  'vue',
+  'vant',
+  '@schemx/core',
+  '@schemx/vue',
+  'classnames',
+  'dayjs',
+  'es-toolkit',
 ]
 
 function createExternalMatcher(packages: string[]) {
@@ -18,7 +18,7 @@ function createExternalMatcher(packages: string[]) {
 }
 
 export default defineConfig(({ mode }) => {
-  const analyze = mode === "analyze"
+  const analyze = mode === 'analyze'
   const isExternal = createExternalMatcher(externalPackages)
 
   return {
@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
     css: {
       preprocessorOptions: {
         // Vite 5 使用 Sass legacy API；静默其已知弃用提示。
-        scss: { silenceDeprecations: ["legacy-js-api"] },
+        scss: { silenceDeprecations: ['legacy-js-api'] },
       },
     },
     plugins: [
@@ -41,26 +41,26 @@ export default defineConfig(({ mode }) => {
     ],
     build: {
       lib: {
-        entry: resolve(__dirname, "src/index.ts"),
-        cssFileName: "style",
-        name: "schemxVant",
-        formats: ["es", "cjs"],
+        entry: resolve(__dirname, 'src/index.ts'),
+        cssFileName: 'style',
+        name: 'schemxVant',
+        formats: ['es', 'cjs'],
         fileName: (format) => {
-          if (format === "es") return "index.mjs"
-          return "index.cjs"
+          if (format === 'es') return 'index.mjs'
+          return 'index.cjs'
         },
       },
       rollupOptions: {
         external: isExternal,
         output: {
-          exports: "named",
+          exports: 'named',
         },
         treeshake: {
-          moduleSideEffects: "no-external",
+          moduleSideEffects: 'no-external',
         },
       },
       sourcemap: true,
-      minify: "terser",
+      minify: 'terser',
     },
   }
 })

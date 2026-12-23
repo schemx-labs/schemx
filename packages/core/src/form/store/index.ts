@@ -6,7 +6,7 @@
  * @module core/store
  */
 
-export { createStore } from "./store"
+export { createStore } from './store'
 
 export type {
   ArrayStructureHandle,
@@ -16,7 +16,8 @@ export type {
   StoreFieldError,
   StoreOptions,
   StorePending,
-} from "./types"
+} from './types'
 
-export { createFieldSignalMap } from "./fieldSignalMap"
-export type { FieldSignalMap } from "./fieldSignalMap"
+export { createFieldSignalMap } from './fieldSignalMap'
+
+export type { FieldSignalMap, FieldSignalMapOptions } from './fieldSignalMap'

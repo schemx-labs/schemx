@@ -1,18 +1,18 @@
-import { h, toRaw } from "vue"
-import type { FunctionalComponent, VNode } from "vue"
+import { h, toRaw } from 'vue'
+import type { FunctionalComponent, VNode } from 'vue'
 
-import { getLeafColumns } from "@schemx/core"
+import { getLeafColumns } from '@schemx/core'
 
-import { Column } from "./Column"
-import { getTableHeaderRows } from "./headerRows"
+import { Column } from './Column'
+import { getTableHeaderRows } from './headerRows'
 
-import type { SchemxTableColumnComponents } from "./Column"
-import type { SchemxTableLayoutContext } from "./index"
+import type { SchemxTableColumnComponents } from './Column'
+import type { SchemxTableLayoutContext } from './index'
 import type {
   SchemxTableConfigDefinition,
   SchemxViewTableColumnNode,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * 注册的表格组件接收布局上下文。组件式表格从默认插槽读取列。
@@ -28,7 +28,7 @@ export interface SchemxTableLayoutProps {
 interface TableProps
   extends
     SchemxTableLayoutProps,
-    Pick<SchemxTableConfigDefinition, "tableComponent" | "columnComponents"> {}
+    Pick<SchemxTableConfigDefinition, 'tableComponent' | 'columnComponents'> {}
 
 /**
  * 读取一层最新的列视图，供延迟执行的分组插槽使用。
@@ -48,7 +48,7 @@ function renderColumns(
 ): VNode[] {
   // 保持 Schema 顺序，分组和叶子之间切换时重建对应列实例。
   return readColumns().map((column) => {
-    if ("children" in column) {
+    if ('children' in column) {
       return h(
         Column,
         {
@@ -62,7 +62,7 @@ function renderColumns(
             renderColumns(context, components, () => {
               const current = readColumns().find(({ key }) => key === column.key)
 
-              return current && "children" in current ? current.children : []
+              return current && 'children' in current ? current.children : []
             }),
         }
       )
@@ -106,7 +106,7 @@ export const Table: FunctionalComponent<TableProps> = ({
   )
 }
 
-Table.props = ["context", "tableComponent", "columnComponents"]
+Table.props = ['context', 'tableComponent', 'columnComponents']
 Table.inheritAttrs = false
 
 /**
@@ -128,12 +128,12 @@ function renderNativeTable(
 
   return (
     <div class="schemx-table">
-      <table {...attrs} class={["schemx-table__grid", attrs.class]}>
+      <table {...attrs} class={['schemx-table__grid', attrs.class]}>
         <thead>
           {headerRows.map((cells, depth) => (
             <tr key={depth}>
               {cells.map(({ column, colSpan }) => {
-                if ("children" in column) {
+                if ('children' in column) {
                   return (
                     <Column
                       key={column.key}
@@ -197,5 +197,5 @@ function renderNativeTable(
  * @param width - Schema 中的宽度值。
  */
 function cssWidth(width: number | string | undefined): string | undefined {
-  return typeof width === "number" ? `${width}px` : width
+  return typeof width === 'number' ? `${width}px` : width
 }

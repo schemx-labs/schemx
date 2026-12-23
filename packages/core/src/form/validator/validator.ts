@@ -6,27 +6,26 @@
  * @module core/validator/validator
  */
 
-import { yieldToHost } from "../../shared/scheduler"
+import { yieldToHost } from '../../shared/scheduler'
 import {
   createFieldKey,
   getByPath,
   isFieldArrayDescendantAffected,
   isFieldArrayDescendantOutOfRange,
-} from "../utils"
+} from '../utils'
 
+import { createValidationAdapterMap, findValidationAdapter } from './adapters'
+import { createAsyncValidatorAdapter } from './asyncValidator.adapter'
 import {
-  createAsyncValidatorAdapter,
-  createStandardSchemaAdapter,
-  createValidationAdapterMap,
   createValidationCancelled,
   createValidationFailure,
-  createValidationRunManager,
   createValidationSuccess,
-  findValidationAdapter,
-} from "./index"
+} from './result'
+import { createStandardSchemaAdapter } from './standardSchema.adapter'
+import { createValidationRunManager } from './validationRunManager'
 
-import type { PresetRuleEntry, PresetRuleRegistry } from "../registry/presetRuleRegistry"
-import type { Store } from "../store"
+import type { PresetRuleEntry, PresetRuleRegistry } from '../registry'
+import type { Store } from '../store'
 import type {
   FieldValidationConfig,
   FieldValidationError,
@@ -38,9 +37,9 @@ import type {
   ValidationRule,
   ValidationRuleContext,
   ValidationRuleIssue,
-  ValidationRun,
   Validator,
-} from "./index"
+} from './types'
+import type { ValidationRun } from './validationRunManager'
 import type {
   DefinedFieldValue,
   FieldArrayChange,
@@ -49,7 +48,7 @@ import type {
   NamePath,
   RequiredConfig,
   Values,
-} from "../types"
+} from '../types'
 
 /**
  * 创建 Core 内部 Validator 的配置。
@@ -156,6 +155,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
   public constructor(private readonly options: CreateValidatorOptions<TValues>) {
     this.presetRuleRegistry = options.presetRuleRegistry
     this.fieldStore = options.fieldStore
+
     const standardSchemaAdapter = createStandardSchemaAdapter()
 
     const asyncValidatorAdapter = createAsyncValidatorAdapter()
@@ -165,6 +165,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
       standardSchemaAdapter,
       asyncValidatorAdapter,
     ])
+
     this.unsubscribeResets = this.fieldStore.subscribeResets(() =>
       this.runManager.cancelAll()
     )
@@ -236,10 +237,12 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     const key = createFieldKey(name)
 
     this.runManager.cancelField(key)
+
     this.manualFieldRules.set(key, {
       name,
       rules: copyFieldRules(rules) as FieldRules<TValues, NamePath<TValues>>,
     })
+
     this.clearResolvedFieldErrors(name)
   }
 
@@ -273,6 +276,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     const key = createFieldKey(name)
 
     this.runManager.cancelField(key)
+
     const config = this.fieldConfigs.get(key)
 
     if (config && this.manualFieldRules.has(key)) {
@@ -346,10 +350,10 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
    */
   private replaceFieldErrors(
     name: NamePath<TValues>,
-    type: ValidationRuleIssue["type"],
+    type: ValidationRuleIssue['type'],
     issues: readonly ValidationRuleIssue[]
   ): void {
-    type IssueType = NonNullable<ValidationRuleIssue["type"]>
+    type IssueType = NonNullable<ValidationRuleIssue['type']>
 
     const grouped: Record<IssueType, ValidationRuleIssue[]> = {
       configuration: [],
@@ -358,7 +362,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     }
 
     for (const issue of this.fieldStore.getFieldErrors(name)) {
-      const issueType: IssueType = issue.type ?? "validation"
+      const issueType: IssueType = issue.type ?? 'validation'
 
       if (issueType !== type) {
         grouped[issueType].push({ ...issue, type: issueType })
@@ -366,7 +370,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     }
 
     for (const issue of issues) {
-      const issueType: IssueType = type ?? "validation"
+      const issueType: IssueType = type ?? 'validation'
 
       grouped[issueType].push({ ...issue, type: issueType })
     }
@@ -384,8 +388,8 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
    * @param name - 要清理错误的字段路径。
    */
   private clearResolvedFieldErrors(name: NamePath<TValues>): void {
-    this.replaceFieldErrors(name, "configuration", [])
-    this.replaceFieldErrors(name, "validation", [])
+    this.replaceFieldErrors(name, 'configuration', [])
+    this.replaceFieldErrors(name, 'validation', [])
   }
 
   /**
@@ -437,31 +441,34 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
           rules = this.resolveRules(
             config ?? {
               name,
-              label: "",
-              placeholder: "",
+              label: '',
+              placeholder: '',
               required: undefined,
             },
             ruleRecord?.rules
           )
+
           if (!run.isCurrent()) {
             return createValidationCancelled(values)
           }
 
-          this.replaceFieldErrors(name, "configuration", [])
+          this.replaceFieldErrors(name, 'configuration', [])
         } catch (error) {
           if (!run.isCurrent()) {
             return createValidationCancelled(values)
           }
 
-          this.replaceFieldErrors(name, "validation", [])
-          this.replaceFieldErrors(name, "configuration", [
+          this.replaceFieldErrors(name, 'validation', [])
+
+          this.replaceFieldErrors(name, 'configuration', [
             {
-              type: "configuration",
-              message: "字段校验配置错误",
-              code: "validation_config",
+              type: 'configuration',
+              message: '字段校验配置错误',
+              code: 'validation_config',
               cause: error,
             },
           ])
+
           console.error(`[schemx] 字段 "${String(name)}" 校验配置错误`, error)
 
           return this.fieldResult(name, values)
@@ -491,7 +498,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
         return createValidationCancelled(values)
       }
 
-      this.replaceFieldErrors(name, "validation", issues)
+      this.replaceFieldErrors(name, 'validation', issues)
 
       return this.fieldResult(name, values)
     } finally {
@@ -578,10 +585,10 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     const nativeRules: ValidationRule[] = []
 
     if (config.required) {
-      nativeRules.push(...this.resolveNamedRule("required", config))
+      nativeRules.push(...this.resolveNamedRule('required', config))
     }
 
-    if (typeof rules === "function") {
+    if (typeof rules === 'function') {
       const resolved = rules({
         name: config.name,
         label: config.label,
@@ -612,7 +619,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     rule: FieldRule<TValues, NamePath<TValues>>,
     config: FieldValidationConfig<TValues, NamePath<TValues>>
   ): readonly ValidationRule[] {
-    if (typeof rule === "string") return this.resolveNamedRule(rule, config)
+    if (typeof rule === 'string') return this.resolveNamedRule(rule, config)
 
     return this.resolveObjectRule(rule, config)
   }
@@ -676,12 +683,14 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
     const adapter = findValidationAdapter(this.adapters, rule)
 
     if (!adapter) {
-      if (typeof rule === "string") {
+      if (typeof rule === 'string') {
         console.warn(`[schemx] 未找到名为 "${rule}" 的校验规则`)
+
         throw new Error(`未找到名为 "${rule}" 的校验规则`)
       }
 
       console.warn(`[schemx] 字段 "${String(config.name)}" 存在无法识别的校验规则`)
+
       throw new Error(`字段 "${String(config.name)}" 存在无法识别的校验规则`)
     }
 
@@ -736,11 +745,12 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
         if (context.signal.aborted) return undefined
 
         if (!isValidationRuleResult(result)) {
-          throw new TypeError("校验规则必须返回合法的 ValidationRuleResult")
+          throw new TypeError('校验规则必须返回合法的 ValidationRuleResult')
         }
 
         if (!result.valid) {
           issues.push(...result.issues)
+
           if (result.bail) break
         }
 
@@ -752,6 +762,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
         }
       } catch (error) {
         if (context.signal.aborted) return undefined
+
         console.error(`[schemx] 字段 "${String(context.name)}" 校验规则执行错误`, error)
         issues.push(this.getRuleErrorIssue(error, context))
       }
@@ -847,9 +858,9 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
         this.options.onRuleError?.(
           error,
           context as ValidationRuleContext<TValues, NamePath<TValues>>
-        ) ?? "校验执行失败"
+        ) ?? '校验执行失败'
 
-      return { type: "validation", message, code: "rule_execution", cause: error }
+      return { type: 'validation', message, code: 'rule_execution', cause: error }
     } catch (handlerError) {
       console.error(
         `[schemx] 字段 "${String(context.name)}" 校验规则错误处理器执行错误`,
@@ -857,9 +868,9 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
       )
 
       return {
-        type: "validation",
-        message: "校验执行失败",
-        code: "rule_execution",
+        type: 'validation',
+        message: '校验执行失败',
+        code: 'rule_execution',
         cause: handlerError,
       }
     }
@@ -901,7 +912,7 @@ class ValidatorImpl<TValues extends Values> implements Validator<TValues> {
 
     if (first === undefined) return undefined
 
-    return { scope: "field", name, issues: [first, ...rest] }
+    return { scope: 'field', name, issues: [first, ...rest] }
   }
 }
 
@@ -945,9 +956,9 @@ function copyFieldRules<TValues extends Values, TName extends NamePath<TValues>>
  */
 function isValidationRule(value: unknown): value is ValidationRule {
   return (
-    typeof value === "object" &&
+    typeof value === 'object' &&
     value !== null &&
-    typeof (value as ValidationRule).validate === "function"
+    typeof (value as ValidationRule).validate === 'function'
   )
 }
 
@@ -964,8 +975,10 @@ function isValidationRuleResult(value: unknown): value is
       readonly issues: readonly [ValidationRuleIssue, ...ValidationRuleIssue[]]
       readonly bail?: boolean
     } {
-  if (typeof value !== "object" || value === null || !("valid" in value)) return false
+  if (typeof value !== 'object' || value === null || !('valid' in value)) return false
+
   if ((value as { valid?: unknown }).valid === true) return true
+
   if ((value as { valid?: unknown }).valid !== false) return false
 
   // 失败分支必须携带至少一个包含 message 的 issue。
@@ -976,9 +989,9 @@ function isValidationRuleResult(value: unknown): value is
     issues.length > 0 &&
     issues.every(
       (issue) =>
-        typeof issue === "object" &&
+        typeof issue === 'object' &&
         issue !== null &&
-        typeof (issue as { message?: unknown }).message === "string"
+        typeof (issue as { message?: unknown }).message === 'string'
     )
   )
 }
@@ -1027,4 +1040,4 @@ export type {
   ValidationRule,
   ValidationRuleContext,
   Validator,
-} from "./index"
+} from './'

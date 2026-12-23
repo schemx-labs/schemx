@@ -6,24 +6,24 @@
  * 字典不得覆盖的字段控制与对象保留属性。
  */
 export const RESERVED_TARGETS = [
-  "value",
-  "modelValue",
-  "onChange",
-  "onBlur",
-  "onUpdate:value",
-  "onUpdate:modelValue",
-  "disabled",
-  "readonly",
-  "placeholder",
-  "readonlyPlaceholder",
-  "loading",
-  "formItemProps",
-  "dict",
-  "key",
-  "ref",
-  "__proto__",
-  "constructor",
-  "prototype",
+  'value',
+  'modelValue',
+  'onChange',
+  'onBlur',
+  'onUpdate:value',
+  'onUpdate:modelValue',
+  'disabled',
+  'readonly',
+  'placeholder',
+  'readonlyPlaceholder',
+  'loading',
+  'formItemProps',
+  'dict',
+  'key',
+  'ref',
+  '__proto__',
+  'constructor',
+  'prototype',
 ] as const
 
 /**
@@ -34,10 +34,10 @@ export const RESERVED_TARGETS = [
  */
 export function resolveDictionaryTarget(targetKey: string | undefined): string {
   // 默认目标沿用所有内置选项组件的约定。
-  const target = targetKey === undefined ? "options" : targetKey
+  const target = targetKey === undefined ? 'options' : targetKey
 
   if (
-    typeof target !== "string" ||
+    typeof target !== 'string' ||
     !target.trim() ||
     RESERVED_TARGETS.some((key) => key === target)
   ) {

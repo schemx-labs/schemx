@@ -4,15 +4,15 @@
  * @module core/runtime/presentation/resources
  */
 
-import { areNamePathListsEqual } from "../../utils"
-import { isGroupNode } from "../node/helper"
+import { areNamePathListsEqual } from '../../utils'
+import { isGroupNode } from '../node/helper'
 
-import { createPresentationDependenciesEffect } from "./dependenciesEffect"
+import { createPresentationDependenciesEffect } from './dependenciesEffect'
 
-import type { SchemxContainerDependencies, Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
-import type { StatefulPresentationNode } from "../node"
-import type { NodeUpdateSnapshot } from "../node/snapshot"
+import type { FormRuntimeContext } from '..'
+import type { SchemxContainerDependencies, Values } from '../../types'
+import type { StatefulPresentationNode } from '../node'
+import type { NodeUpdateSnapshot } from '../node'
 
 /**
  * 挂载容器状态和动态属性 effect。
@@ -43,7 +43,7 @@ export function updatePresentationResources<TValues extends Values>(
   node: StatefulPresentationNode<TValues>,
   previousNode: Extract<
     NodeUpdateSnapshot<TValues>,
-    { type: "group" | "dependency" | "dynamic" }
+    { type: 'group' | 'dependency' | 'dynamic' }
   >,
   context: FormRuntimeContext<TValues>
 ): void {
@@ -131,12 +131,12 @@ function recreatePresentationEffect<TValues extends Values>(
  */
 function getPresentationNodeType<TValues extends Values>(
   node: StatefulPresentationNode<TValues>
-): "Group" | "Dependency" | "Dynamic" {
+): 'Group' | 'Dependency' | 'Dynamic' {
   if (isGroupNode(node)) {
-    return "Group"
+    return 'Group'
   }
 
-  return node.type === "dynamic" ? "Dynamic" : "Dependency"
+  return node.type === 'dynamic' ? 'Dynamic' : 'Dependency'
 }
 
 /**

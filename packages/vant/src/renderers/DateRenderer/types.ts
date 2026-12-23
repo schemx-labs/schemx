@@ -3,9 +3,9 @@
  *
  * @module renderers/DateRenderer/types
  */
-import type { DatePickerProps, FieldProps, PopupProps } from "vant"
+import type { DatePickerProps, FieldProps, PopupProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 export type DateValue = string | string[] | Date
 
@@ -17,9 +17,9 @@ export type DateValue = string | string[] | Date
 export interface DateRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<DatePickerProps, "modelValue" | "onUpdate:modelValue">> {
+    Partial<Omit<DatePickerProps, 'modelValue' | 'onUpdate:modelValue'>> {
   /** 当前值，支持字符串、字符串数组或 Date 对象 */
   value?: DateValue
   /** 确认回调，用户点击确定按钮时触发 */
@@ -41,7 +41,7 @@ export interface DateRendererProps
   /**
    * 内容区域对齐方式
    */
-  contentAlign?: FieldProps["inputAlign"]
+  contentAlign?: FieldProps['inputAlign']
   /**
    * Popup 组件 Props 与事件透传
    *
@@ -61,7 +61,7 @@ export interface DateRendererProps
    * }}
    * ```
    */
-  popupProps?: Partial<Omit<PopupProps, "show">>
+  popupProps?: Partial<Omit<PopupProps, 'show'>>
   /** 弹窗 CSS 类名 */
   popupClassName?: string
   /**

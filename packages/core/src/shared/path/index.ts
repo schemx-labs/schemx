@@ -21,9 +21,19 @@
  * ```
  */
 
-import { get, set, toPath } from "es-toolkit/compat"
+import { get, set, toPath } from 'es-toolkit/compat'
 
-import type { FieldValue, NamePath, Values } from "./types"
+import type { FieldValue, NamePath, Values } from './types'
+
+export type { FieldValue, NamePath, Values } from './types'
+
+export type {
+  DeepNamePath,
+  DeepNamePathArray,
+  PathValue,
+  PathValueByArray,
+  PathValueByString,
+} from './namePathType'
 
 /**
  * es-toolkit 路径函数接受的运行时路径形态。
@@ -132,7 +142,7 @@ export function getByPath<
   TName extends NamePath<TValues> = NamePath<TValues>,
   TValue = FieldValue<TValues, TName>,
 >(obj: Partial<TValues>, path: TName): TValue | undefined {
-  if (path === "" || (Array.isArray(path) && path.length === 0)) {
+  if (path === '' || (Array.isArray(path) && path.length === 0)) {
     return obj as unknown as TValue
   }
 
@@ -197,7 +207,7 @@ export function setByPath<
 export function collectObjectPathsByLeaf<
   TValues extends Values = Values,
   TName extends NamePath<TValues> = NamePath<TValues>,
->(obj: Partial<TValues>, prefix = ""): TName[] {
+>(obj: Partial<TValues>, prefix = ''): TName[] {
   // 按原对象遍历顺序返回已有叶子路径。
   const paths: TName[] = []
 
@@ -219,7 +229,7 @@ type ObjectLeafVisitor = (path: string, value: unknown) => void
 export function visitObjectLeaves(
   obj: Readonly<Record<string, unknown>>,
   visit: ObjectLeafVisitor,
-  prefix = ""
+  prefix = ''
 ): void {
   // key 为当前对象的自有可枚举属性。
   for (const key of Object.keys(obj)) {
@@ -249,7 +259,7 @@ export function visitObjectLeaves(
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object") return false
+  if (value === null || typeof value !== 'object') return false
 
   const prototype = Object.getPrototypeOf(value)
 
@@ -272,7 +282,7 @@ export function normalizeNamePath<
   TValues extends Values = Values,
   TName extends NamePath<TValues> = NamePath<TValues>,
 >(path: TName): string {
-  return toNamePathSegments(path).join(".")
+  return toNamePathSegments(path).join('.')
 }
 
 /**
@@ -348,8 +358,8 @@ export function areSameOrOverlappingFieldPaths<TValues extends Values>(
 export function toStructuralPathSegments<TValues extends Values>(
   path: NamePath<TValues>
 ): readonly string[] {
-  if (typeof path === "string" && path !== "") {
-    const hasDot = path.includes(".")
+  if (typeof path === 'string' && path !== '') {
+    const hasDot = path.includes('.')
 
     const hasArrayIndex = /\[\d+\]/.test(path)
 
@@ -358,7 +368,7 @@ export function toStructuralPathSegments<TValues extends Values>(
 
   const segments = toNamePathSegments(path)
 
-  if (typeof path === "string" && path !== "" && segments.length === 0) {
+  if (typeof path === 'string' && path !== '' && segments.length === 0) {
     return [path]
   }
 
@@ -392,7 +402,7 @@ export function setInWithStructuralSharing(
 
   const isArrayIndex = /^\d+$/.test(segment)
 
-  const sourceObject = source !== null && typeof source === "object" ? source : undefined
+  const sourceObject = source !== null && typeof source === 'object' ? source : undefined
 
   const base = sourceObject ?? (isArrayIndex ? [] : {})
 
@@ -432,7 +442,7 @@ export function deleteInWithStructuralSharing(
     return undefined
   }
 
-  if (source === null || typeof source !== "object") {
+  if (source === null || typeof source !== 'object') {
     return source
   }
 
@@ -549,7 +559,7 @@ export function createFieldKey<TValues extends Values = Values>(
  */
 const normalizeRuntimePath = (path: NamePath): RuntimePath => {
   if (Array.isArray(path)) {
-    return path.map((part) => (typeof part === "number" ? part : String(part)))
+    return path.map((part) => (typeof part === 'number' ? part : String(part)))
   }
 
   return path as string | number

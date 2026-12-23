@@ -1,6 +1,6 @@
-import type { Component, VNode } from "vue"
+import type { Component, VNode } from 'vue'
 
-import type { SchemxTableLayoutContext } from "./index"
+import type { SchemxTableLayoutContext } from './index'
 
 /**
  * 同一表格布局使用的原生 UI 组件。

@@ -1,28 +1,28 @@
 // @vitest-environment happy-dom
 
-import { defineComponent, h, ref } from "vue"
-import type { Component } from "vue"
+import { defineComponent, h, ref } from 'vue'
+import type { Component } from 'vue'
 
-import { flushPromises, mount } from "@vue/test-utils"
-import { expect, it, vi } from "vite-plus/test"
+import { flushPromises, mount } from '@vue/test-utils'
+import { expect, it, vi } from 'vite-plus/test'
 
 import {
   createSchemx,
   createTableRendererRegistry,
   rendererRegistry,
   SchemxTable,
-} from "../index"
+} from '../index'
 
-import type { SchemxTableCellSlot, SchemxTableSchema } from "../index"
+import type { SchemxTableCellSlot, SchemxTableSchema } from '../index'
 
-it("使用独立的表格注册表，并保留 Vant 字典、插槽和空态", async () => {
-  const rows = [{ id: 1, project: { name: "课程" }, status: "active" }]
+it('使用独立的表格注册表，并保留 Vant 字典、插槽和空态', async () => {
+  const rows = [{ id: 1, project: { name: '课程' }, status: 'active' }]
 
-  const api = vi.fn(() => [{ label: "进行中", value: "active" }])
+  const api = vi.fn(() => [{ label: '进行中', value: 'active' }])
 
   const schemas = [
-    { name: "project.name", label: "项目名称" },
-    { name: "status", label: "状态", dict: { api } },
+    { name: 'project.name', label: '项目名称' },
+    { name: 'status', label: '状态', dict: { api } },
   ] satisfies SchemxTableSchema<(typeof rows)[number]>[]
 
   const tableRendererRegistry = createTableRendererRegistry()
@@ -33,111 +33,116 @@ it("使用独立的表格注册表，并保留 Vant 字典、插槽和空态", a
 
   const form = factory.createForm()
 
-  expect(table.getRendererEntry("text")).toBeUndefined()
-  table.registerRenderer("text", { name: "ProjectCell" })
-  expect(table.getRendererEntry("text")).toBe(tableRendererRegistry.get("text"))
-  expect(form.getRenderer("select")).toBe(rendererRegistry.get("selectPicker"))
+  expect(table.getRendererEntry('text')).toBeUndefined()
+  table.registerRenderer('text', { name: 'ProjectCell' })
+  expect(table.getRendererEntry('text')).toBe(tableRendererRegistry.get('text'))
+  expect(form.getRenderer('select')).toBe(rendererRegistry.get('selectPicker'))
   table.destroy()
   form.destroy()
   api.mockClear()
 
   const wrapper = mount(SchemxTable as Component, {
-    props: { rows, schemas, rowKey: "id" },
+    props: { rows, schemas, rowKey: 'id' },
     slots: {
       cell: ({ text, column }: SchemxTableCellSlot<(typeof rows)[number]>) =>
-        column.name === "status" ? h("strong", text) : text,
+        column.name === 'status' ? h('strong', text) : text,
     },
   })
 
   await flushPromises()
-  expect(wrapper.findAll("th[scope=col]").map((cell) => cell.text())).toEqual([
-    "项目名称",
-    "状态",
+
+  expect(wrapper.findAll('th[scope=col]').map((cell) => cell.text())).toEqual([
+    '项目名称',
+    '状态',
   ])
-  expect(wrapper.get("tbody").text()).toContain("课程")
-  expect(wrapper.get("tbody strong").text()).toBe("进行中")
+
+  expect(wrapper.get('tbody').text()).toContain('课程')
+  expect(wrapper.get('tbody strong').text()).toBe('进行中')
 
   await wrapper.setProps({ rows: [] })
-  expect(wrapper.get("tbody").text()).toBe("暂无数据")
+  expect(wrapper.get('tbody').text()).toBe('暂无数据')
   expect(api).toHaveBeenCalledOnce()
   wrapper.unmount()
 })
 
-it("原生布局渲染分组跨度、按列插槽和换组后的叶子顺序", async () => {
-  const row = { id: 7, owner: "Ada", city: "杭州", status: "active" }
+it('原生布局渲染分组跨度、按列插槽和换组后的叶子顺序', async () => {
+  const row = { id: 7, owner: 'Ada', city: '杭州', status: 'active' }
 
-  const owner = { name: "owner", label: "负责人" } as const
+  const owner = { name: 'owner', label: '负责人' } as const
 
-  const status = { name: "status", label: "状态" } as const
+  const status = { name: 'status', label: '状态' } as const
 
-  const city = { name: "city", label: "城市" } as const
+  const city = { name: 'city', label: '城市' } as const
 
-  const id = { name: "id", label: "编号" } as const
+  const id = { name: 'id', label: '编号' } as const
 
-  const details = { key: "details", label: "详情", children: [status] } as const
+  const details = { key: 'details', label: '详情', children: [status] } as const
 
   const schemas = [
     id,
     {
       ...details,
-      children: [status, { key: "staff", label: "人员", children: [owner, city] }],
+      children: [status, { key: 'staff', label: '人员', children: [owner, city] }],
     },
   ] satisfies SchemxTableSchema<typeof row>[]
 
   const wrapper = mount(SchemxTable as Component, {
     props: { rows: [row], schemas },
     slots: {
-      "cell-status": ({ text }: SchemxTableCellSlot<typeof row>) => h("strong", text),
+      'cell-status': ({ text }: SchemxTableCellSlot<typeof row>) => h('strong', text),
     },
   })
 
   // 按 DOM 顺序读取每一行表头。
   const headings = () =>
     wrapper
-      .findAll("thead tr")
-      .map((header) => header.findAll("th").map((cell) => cell.text()))
+      .findAll('thead tr')
+      .map((header) => header.findAll('th').map((cell) => cell.text()))
 
   // 按 DOM 顺序读取表体单元格。
-  const cells = () => wrapper.findAll("tbody td").map((cell) => cell.text())
+  const cells = () => wrapper.findAll('tbody td').map((cell) => cell.text())
 
   expect(headings()).toEqual([
-    ["编号", "详情"],
-    ["状态", "人员"],
-    ["负责人", "城市"],
+    ['编号', '详情'],
+    ['状态', '人员'],
+    ['负责人', '城市'],
   ])
-  expect(wrapper.get('thead th[rowspan="3"]').text()).toBe("编号")
-  expect(wrapper.get('thead th[rowspan="2"]').text()).toBe("状态")
-  expect(wrapper.get('thead th[colspan="3"]').text()).toBe("详情")
-  expect(wrapper.get('thead th[colspan="2"]').text()).toBe("人员")
-  expect(cells()).toEqual(["7", "active", "Ada", "杭州"])
-  expect(wrapper.get("tbody strong").text()).toBe("active")
+
+  expect(wrapper.get('thead th[rowspan="3"]').text()).toBe('编号')
+  expect(wrapper.get('thead th[rowspan="2"]').text()).toBe('状态')
+  expect(wrapper.get('thead th[colspan="3"]').text()).toBe('详情')
+  expect(wrapper.get('thead th[colspan="2"]').text()).toBe('人员')
+  expect(cells()).toEqual(['7', 'active', 'Ada', '杭州'])
+  expect(wrapper.get('tbody strong').text()).toBe('active')
 
   await wrapper.setProps({
     schemas: [owner, { ...details, children: [city, status] }, id],
   })
+
   expect(headings()).toEqual([
-    ["负责人", "详情", "编号"],
-    ["城市", "状态"],
+    ['负责人', '详情', '编号'],
+    ['城市', '状态'],
   ])
-  expect(cells()).toEqual(["Ada", "杭州", "active", "7"])
+
+  expect(cells()).toEqual(['Ada', '杭州', 'active', '7'])
 
   await wrapper.setProps({ rows: [] })
-  expect(wrapper.get('tbody td[colspan="4"]').text()).toBe("暂无数据")
+  expect(wrapper.get('tbody td[colspan="4"]').text()).toBe('暂无数据')
   wrapper.unmount()
 })
 
-it("通过组件 ref 获取加载结果，成功后更新单元格插槽文本", async () => {
-  const rows = [{ status: "active" }]
+it('通过组件 ref 获取加载结果，成功后更新单元格插槽文本', async () => {
+  const rows = [{ status: 'active' }]
 
-  const error = new Error("字典不可用")
+  const error = new Error('字典不可用')
 
   const api = vi
     .fn<() => Promise<{ label: string; value: string }[]>>()
     .mockRejectedValueOnce(error)
-    .mockResolvedValueOnce([{ label: "进行中", value: "active" }])
+    .mockResolvedValueOnce([{ label: '进行中', value: 'active' }])
 
   const schemas = [
-    { name: "status", key: "state", label: "状态", dict: { api, immediate: false } },
+    { name: 'status', key: 'state', label: '状态', dict: { api, immediate: false } },
   ] satisfies SchemxTableSchema<(typeof rows)[number]>[]
 
   // 使用组件公开签名，从模板 ref 读取字典命令。
@@ -157,21 +162,23 @@ it("通过组件 ref 获取加载结果，成功后更新单元格插槽文本",
 
   try {
     expect(api).not.toHaveBeenCalled()
-    expect(wrapper.get("tbody").text()).toBe("state #0 active")
-    expect(cell.mock.lastCall?.[0]).not.toHaveProperty("dictionaryStatus")
-    expect(cell.mock.lastCall?.[0]).not.toHaveProperty("dictionaryError")
+    expect(wrapper.get('tbody').text()).toBe('state #0 active')
+    expect(cell.mock.lastCall?.[0]).not.toHaveProperty('dictionaryStatus')
+    expect(cell.mock.lastCall?.[0]).not.toHaveProperty('dictionaryError')
 
-    await expect(tableRef.value?.loadColumnDict("state")).resolves.toMatchObject({
+    await expect(tableRef.value?.loadColumnDict('state')).resolves.toMatchObject({
       ok: false,
-      reason: "failed",
+      reason: 'failed',
       error,
     })
-    expect(wrapper.get("tbody").text()).toBe("state #0 active")
 
-    await expect(tableRef.value?.refreshColumnDict("state")).resolves.toMatchObject({
+    expect(wrapper.get('tbody').text()).toBe('state #0 active')
+
+    await expect(tableRef.value?.refreshColumnDict('state')).resolves.toMatchObject({
       ok: true,
     })
-    expect(wrapper.get("tbody").text()).toBe("state #0 进行中")
+
+    expect(wrapper.get('tbody').text()).toBe('state #0 进行中')
   } finally {
     wrapper.unmount()
   }

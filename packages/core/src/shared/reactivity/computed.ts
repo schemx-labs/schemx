@@ -8,9 +8,9 @@
  * @module core/reactivity/computed
  */
 
-import { computed } from "@preact/signals-core"
+import { computed } from '@preact/signals-core'
 
-import type { ReadonlySignal, SignalOptions } from "@preact/signals-core"
+import type { ReadonlySignal, SignalOptions } from '@preact/signals-core'
 
 /**
  * 只读 computed signal 类型。

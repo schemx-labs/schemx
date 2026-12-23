@@ -6,15 +6,15 @@
  * @module layout/defaultRow
  */
 
-import { defineComponent, h } from "vue"
+import { defineComponent, h } from 'vue'
 
-import { normalizeSchemxGutter } from "@schemx/vue"
-import { ElRow } from "element-plus"
+import { normalizeSchemxGutter } from '@schemx/vue'
+import { ElRow } from 'element-plus'
 
-import type { SchemxGutter } from "@schemx/vue"
+import type { SchemxGutter } from '@schemx/vue'
 
 export const ElementPlusRow = defineComponent({
-  name: "SchemxElementPlusRow",
+  name: 'SchemxElementPlusRow',
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     return () => {
@@ -41,10 +41,10 @@ export const ElementPlusRow = defineComponent({
           style: [
             attrsStyle,
             {
-              "--schemx-gutter-top": `${halfTop}px`,
-              "--schemx-gutter-right": `${halfRight}px`,
-              "--schemx-gutter-bottom": `${halfBottom}px`,
-              "--schemx-gutter-left": `${halfLeft}px`,
+              '--schemx-gutter-top': `${halfTop}px`,
+              '--schemx-gutter-right': `${halfRight}px`,
+              '--schemx-gutter-bottom': `${halfBottom}px`,
+              '--schemx-gutter-left': `${halfLeft}px`,
               margin: `-${halfTop}px -${halfRight}px -${halfBottom}px -${halfLeft}px`,
             },
           ],

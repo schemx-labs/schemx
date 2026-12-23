@@ -1,4 +1,4 @@
-import { toNamePathSegments } from "../../../shared/path"
+import { toNamePathSegments } from '../../../shared/path'
 
 /**
  * 将行路径和相对路径拼接，保留方括号中的属性段边界。
@@ -11,7 +11,7 @@ export function joinDynamicPath(rowPath: string, relativePath: string): string {
     return rowPath
   }
 
-  return relativePath.startsWith("[")
+  return relativePath.startsWith('[')
     ? `${rowPath}${relativePath}`
     : `${rowPath}.${relativePath}`
 }

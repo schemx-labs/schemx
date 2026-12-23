@@ -1,9 +1,9 @@
 /** 工作流文案、高亮和退出码适配；通用终端层不解释这些业务规则。 */
-import { constants } from "node:os"
+import { constants } from 'node:os'
 
-import { WorkflowError } from "./core/errors.ts"
+import { WorkflowError } from './core/errors.ts'
 
-import type { RunOptions, RunResult } from "./core/exec.ts"
+import type { RunOptions, RunResult } from './core/exec.ts'
 import type {
   CommandResult,
   ExecuteCommandOptions,
@@ -13,12 +13,13 @@ import type {
   RunTaskOptions,
   Terminal,
   TerminalRole,
-} from "./ui/index.ts"
+} from './ui/index.ts'
 
 interface WorkflowTextOptions {
   readonly terminal: Terminal
   readonly content: string
 }
+
 /** 工作流关键词只在消费层识别。 */
 const TOKEN =
   /`[^`\n]+`|--[a-zA-Z][\w-]*(?:=[\w./:@-]+)?|@[\w.-]+\/[\w.-]+(?:@[\w.+-]+)?|(?:packages|examples|plugins|scripts)\/[\w./@-]+|\b(?:pnpm|npm|node|git|gh)\b|\bv?\d+\.\d+\.\d+(?:-[\w.-]+)?\b|\b\d+(?:\.\d+)?(?:ms|s)?\b/g
@@ -34,30 +35,30 @@ export function formatWorkflowText({ terminal, content }: WorkflowTextOptions): 
   }
 
   return content
-    .split("\n")
+    .split('\n')
     .map((line) => {
       const field = line.match(/^(\s*[^：]+：)(.+)$/)
 
       if (field) {
         return (
-          terminal.formatText({ content: field[1] ?? "", role: "muted" }) +
-          terminal.formatText({ content: field[2] ?? "", role: "value" })
+          terminal.formatText({ content: field[1] ?? '', role: 'muted' }) +
+          terminal.formatText({ content: field[2] ?? '', role: 'value' })
         )
       }
 
       return line.replace(TOKEN, (token) => {
-        let role: TerminalRole = "command"
+        let role: TerminalRole = 'command'
 
-        if (token.startsWith("@")) {
-          role = "target"
+        if (token.startsWith('@')) {
+          role = 'target'
         } else if (/^v?\d/.test(token)) {
-          role = "value"
+          role = 'value'
         }
 
         return terminal.formatText({ content: token, role })
       })
     })
-    .join("\n")
+    .join('\n')
 }
 /**
  * 将通用命令结果转换为工作流的数字退出码。
@@ -77,7 +78,7 @@ export function workflowExitCode(error: unknown): number {
     return error.exitCode
   }
 
-  return error instanceof Error && error.name === "AbortError" ? 130 : 1
+  return error instanceof Error && error.name === 'AbortError' ? 130 : 1
 }
 
 interface WorkflowTaskOptions extends RunTaskOptions<unknown> {
@@ -176,7 +177,7 @@ export function workflowRunner(
       env: runOptions.env,
       input: runOptions.input,
       // 发布写操作使用真实终端，机器数据采集由消费端显式选择 tee。
-      outputMode: "inherit" as const,
+      outputMode: 'inherit' as const,
     }
 
     if (options.title !== undefined) {
@@ -205,7 +206,7 @@ interface EndWorkflowFlowOptions {
   readonly terminal: Terminal
   readonly flowId: FlowId
   readonly exitCode: number
-  readonly messages: Readonly<Record<"success" | "failed" | "cancelled", string>>
+  readonly messages: Readonly<Record<'success' | 'failed' | 'cancelled', string>>
 }
 
 /**
@@ -214,12 +215,12 @@ interface EndWorkflowFlowOptions {
  * @example endWorkflowFlow({ terminal, flowId, exitCode: 0, messages })
  */
 export function endWorkflowFlow(options: EndWorkflowFlowOptions): void {
-  let outcome: "success" | "failed" | "cancelled" = "failed"
+  let outcome: 'success' | 'failed' | 'cancelled' = 'failed'
 
   if (options.exitCode === 0) {
-    outcome = "success"
+    outcome = 'success'
   } else if (options.exitCode === 130) {
-    outcome = "cancelled"
+    outcome = 'cancelled'
   }
 
   options.terminal.endFlow({
@@ -244,7 +245,7 @@ export function requireWorkflowSuccess({
   message,
 }: RequireWorkflowSuccessOptions): void {
   if (result.code === 130) {
-    throw new DOMException("操作已取消。", "AbortError")
+    throw new DOMException('操作已取消。', 'AbortError')
   }
 
   if (result.code !== 0) {

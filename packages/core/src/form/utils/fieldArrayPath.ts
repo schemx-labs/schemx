@@ -1,7 +1,7 @@
-import { isDescendantFieldPath, toNamePathSegments } from "../../shared/path"
+import { isDescendantFieldPath, toNamePathSegments } from '../../shared/path'
 
-import type { NamePath, Values } from "../../shared/path/types"
-import type { FieldArrayChange } from "../types"
+import type { NamePath, Values } from '../../shared/path'
+import type { FieldArrayChange } from '../types'
 
 /**
  * 判断数组字段的后代路径是否落在本次数组结构变更的影响范围内。

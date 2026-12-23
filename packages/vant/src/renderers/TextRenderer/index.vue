@@ -7,6 +7,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(textValue, props.readonlyPlaceholder) }}
     </template>
+
     <SchemxInput
       ref="inputRef"
       v-model:value="textValue"
@@ -26,12 +27,14 @@
           class="schemx-text-renderer__password-icon"
           @click="handleTogglePassword"
         />
+
         <slot v-else-if="slots['right-icon']" name="right-icon" />
       </template>
 
       <template v-if="slots.button" #button>
         <slot name="button" />
       </template>
+
       <template v-if="slots.extra" #extra>
         <slot name="extra" />
       </template>
@@ -47,42 +50,42 @@
    *
    * @module renderers/TextRenderer
    */
-  import { computed, ref, useSlots } from "vue"
+  import { computed, ref, useSlots } from 'vue'
 
-  import { Icon } from "vant"
+  import { Icon } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
 
-  import SchemxInput from "../../components/Input"
-  import { getReadonlyDisplayValue } from "../../utils"
+  import SchemxInput from '../../components/Input'
+  import { getReadonlyDisplayValue } from '../../utils'
 
-  import type { TextRendererProps } from "./types"
+  import type { TextRendererProps } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "TextRendererComponent",
+    name: 'TextRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<TextRendererProps>(), {
-    className: "",
+    className: '',
     placeholder: undefined,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
-    value: "",
-    align: "right",
+    value: '',
+    align: 'right',
     clearable: false,
-    clearIcon: "clear",
-    clearTrigger: "focus",
-    leftIcon: "",
-    rightIcon: "",
+    clearIcon: 'clear',
+    clearTrigger: 'focus',
+    leftIcon: '',
+    rightIcon: '',
     showWordLimit: false,
   })
 
-  const textValue = defineModel<string>("value")
+  const textValue = defineModel<string>('value')
 
   const slots = useSlots()
 
@@ -91,20 +94,20 @@
   const passwordVisible = ref(false)
 
   /** 判断是否为密码模式 */
-  const isPasswordMode = computed(() => props.type === "password")
+  const isPasswordMode = computed(() => props.type === 'password')
 
   /** 计算实际的输入类型 */
   const inputType = computed(() => {
     if (isPasswordMode.value) {
-      return passwordVisible.value ? "text" : "password"
+      return passwordVisible.value ? 'text' : 'password'
     }
 
-    return props.type || "text"
+    return props.type || 'text'
   })
 
   /** 密码可见性图标 */
   const passwordIcon = computed(() => {
-    return passwordVisible.value ? "eye-o" : "closed-eye"
+    return passwordVisible.value ? 'eye-o' : 'closed-eye'
   })
 
   const inputProps = computed(() => {
@@ -126,7 +129,7 @@
     return {
       ...rest,
       type: inputType.value,
-      rightIcon: isPasswordMode.value || props.readonly ? "" : props.rightIcon,
+      rightIcon: isPasswordMode.value || props.readonly ? '' : props.rightIcon,
       showWordLimit: props.showWordLimit && !props.readonly && !props.disabled,
     }
   })

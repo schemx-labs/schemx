@@ -1,4 +1,4 @@
-import type { Values } from "../../shared/path/types"
+import type { Values } from '../../shared/path'
 
 /**
  * 行标识的字段路径、数字属性键或行取值函数。

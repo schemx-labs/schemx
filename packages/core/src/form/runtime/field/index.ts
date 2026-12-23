@@ -10,18 +10,22 @@ export {
   FIELD_DEPENDENCY_OVERRIDE_KEYS,
   createFieldDependenciesEffect,
   type CreateFieldDependenciesEffectOptions,
-} from "./dependenciesEffect"
+} from './dependenciesEffect'
 
 export {
   mountFieldResources,
   unmountFieldResources,
   updateFieldResources,
-} from "./resources"
+} from './resources'
 
 export {
   createValidationEffect,
   type CreateValidationEffectOptions,
   type ValidationEffect,
-} from "./validationEffect"
+} from './validationEffect'
 
-export { createFieldNode } from "./createNode"
+export { createFieldNode } from './createNode'
+
+export { createRuntimeFieldAccess } from './access'
+
+export type { RuntimeFieldAccess, RuntimeFieldConfig } from './access'

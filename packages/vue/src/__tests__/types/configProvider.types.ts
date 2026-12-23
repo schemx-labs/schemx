@@ -1,18 +1,17 @@
-import type { App } from "vue"
+import type { App } from 'vue'
 
-import { provideSchemxAppConfig, useForm, useSchemxConfigContextRef } from "../../index"
+import { provideSchemxAppConfig, useForm, useSchemxConfigContextRef } from '../../index'
 
 import type {
   ConfigProviderProps,
   CreateFormOptions,
-  SchemxConfig,
   SchemxFormConfig,
   SchemxFormProps,
   SchemxInstallOptions,
   SchemxSchemaConfig,
   UseFormOptions,
-} from "../../index"
-import type { CreateSchemxOptions } from "@schemx/core"
+} from '../../index'
+import type { CreateSchemxOptions } from '@schemx/core'
 
 interface FormValues {
   name: string
@@ -21,23 +20,23 @@ interface FormValues {
 const providerProps: ConfigProviderProps<FormValues> = {
   schemaConfig: {
     readonly: true,
-    labelAlign: "left",
+    labelAlign: 'left',
     labelWidth: 120,
   },
   rendererProps: {
     input: {
-      placeholder: "请输入姓名",
+      placeholder: '请输入姓名',
     },
   },
   validatorAdapters: [],
-  defaultRendererType: "input",
+  defaultRendererType: 'input',
 }
 
 // 同一 Provider 可接收新的分域字段和旧的平铺 Form 字段。
 const scopedProvider = {
   schemaConfig: { disabled: true },
   form: { schemaConfig: { readonly: true } },
-  table: { emptyText: "暂无记录" },
+  table: { emptyText: '暂无记录' },
 } satisfies ConfigProviderProps
 
 declare const app: App
@@ -53,8 +52,9 @@ void contextForm
 void context?.table.emptyText
 // @ts-expect-error Table 布局由工厂配置。
 provideSchemxAppConfig(app, { table: { adapter: {} } })
+
 // @ts-expect-error Form 插件安装仍只接受平铺 Form 配置。
-const invalidInstall: SchemxInstallOptions = { table: { emptyText: "暂无记录" } }
+const invalidInstall: SchemxInstallOptions = { table: { emptyText: '暂无记录' } }
 
 void invalidInstall
 
@@ -64,19 +64,19 @@ const config = {
     readonly: true,
     col: { span: 12 },
     row: { gutter: 8 },
-    errorAlign: "left",
+    errorAlign: 'left',
     required: {
       isEmpty: (value) => !value?.trim(),
     },
   },
-} satisfies SchemxConfig<FormValues>
+} satisfies SchemxFormConfig<FormValues>
 
 const formOptions: UseFormOptions<FormValues> = {
   ...config,
-  initialValues: { name: "姓名" },
+  initialValues: { name: '姓名' },
 }
 
-const invalidRequired: SchemxConfig<{ age: number }> = {
+const invalidRequired: SchemxFormConfig<{ age: number }> = {
   schemaConfig: {
     required: {
       isEmpty: (value) => {
@@ -113,11 +113,11 @@ void invalidFlatForm
 useForm<FormValues>(formOptions, config)
 
 // 实例展示状态和受控值不进入共享配置，操作区配置可以继承。
-type ComponentOnlyKeys = "modelValue" | "form" | "loading" | "class" | "style"
+type ComponentOnlyKeys = 'modelValue' | 'form' | 'loading' | 'class' | 'style'
 
 // 布局组件实现仅在整体配置中声明。
 type ComponentImplementationKeys =
-  "colComponent" | "rowComponent" | "buttonComponent" | "iconComponent"
+  'colComponent' | 'rowComponent' | 'buttonComponent' | 'iconComponent'
 
 /**
  * 使任何不符合边界的属性键成为类型错误。
@@ -126,11 +126,11 @@ type ComponentImplementationKeys =
 type AssertNoKeys<TKeys extends never> = TKeys
 
 // 平铺布局与组件专属字段都只属于 Form Props 的顶层。
-type FormTopLevelKeys = ComponentOnlyKeys | "row" | "col"
+type FormTopLevelKeys = ComponentOnlyKeys | 'row' | 'col'
 
 // 共享整体配置不包含 Form 专属的顶层字段。
 export type ComponentOnlyBoundaryCheck = AssertNoKeys<
-  Extract<keyof SchemxConfig<FormValues>, FormTopLevelKeys>
+  Extract<keyof SchemxFormConfig<FormValues>, FormTopLevelKeys>
 >
 
 // 工厂默认配置遵循相同边界。
@@ -140,10 +140,10 @@ export type FactoryComponentBoundaryCheck = AssertNoKeys<
 
 // Provider 的 form 是独立配置域，仍不接受 Form 组件的其他顶层字段。
 export type ProviderComponentBoundaryCheck = AssertNoKeys<
-  Extract<keyof ConfigProviderProps<FormValues>, Exclude<FormTopLevelKeys, "form">>
+  Extract<keyof ConfigProviderProps<FormValues>, Exclude<FormTopLevelKeys, 'form'>>
 >
 export type ProviderFormBoundaryCheck = AssertNoKeys<
-  Extract<keyof NonNullable<ConfigProviderProps<FormValues>["form"]>, FormTopLevelKeys>
+  Extract<keyof NonNullable<ConfigProviderProps<FormValues>['form']>, FormTopLevelKeys>
 >
 
 // Core 创建入口不接受 Form 专属的顶层字段。
@@ -168,7 +168,7 @@ export type NestedComponentBoundaryCheck = AssertNoKeys<
 
 // 顶层组件配置保留所有实现入口。
 export type ComponentImplementationCheck = AssertNoKeys<
-  Exclude<ComponentImplementationKeys, keyof SchemxConfig<FormValues>>
+  Exclude<ComponentImplementationKeys, keyof SchemxFormConfig<FormValues>>
 >
 
 // Form 仍可局部覆写三个组件实现。

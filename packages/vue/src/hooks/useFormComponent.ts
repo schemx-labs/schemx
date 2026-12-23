@@ -1,26 +1,27 @@
-import { computed, watch } from "vue"
-import type { ComputedRef } from "vue"
+import { computed, watch } from 'vue'
+import type { ComputedRef } from 'vue'
 
-import { getFormCreationConfig, isSchemxSchemas, mergeConfig } from "@schemx/core"
-import { isEqual, omit, pick } from "es-toolkit"
+import { getFormCreationConfig, isSchemxSchemas } from '@schemx/core'
+import { isEqual, omit, pick } from 'es-toolkit'
 
-import { createLegacyForm, defaultConfig, vueSchemaConfigKeys } from "../config"
-import { provideFormContext, useConfigProviderContextRef } from "../context"
+import { createLegacyForm, defaultConfig, vueSchemaConfigKeys } from '../config'
+import { mergeContextFormConfig } from '../config/mergeContextFormConfig'
+import { provideFormContext, useConfigProviderContextRef } from '../context'
 
-import { useForm, useFormModel } from "./index"
+import { useForm, useFormModel } from './index'
 
-import type { SchemxFormProps, SchemxInstance } from "../types"
+import type { SchemxFormProps, SchemxInstance } from '../types'
 import type {
   CreateFormOptions,
   FormConfig,
   SchemxApi,
-  SchemxConfig,
+  SchemxFormConfig,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 // 组件已补齐模型与初始值；省略 schemas 时不覆盖外部实例的节点。
 type FormComponentProps<TValues extends Values> = Readonly<SchemxFormProps<TValues>> &
-  Required<Pick<SchemxFormProps<TValues>, "modelValue" | "initialValues">>
+  Required<Pick<SchemxFormProps<TValues>, 'modelValue' | 'initialValues'>>
 
 /**
  * 组件内部接入结果；实例来源与同步策略不暴露到展示层。
@@ -34,7 +35,7 @@ export interface FormComponentRuntime<TValues extends Values> {
   /**
    * 当前展示配置，工厂继承层使用创建时快照。
    */
-  readonly config: ComputedRef<Readonly<SchemxConfig<TValues>>>
+  readonly config: ComputedRef<Readonly<SchemxFormConfig<TValues>>>
 }
 
 /**
@@ -52,10 +53,10 @@ export interface FormComponentRuntime<TValues extends Values> {
 export function useFormComponent<TValues extends Values>(
   props: FormComponentProps<TValues>,
   onModelValueChange: (values: TValues) => void,
-  formCreator?: SchemxApi["createForm"]
+  formCreator?: SchemxApi['createForm']
 ): FormComponentRuntime<TValues> {
   // Core 同步边界的字段默认值类型，从当前配置契约读取。
-  type FormFieldDefaults = NonNullable<SchemxConfig<TValues>["schemaConfig"]>
+  type FormFieldDefaults = NonNullable<SchemxFormConfig<TValues>['schemaConfig']>
 
   /**
    * 提取需要同步到 Core 的表单级 schema 配置。
@@ -87,37 +88,37 @@ export function useFormComponent<TValues extends Values>(
     resetter: true,
     schemaConfig: {
       visible: true,
-      validationTrigger: ["blur", "change"],
+      validationTrigger: ['blur', 'change'],
     },
-  } satisfies SchemxConfig
+  } satisfies SchemxFormConfig
 
   /**
    * 仅合并 Vue 配置来源；外部 Form 的字段默认值仅同步组件显式配置。
    */
   const componentKeys = [
-    "colComponent",
-    "rowComponent",
-    "buttonComponent",
-    "iconComponent",
+    'colComponent',
+    'rowComponent',
+    'buttonComponent',
+    'iconComponent',
   ] as const
 
   // 这些能力在 Core 创建时固定，动态消费配置不能替换它们。
   const creationKeys = [
-    "debug",
-    "schedulerOptions",
-    "validationConcurrency",
-    "rendererRegistry",
-    "presetRuleRegistry",
-    "validatorAdapters",
-    "defaultRendererType",
+    'debug',
+    'schedulerOptions',
+    'validationConcurrency',
+    'rendererRegistry',
+    'presetRuleRegistry',
+    'validatorAdapters',
+    'defaultRendererType',
   ] as const
 
   const configKeys = [
     ...componentKeys,
     ...creationKeys,
-    "submitter",
-    "resetter",
-    "rendererProps",
+    'submitter',
+    'resetter',
+    'rendererProps',
   ] as const
 
   const localConfig = computed(() => ({
@@ -126,12 +127,12 @@ export function useFormComponent<TValues extends Values>(
   }))
 
   // 旧组件默认值在普通上下文合并后补入，保持其 Core 全局继承行为。
-  const legacyCreator: SchemxApi["createForm"] = <TFormValues extends Values = Values>(
+  const legacyCreator: SchemxApi['createForm'] = <TFormValues extends Values = Values>(
     options: CreateFormOptions<TFormValues> = {}
   ) =>
     createLegacyForm<TFormValues>({
       ...options,
-      ...mergeConfig<TFormValues>(options, formFallbackConfig),
+      ...mergeContextFormConfig<TFormValues>([options, formFallbackConfig]),
     })
 
   /**
@@ -181,18 +182,18 @@ export function useFormComponent<TValues extends Values>(
 
   // 动态覆盖撤销时使用捕获的继承层，不能回退到旧 Provider 的最终创建值。
   const effectiveConfig = computed(() =>
-    mergeConfig<TValues>(
+    mergeContextFormConfig<TValues>([
       fixedCreationConfig,
       localConfig.value,
       isExternalForm
         ? pick(providerConfig?.value ?? {}, componentKeys)
-        : ((providerConfig?.value as SchemxConfig<TValues> | undefined) ?? {}),
+        : ((providerConfig?.value as SchemxFormConfig<TValues> | undefined) ?? {}),
       isExternalForm
         ? (creationSnapshot?.config ?? {})
         : (creationSnapshot?.defaults ?? {}),
       formFallbackConfig,
-      { schemaConfig: defaultConfig }
-    )
+      { schemaConfig: defaultConfig },
+    ])
   )
 
   const vueSchemaConfig = computed(() => effectiveConfig.value.schemaConfig ?? {})

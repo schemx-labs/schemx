@@ -1,7 +1,7 @@
-import type { SchemxTableGroupSchema } from "./group"
-import type { SchemxTableBaseSchema } from "./leaf"
-import type { SchemxTableSpecialSchema } from "./special"
-import type { Values } from "../../shared/path/types"
+import type { SchemxTableGroupSchema } from './group'
+import type { SchemxTableBaseSchema } from './leaf'
+import type { SchemxTableSpecialSchema } from './special'
+import type { Values } from '../../shared/path'
 
 /**
  * 可在表格根节点或分组下声明的列 Schema。

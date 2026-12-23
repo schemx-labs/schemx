@@ -26,7 +26,7 @@ import {
   TextAreaRenderer,
   TextRenderer,
   UploadRenderer,
-} from "../renderers"
+} from '../renderers'
 
 /**
  * 按 Schemx Renderer key 映射到组件的默认集合。

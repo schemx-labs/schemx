@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { normalizeClass, useAttrs } from "vue"
-  import type { CSSProperties } from "vue"
+  import { normalizeClass, useAttrs } from 'vue'
+  import type { CSSProperties } from 'vue'
 
   // 包装层已经将 block 和缺省栅格配置归一化。
   interface Props {
@@ -14,7 +14,7 @@
     offset?: number | null
   }
 
-  defineOptions({ name: "SchemxDefaultCol", inheritAttrs: false })
+  defineOptions({ name: 'SchemxDefaultCol', inheritAttrs: false })
 
   // 内置列的栅格配置与调用方属性。
   const props = withDefaults(defineProps<Props>(), { span: 24, offset: 0 })
@@ -26,7 +26,7 @@
    * attrs 不支持 computed 订阅，在每次渲染时读取以响应类名切换。
    */
   const getColStyle = (): CSSProperties => {
-    if (normalizeClass(attrs.class).split(/\s+/).includes("schemx-col--auto")) {
+    if (normalizeClass(attrs.class).split(/\s+/).includes('schemx-col--auto')) {
       return {}
     }
 

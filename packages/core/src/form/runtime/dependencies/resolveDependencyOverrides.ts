@@ -3,11 +3,10 @@
  *
  * @module core/runtime/dependencies/resolveDependencyOverrides
  */
+import { normalizeSchemxDictionary } from '../../dictionary'
 
-import { normalizeSchemxDictionary } from "../../dictionary/types"
-
-import type { SchemxDictionaryInput } from "../../dictionary/types"
-import type { NamePath, SchemxConditionFn, SchemxFormApi, Values } from "../../types"
+import type { SchemxDictionaryInput } from '../../dictionary'
+import type { NamePath, SchemxConditionFn, SchemxFormApi, Values } from '../../types'
 
 /**
  * 动态属性解析所需的 dependencies 公共结构。
@@ -73,7 +72,7 @@ export async function resolveDependencyOverrides<
             // 当前属性在本次快照下的解析结果。
             const value = await condition(values, formApi)
 
-            if (key === "dict" && value != null) {
+            if (key === 'dict' && value != null) {
               normalizeSchemxDictionary(value as SchemxDictionaryInput<TValues>)
             }
 

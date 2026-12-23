@@ -4,7 +4,7 @@
  * @module types/icon
  */
 
-import type { Component } from "vue"
+import type { Component } from 'vue'
 
 /** UI 适配层提供的 Icon Adapter 组件。 */
 export type SchemxIconComponent = Component

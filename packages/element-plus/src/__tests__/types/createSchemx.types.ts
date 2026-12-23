@@ -1,4 +1,4 @@
-import type * as UiApi from "../../index"
+import type * as UiApi from '../../index'
 
 // 透传 Vue 框架工厂，不绑定本包默认配置。
 export type VueFactory = typeof UiApi.createSchemx

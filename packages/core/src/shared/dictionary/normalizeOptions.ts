@@ -1,4 +1,4 @@
-import type { DictionaryKeyMap } from "./types"
+import type { DictionaryKeyMap } from './types'
 
 /**
  * 按显式映射补齐标准选项字段，并保留原字段。
@@ -8,7 +8,7 @@ import type { DictionaryKeyMap } from "./types"
 function mapOptions(list: readonly unknown[], keys: DictionaryKeyMap): unknown[] {
   // item 是本轮正在转换的原始选项。
   return list.map((item) => {
-    if (item === null || typeof item !== "object") {
+    if (item === null || typeof item !== 'object') {
       return item
     }
 
@@ -54,7 +54,7 @@ export function normalizeDictionaryOptions(
 ): unknown[] {
   if (!Array.isArray(response)) {
     throw new Error(
-      "[schemx] Dictionary api must return an array when formatter is not provided."
+      '[schemx] Dictionary api must return an array when formatter is not provided.'
     )
   }
 

@@ -1,8 +1,8 @@
 /**
  * 最新结果优先的异步任务运行器，借用所属资源 Scope。
  */
-import type { Scope } from "../scope"
-import type { CancellableTask, Scheduler } from "./scheduler"
+import type { Scope } from '..'
+import type { CancellableTask, Scheduler } from './scheduler'
 
 /**
  * 一组可独立停止的任务；停止 runner 不会释放其父资源。
@@ -116,6 +116,7 @@ export function createAbortableTaskRunner<TValue = void>(
   ): Promise<TValue | undefined> => {
     try {
       options.onStart?.(currentController)
+
       if (isStale(currentVersion, currentController)) {
         return
       }
@@ -128,6 +129,7 @@ export function createAbortableTaskRunner<TValue = void>(
       }
 
       options.onSuccess?.(value)
+
       if (!isStale(currentVersion, currentController)) {
         options.onSettled?.()
       }
@@ -145,14 +147,14 @@ export function createAbortableTaskRunner<TValue = void>(
         if (options.onError) {
           options.onError(error)
         } else {
-          console.error("[schemx] 可中止任务执行错误", error)
+          console.error('[schemx] 可中止任务执行错误', error)
         }
 
         if (!isStale(currentVersion, currentController)) {
           options.onSettled?.()
         }
       } catch (handlerError) {
-        console.error("[schemx] 任务错误处理器执行错误", handlerError)
+        console.error('[schemx] 任务错误处理器执行错误', handlerError)
       }
     }
   }
@@ -181,6 +183,7 @@ export function createAbortableTaskRunner<TValue = void>(
     controller = currentController
     activeTask = undefined
     previousController?.abort()
+
     if (isStale(currentVersion, currentController)) {
       previousTask?.cancel()
 

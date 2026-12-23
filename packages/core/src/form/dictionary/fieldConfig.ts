@@ -2,20 +2,16 @@
  * 根据已声明的 Renderer Props 推导字段字典的输出。
  */
 
-import type { SchemxDictionary, SchemxDictionaryInput } from "./types"
-import type {
-  ArrayTarget,
-  DictionaryKeyMap,
-  OptionOf,
-} from "../../shared/dictionary/types"
-import type { Values } from "../../shared/path/types"
-import type { SchemxRendererDefinition } from "../../shared/registry/rendererDefinition"
+import type { SchemxDictionary, SchemxDictionaryInput } from './types'
+import type { ArrayTarget, DictionaryKeyMap, OptionOf } from '../../shared/dictionary'
+import type { Values } from '../../shared/path'
+import type { SchemxRendererDefinition } from '../../shared/registry'
 
 /**
  * 默认目标可以省略，自定义目标需要显式配置。
  * @typeParam TTarget - 数组属性名。
  */
-type Target<TTarget extends string> = TTarget extends "options"
+type Target<TTarget extends string> = TTarget extends 'options'
   ? { targetKey?: TTarget }
   : { targetKey: TTarget }
 
@@ -27,7 +23,7 @@ type Target<TTarget extends string> = TTarget extends "options"
 type DictionarySource<TValues extends Values, TOption> =
   | (Omit<
       SchemxDictionary<TValues, readonly TOption[], TOption>,
-      "formatter" | "keys"
+      'formatter' | 'keys'
     > & {
       /** 直接加载不执行响应转换。 */
       formatter?: never
@@ -38,7 +34,7 @@ type DictionarySource<TValues extends Values, TOption> =
       (
         | {
             formatter: NonNullable<
-              SchemxDictionary<TValues, unknown, TOption>["formatter"]
+              SchemxDictionary<TValues, unknown, TOption>['formatter']
             >
           }
         | { keys: DictionaryKeyMap }
@@ -54,11 +50,11 @@ type DictionaryForProps<TValues extends Values, TProps> =
       [TTarget in ArrayTarget<TProps>]: Target<TTarget> &
         DictionarySource<TValues, OptionOf<TProps[TTarget]>>
     }[ArrayTarget<TProps>]
-  | ("options" extends ArrayTarget<TProps>
+  | ('options' extends ArrayTarget<TProps>
       ? SchemxDictionary<
           TValues,
-          readonly OptionOf<TProps["options" & keyof TProps]>[]
-        >["api"]
+          readonly OptionOf<TProps['options' & keyof TProps]>[]
+        >['api']
       : never)
 
 /**

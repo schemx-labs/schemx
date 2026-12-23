@@ -3,7 +3,7 @@
  * @module core/runtime/lifecycle/createLifecycle
  */
 
-import type { Lifecycle, LifecycleHooks } from "./types"
+import type { Lifecycle, LifecycleHooks } from './types'
 
 /**
  * 创建生命周期通知入口，并隔离业务钩子抛出的异常。
@@ -34,7 +34,7 @@ export function createLifecycle<TPayload>(
     try {
       hook(...args)
     } catch (error) {
-      console.error("[schemx] Lifecycle hook 执行错误", error)
+      console.error('[schemx] Lifecycle hook 执行错误', error)
     }
   }
 

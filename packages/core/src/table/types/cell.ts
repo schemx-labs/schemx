@@ -1,4 +1,4 @@
-import type { Values } from "../../shared/path/types"
+import type { Values } from '../../shared/path'
 
 /**
  * 单元格的原始值和展示文本。

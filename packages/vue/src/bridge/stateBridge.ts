@@ -5,8 +5,8 @@
  * @module vue/bridge/stateBridge
  */
 
-import { shallowRef } from "vue"
-import type { ShallowRef } from "vue"
+import { shallowRef } from 'vue'
+import type { ShallowRef } from 'vue'
 
 import type {
   DeepReadonly,
@@ -16,7 +16,7 @@ import type {
   NamePath,
   SnapshotSource,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * Core 深层只读值的 Vue Ref 外壳，不改变值本身的类型契约。
@@ -106,7 +106,7 @@ export function createVueStateBridge<TValues extends Values>(
    */
   const bind = <TValue>(state: SnapshotSource<TValue>): VueStateRef<TValue> => {
     if (disposed) {
-      throw new Error("[schemx] Vue state bridge has been disposed.")
+      throw new Error('[schemx] Vue state bridge has been disposed.')
     }
 
     // 缓存键已确定值类型，只在此异构读取边界恢复泛型。
@@ -120,6 +120,7 @@ export function createVueStateBridge<TValues extends Values>(
     const ref = shallowRef(state.getSnapshot()) as ShallowRef<DeepReadonly<TValue>>
 
     cache.set(state, ref)
+
     state.subscribe(() => {
       ref.value = state.getSnapshot()
     })

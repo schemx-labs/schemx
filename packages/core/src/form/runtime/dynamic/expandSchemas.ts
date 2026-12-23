@@ -1,6 +1,7 @@
-import { joinDynamicPath } from "./paths"
-import { attachDynamicRow } from "./rowContext"
+import { joinDynamicPath } from './paths'
+import { attachDynamicRow } from './rowContext'
 
+import type { RuntimeStorePort } from '..'
 import type {
   NamePath,
   SchemxContainerDependencies,
@@ -10,9 +11,8 @@ import type {
   SchemxDynamicItemSchema,
   SchemxField,
   Values,
-} from "../../types"
-import type { RuntimeStorePort } from "../context"
-import type { DynamicRowState } from "../node/types"
+} from '../../types'
+import type { DynamicRowState } from '../node'
 
 /**
  * 行内 renderer 的稳定包装器和当前行位置。
@@ -22,11 +22,11 @@ interface CachedRenderer<TValues extends Values> {
   /**
    * 用户声明的相对路径 renderer。
    */
-  readonly source: SchemxDynamicItemDependency<Values, TValues>["renderer"]
+  readonly source: SchemxDynamicItemDependency<Values, TValues>['renderer']
   /**
    * 交给普通 Dependency 执行的包装器。
    */
-  readonly renderer: SchemxDependencyField<TValues>["renderer"]
+  readonly renderer: SchemxDependencyField<TValues>['renderer']
   /**
    * 移动时替换行快照，异步输出读取最新位置。
    */
@@ -62,7 +62,7 @@ export interface DynamicSchemaExpander<TValues extends Values> {
  * expander.dispose()
  */
 export function createDynamicSchemaExpander<TValues extends Values>(
-  store: Pick<RuntimeStorePort<TValues>, "getFieldSnapshot">
+  store: Pick<RuntimeStorePort<TValues>, 'getFieldSnapshot'>
 ): DynamicSchemaExpander<TValues> {
   // 以完整 Dependency key 区分不同模板节点，包装器随其所属行复用。
   const renderers = new Map<string, CachedRenderer<TValues>>()
@@ -85,18 +85,18 @@ export function createDynamicSchemaExpander<TValues extends Values>(
     return schemas.map((schema, index) => {
       // 显式 key 优先，否则沿用模板位置作为标识。
       const templateKey =
-        typeof schema.key === "string" && schema.key.length > 0 ? schema.key : index
+        typeof schema.key === 'string' && schema.key.length > 0 ? schema.key : index
 
       // 模板的层级 key 与行路径无关，重排时保持稳定。
       const key = `${parentKey}/${templateKey}`
 
-      if ("item" in schema) {
+      if ('item' in schema) {
         throw new Error(
           `[schemx] Dynamic item schema cannot contain nested Dynamic Schema: "${key}".`
         )
       }
 
-      if ("children" in schema && schema.children !== undefined) {
+      if ('children' in schema && schema.children !== undefined) {
         // 已验证的相对模板在展开后转为完整表单 Schema，泛型路径无法由 TS 推导。
         return {
           ...schema,
@@ -106,7 +106,7 @@ export function createDynamicSchemaExpander<TValues extends Values>(
         } as SchemxField<TValues>
       }
 
-      if ("renderer" in schema && schema.renderer !== undefined) {
+      if ('renderer' in schema && schema.renderer !== undefined) {
         // Dependency 的 to 和自身 dependencies 保持全表路径，只有输出按行展开。
         const expanded: SchemxDependencyField<TValues> = {
           ...schema,
@@ -139,7 +139,7 @@ export function createDynamicSchemaExpander<TValues extends Values>(
     dependency: SchemxDynamicItemDependency<Values, TValues>,
     row: DynamicRowState,
     key: string
-  ): SchemxDependencyField<TValues>["renderer"] => {
+  ): SchemxDependencyField<TValues>['renderer'] => {
     activeRendererKeys.add(key)
 
     // renderer 源函数不变时复用包装器，避免配置刷新重启异步任务。
@@ -188,7 +188,7 @@ export function createDynamicSchemaExpander<TValues extends Values>(
    * @param rows - 协调后的完整行列表。
    * @example expander.expand(schema, rows)
    */
-  const expand: DynamicSchemaExpander<TValues>["expand"] = (schema, rows) => {
+  const expand: DynamicSchemaExpander<TValues>['expand'] = (schema, rows) => {
     // row 为本次提交的行，id 用于关联缓存包装器。
     const rowsById = new Map(rows.map((row) => [row.id, row]))
 

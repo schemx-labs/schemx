@@ -24,7 +24,7 @@ export type DisposeCallback = () => void
  * 同一 phase 内按注册逆序执行（LIFO），便于后注册且依赖前置资源的
  * cleanup 先释放。
  */
-export type DisposePhase = "pre" | "main" | "post"
+export type DisposePhase = 'pre' | 'main' | 'post'
 
 /**
  * onDispose 注册返回的订阅句柄。

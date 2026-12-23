@@ -1,7 +1,7 @@
-import type { TableColumnByComp } from "./leaf"
-import type { SchemxTableSchema } from "./schema"
-import type { SchemxTableSpecialSchemaDefinition } from "./special"
-import type { Values } from "../../shared/path/types"
+import type { TableColumnByComp } from './leaf'
+import type { SchemxTableSchema } from './schema'
+import type { SchemxTableSpecialSchemaDefinition } from './special'
+import type { Values } from '../../shared/path'
 
 /**
  * 分组表头的声明合并扩展点，可定义表头样式等适配层配置。
@@ -42,11 +42,11 @@ export type SchemxTableGroupSchema<TRow extends Values = Values> = {
     readonly [
       TKey in Exclude<
         keyof TableColumnByComp<TRow> | keyof SchemxTableSpecialSchemaDefinition<TRow>,
-        | "key"
-        | "label"
-        | "children"
-        | "name"
-        | "type"
+        | 'key'
+        | 'label'
+        | 'children'
+        | 'name'
+        | 'type'
         | keyof SchemxTableGroupSchemaDefinition<TRow>
       >
     ]?: never

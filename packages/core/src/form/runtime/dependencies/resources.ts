@@ -6,19 +6,19 @@
  * @module core/runtime/dependencies/resources
  */
 
-import { areNamePathListsEqual } from "../../utils"
+import { areNamePathListsEqual } from '../../utils'
 import {
   mountPresentationResources,
   unmountPresentationResources,
   updatePresentationResources,
-} from "../presentation"
+} from '../presentation'
 
-import { createDependencyRendererEffect } from "./rendererEffect"
+import { createDependencyRendererEffect } from './rendererEffect'
 
-import type { Values } from "../../types"
-import type { ChildReconciler, FormRuntimeContext } from "../context"
-import type { DependencyNode } from "../node"
-import type { NodeUpdateSnapshot } from "../node/snapshot"
+import type { ChildReconciler, FormRuntimeContext } from '..'
+import type { Values } from '../../types'
+import type { DependencyNode } from '../node'
+import type { NodeUpdateSnapshot } from '../node'
 
 /**
  * 挂载 dependency 节点的运行时能力。
@@ -35,6 +35,7 @@ export function mountDependencyResources<TValues extends Values>(
   childReconciler: ChildReconciler<TValues>
 ): void {
   mountPresentationResources(node, context)
+
   createDependencyRendererEffect({
     context,
     childReconciler,
@@ -57,7 +58,7 @@ export function mountDependencyResources<TValues extends Values>(
  */
 export function updateDependencyResources<TValues extends Values>(
   node: DependencyNode<TValues>,
-  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: "dependency" }>,
+  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: 'dependency' }>,
   context: FormRuntimeContext<TValues>,
   childReconciler: ChildReconciler<TValues>
 ): void {

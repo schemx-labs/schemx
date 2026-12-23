@@ -14,10 +14,12 @@
         :disabled="props.disabled"
         :readonly="true"
       />
+
       <span v-else class="schemx-rate-renderer__readonly">
         {{ props.readonlyPlaceholder }}
       </span>
     </template>
+
     <Rate
       v-bind="rateProps"
       :model-value="rateValue"
@@ -38,18 +40,18 @@
    *
    * @module renderers/RateRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Rate } from "vant"
+  import { Rate } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import type { RateRendererProps, RateValue } from "./types"
+  import type { RateRendererProps, RateValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "RateRendererComponent",
+    name: 'RateRendererComponent',
     inheritAttrs: false,
   })
 
@@ -57,16 +59,16 @@
     value: 0,
     count: 5,
     allowHalf: false,
-    className: "",
+    className: '',
     onChange: () => {},
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs()
 
-  const rateValue = defineModel<RateValue>("value")
+  const rateValue = defineModel<RateValue>('value')
 
   /** 是否有评分值（0 视为未评分） */
   const hasValue = computed(() => {

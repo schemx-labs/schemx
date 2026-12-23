@@ -4,23 +4,23 @@
  * @module core/adapter/formStateAdapter/createFormStateAdapter
  */
 
-import { createComputed, runSignalUntracked } from "../../../shared/reactivity"
-import { getFormAdapter } from "../formAdapter"
+import { createComputed, runSignalUntracked } from '../../../shared/reactivity'
+import { getFormAdapter } from '../formAdapter'
 
 import type {
   FieldSnapshotSource,
   FieldStateSnapshot,
   FormStateAdapter,
   SnapshotSource,
-} from "./types"
-import type { ReadonlyState } from "../../../shared/reactivity"
-import type { DeepReadonly, NamePath, SchemxInstance, Values } from "../../types"
+} from './types'
+import type { ReadonlyState } from '../../../shared/reactivity'
+import type { DeepReadonly, NamePath, SchemxInstance, Values } from '../../types'
 
 /**
  * 快照读取所需的最小原生状态，Signal 和 ReadonlyState 都可直接使用。
  * @typeParam TValue - 原生状态内容。
  */
-type SnapshotState<TValue> = Pick<ReadonlyState<TValue>, "value" | "peek">
+type SnapshotState<TValue> = Pick<ReadonlyState<TValue>, 'value' | 'peek'>
 
 /**
  * 为 Core Form 提供快照读取与变化订阅，直接复用原生状态的缓存和依赖图。
@@ -138,7 +138,7 @@ export function createFormStateAdapter<TValues extends Values>(
   // 释放后已有来源仍可读取，但不能再创建或获取来源。
   const assertActive = (): void => {
     if (disposed) {
-      throw new Error("[schemx] FormStateAdapter has been disposed.")
+      throw new Error('[schemx] FormStateAdapter has been disposed.')
     }
   }
 
@@ -149,6 +149,7 @@ export function createFormStateAdapter<TValues extends Values>(
    */
   const bind = <TValue>(state: ReadonlyState<TValue>): SnapshotSource<TValue> => {
     assertActive()
+
     const cached = stateSources.get(state)
 
     if (cached) {
@@ -191,6 +192,7 @@ export function createFormStateAdapter<TValues extends Values>(
     name: TName
   ): FieldSnapshotSource<TValues, TName> {
     assertActive()
+
     // 路径状态及有效性检查统一委托原生适配入口。
     const state = native.field(name)
 
@@ -238,6 +240,7 @@ export function createFormStateAdapter<TValues extends Values>(
     }
 
     disposed = true
+
     for (const stop of subscriptions) {
       stop()
     }

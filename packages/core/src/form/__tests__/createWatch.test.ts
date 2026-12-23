@@ -12,11 +12,11 @@
  * @module core/__tests__/createWatch
  */
 
-import fc from "fast-check"
-import { describe, expect, it } from "vite-plus/test"
+import fc from 'fast-check'
+import { describe, expect, it } from 'vite-plus/test'
 
-import { createForm } from "../createForm"
-import { createWatchAll, createWatchField, createWatchFields } from "../createWatch"
+import { createForm } from '..'
+import { createWatchAll, createWatchField, createWatchFields } from '..'
 
 const fieldNameArb = fc
   .string({ minLength: 1, maxLength: 20 })
@@ -25,9 +25,9 @@ const fieldNameArb = fc
 const safeValueArb = fc.oneof(fc.integer(), fc.string(), fc.boolean(), fc.constant(null))
 
 // 属性测试：验证 createWatchField/createWatchFields/createWatchAll 的回调载荷、immediate、inequality、dispose 行为
-describe("createWatch 属性测试", () => {
-  it("createWatchAll 应持续监听任意字段变化", () => {
-    const form = createForm({ initialValues: { name: "Alice", age: 18 } })
+describe('createWatch 属性测试', () => {
+  it('createWatchAll 应持续监听任意字段变化', () => {
+    const form = createForm({ initialValues: { name: 'Alice', age: 18 } })
 
     const changes: string[][] = []
 
@@ -39,16 +39,16 @@ describe("createWatch 属性测试", () => {
       {}
     )
 
-    form.setFieldValue("name", "Bob")
-    form.setFieldValue("age", 20)
+    form.setFieldValue('name', 'Bob')
+    form.setFieldValue('age', 20)
 
-    expect(changes).toEqual([["name"], ["age"]])
+    expect(changes).toEqual([['name'], ['age']])
     dispose()
     form.destroy()
   })
 
-  it("createWatchAll 回调接收本轮完整值快照", () => {
-    const form = createForm({ initialValues: { name: "Alice", age: 18 } })
+  it('createWatchAll 回调接收本轮完整值快照', () => {
+    const form = createForm({ initialValues: { name: 'Alice', age: 18 } })
 
     let snapshot: { name: string; age: number } | undefined
 
@@ -60,14 +60,14 @@ describe("createWatch 属性测试", () => {
       {}
     )
 
-    form.setFieldValue("name", "Bob")
+    form.setFieldValue('name', 'Bob')
 
-    expect(snapshot).toEqual({ name: "Bob", age: 18 })
+    expect(snapshot).toEqual({ name: 'Bob', age: 18 })
     dispose()
     form.destroy()
   })
 
-  it("watch 回调读取全表值不会扩大字段监听范围", () => {
+  it('watch 回调读取全表值不会扩大字段监听范围', () => {
     const form = createForm<{ province?: string; city?: string }>({
       initialValues: { province: undefined, city: undefined },
     })
@@ -76,7 +76,7 @@ describe("createWatch 属性测试", () => {
 
     const dispose = createWatchFields(
       form,
-      ["province"],
+      ['province'],
       () => {
         callCount++
         form.getFieldsValue()
@@ -84,15 +84,15 @@ describe("createWatch 属性测试", () => {
       {}
     )
 
-    form.setFieldValue("province", "guangdong")
-    form.setFieldValue("city", "shenzhen")
+    form.setFieldValue('province', 'guangdong')
+    form.setFieldValue('city', 'shenzhen')
 
     expect(callCount).toBe(1)
     dispose()
     form.destroy()
   })
 
-  it("Property 11: createWatchField 回调接收 { value, prevValue } 载荷", () => {
+  it('Property 11: createWatchField 回调接收 { value, prevValue } 载荷', () => {
     fc.assert(
       fc.property(
         fieldNameArb,
@@ -101,7 +101,7 @@ describe("createWatch 属性测试", () => {
         (fieldName, initialValue, newValueRaw) => {
           const newValue =
             JSON.stringify(initialValue) === JSON.stringify(newValueRaw)
-              ? "___different___"
+              ? '___different___'
               : newValueRaw
 
           const form = createForm({
@@ -135,7 +135,7 @@ describe("createWatch 属性测试", () => {
     )
   })
 
-  it("Property 12: createWatchFields 回调接收 { changedPaths, changedValues, prevValues } 载荷", () => {
+  it('Property 12: createWatchFields 回调接收 { changedPaths, changedValues, prevValues } 载荷', () => {
     fc.assert(
       fc.property(
         fc.uniqueArray(fieldNameArb, { minLength: 1, maxLength: 5 }),
@@ -144,7 +144,7 @@ describe("createWatch 属性测试", () => {
         (fieldNames, initialValue, newValueRaw) => {
           const newValue =
             JSON.stringify(initialValue) === JSON.stringify(newValueRaw)
-              ? "___different___"
+              ? '___different___'
               : newValueRaw
 
           const initialValues: Record<string, any> = {}
@@ -191,8 +191,8 @@ describe("createWatch 属性测试", () => {
   })
 
   // 验证 immediate: true 时 createWatchField/createWatchFields/createWatchAll 立即执行回调
-  describe("Property 14: immediate 选项触发初始回调", () => {
-    it("createWatchField: immediate: true 时立即执行一次回调", () => {
+  describe('Property 14: immediate 选项触发初始回调', () => {
+    it('createWatchField: immediate: true 时立即执行一次回调', () => {
       fc.assert(
         fc.property(fieldNameArb, safeValueArb, (fieldName, initialValue) => {
           const form = createForm({
@@ -223,7 +223,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchFields: immediate: true 时立即执行一次回调", () => {
+    it('createWatchFields: immediate: true 时立即执行一次回调', () => {
       fc.assert(
         fc.property(
           fc.uniqueArray(fieldNameArb, { minLength: 1, maxLength: 5 }),
@@ -255,6 +255,7 @@ describe("createWatch 属性测试", () => {
 
             expect(callCount).toBe(1)
             expect(receivedPayload.changedValues).toBeDefined()
+
             for (const name of fieldNames) {
               expect(receivedPayload.changedValues[name]).toEqual(initialValue)
             }
@@ -266,7 +267,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchAll: immediate: true 时立即执行一次回调", () => {
+    it('createWatchAll: immediate: true 时立即执行一次回调', () => {
       fc.assert(
         fc.property(fieldNameArb, safeValueArb, (fieldName, initialValue) => {
           const form = createForm({
@@ -298,8 +299,8 @@ describe("createWatch 属性测试", () => {
   })
 
   // 验证 inequality: true 时新旧值深度相等不触发回调
-  describe("Property 15: inequality 选项跳过相等值", () => {
-    it("createWatchField: inequality: true 且新旧值深度相等时不触发回调", () => {
+  describe('Property 15: inequality 选项跳过相等值', () => {
+    it('createWatchField: inequality: true 且新旧值深度相等时不触发回调', () => {
       fc.assert(
         fc.property(fieldNameArb, safeValueArb, (fieldName, value) => {
           const form = createForm({
@@ -326,7 +327,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchFields: inequality: true 且新旧值深度相等时不触发回调", () => {
+    it('createWatchFields: inequality: true 且新旧值深度相等时不触发回调', () => {
       fc.assert(
         fc.property(fieldNameArb, safeValueArb, (fieldName, value) => {
           const form = createForm({
@@ -353,7 +354,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchAll: inequality: true 且新旧值深度相等时不触发回调", () => {
+    it('createWatchAll: inequality: true 且新旧值深度相等时不触发回调', () => {
       fc.assert(
         fc.property(fieldNameArb, safeValueArb, (fieldName, value) => {
           const form = createForm({
@@ -380,8 +381,8 @@ describe("createWatch 属性测试", () => {
     })
   })
 
-  describe("Property 16: dispose 停止后续回调", () => {
-    it("createWatchField: dispose 后不触发回调", () => {
+  describe('Property 16: dispose 停止后续回调', () => {
+    it('createWatchField: dispose 后不触发回调', () => {
       fc.assert(
         fc.property(
           fieldNameArb,
@@ -390,7 +391,7 @@ describe("createWatch 属性测试", () => {
           (fieldName, initialValue, newValueRaw) => {
             const newValue =
               JSON.stringify(initialValue) === JSON.stringify(newValueRaw)
-                ? "___different___"
+                ? '___different___'
                 : newValueRaw
 
             const form = createForm({
@@ -419,7 +420,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchFields: dispose 后不触发回调", () => {
+    it('createWatchFields: dispose 后不触发回调', () => {
       fc.assert(
         fc.property(
           fieldNameArb,
@@ -428,7 +429,7 @@ describe("createWatch 属性测试", () => {
           (fieldName, initialValue, newValueRaw) => {
             const newValue =
               JSON.stringify(initialValue) === JSON.stringify(newValueRaw)
-                ? "___different___"
+                ? '___different___'
                 : newValueRaw
 
             const form = createForm({
@@ -457,7 +458,7 @@ describe("createWatch 属性测试", () => {
       )
     })
 
-    it("createWatchAll: dispose 后不触发回调", () => {
+    it('createWatchAll: dispose 后不触发回调', () => {
       fc.assert(
         fc.property(
           fieldNameArb,
@@ -466,7 +467,7 @@ describe("createWatch 属性测试", () => {
           (fieldName, initialValue, newValueRaw) => {
             const newValue =
               JSON.stringify(initialValue) === JSON.stringify(newValueRaw)
-                ? "___different___"
+                ? '___different___'
                 : newValueRaw
 
             const form = createForm({
@@ -496,15 +497,15 @@ describe("createWatch 属性测试", () => {
   })
 })
 
-describe("createWatch 空值与特殊对象回归", () => {
-  it("清空数组、清空对象和修改 Date 都报告变化路径", () => {
+describe('createWatch 空值与特殊对象回归', () => {
+  it('清空数组、清空对象和修改 Date 都报告变化路径', () => {
     const changes: string[][] = []
 
     const form = createForm({
       initialValues: {
-        users: ["Ada"],
-        profile: { name: "Ada" },
-        date: new Date("2020-01-01"),
+        users: ['Ada'],
+        profile: { name: 'Ada' },
+        date: new Date('2020-01-01'),
       },
     })
 
@@ -516,11 +517,11 @@ describe("createWatch 空值与特殊对象回归", () => {
       {}
     )
 
-    form.setFieldValue("users", [])
-    form.setFieldValue("profile", {} as never)
-    form.setFieldValue("date", new Date("2026-01-01"))
+    form.setFieldValue('users', [])
+    form.setFieldValue('profile', {} as never)
+    form.setFieldValue('date', new Date('2026-01-01'))
 
-    expect(changes).toEqual([["users"], ["profile"], ["date"]])
+    expect(changes).toEqual([['users'], ['profile'], ['date']])
     dispose()
     form.destroy()
   })

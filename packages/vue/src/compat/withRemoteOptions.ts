@@ -8,13 +8,13 @@
  * @deprecated 请改用字段顶层的 `dict` 配置（由 `@schemx/core` 提供）。
  */
 
-import { Component, computed, defineComponent, h, PropType, SetupContext } from "vue"
+import { Component, computed, defineComponent, h, PropType, SetupContext } from 'vue'
 
-import { useFieldContext } from "../context"
+import { useFieldContext } from '../context'
 
-import { useDictionary } from "./dictionary"
+import { useDictionary } from './dictionary'
 
-import type { SchemxDictionary } from "@schemx/core"
+import type { SchemxDictionary } from '@schemx/core'
 
 /**
  * WithRemoteOptions 注入给被包装组件的额外 Props。
@@ -28,12 +28,12 @@ export interface RemoteOptionsInjectedProps {
   loading: boolean
 }
 
-type SchemxDictionaryInput = SchemxDictionary | SchemxDictionary["api"]
+type SchemxDictionaryInput = SchemxDictionary | SchemxDictionary['api']
 
 function normalizeDictionary(
   dictionary: SchemxDictionaryInput | undefined
 ): SchemxDictionary | undefined {
-  if (typeof dictionary === "function") {
+  if (typeof dictionary === 'function') {
     return { api: dictionary }
   }
 
@@ -47,7 +47,7 @@ function normalizeDictionary(
  */
 export function WithRemoteOptions(WrappedComponent: Component): Component {
   return defineComponent({
-    name: `WithRemoteOptions(${WrappedComponent.name || "Anonymous"})`,
+    name: `WithRemoteOptions(${WrappedComponent.name || 'Anonymous'})`,
     inheritAttrs: false,
     props: {
       dict: {

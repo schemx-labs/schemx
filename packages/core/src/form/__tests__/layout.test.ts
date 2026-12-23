@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
+import { createForm } from '..'
 import {
-  createForm,
   isSchemxViewFieldSchema,
   isViewDynamicSchema,
   isViewGroupSchema,
   type SchemxField,
-} from "../../index"
+} from '../..'
 
 interface TestCol {
   span?: number
@@ -20,7 +20,7 @@ interface TestRow {
   align?: string
 }
 
-declare module "../../index" {
+declare module '../../index' {
   interface SchemxFieldDefinition {
     col?: TestCol
     layout?: TestCol
@@ -49,8 +49,8 @@ interface FormValues {
   }>
 }
 
-describe("Schema layout metadata", () => {
-  it("保留 Field、Group、Dynamic 及动态数组子节点的 layout 和扩展属性", () => {
+describe('Schema layout metadata', () => {
+  it('保留 Field、Group、Dynamic 及动态数组子节点的 layout 和扩展属性', () => {
     const fieldLayout = { span: 12, offset: 1, block: true }
 
     const groupLayout = { span: 24 }
@@ -65,49 +65,49 @@ describe("Schema layout metadata", () => {
 
     const schemas: SchemxField<FormValues>[] = [
       {
-        name: "title",
-        label: "标题",
-        componentType: "input",
+        name: 'title',
+        label: '标题',
+        componentType: 'input',
         layout: fieldLayout,
-        layoutFieldMeta: "field",
+        layoutFieldMeta: 'field',
       },
       {
-        label: "用户信息",
+        label: '用户信息',
         layout: groupLayout,
-        layoutGroupMeta: "group",
+        layoutGroupMeta: 'group',
         children: [
           {
-            name: "groupTitle",
-            label: "分组标题",
-            componentType: "input",
+            name: 'groupTitle',
+            label: '分组标题',
+            componentType: 'input',
             layout: { span: 6 },
           },
         ],
       },
       {
-        key: "users-schema",
-        name: "users",
+        key: 'users-schema',
+        name: 'users',
         layout: dynamicLayout,
-        layoutDynamicMeta: "dynamic",
+        layoutDynamicMeta: 'dynamic',
         item: [
           {
-            name: "name",
-            label: "姓名",
-            componentType: "input",
+            name: 'name',
+            label: '姓名',
+            componentType: 'input',
             layout: itemFieldLayout,
-            layoutFieldMeta: "dynamic-item-field",
+            layoutFieldMeta: 'dynamic-item-field',
           },
           {
-            label: "联系方式",
+            label: '联系方式',
             layout: itemGroupLayout,
-            layoutGroupMeta: "dynamic-item-group",
+            layoutGroupMeta: 'dynamic-item-group',
             children: [
               {
-                name: "email",
-                label: "邮箱",
-                componentType: "input",
+                name: 'email',
+                label: '邮箱',
+                componentType: 'input',
                 layout: itemChildLayout,
-                layoutFieldMeta: "dynamic-item-child",
+                layoutFieldMeta: 'dynamic-item-child',
               },
             ],
           },
@@ -117,9 +117,9 @@ describe("Schema layout metadata", () => {
 
     const form = createForm<FormValues>({
       initialValues: {
-        title: "表单",
-        groupTitle: "分组标题",
-        users: [{ name: "Ada", email: "ada@example.com" }],
+        title: '表单',
+        groupTitle: '分组标题',
+        users: [{ name: 'Ada', email: 'ada@example.com' }],
       },
       schemas,
     })
@@ -127,25 +127,26 @@ describe("Schema layout metadata", () => {
     const views = form.getViewSchemas()
 
     const fieldView = views.find(
-      (schema) => isSchemxViewFieldSchema(schema) && schema.name === "title"
+      (schema) => isSchemxViewFieldSchema(schema) && schema.name === 'title'
     )
 
     const groupView = views.find(
-      (schema) => isViewGroupSchema(schema) && schema.layoutGroupMeta === "group"
+      (schema) => isViewGroupSchema(schema) && schema.layoutGroupMeta === 'group'
     )
 
     const dynamicView = views.find(
-      (schema) => isViewDynamicSchema(schema) && schema.layoutDynamicMeta === "dynamic"
+      (schema) => isViewDynamicSchema(schema) && schema.layoutDynamicMeta === 'dynamic'
     )
 
     expect(fieldView).toMatchObject({
       layout: fieldLayout,
-      layoutFieldMeta: "field",
+      layoutFieldMeta: 'field',
     })
+
     expect(fieldView && isSchemxViewFieldSchema(fieldView)).toBe(true)
 
     if (!fieldView || !isSchemxViewFieldSchema(fieldView)) {
-      throw new Error("Field ViewSchema 未生成")
+      throw new Error('Field ViewSchema 未生成')
     }
 
     expect(fieldView.layout).toBe(fieldLayout)
@@ -153,11 +154,11 @@ describe("Schema layout metadata", () => {
 
     expect(groupView).toMatchObject({
       layout: groupLayout,
-      layoutGroupMeta: "group",
+      layoutGroupMeta: 'group',
     })
 
     if (!groupView || !isViewGroupSchema(groupView)) {
-      throw new Error("Group ViewSchema 未生成")
+      throw new Error('Group ViewSchema 未生成')
     }
 
     expect(groupView.layout).toBe(groupLayout)
@@ -165,53 +166,55 @@ describe("Schema layout metadata", () => {
 
     expect(dynamicView).toMatchObject({
       layout: dynamicLayout,
-      layoutDynamicMeta: "dynamic",
+      layoutDynamicMeta: 'dynamic',
     })
 
     if (!dynamicView || !isViewDynamicSchema(dynamicView)) {
-      throw new Error("Dynamic ViewSchema 未生成")
+      throw new Error('Dynamic ViewSchema 未生成')
     }
 
     expect(dynamicView.layout).toBe(dynamicLayout)
 
     const itemFieldView = dynamicView.items[0]?.children.find(
       (schema) =>
-        isSchemxViewFieldSchema(schema) && schema.layoutFieldMeta === "dynamic-item-field"
+        isSchemxViewFieldSchema(schema) && schema.layoutFieldMeta === 'dynamic-item-field'
     )
 
     const itemGroupView = dynamicView.items[0]?.children.find(
       (schema) =>
-        isViewGroupSchema(schema) && schema.layoutGroupMeta === "dynamic-item-group"
+        isViewGroupSchema(schema) && schema.layoutGroupMeta === 'dynamic-item-group'
     )
 
     expect(itemFieldView).toMatchObject({
       layout: itemFieldLayout,
-      layoutFieldMeta: "dynamic-item-field",
+      layoutFieldMeta: 'dynamic-item-field',
     })
+
     expect(itemGroupView).toMatchObject({
       layout: itemGroupLayout,
-      layoutGroupMeta: "dynamic-item-group",
+      layoutGroupMeta: 'dynamic-item-group',
     })
 
     if (!itemFieldView || !isSchemxViewFieldSchema(itemFieldView)) {
-      throw new Error("Dynamic item Field ViewSchema 未生成")
+      throw new Error('Dynamic item Field ViewSchema 未生成')
     }
 
     if (!itemGroupView || !isViewGroupSchema(itemGroupView)) {
-      throw new Error("Dynamic item Group ViewSchema 未生成")
+      throw new Error('Dynamic item Group ViewSchema 未生成')
     }
 
     expect(itemFieldView.layout).toBe(itemFieldLayout)
     expect(itemGroupView.layout).toBe(itemGroupLayout)
+
     expect(itemGroupView.children[0]).toMatchObject({
       layout: itemChildLayout,
-      layoutFieldMeta: "dynamic-item-child",
+      layoutFieldMeta: 'dynamic-item-child',
     })
 
     form.destroy()
   })
 
-  it("保留 Field.col、Group.row 和 Dynamic.row 元数据", () => {
+  it('保留 Field.col、Group.row 和 Dynamic.row 元数据', () => {
     const fieldCol = { span: 12, offset: 1 }
 
     const groupRow = {}
@@ -220,31 +223,31 @@ describe("Schema layout metadata", () => {
 
     const form = createForm<FormValues>({
       initialValues: {
-        title: "表单",
-        groupTitle: "分组标题",
-        users: [{ name: "Ada", email: "ada@example.com" }],
+        title: '表单',
+        groupTitle: '分组标题',
+        users: [{ name: 'Ada', email: 'ada@example.com' }],
       },
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          componentType: "input",
+          name: 'title',
+          label: '标题',
+          componentType: 'input',
           col: fieldCol,
         },
         {
-          label: "用户信息",
+          label: '用户信息',
           row: groupRow,
           children: [],
         },
         {
-          key: "users-schema",
-          name: "users",
+          key: 'users-schema',
+          name: 'users',
           row: dynamicRow,
           item: [
             {
-              name: "name",
-              label: "姓名",
-              componentType: "input",
+              name: 'name',
+              label: '姓名',
+              componentType: 'input',
               col: fieldCol,
             },
           ],
@@ -255,7 +258,7 @@ describe("Schema layout metadata", () => {
     const views = form.getViewSchemas()
 
     const fieldView = views.find(
-      (schema) => isSchemxViewFieldSchema(schema) && schema.name === "title"
+      (schema) => isSchemxViewFieldSchema(schema) && schema.name === 'title'
     )
 
     const groupView = views.find((schema) => isViewGroupSchema(schema))
@@ -263,15 +266,15 @@ describe("Schema layout metadata", () => {
     const dynamicView = views.find((schema) => isViewDynamicSchema(schema))
 
     if (!fieldView || !isSchemxViewFieldSchema(fieldView)) {
-      throw new Error("Field ViewSchema 未生成")
+      throw new Error('Field ViewSchema 未生成')
     }
 
     if (!groupView || !isViewGroupSchema(groupView)) {
-      throw new Error("Group ViewSchema 未生成")
+      throw new Error('Group ViewSchema 未生成')
     }
 
     if (!dynamicView || !isViewDynamicSchema(dynamicView)) {
-      throw new Error("Dynamic ViewSchema 未生成")
+      throw new Error('Dynamic ViewSchema 未生成')
     }
 
     expect(fieldView.col).toBe(fieldCol)
@@ -282,7 +285,7 @@ describe("Schema layout metadata", () => {
     form.destroy()
   })
 
-  it("Schema 更新后同步更新 Field ViewSchema 的 layout", () => {
+  it('Schema 更新后同步更新 Field ViewSchema 的 layout', () => {
     const initialLayout = { span: 12 }
 
     const nextLayout = { span: 6, offset: 2 }
@@ -290,9 +293,9 @@ describe("Schema layout metadata", () => {
     const form = createForm<FormValues>({
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          componentType: "input",
+          name: 'title',
+          label: '标题',
+          componentType: 'input',
           layout: initialLayout,
         },
       ],
@@ -301,16 +304,16 @@ describe("Schema layout metadata", () => {
     const initialView = form.getViewSchemas()[0]
 
     if (!initialView || !isSchemxViewFieldSchema(initialView)) {
-      throw new Error("Field ViewSchema 未生成")
+      throw new Error('Field ViewSchema 未生成')
     }
 
     expect(initialView.layout).toBe(initialLayout)
 
     form.setSchemas([
       {
-        name: "title",
-        label: "标题",
-        componentType: "input",
+        name: 'title',
+        label: '标题',
+        componentType: 'input',
         layout: nextLayout,
       },
     ])
@@ -318,7 +321,7 @@ describe("Schema layout metadata", () => {
     const nextView = form.getViewSchemas()[0]
 
     if (!nextView || !isSchemxViewFieldSchema(nextView)) {
-      throw new Error("更新后的 Field ViewSchema 未生成")
+      throw new Error('更新后的 Field ViewSchema 未生成')
     }
 
     expect(nextView.layout).toBe(nextLayout)

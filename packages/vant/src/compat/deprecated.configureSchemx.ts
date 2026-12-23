@@ -1,6 +1,6 @@
-import { schemx } from "../schemx"
+import { schemx } from '../schemx'
 
-import type { VueSchemxFactoryApi } from "@schemx/vue"
+import type { VueSchemxFactoryApi } from '@schemx/vue'
 
 /**
  * 替换本包默认工厂的 Form 业务覆盖层。
@@ -8,5 +8,5 @@ import type { VueSchemxFactoryApi } from "@schemx/vue"
  * @param options - 本次完整的平铺 Form 覆盖配置，省略时恢复创建基线。
  * @example configureSchemx({ debug: true })
  */
-export const configureSchemx: VueSchemxFactoryApi["configureSchemx"] =
+export const configureSchemx: VueSchemxFactoryApi['configureSchemx'] =
   schemx.configureSchemx

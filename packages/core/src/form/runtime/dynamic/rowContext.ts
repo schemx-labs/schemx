@@ -1,4 +1,4 @@
-import type { DynamicRowState } from "../node/types"
+import type { DynamicRowState } from '../node'
 
 // 行上下文随原始 Schema 回收，不写入业务配置或依赖字符串编码。
 const schemaRows = new WeakMap<object, DynamicRowState>()

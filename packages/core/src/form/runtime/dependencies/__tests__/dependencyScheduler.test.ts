@@ -6,15 +6,15 @@
  * @module core/runtime/dependencies/__tests__/dependencyScheduler.test
  */
 
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createDependencySchedulerEffect } from ".."
-import { createScheduler } from "../../../../shared/scheduler"
-import { createScope } from "../../../../shared/scope"
-import { createStore } from "../../../store"
+import { createDependencySchedulerEffect } from '..'
+import { createScope } from '../../../../shared'
+import { createScheduler } from '../../../../shared/scheduler'
+import { createStore } from '../../../store'
 
-import type { SchemxFormApi } from "../../../types"
-import type { FormRuntimeContext } from "../../context"
+import type { FormRuntimeContext } from '../..'
+import type { SchemxFormApi } from '../../../types'
 
 /**
  * 依赖任务调度测试使用的表单值。
@@ -63,11 +63,11 @@ function createTestContext(
   } as FormRuntimeContext<DependencySchedulerTestValues>
 }
 
-describe("createDependencySchedulerEffect", () => {
-  it("应只订阅 triggerFields，并在非追踪上下文执行任务", async () => {
+describe('createDependencySchedulerEffect', () => {
+  it('应只订阅 triggerFields，并在非追踪上下文执行任务', async () => {
     // 使用独立字段 signal 验证任务读取不会扩散订阅。
     const store = createStore<DependencySchedulerTestValues>({
-      initialValues: { country: "CN", city: "Beijing" },
+      initialValues: { country: 'CN', city: 'Beijing' },
     })
 
     // 提供 effect 所需的表单读取接口与 Scheduler。
@@ -82,36 +82,37 @@ describe("createDependencySchedulerEffect", () => {
 
     // 任务额外读取非触发字段，用于验证非追踪边界。
     const run = vi.fn(() => {
-      void formApi.getFieldValue("city")
+      void formApi.getFieldValue('city')
 
-      return "resolved"
+      return 'resolved'
     })
 
     createDependencySchedulerEffect({
       context,
-      triggerFields: ["country"],
-      taskId: "test:dependency",
+      triggerFields: ['country'],
+      taskId: 'test:dependency',
       scope,
       run,
     })
+
     await scheduler.whenIdle()
 
     expect(run).toHaveBeenCalledTimes(1)
 
-    store.setFieldValue("city", "Shanghai")
+    store.setFieldValue('city', 'Shanghai')
     await scheduler.whenIdle()
     expect(run).toHaveBeenCalledTimes(1)
 
-    store.setFieldValue("country", "US")
+    store.setFieldValue('country', 'US')
     await scheduler.whenIdle()
     expect(run).toHaveBeenCalledTimes(2)
     scope.dispose()
   })
 
-  it("immediate 为 false 时应跳过首次任务", async () => {
+  it('immediate 为 false 时应跳过首次任务', async () => {
     // 提供一个可变更触发字段的测试 Store。
     const store = createStore<DependencySchedulerTestValues>({
-      initialValues: { country: "CN", city: "Beijing" },
+      initialValues: { country: 'CN', city: 'Beijing' },
     })
 
     // 组装公共 effect 所需的运行时依赖。
@@ -124,30 +125,31 @@ describe("createDependencySchedulerEffect", () => {
     const scope = createScope()
 
     // 记录后续字段变化产生的任务次数。
-    const run = vi.fn(() => "resolved")
+    const run = vi.fn(() => 'resolved')
 
     createDependencySchedulerEffect({
       context,
-      triggerFields: ["country"],
-      taskId: "test:non-immediate-dependency",
+      triggerFields: ['country'],
+      taskId: 'test:non-immediate-dependency',
       scope,
       immediate: false,
       run,
     })
+
     await scheduler.whenIdle()
 
     expect(run).not.toHaveBeenCalled()
 
-    store.setFieldValue("country", "US")
+    store.setFieldValue('country', 'US')
     await scheduler.whenIdle()
     expect(run).toHaveBeenCalledTimes(1)
     scope.dispose()
   })
 
-  it("同一轮多次字段变化应按 taskId 合并", async () => {
+  it('同一轮多次字段变化应按 taskId 合并', async () => {
     // 提供连续更新触发字段的测试 Store。
     const store = createStore<DependencySchedulerTestValues>({
-      initialValues: { country: "CN", city: "Beijing" },
+      initialValues: { country: 'CN', city: 'Beijing' },
     })
 
     // 组装任务合并测试所需的运行时资源。
@@ -160,29 +162,30 @@ describe("createDependencySchedulerEffect", () => {
     const scope = createScope()
 
     // 记录初始任务和合并后的更新任务。
-    const run = vi.fn(() => "resolved")
+    const run = vi.fn(() => 'resolved')
 
     createDependencySchedulerEffect({
       context,
-      triggerFields: ["country"],
-      taskId: "test:coalesced-dependency",
+      triggerFields: ['country'],
+      taskId: 'test:coalesced-dependency',
       scope,
       run,
     })
+
     await scheduler.whenIdle()
 
-    store.setFieldValue("country", "US")
-    store.setFieldValue("country", "JP")
+    store.setFieldValue('country', 'US')
+    store.setFieldValue('country', 'JP')
     await scheduler.whenIdle()
 
     expect(run).toHaveBeenCalledTimes(2)
     scope.dispose()
   })
 
-  it("新任务应中止旧任务且只提交最新结果", async () => {
+  it('新任务应中止旧任务且只提交最新结果', async () => {
     // 提供可触发第二次异步任务的测试 Store。
     const store = createStore<DependencySchedulerTestValues>({
-      initialValues: { country: "CN", city: "Beijing" },
+      initialValues: { country: 'CN', city: 'Beijing' },
     })
 
     // 组装异步竞态测试所需的运行时资源。
@@ -214,26 +217,26 @@ describe("createDependencySchedulerEffect", () => {
 
     createDependencySchedulerEffect({
       context,
-      triggerFields: ["country"],
-      taskId: "test:abortable-dependency",
+      triggerFields: ['country'],
+      taskId: 'test:abortable-dependency',
       scope,
       run,
       onSuccess,
     })
 
-    store.setFieldValue("country", "US")
+    store.setFieldValue('country', 'US')
     await Promise.resolve()
     await Promise.resolve()
 
     expect(run).toHaveBeenCalledTimes(2)
     expect(signals[0]?.aborted).toBe(true)
 
-    resolvers[1]?.("latest")
-    resolvers[0]?.("stale")
+    resolvers[1]?.('latest')
+    resolvers[0]?.('stale')
     await scheduler.whenIdle()
 
     expect(onSuccess).toHaveBeenCalledTimes(1)
-    expect(onSuccess).toHaveBeenLastCalledWith("latest")
+    expect(onSuccess).toHaveBeenLastCalledWith('latest')
     scope.dispose()
   })
 })

@@ -11,6 +11,7 @@
         }}
       </span>
     </template>
+
     <Stepper
       v-bind="stepperProps"
       :model-value="stepperValue"
@@ -27,20 +28,20 @@
    *
    * @module renderers/StepperRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Stepper } from "vant"
+  import { Stepper } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getReadonlyDisplayValue } from "../../utils"
+  import { getReadonlyDisplayValue } from '../../utils'
 
-  import type { StepperRendererProps, StepperValue } from "./types"
+  import type { StepperRendererProps, StepperValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "StepperRendererComponent",
+    name: 'StepperRendererComponent',
     inheritAttrs: false,
   })
 
@@ -51,17 +52,17 @@
     step: 1,
     integer: false,
     decimalLength: undefined,
-    className: "",
+    className: '',
     onChange: () => {},
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
     allowEmpty: false,
   })
 
   const attrs = useAttrs()
 
-  const stepperValue = defineModel<StepperValue>("value")
+  const stepperValue = defineModel<StepperValue>('value')
 
   const stepperProps = computed(() => {
     const rendererProps = props
@@ -96,6 +97,7 @@
    */
   const handleChange = (value: StepperValue): void => {
     if (props.readonly || props.disabled) return
+
     stepperValue.value = value
     props.onChange?.(value)
   }

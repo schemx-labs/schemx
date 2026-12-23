@@ -43,11 +43,11 @@ type BaseNamePath = string | number | boolean | (string | number | boolean)[]
 export type DeepNamePathArray<
   TValues = any,
   TParentPath extends any[] = [],
-> = TParentPath["length"] extends 5
+> = TParentPath['length'] extends 5
   ? never
   : // 判断 TValues 是否为基础类型
     true extends (TValues extends BaseNamePath ? true : false)
-    ? TParentPath["length"] extends 0
+    ? TParentPath['length'] extends 0
       ? TValues | BaseNamePath // 顶层直接返回 BaseNamePath
       : TValues extends any[]
         ? [...TParentPath, number] // 数组类型拼接数字索引
@@ -64,7 +64,7 @@ export type DeepNamePathArray<
             // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
             [TKey in keyof TValues]: TValues[TKey] extends Function
               ? never // 排除函数类型属性
-              : | (TParentPath["length"] extends 0 ? TKey : never) // 顶层允许单独使用 key
+              : | (TParentPath['length'] extends 0 ? TKey : never) // 顶层允许单独使用 key
                 | [...TParentPath, TKey] // 拼接父级路径
                 | DeepNamePathArray<Required<TValues>[TKey], [...TParentPath, TKey]> // 递归子属性
           }[keyof TValues]
@@ -101,16 +101,16 @@ export type DeepNamePathArray<
  */
 export type DeepNamePath<
   TValues = any,
-  TPrefix extends string = "",
+  TPrefix extends string = '',
   TDepth extends any[] = [],
-> = TDepth["length"] extends 5
+> = TDepth['length'] extends 5
   ? never
   : TValues extends any[]
     ? // 数组路径：拼接数字索引并递归元素类型
-      | (TPrefix extends "" ? `${number}` : `${TPrefix}.${number}`)
+      | (TPrefix extends '' ? `${number}` : `${TPrefix}.${number}`)
       | DeepNamePath<
           TValues[number],
-          TPrefix extends "" ? `${number}` : `${TPrefix}.${number}`,
+          TPrefix extends '' ? `${number}` : `${TPrefix}.${number}`,
           [...TDepth, 1]
         >
     : TValues extends object
@@ -119,11 +119,11 @@ export type DeepNamePath<
           [TKey in keyof TValues & string]: TValues[TKey] extends Function
             ? never // 排除函数类型属性
             : // 当前 key 路径
-              | (TPrefix extends "" ? TKey : `${TPrefix}.${TKey}`)
+              | (TPrefix extends '' ? TKey : `${TPrefix}.${TKey}`)
               // 递归子属性
               | DeepNamePath<
                   Required<TValues>[TKey],
-                  TPrefix extends "" ? TKey : `${TPrefix}.${TKey}`,
+                  TPrefix extends '' ? TKey : `${TPrefix}.${TKey}`,
                   [...TDepth, 1]
                 >
         }[keyof TValues & string]

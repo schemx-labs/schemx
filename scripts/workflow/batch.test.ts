@@ -1,12 +1,12 @@
 /** 批处理首错停止、继续执行、未执行反馈与取消策略的回归测试。 */
-import { Writable } from "node:stream"
+import { Writable } from 'node:stream'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { type BatchOptions, runBatch } from "./batch.ts"
-import { createTerminal } from "./ui/index.ts"
+import { type BatchOptions, runBatch } from './batch.ts'
+import { createTerminal } from './ui/index.ts'
 
-import type { Outcome, SummaryOptions, Terminal } from "./ui/index.ts"
+import type { Outcome, SummaryOptions, Terminal } from './ui/index.ts'
 
 /** 一次 groupEnd 调用记录。 */
 interface GroupEndCall {
@@ -49,11 +49,11 @@ function batchOptions(
   identify: (item: string) => string = (item) => item
 ): BatchOptions<string> {
   return {
-    label: "构建",
+    label: '构建',
     items,
     keepGoing,
     identify,
-    taskLabel: "build",
+    taskLabel: 'build',
     execute: async (item, index, total) => {
       executed.push(item)
       progress.push(`${index}/${total}`)
@@ -71,6 +71,7 @@ function reset(): void {
   executed = []
   progress = []
   terminal?.dispose()
+
   terminal = createTerminal({
     output: new Writable({
       write(_chunk, _encoding, done) {
@@ -79,24 +80,28 @@ function reset(): void {
     }),
     handleSignals: false,
   })
-  vi.spyOn(terminal, "endGroup").mockImplementation(({ outcome, message }) => {
+
+  vi.spyOn(terminal, 'endGroup').mockImplementation(({ outcome, message }) => {
     groupEnds.push({ outcome, message })
   })
-  vi.spyOn(terminal, "summary").mockImplementation((options) => {
+
+  vi.spyOn(terminal, 'summary').mockImplementation((options) => {
     summaries.push(options)
   })
-  vi.spyOn(terminal, "pendingTask").mockImplementation(({ target, title, reason }) => {
-    pending.push({ target, label: title ?? "", reason })
+
+  vi.spyOn(terminal, 'pendingTask').mockImplementation(({ target, title, reason }) => {
+    pending.push({ target, label: title ?? '', reason })
   })
 }
 
 beforeEach(reset)
+
 afterEach(() => {
   terminal.dispose()
 })
 
-describe("runBatch", () => {
-  it("空列表返回 0 且不调用 groupEnd", async () => {
+describe('runBatch', () => {
+  it('空列表返回 0 且不调用 groupEnd', async () => {
     const result = await runBatch(terminal, batchOptions([], [], false))
 
     expect(result.exitCode).toBe(0)
@@ -106,130 +111,134 @@ describe("runBatch", () => {
     expect(summaries).toEqual([])
   })
 
-  it("全部成功返回 0，并且只播报一次 success", async () => {
+  it('全部成功返回 0，并且只播报一次 success', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant"], [0, 0, 0], false)
+      batchOptions(['core', 'vue', 'vant'], [0, 0, 0], false)
     )
 
     expect(result.exitCode).toBe(0)
-    expect(executed).toEqual(["core", "vue", "vant"])
+    expect(executed).toEqual(['core', 'vue', 'vant'])
     expect(summaries).toEqual([])
+
     expect(groupEnds).toEqual([
-      { outcome: "success", message: "构建完成：共执行 3 个目标。" },
+      { outcome: 'success', message: '构建完成：共执行 3 个目标。' },
     ])
   })
 
-  it("失败且 keepGoing 为 false 时立即停止并返回该失败码", async () => {
+  it('失败且 keepGoing 为 false 时立即停止并返回该失败码', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant"], [0, 2, 0], false)
+      batchOptions(['core', 'vue', 'vant'], [0, 2, 0], false)
     )
 
     expect(result.exitCode).toBe(2)
-    expect(executed).toEqual(["core", "vue"])
+    expect(executed).toEqual(['core', 'vue'])
     expect(summaries).toEqual([])
+
     expect(groupEnds).toEqual([
-      { outcome: "failed", message: "构建失败：vue。另有 1 个目标未执行。" },
+      { outcome: 'failed', message: '构建失败：vue。另有 1 个目标未执行。' },
     ])
   })
 
-  it("首错停止时逐行标出未执行的目标", async () => {
+  it('首错停止时逐行标出未执行的目标', async () => {
     await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant", "wot"], [0, 2, 0, 0], false)
+      batchOptions(['core', 'vue', 'vant', 'wot'], [0, 2, 0, 0], false)
     )
 
     expect(pending).toEqual([
-      { target: "vant", label: "", reason: "未执行" },
-      { target: "wot", label: "", reason: "未执行" },
+      { target: 'vant', label: '', reason: '未执行' },
+      { target: 'wot', label: '', reason: '未执行' },
     ])
   })
 
-  it("keepGoing 为 true 时不产生未执行标记", async () => {
-    await runBatch(terminal, batchOptions(["core", "vue", "vant"], [0, 3, 5], true))
+  it('keepGoing 为 true 时不产生未执行标记', async () => {
+    await runBatch(terminal, batchOptions(['core', 'vue', 'vant'], [0, 3, 5], true))
 
     expect(pending).toEqual([])
   })
 
-  it("keepGoing 为 true 时执行剩余项并返回首个失败码", async () => {
+  it('keepGoing 为 true 时执行剩余项并返回首个失败码', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant"], [0, 3, 5], true)
+      batchOptions(['core', 'vue', 'vant'], [0, 3, 5], true)
     )
 
     expect(result.exitCode).toBe(3)
-    expect(executed).toEqual(["core", "vue", "vant"])
+    expect(executed).toEqual(['core', 'vue', 'vant'])
     expect(summaries).toEqual([])
+
     expect(groupEnds).toEqual([
-      { outcome: "failed", message: "构建未全部完成：2 个目标未通过。" },
+      { outcome: 'failed', message: '构建未全部完成：2 个目标未通过。' },
     ])
   })
 
-  it("keepGoing 为 true 且只有一项失败时同样走失败汇总", async () => {
+  it('keepGoing 为 true 且只有一项失败时同样走失败汇总', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant"], [0, 7, 0], true)
+      batchOptions(['core', 'vue', 'vant'], [0, 7, 0], true)
     )
 
     expect(result.exitCode).toBe(7)
+
     expect(groupEnds).toEqual([
-      { outcome: "failed", message: "构建未全部完成：1 个目标未通过。" },
+      { outcome: 'failed', message: '构建未全部完成：1 个目标未通过。' },
     ])
   })
 
-  it("退出码 130 立即返回 130，且只播报 cancelled", async () => {
+  it('退出码 130 立即返回 130，且只播报 cancelled', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue", "vant"], [0, 130, 0], true)
+      batchOptions(['core', 'vue', 'vant'], [0, 130, 0], true)
     )
 
     expect(result.exitCode).toBe(130)
     expect(result.cancelled).toBe(true)
-    expect(executed).toEqual(["core", "vue"])
+    expect(executed).toEqual(['core', 'vue'])
     expect(summaries).toEqual([])
-    expect(groupEnds).toEqual([{ outcome: "cancelled", message: "构建已取消：vue。" }])
+    expect(groupEnds).toEqual([{ outcome: 'cancelled', message: '构建已取消：vue。' }])
   })
 
-  it("取消后把剩余目标标为未执行", async () => {
-    await runBatch(terminal, batchOptions(["core", "vue", "vant"], [0, 130, 0], true))
+  it('取消后把剩余目标标为未执行', async () => {
+    await runBatch(terminal, batchOptions(['core', 'vue', 'vant'], [0, 130, 0], true))
 
-    expect(pending).toEqual([{ target: "vant", label: "", reason: "未执行" }])
+    expect(pending).toEqual([{ target: 'vant', label: '', reason: '未执行' }])
   })
 
-  it("首项被取消时直接返回 130", async () => {
+  it('首项被取消时直接返回 130', async () => {
     const result = await runBatch(
       terminal,
-      batchOptions(["core", "vue"], [130, 0], false)
+      batchOptions(['core', 'vue'], [130, 0], false)
     )
 
     expect(result.exitCode).toBe(130)
-    expect(executed).toEqual(["core"])
-    expect(groupEnds).toEqual([{ outcome: "cancelled", message: "构建已取消：core。" }])
+    expect(executed).toEqual(['core'])
+    expect(groupEnds).toEqual([{ outcome: 'cancelled', message: '构建已取消：core。' }])
   })
 
-  it("identify 提供的标识出现在失败信息里", async () => {
-    const options = batchOptions(["packages/vue"], [1], false, (item) => `目标 ${item}`)
+  it('identify 提供的标识出现在失败信息里', async () => {
+    const options = batchOptions(['packages/vue'], [1], false, (item) => `目标 ${item}`)
 
     const result = await runBatch(terminal, options)
 
     expect(result.exitCode).toBe(1)
-    expect(groupEnds[0]?.message).toBe("构建失败：目标 packages/vue。")
+    expect(groupEnds[0]?.message).toBe('构建失败：目标 packages/vue。')
   })
 
-  it("execute 收到的 index 与 total 是 1-based", async () => {
-    await runBatch(terminal, batchOptions(["a", "b", "c"], [0, 0, 0], false))
+  it('execute 收到的 index 与 total 是 1-based', async () => {
+    await runBatch(terminal, batchOptions(['a', 'b', 'c'], [0, 0, 0], false))
 
-    expect(progress).toEqual(["1/3", "2/3", "3/3"])
+    expect(progress).toEqual(['1/3', '2/3', '3/3'])
   })
 
-  it("批处理不修改终端内部布局状态", async () => {
+  it('批处理不修改终端内部布局状态', async () => {
     await runBatch(
       terminal,
-      batchOptions(["@schemx/core", "@schemx/element-plus"], [0, 0], false)
+      batchOptions(['@schemx/core', '@schemx/element-plus'], [0, 0], false)
     )
 
-    expect(terminal).not.toHaveProperty("columns")
-    expect(terminal).not.toHaveProperty("depth")
+    expect(terminal).not.toHaveProperty('columns')
+    expect(terminal).not.toHaveProperty('depth')
   })
 })

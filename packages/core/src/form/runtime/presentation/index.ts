@@ -8,10 +8,10 @@ export {
   PRESENTATION_DEPENDENCY_OVERRIDE_KEYS,
   createPresentationDependenciesEffect,
   type CreatePresentationDependenciesEffectOptions,
-} from "./dependenciesEffect"
+} from './dependenciesEffect'
 
 export {
   mountPresentationResources,
   unmountPresentationResources,
   updatePresentationResources,
-} from "./resources"
+} from './resources'

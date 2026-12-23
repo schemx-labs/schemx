@@ -1,12 +1,12 @@
 /**
  * 发布计划与结果的终端呈现。
  */
-import { formatWorkflowText } from "../presentation.ts"
+import { formatWorkflowText } from '../presentation.ts'
 
-import { type ReleasePlan } from "./plan.ts"
-import { progressText } from "./state.ts"
+import { type ReleasePlan } from './plan.ts'
+import { progressText } from './state.ts'
 
-import type { Terminal } from "../ui/index.ts"
+import type { Terminal } from '../ui/index.ts'
 
 /**
  * 把可空字段渲染为占位符。
@@ -15,7 +15,7 @@ import type { Terminal } from "../ui/index.ts"
  * @returns 渲染后的文本。
  */
 function value(raw: string | undefined | null): string {
-  return raw === undefined || raw === null || raw === "" ? "-" : raw
+  return raw === undefined || raw === null || raw === '' ? '-' : raw
 }
 
 /**
@@ -25,7 +25,7 @@ function value(raw: string | undefined | null): string {
  * @returns 渲染后的文本。
  */
 function yesNo(flag: boolean | undefined): string {
-  return flag === true ? "是" : "否"
+  return flag === true ? '是' : '否'
 }
 
 /**
@@ -36,8 +36,8 @@ function yesNo(flag: boolean | undefined): string {
  */
 export function planText(plan: ReleasePlan): string {
   const githubRelease = plan.createGithubRelease
-    ? `是${plan.prerelease === true ? "（预发布）" : ""}`
-    : "否"
+    ? `是${plan.prerelease === true ? '（预发布）' : ''}`
+    : '否'
 
   const header = [
     `通道：${value(plan.channel)}`,
@@ -48,15 +48,15 @@ export function planText(plan: ReleasePlan): string {
     `版本提交：${yesNo(plan.createCommit)}`,
     `Git Tag：${yesNo(plan.createTag)}`,
     `GitHub Release：${githubRelease}`,
-  ].join("\n")
+  ].join('\n')
 
   const packages = plan.packages
     .map((item) => {
-      const from = item.currentVersion ? `${item.currentVersion} → ` : ""
+      const from = item.currentVersion ? `${item.currentVersion} → ` : ''
 
       return `${item.name}\n  ${from}${value(item.version)}`
     })
-    .join("\n")
+    .join('\n')
 
   return `${header}\n\n发布包（按发布顺序）\n${packages}`
 }
@@ -69,8 +69,8 @@ export function planText(plan: ReleasePlan): string {
  */
 export function renderPlan(terminal: Terminal, plan: ReleasePlan): void {
   terminal.summary({
-    title: "发布计划",
-    tone: "neutral",
+    title: '发布计划',
+    tone: 'neutral',
     content: formatWorkflowText({ terminal: terminal, content: planText(plan) }),
   })
 }
@@ -88,8 +88,8 @@ export function renderOutcome(
   planFile: string
 ): void {
   terminal.summary({
-    title: "发布结果",
-    tone: "success",
+    title: '发布结果',
+    tone: 'success',
     content: formatWorkflowText({
       terminal: terminal,
       content: `发布完成\n${progressText(plan, planFile)}`,

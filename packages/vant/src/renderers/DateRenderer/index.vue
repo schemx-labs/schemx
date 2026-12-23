@@ -48,52 +48,52 @@
    *
    * @module renderers/DateRenderer
    */
-  import { computed, ref, useAttrs } from "vue"
+  import { computed, ref, useAttrs } from 'vue'
 
-  import { Cell, DatePicker, type FieldTextAlign, Popup } from "vant"
+  import { Cell, DatePicker, type FieldTextAlign, Popup } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
-  import dayjs from "dayjs"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
+  import dayjs from 'dayjs'
 
   import {
     getFieldProps,
     getReadonlyDisplayValue,
     isEmptyDisplayValue,
-  } from "../../utils"
+  } from '../../utils'
 
-  import type { DateRendererProps, DateValue } from "./types"
+  import type { DateRendererProps, DateValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "DateRendererComponent",
+    name: 'DateRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<DateRendererProps>(), {
-    value: "",
+    value: '',
     onConfirm: () => {},
-    format: "YYYY-MM-DD",
-    className: "",
-    popupClassName: "",
+    format: 'YYYY-MM-DD',
+    className: '',
+    popupClassName: '',
     onChange: () => {},
     placeholder: undefined,
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs()
 
-  const dateValue = defineModel<DateValue>("value")
+  const dateValue = defineModel<DateValue>('value')
 
   const showPicker = ref(false)
 
-  const placeholder = computed(() => props.placeholder || "请选择")
+  const placeholder = computed(() => props.placeholder || '请选择')
 
   const align = computed(
-    () => getFieldProps(props, "contentAlign", "right") as FieldTextAlign
+    () => getFieldProps(props, 'contentAlign', 'right') as FieldTextAlign
   )
 
   const title = computed(() => props.title || placeholder.value)
@@ -145,9 +145,9 @@
 
   const popupProps = computed(() => ({
     round: true,
-    position: "bottom" as const,
+    position: 'bottom' as const,
     safeAreaInsetBottom: true,
-    teleport: "body",
+    teleport: 'body',
     ...props.popupProps,
   }))
 
@@ -157,22 +157,23 @@
    * 支持 String, Array, Date 三种类型。
    */
   const getValue = (value: string | string[] | Date | null | undefined): string => {
-    if (!value) return ""
+    if (!value) return ''
 
     let dateValue: dayjs.Dayjs
 
-    if (typeof value === "string") {
+    if (typeof value === 'string') {
       dateValue = dayjs(value)
     } else if (Array.isArray(value)) {
-      if (value.length === 0) return ""
-      dateValue = dayjs(value.join("-"))
+      if (value.length === 0) return ''
+
+      dateValue = dayjs(value.join('-'))
     } else if (value instanceof Date) {
       dateValue = dayjs(value)
     } else {
       dateValue = dayjs(value)
     }
 
-    const formatStr = typeof props.format === "function" ? props.format() : props.format
+    const formatStr = typeof props.format === 'function' ? props.format() : props.format
 
     return dateValue.format(formatStr)
   }
@@ -184,7 +185,7 @@
   const modelValue = computed(() => {
     const value = getValue(dateValue.value) || new Date().toISOString()
 
-    const dateParts = dayjs(value).format("YYYY-MM-DD").split("-")
+    const dateParts = dayjs(value).format('YYYY-MM-DD').split('-')
 
     return dateParts
   })
@@ -210,6 +211,7 @@
 
   const handleClick = (): void => {
     if (props.readonly || props.disabled) return
+
     showPicker.value = true
   }
 </script>

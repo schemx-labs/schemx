@@ -3,7 +3,7 @@
  *
  * @module renderers/RadioRenderer
  */
-import RadioRendererComponent from "./index.vue"
+import RadioRendererComponent from './index.vue'
 
 export default RadioRendererComponent
-export type { RadioOption, RadioRendererProps, RadioValue } from "./types"
+export type { RadioOption, RadioRendererProps, RadioValue } from './types'

@@ -3,12 +3,11 @@
  *
  * @module core/validator/adapters
  */
-
 import type {
   ValidationAdapter,
   ValidationAdapterID,
   ValidationAdapterOption,
-} from "./index"
+} from './types'
 
 /**
  * 将当前 Form 的 adapter 注册项整理为路由表。
@@ -58,7 +57,7 @@ function normalizeValidationAdapterOption(option: ValidationAdapterOption): {
   readonly adapter: ValidationAdapter
   readonly override: boolean
 } {
-  if ("adapter" in option) {
+  if ('adapter' in option) {
     return { adapter: option.adapter, override: option.override === true }
   }
 
@@ -100,9 +99,10 @@ function getValidationAdapterId(adapter: ValidationAdapter): ValidationAdapterID
   // 待验证的 adapter 标识。
   const id = (adapter as { id?: ValidationAdapterID } | null)?.id
 
-  if (typeof id === "symbol") return id
-  if (typeof id !== "string" || !id.trim()) {
-    throw new Error("校验 adapter id 必须为非空字符串或 symbol")
+  if (typeof id === 'symbol') return id
+
+  if (typeof id !== 'string' || !id.trim()) {
+    throw new Error('校验 adapter id 必须为非空字符串或 symbol')
   }
 
   return id
@@ -115,5 +115,5 @@ function getValidationAdapterId(adapter: ValidationAdapter): ValidationAdapterID
  * @returns 适合放入错误消息的字符串。
  */
 function formatValidationAdapterId(id: ValidationAdapterID): string {
-  return typeof id === "symbol" ? String(id) : id
+  return typeof id === 'symbol' ? String(id) : id
 }

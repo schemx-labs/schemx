@@ -1,4 +1,4 @@
-import type { SchemxViewTableColumnNode, Values } from "@schemx/core"
+import type { SchemxViewTableColumnNode, Values } from '@schemx/core'
 
 /**
  * 原生表头单元格及其覆盖的叶子列数。
@@ -36,7 +36,7 @@ export function getTableHeaderRows(
     let leafCount = 0
 
     for (const column of columns) {
-      const colSpan = "children" in column ? collect(column.children, depth + 1) : 1
+      const colSpan = 'children' in column ? collect(column.children, depth + 1) : 1
 
       row.push({ column, colSpan })
       leafCount += colSpan

@@ -1,4 +1,4 @@
-import { createSchemx } from "../createSchemx"
+import { createSchemx } from '../createSchemx'
 
 /**
  * Vue 默认 Form、Search 和 Table 入口使用的工厂。

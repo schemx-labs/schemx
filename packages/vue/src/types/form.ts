@@ -4,7 +4,7 @@
  * @module types/form
  */
 
-import type { ClassValue, StyleValue } from "vue"
+import type { ClassValue, StyleValue } from 'vue'
 
 import type {
   SchemxColComponent,
@@ -14,14 +14,14 @@ import type {
   SchemxLayout,
   SchemxRowComponent,
   SchemxRowConfig,
-} from "./index"
-import type { SchemxButtonComponent, SchemxButtonProps } from "../components/Button"
+} from './index'
+import type { SchemxButtonComponent, SchemxButtonProps } from '../components/Button'
 import type {
   CreateFormOptions,
   SchemxInstance,
   SchemxSchemaConfig,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * 字段定位完成后的高亮配置。
@@ -30,7 +30,7 @@ export interface ScrollToFieldHighlightOptions {
   /**
    * 定位提示的视觉类型，默认 default；不改变字段校验状态。
    */
-  type?: "default" | "warning" | "error"
+  type?: 'default' | 'warning' | 'error'
 
   /**
    * 高亮持续时间，单位毫秒；默认 1500。
@@ -47,15 +47,15 @@ export interface ScrollToFieldOptions {
   /**
    * 滚动行为；默认 `smooth`，`auto` 使用浏览器默认行为。
    */
-  behavior?: "auto" | "smooth"
+  behavior?: 'auto' | 'smooth'
   /**
    * 字段在滚动容器中的垂直对齐方式；默认 `center`。
    */
-  block?: "start" | "center" | "end" | "nearest"
+  block?: 'start' | 'center' | 'end' | 'nearest'
   /**
    * 字段在滚动容器中的水平对齐方式。
    */
-  inline?: "start" | "center" | "end" | "nearest"
+  inline?: 'start' | 'center' | 'end' | 'nearest'
   /**
    * 滚动完成后高亮目标字段；默认 true。点击或编辑目标区域可提前关闭提示。
    */
@@ -81,7 +81,7 @@ export interface SchemxFormActionConfig {
 /**
  * 移除操作区管理的原生行为与点击事件。
  */
-export type SchemxActionButtonProps = Omit<SchemxButtonProps, "nativeType" | "onClick">
+export type SchemxActionButtonProps = Omit<SchemxButtonProps, 'nativeType' | 'onClick'>
 
 /**
  * 内置表单操作按钮的启用配置。
@@ -100,8 +100,8 @@ export type SchemxFormAction = boolean | SchemxFormActionConfig
  */
 export interface SchemxFormProps<TValues extends Values = Values>
   extends
-    Omit<CreateFormOptions<TValues>, "schemaConfig" | "submitter" | "resetter">,
-    Omit<SchemxSchemaConfig<TValues>, "class"> {
+    Omit<CreateFormOptions<TValues>, 'schemaConfig' | 'submitter' | 'resetter'>,
+    Omit<SchemxSchemaConfig<TValues>, 'class'> {
   /**
    * 标签图标；显式声明以供 SFC 编译器生成运行时 Props。
    */
@@ -109,11 +109,11 @@ export interface SchemxFormProps<TValues extends Values = Values>
   /**
    * 标签文本对齐。
    */
-  labelAlign?: "left" | "center" | "right"
+  labelAlign?: 'left' | 'center' | 'right'
   /**
    * 标签位置。
    */
-  labelPosition?: "left" | "top" | "right"
+  labelPosition?: 'left' | 'top' | 'right'
   /**
    * 标签宽度。
    */
@@ -121,7 +121,7 @@ export interface SchemxFormProps<TValues extends Values = Values>
   /**
    * 内容区域对齐。
    */
-  contentAlign?: "left" | "center" | "right"
+  contentAlign?: 'left' | 'center' | 'right'
   /**
    * 是否显示标签冒号；省略时继承框架默认值。
    */
@@ -169,7 +169,7 @@ export interface SchemxFormProps<TValues extends Values = Values>
   /**
    * 校验错误区域的默认对齐方式。
    */
-  errorAlign?: "left" | "center" | "right"
+  errorAlign?: 'left' | 'center' | 'right'
   /**
    * 是否显示字段底部边框。
    */

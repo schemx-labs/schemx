@@ -7,19 +7,19 @@
  * @module components/Col
  */
 
-import { computed, defineComponent, h, markRaw, type PropType, toRaw } from "vue"
-import type { ClassValue, VNodeChild } from "vue"
+import { computed, defineComponent, h, markRaw, type PropType, toRaw } from 'vue'
+import type { ClassValue, VNodeChild } from 'vue'
 
-import { useOptionalFormContextValue } from "../../context"
+import { useOptionalFormContextValue } from '../../context'
 
-import { DefaultCol } from "./index"
+import { DefaultCol } from './index'
 
-import type { SchemxColComponent, SchemxColConfig, SchemxLayout } from "../../types"
+import type { SchemxColComponent, SchemxColConfig, SchemxLayout } from '../../types'
 
-import "./index.css"
+import './index.css'
 
 const Col = defineComponent({
-  name: "SchemxCol",
+  name: 'SchemxCol',
   inheritAttrs: false,
 
   props: {
@@ -29,7 +29,7 @@ const Col = defineComponent({
       default: undefined,
     },
     /**
-     * @deprecated 请在 Form 或 ConfigProvider 的 `colComponent` 中配置实现，见 {@link import("@schemx/core").SchemxConfig}。
+     * @deprecated 请在 Form 或 ConfigProvider 的 `colComponent` 中配置实现，见 {@link import("@schemx/core").SchemxFormConfig}。
      */
     component: {
       type: [Object, Function] as PropType<SchemxColComponent>,
@@ -67,7 +67,7 @@ const Col = defineComponent({
       const col = props.col ?? props.layout ?? {}
 
       // 自动列整体替换栅格配置，不保留继承的 span、offset 或响应式断点。
-      const auto = col === "auto"
+      const auto = col === 'auto'
 
       const {
         block,
@@ -95,7 +95,7 @@ const Col = defineComponent({
         {
           ...extensionProps,
           ...restAttrs,
-          class: ["schemx-col", { "schemx-col--auto": auto }, attrsClass as ClassValue],
+          class: ['schemx-col', { 'schemx-col--auto': auto }, attrsClass as ClassValue],
           style: attrsStyle,
           span: grid.span,
           offset: grid.offset,
@@ -108,4 +108,4 @@ const Col = defineComponent({
 
 export default Col
 
-export { default as DefaultCol } from "./default.vue"
+export { default as DefaultCol } from './default.vue'

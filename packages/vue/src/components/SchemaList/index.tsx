@@ -7,21 +7,21 @@
  * @module components/SchemaList
  */
 
-import { defineComponent, h, type PropType } from "vue"
-import type { Slots, VNodeChild } from "vue"
+import { defineComponent, h, type PropType } from 'vue'
+import type { Slots, VNodeChild } from 'vue'
 
-import { isViewDynamicSchema, isViewGroupSchema } from "@schemx/core"
+import { isViewDynamicSchema, isViewGroupSchema } from '@schemx/core'
 
-import { getSectionPosition } from "../../utils"
-import Dynamic from "../Dynamic"
-import Field from "../Field"
-import Group from "../Group"
-import Row from "../Row"
+import { getSectionPosition } from '../../utils'
+import Dynamic from '../Dynamic'
+import Field from '../Field'
+import Group from '../Group'
+import Row from '../Row'
 
-import type { SchemxRowConfig } from "../../types"
-import type { SchemxViewSchema, Values } from "@schemx/core"
+import type { SchemxRowConfig } from '../../types'
+import type { SchemxViewSchema, Values } from '@schemx/core'
 
-import "./index.css"
+import './index.css'
 
 /**
  * SchemaList 的公开属性。
@@ -47,7 +47,7 @@ export interface SchemxSchemaListProps<TValues extends Values = Values> {
 
 // 统一拥有 Row 与递归分发，字段插槽和行尾插槽使用独立通道。
 const SchemaList = defineComponent({
-  name: "SchemxSchemaList",
+  name: 'SchemxSchemaList',
   inheritAttrs: false,
 
   props: {
@@ -107,8 +107,8 @@ const SchemaList = defineComponent({
       )
 
       return {
-        "schemx-field-wrapper--first": isFirst,
-        "schemx-field-wrapper--last": isLast,
+        'schemx-field-wrapper--first': isFirst,
+        'schemx-field-wrapper--last': isLast,
       }
     }
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { computed } from "vue"
+  import { computed } from 'vue'
 
-  import { Icon, Image, Loading } from "vant"
+  import { Icon, Image, Loading } from 'vant'
 
-  import type { UploadDisplayFile } from "./types"
-  import type { CSSProperties } from "@schemx/core"
+  import type { UploadDisplayFile } from './types'
+  import type { CSSProperties } from '@schemx/core'
 
   interface Props {
     /** 已统一解析的展示文件列表。 */
@@ -12,7 +12,7 @@
     /** 是否显示每张卡片右上角的删除操作。 */
     deletable: boolean
     /** 图片缩略图的裁切方式。 */
-    imageFit?: CSSProperties["objectFit"]
+    imageFit?: CSSProperties['objectFit']
     /** 是否延迟加载图片缩略图。 */
     lazyLoad?: boolean
     /** 同时控制卡片宽高的预览尺寸。 */
@@ -20,7 +20,7 @@
   }
 
   defineOptions({
-    name: "UploadCardList",
+    name: 'UploadCardList',
   })
 
   /** 卡片展示配置。 */
@@ -75,7 +75,7 @@
    * @param file - 用户点击的展示文件。
    */
   const handlePreview = (file: UploadDisplayFile): void => {
-    emit("preview", file)
+    emit('preview', file)
   }
 
   /**
@@ -84,7 +84,7 @@
    * @param file - 用户请求删除的展示文件。
    */
   const handleDelete = (file: UploadDisplayFile): void => {
-    emit("delete", file)
+    emit('delete', file)
   }
 </script>
 
@@ -116,6 +116,7 @@
           :lazy-load="lazyLoad"
           class="schemx-upload-card-list__image"
         />
+
         <span v-else class="schemx-upload-card-list__extension">
           {{ displayFile.extension }}
         </span>
@@ -131,7 +132,9 @@
             v-if="displayFile.file.status === 'uploading'"
             class="schemx-upload-card-list__loading"
           />
+
           <Icon v-else name="close" class="schemx-upload-card-list__mask-icon" />
+
           <span
             v-if="displayFile.file.message"
             class="schemx-upload-card-list__mask-message"

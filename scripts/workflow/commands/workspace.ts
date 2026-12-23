@@ -5,13 +5,13 @@
  * （`commands/build.sh` 与 `commands/workspace.sh` 的执行规则完全一致，只有 usage
  * 文案不同），这里合并为一个入口，任务名即分支。
  */
-import { runBatchFlow } from "../batch.ts"
-import { type Context } from "../core/context.ts"
+import { runBatchFlow } from '../batch.ts'
+import { type Context } from '../core/context.ts'
 import {
   formatWorkflowText,
   runWorkflowCommand,
   workflowExitCode,
-} from "../presentation.ts"
+} from '../presentation.ts'
 import {
   ESLINT_IGNORED_FILE_PATTERN,
   LINT_FILE_PATTERN,
@@ -19,23 +19,23 @@ import {
   selectTaskTargets,
   taskLabel,
   type TaskTarget,
-} from "../target-selection.ts"
+} from '../target-selection.ts'
 
-import { runCheck } from "./check.ts"
+import { runCheck } from './check.ts'
 
-import type { ParentId, Terminal } from "../ui/index.ts"
+import type { ParentId, Terminal } from '../ui/index.ts'
 
 /** 批处理任务的用法说明。 */
 export function workspaceUsage(): string {
   return [
-    "用法：",
-    "  pnpm workflow <task> [target] [--keep-going]",
-    "",
-    "task：build、build:analyze、check、lint、lint:fix、format、format:check、type-check、type-check:tests、test",
-    "target：all、自动发现的目录（如 scripts、packages/core）、根目录 .，或以英文逗号分隔的多个目标",
-    "lint、format 和 check 按实际文件发现目录；其他任务按 workspace script 发现目标。",
-    "check 默认全仓完整检查，显式目标包含下游；type-check 与 test 完成后还会检查项目脚本。",
-  ].join("\n")
+    '用法：',
+    '  pnpm workflow <task> [target] [--keep-going]',
+    '',
+    'task：build、build:analyze、check、lint、lint:fix、format、format:check、type-check、type-check:tests、test',
+    'target：all、自动发现的目录（如 scripts、packages/core）、根目录 .，或以英文逗号分隔的多个目标',
+    'lint、format 和 check 按实际文件发现目录；其他任务按 workspace script 发现目标。',
+    'check 默认全仓完整检查，显式目标包含下游；type-check 与 test 完成后还会检查项目脚本。',
+  ].join('\n')
 }
 
 /**
@@ -59,22 +59,22 @@ async function runTarget(
 
     const linted = item.files.filter((file) => LINT_FILE_PATTERN.test(file))
 
-    if (linted.length > 0 && ["lint", "lint:fix"].includes(item.script)) {
-      const fix = item.script === "lint:fix" ? ["--fix"] : []
+    if (linted.length > 0 && ['lint', 'lint:fix'].includes(item.script)) {
+      const fix = item.script === 'lint:fix' ? ['--fix'] : []
 
       const eslintFiles = linted.filter((file) => !ESLINT_IGNORED_FILE_PATTERN.test(file))
 
       if (eslintFiles.length > 0) {
-        commands.push(["exec", "eslint", ...fix, "--", ...eslintFiles])
+        commands.push(['exec', 'eslint', ...fix, '--', ...eslintFiles])
       }
     }
 
-    if (["format", "format:check"].includes(item.script)) {
+    if (['format', 'format:check'].includes(item.script)) {
       commands.push([
-        "exec",
-        "prettier",
-        item.script === "format" ? "--write" : "--check",
-        "--",
+        'exec',
+        'prettier',
+        item.script === 'format' ? '--write' : '--check',
+        '--',
         ...item.files,
       ])
     }
@@ -85,7 +85,7 @@ async function runTarget(
         parentId,
         title: item.script,
         target: item.name,
-        command: "pnpm",
+        command: 'pnpm',
         args,
         cwd: root,
       })
@@ -103,8 +103,8 @@ async function runTarget(
     parentId: parentId,
     title: item.script,
     target: item.name,
-    command: "pnpm",
-    args: ["--dir", item.relativeDir, "run", item.script],
+    command: 'pnpm',
+    args: ['--dir', item.relativeDir, 'run', item.script],
     cwd: root,
   })
 }
@@ -122,7 +122,7 @@ export async function runWorkspaceTask(
   task: string,
   args: readonly string[]
 ): Promise<number> {
-  if (task === "check") {
+  if (task === 'check') {
     return await runCheck(context, args)
   }
 
@@ -130,7 +130,7 @@ export async function runWorkspaceTask(
 
   const label = taskLabel(task)
 
-  let target = ""
+  let target = ''
 
   let keepGoing = false
 
@@ -150,10 +150,11 @@ export async function runWorkspaceTask(
     keepGoing = parsed.keepGoing
   } catch (error) {
     terminal.status({
-      tone: "error",
+      tone: 'error',
       message: error instanceof Error ? error.message : String(error),
       parentId: context.parentId,
     })
+
     terminal.text({
       content: formatWorkflowText({ terminal: terminal, content: workspaceUsage() }),
       parentId: context.parentId,
@@ -165,36 +166,38 @@ export async function runWorkspaceTask(
   let items: readonly TaskTarget[]
 
   try {
-    items = await selectTaskTargets(terminal, catalog, task, target, "multi", context.env)
+    items = await selectTaskTargets(terminal, catalog, task, target, 'multi', context.env)
   } catch (error) {
     const code = workflowExitCode(error)
 
     terminal.status({
-      tone: code === 130 ? "warning" : "error",
-      message: `${label}目标选择${code === 130 ? "已取消" : "失败"}。`,
+      tone: code === 130 ? 'warning' : 'error',
+      message: `${label}目标选择${code === 130 ? '已取消' : '失败'}。`,
       parentId: context.parentId,
     })
+
     throw error
   }
 
   if (items.length === 0) {
     const flowId1 = terminal.startFlow({
-      domain: "workspace",
+      domain: 'workspace',
       title: label,
       description: formatWorkflowText({
         terminal,
-        content: "按选中 workspace 目标逐个执行对应 script。",
+        content: '按选中 workspace 目标逐个执行对应 script。',
       }),
     })
 
     terminal.status({
-      tone: "warning",
+      tone: 'warning',
       message: `没有可执行 ${task} 的目标，无需执行。`,
       parentId: flowId1,
     })
+
     terminal.endFlow({
       flowId: flowId1,
-      outcome: "success",
+      outcome: 'success',
       message: `${label}完成：没有可用目标。`,
     })
 
@@ -203,7 +206,7 @@ export async function runWorkspaceTask(
 
   return await runBatchFlow(terminal, {
     label,
-    description: "按选中目录处理实际文件，或执行对应的 workspace script。",
+    description: '按选中目录处理实际文件，或执行对应的 workspace script。',
     items,
     keepGoing,
     identify: (item) => item.name,

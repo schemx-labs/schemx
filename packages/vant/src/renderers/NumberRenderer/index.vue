@@ -7,6 +7,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(numberValue ?? props.value, props.readonlyPlaceholder) }}
     </template>
+
     <SchemxInput
       ref="inputRef"
       v-model:value="numberValue"
@@ -18,12 +19,15 @@
       <template v-if="slots['left-icon']" #left-icon>
         <slot name="left-icon" />
       </template>
+
       <template v-if="slots['right-icon']" #right-icon>
         <slot name="right-icon" />
       </template>
+
       <template v-if="slots.button" #button>
         <slot name="button" />
       </template>
+
       <template v-if="slots.extra" #extra>
         <slot name="extra" />
       </template>
@@ -39,31 +43,31 @@
    *
    * @module renderers/NumberRenderer
    */
-  import { computed, ref, useSlots } from "vue"
+  import { computed, ref, useSlots } from 'vue'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import SchemxInput from "../../components/Input"
-  import { getReadonlyDisplayValue } from "../../utils"
+  import SchemxInput from '../../components/Input'
+  import { getReadonlyDisplayValue } from '../../utils'
 
-  import type { NumberRendererProps, NumberValue } from "./types"
+  import type { NumberRendererProps, NumberValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "NumberRendererComponent",
+    name: 'NumberRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<NumberRendererProps>(), {
-    className: "",
-    type: "number",
+    className: '',
+    type: 'number',
     placeholder: undefined,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
-    value: "",
-    align: "right",
+    value: '',
+    align: 'right',
     clearable: false,
     min: undefined,
     max: undefined,
@@ -71,7 +75,7 @@
 
   const slots = useSlots()
 
-  const numberValue = defineModel<NumberValue>("value")
+  const numberValue = defineModel<NumberValue>('value')
 
   const inputRef = ref<InstanceType<typeof SchemxInput> | null>(null)
 
@@ -97,9 +101,9 @@
    * 保持字符串形式，让 InputRenderer 处理格式化。
    */
   const handleChange = (value: string): void => {
-    if (value === "" || value === null || value === undefined) {
-      numberValue.value = ""
-      props.onChange?.("")
+    if (value === '' || value === null || value === undefined) {
+      numberValue.value = ''
+      props.onChange?.('')
 
       return
     }

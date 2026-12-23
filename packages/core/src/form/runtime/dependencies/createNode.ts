@@ -4,17 +4,17 @@
  * @module core/runtime/dependencies/createNode
  */
 
-import { createComputed, createSignal } from "../../../shared/reactivity"
-import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from "../compiler/helper"
-import { isSchemaNode } from "../node/helper"
+import { createComputed, createSignal } from '../../../shared/reactivity'
+import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from '../compiler'
+import { isSchemaNode } from '../node/helper'
 
-import type { SchemxDependencyField, Values } from "../../types"
+import type { SchemxDependencyField, Values } from '../../types'
 import type {
   DependencyNode,
   DynamicRowState,
   PresentationDependencyOverrides,
-} from "../node"
-import type { SchemaNodeFactoryOptions } from "../node/factory"
+} from '../node'
+import type { SchemaNodeFactoryOptions } from '../node'
 
 /**
  * Dependency 工厂接收的已编译配置与行上下文。
@@ -58,10 +58,10 @@ export function createDependencyNode<TValues extends Values>(
   )
 
   // 先建立节点身份与可变结构，派生状态只读取已经创建的节点。
-  const node: Omit<DependencyNode<TValues>, "presentationState"> = {
+  const node: Omit<DependencyNode<TValues>, 'presentationState'> = {
     id,
     key,
-    type: "dependency",
+    type: 'dependency',
     parent: null,
     scope,
     disposed: createSignal(false),

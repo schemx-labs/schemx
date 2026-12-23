@@ -1,21 +1,21 @@
-import { createRequiredValidationRule } from "../validator/requiredRule"
+import { createRequiredValidationRule } from '../validator'
 
-import type { ValidationRule } from "../validator/types"
-import type { RegistryOptions } from "../../shared/registry/types"
+import type { RegistryOptions } from '../../shared/registry'
 import type {
   AsyncValidatorDescriptor,
   DeclaredPresetRuleName,
   PresetRuleDefinition,
   RequiredConfig,
   StandardSchemaV1,
-} from "../types"
+} from '../types'
+import type { ValidationRule } from '../validator'
 
 /**
  * 在存在声明规则与否的两种模式间选择规则 key 类型。
  */
 type PresetRuleKey = [DeclaredPresetRuleName] extends [never]
   ? string
-  : DeclaredPresetRuleName | "required"
+  : DeclaredPresetRuleName | 'required'
 
 /**
  * 根据规则名称映射到对应的字段值类型。
@@ -123,7 +123,7 @@ export interface PresetRuleRegistryChange {
   /**
    * 发生变化的操作类型。
    */
-  readonly type: "set" | "delete" | "clear"
+  readonly type: 'set' | 'delete' | 'clear'
   /**
    * 受影响的规则名；clear 事件包含清空前的全部名称。
    */
@@ -183,6 +183,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
    * 保存规则名称到原始注册条目的映射。
    */
   private readonly rules = new Map<string, PresetRuleEntry<unknown>>()
+
   /**
    * 保存规则注册表变更监听器。
    */
@@ -192,7 +193,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
    * 创建包含内置 required 规则的命名规则注册中心。
    */
   public constructor() {
-    this.register("required" as never, createRequiredValidationRule as never)
+    this.register('required' as never, createRequiredValidationRule as never)
   }
 
   /**
@@ -220,7 +221,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
     }
 
     this.rules.set(name, rule as PresetRuleEntry<unknown>)
-    this.emit({ type: "set", names: [name] })
+    this.emit({ type: 'set', names: [name] })
   }
 
   /**
@@ -241,7 +242,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
       this.rules.set(name, rule)
     }
 
-    this.emit({ type: "set", names: Object.keys(rules) })
+    this.emit({ type: 'set', names: Object.keys(rules) })
   }
 
   /**
@@ -258,7 +259,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
   unregister(name: string): boolean {
     const deleted = this.rules.delete(name)
 
-    if (deleted) this.emit({ type: "delete", names: [name] })
+    if (deleted) this.emit({ type: 'delete', names: [name] })
 
     return deleted
   }
@@ -309,7 +310,7 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
 
     if (!rule) return undefined
 
-    return typeof rule === "function" ? rule(context) : rule
+    return typeof rule === 'function' ? rule(context) : rule
   }
 
   /**
@@ -353,7 +354,8 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
     const names = [...this.rules.keys()]
 
     this.rules.clear()
-    if (names.length > 0) this.emit({ type: "clear", names })
+
+    if (names.length > 0) this.emit({ type: 'clear', names })
   }
 
   /**
@@ -387,10 +389,12 @@ class PresetRuleRegistryImpl implements PresetRuleRegistry {
    */
   subscribe(listener: PresetRuleRegistryListener): () => void {
     this.listeners.add(listener)
+
     let active = true
 
     return () => {
       if (!active) return
+
       active = false
       this.listeners.delete(listener)
     }

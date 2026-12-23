@@ -1,9 +1,9 @@
-import { describe, expect, test } from "vite-plus/test"
+import { describe, expect, test } from 'vite-plus/test'
 
-import * as vuePackage from "../index"
+import * as vuePackage from '../index'
 
-describe("@schemx/vue 根入口", () => {
-  test("导出上下文、Vue Instance 与 ViewSchemas 桥接 API", () => {
+describe('@schemx/vue 根入口', () => {
+  test('导出上下文、Vue Instance 与 ViewSchemas 桥接 API', () => {
     expect(vuePackage).toMatchObject({
       createFieldContext: expect.any(Function),
       createFormConfigContext: expect.any(Function),
@@ -30,26 +30,26 @@ describe("@schemx/vue 根入口", () => {
       getFormCreationConfig: expect.any(Function),
     })
 
-    expect("provideSchemxFormRuntime" in vuePackage).toBe(false)
+    expect('provideSchemxFormRuntime' in vuePackage).toBe(false)
     expect(vuePackage.createSchemx).toEqual(expect.any(Function))
-    expect("createFormWithConfig" in vuePackage).toBe(false)
-    expect("createFieldHook" in vuePackage).toBe(false)
-    expect("useViewSchema" in vuePackage).toBe(false)
-    expect("getGroupScrollPathKey" in vuePackage).toBe(false)
-    expect("normalizeCreateSchemxOptions" in vuePackage).toBe(false)
+    expect('createFormWithConfig' in vuePackage).toBe(false)
+    expect('createFieldHook' in vuePackage).toBe(false)
+    expect('useViewSchema' in vuePackage).toBe(false)
+    expect('getGroupScrollPathKey' in vuePackage).toBe(false)
+    expect('normalizeCreateSchemxOptions' in vuePackage).toBe(false)
     expect(Object.isFrozen(vuePackage.defaultConfig)).toBe(true)
-    expect(vuePackage.defaultConfig).not.toHaveProperty("rendererRegistry")
-    expect("getCoreForm" in vuePackage).toBe(false)
-    expect("Cell" in vuePackage).toBe(false)
-    expect("useFieldArray" in vuePackage).toBe(false)
-    expect("createFieldArrayHook" in vuePackage).toBe(false)
-    expect("PresetRuleRegistry" in vuePackage).toBe(false)
-    expect("RendererRegistry" in vuePackage).toBe(false)
-    expect(["validator", "Registry"].join("") in vuePackage).toBe(false)
-    expect(["create", "Validators", "Registry"].join("") in vuePackage).toBe(false)
+    expect(vuePackage.defaultConfig).not.toHaveProperty('rendererRegistry')
+    expect('getCoreForm' in vuePackage).toBe(false)
+    expect('Cell' in vuePackage).toBe(false)
+    expect('useFieldArray' in vuePackage).toBe(false)
+    expect('createFieldArrayHook' in vuePackage).toBe(false)
+    expect('PresetRuleRegistry' in vuePackage).toBe(false)
+    expect('RendererRegistry' in vuePackage).toBe(false)
+    expect(['validator', 'Registry'].join('') in vuePackage).toBe(false)
+    expect(['create', 'Validators', 'Registry'].join('') in vuePackage).toBe(false)
   })
 
-  test("字典兼容层：历史公共 API 保持零破坏导出", () => {
+  test('字典兼容层：历史公共 API 保持零破坏导出', () => {
     // dict 实现已下沉到 @schemx/core，以下历史 API 仍需从根入口可用。
     expect(vuePackage.useDictionary).toEqual(expect.any(Function))
     expect(vuePackage.WithRemoteOptions).toEqual(expect.any(Function))

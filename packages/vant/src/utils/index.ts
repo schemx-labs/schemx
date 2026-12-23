@@ -46,7 +46,7 @@ export function isEmptyDisplayValue(value: unknown): boolean {
   return (
     value === undefined ||
     value === null ||
-    value === "" ||
+    value === '' ||
     (Array.isArray(value) && value.length === 0)
   )
 }
@@ -66,12 +66,12 @@ export function isEmptyDisplayValue(value: unknown): boolean {
  */
 export function getReadonlyDisplayValue<TValue>(
   value: TValue,
-  readonlyPlaceholder = "-"
+  readonlyPlaceholder = '-'
 ): TValue | string {
   return isEmptyDisplayValue(value) ? readonlyPlaceholder : value
 }
 
-export type RendererMode = "editable" | "disabled" | "readonly"
+export type RendererMode = 'editable' | 'disabled' | 'readonly'
 
 /**
  * 解析渲染器当前呈现模式。
@@ -88,10 +88,11 @@ export function resolveRendererMode(options: {
   disabled?: boolean
   readonly?: boolean
 }): RendererMode {
-  if (options.disabled) return "disabled"
-  if (options.readonly) return "readonly"
+  if (options.disabled) return 'disabled'
 
-  return "editable"
+  if (options.readonly) return 'readonly'
+
+  return 'editable'
 }
 
 /**
@@ -104,7 +105,7 @@ export function resolveRendererMode(options: {
  * ```
  */
 export function isRendererInteractive(mode: RendererMode): boolean {
-  return mode === "editable"
+  return mode === 'editable'
 }
 
 /**
@@ -161,7 +162,7 @@ export function findTreeItem<TNode extends Record<string, unknown>, TValue>(
     childrenKey?: string
   } = {}
 ): FindTreeItemResult<TNode, TValue> {
-  const { labelKey = "label", valueKey = "value", childrenKey = "children" } = options
+  const { labelKey = 'label', valueKey = 'value', childrenKey = 'children' } = options
 
   const result: FindTreeItemResult<TNode, TValue> = { node: null, labels: [], values: [] }
 
@@ -219,9 +220,9 @@ export function getFileName(url: string | undefined | null): string {
   if (!url) return String(Date.now())
 
   try {
-    const cleanUrl = url.split("?")[0].split("#")[0]
+    const cleanUrl = url.split('?')[0].split('#')[0]
 
-    const parts = cleanUrl.split("/")
+    const parts = cleanUrl.split('/')
 
     const fileName = parts[parts.length - 1]
 

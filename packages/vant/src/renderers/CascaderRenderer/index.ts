@@ -4,8 +4,8 @@
  * @module renderers/CascaderRenderer
  */
 
-import CascaderRendererComponent from "./index.vue"
+import CascaderRendererComponent from './index.vue'
 
 export default CascaderRendererComponent
 
-export type { CascaderFieldNames, CascaderRendererProps, CascaderValue } from "./types"
+export type { CascaderFieldNames, CascaderRendererProps, CascaderValue } from './types'

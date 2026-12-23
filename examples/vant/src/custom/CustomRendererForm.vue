@@ -1,6 +1,7 @@
 <template>
   <div class="example-container custom-renderer-example">
     <h2>自定义子渲染器</h2>
+
     <p class="description">
       这个字段由一个自定义 Renderer 负责，但 Renderer 内部继续组合 Vant Field、Button 和
       Tag。 它通过 <code>useFieldContext()</code> 读取当前字段的 dirty、pending 和 errors
@@ -31,58 +32,58 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { ref } from 'vue'
 
-  import { Button as VanButton } from "vant"
+  import { Button as VanButton } from 'vant'
 
-  import Schemx, { rendererRegistry } from "@schemx/vant"
+  import Schemx, { rendererRegistry } from '@schemx/vant'
 
-  import ContactCardRenderer from "./ContactCardRenderer.vue"
+  import ContactCardRenderer from './ContactCardRenderer.vue'
 
-  import type { ContactCardValue } from "./types"
-  import type { SchemxField, SchemxInstance } from "@schemx/vant"
+  import type { ContactCardValue } from './types'
+  import type { SchemxField, SchemxInstance } from '@schemx/vant'
 
   interface CustomRendererValues {
     contact: ContactCardValue
     note: string
   }
 
-  rendererRegistry.register("contact-card", ContactCardRenderer)
+  rendererRegistry.register('contact-card', ContactCardRenderer)
 
   const formRef = ref<SchemxInstance<CustomRendererValues>>()
 
   const formData = ref<CustomRendererValues>({
     contact: {
-      name: "Grace Hopper",
-      phone: "13900139000",
+      name: 'Grace Hopper',
+      phone: '13900139000',
     },
-    note: "自定义 Renderer 也可以和普通 Vant Renderer 混用。",
+    note: '自定义 Renderer 也可以和普通 Vant Renderer 混用。',
   })
 
   const schemas: SchemxField<CustomRendererValues>[] = [
     {
-      name: "contact",
-      label: "联系人",
-      componentType: "contact-card",
+      name: 'contact',
+      label: '联系人',
+      componentType: 'contact-card',
       required: true,
       rules: [
         {
           validator: (rule, value, callback, values, options) => {
-            console.log(" > ~ value:", rule, value, callback, values, options)
+            console.log(' > ~ value:', rule, value, callback, values, options)
 
             if (values?.name && values.phone) {
               callback()
             } else {
-              callback("请完整填写姓名和电话")
+              callback('请完整填写姓名和电话')
             }
           },
         },
       ],
     },
     {
-      name: "note",
-      label: "备注",
-      componentType: "textarea",
+      name: 'note',
+      label: '备注',
+      componentType: 'textarea',
       componentProps: {
         rows: 2,
         maxlength: 80,
@@ -92,9 +93,9 @@
   ]
 
   const fillContact = (): void => {
-    formRef.value?.setFieldValue("contact", {
-      name: "Katherine Johnson",
-      phone: "13700137000",
+    formRef.value?.setFieldValue('contact', {
+      name: 'Katherine Johnson',
+      phone: '13700137000',
     })
   }
 </script>

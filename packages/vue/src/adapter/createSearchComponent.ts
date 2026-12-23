@@ -1,10 +1,10 @@
-import Search from "../searchRuntime.js"
+import Search from '../searchRuntime.js'
 
-import { bindFormCreator } from "./formCreators"
-import { withSearchInstall } from "./installSearch"
+import { bindFormCreator } from './formCreators'
+import { withSearchInstall } from './installSearch'
 
-import type { SchemxSearchPlugin } from "./installSearch"
-import type { SchemxApi } from "@schemx/core"
+import type { SchemxSearchPlugin } from './installSearch'
+import type { SchemxApi } from '@schemx/core'
 
 /**
  * 复制公开 Search 入口定义并绑定独立创建器，保留泛型与插件安装能力。
@@ -14,8 +14,8 @@ import type { SchemxApi } from "@schemx/core"
  * @example const Search = createSearchComponent(schemx.createForm, "MySchemxSearch")
  */
 export function createSearchComponent(
-  creator: SchemxApi["createForm"],
-  name = "SchemxSearch",
+  creator: SchemxApi['createForm'],
+  name = 'SchemxSearch',
   ui?: string
 ): SchemxSearchPlugin {
   // 可枚举的创建器元数据随组件选项副本保留。

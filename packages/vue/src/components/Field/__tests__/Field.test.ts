@@ -8,29 +8,31 @@
  * @module components/Field/__tests__/Field
  */
 
-import { defineComponent, h, nextTick, reactive, shallowRef } from "vue"
-import type { Component } from "vue"
+import { defineComponent, h, nextTick, reactive, shallowRef } from 'vue'
+import type { Component } from 'vue'
 
-import { createForm } from "@schemx/core"
-import { mount } from "@vue/test-utils"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { createSchemx } from '@schemx/core'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import Field from ".."
-import { provideFormContextState, useFieldContext } from "../../../context"
+import Field from '..'
+import { provideFormContextState, useFieldContext } from '../../../context'
 
-import type { FormConfigContextValue } from "../../../context"
+import type { FormConfigContextValue } from '../../../context'
 import type {
   FieldInstance,
   SchemxFieldContentSlotProps,
   SchemxFieldSlotValue,
-} from "../../../types"
+} from '../../../types'
 import type {
   RendererPropsTransformer,
   SchemxBaseField,
   SchemxInstance,
   Values,
-} from "@schemx/core"
-import type { MountingOptions, VueWrapper } from "@vue/test-utils"
+} from '@schemx/core'
+import type { MountingOptions, VueWrapper } from '@vue/test-utils'
+
+const { createForm } = createSchemx()
 
 // 保持原测试的 Core 实例来源，通过真实祖先组件提供统一内部状态。
 interface FormMountOptions<TValues extends Values> extends MountingOptions<
@@ -69,9 +71,9 @@ function createFormContext(
 ): FormConfigContextValue {
   return {
     schemaConfig: {
-      labelPosition: "left",
-      labelAlign: "left",
-      contentAlign: "left",
+      labelPosition: 'left',
+      labelAlign: 'left',
+      contentAlign: 'left',
       colon: false,
     },
     ...overrides,
@@ -82,41 +84,41 @@ function createFormContext(
  * 简单的 input 渲染器组件
  */
 const InputRenderer = defineComponent({
-  name: "InputRenderer",
+  name: 'InputRenderer',
   setup() {
-    return () => h("input", { "data-testid": "input-renderer" })
+    return () => h('input', { 'data-testid': 'input-renderer' })
   },
 })
 
 const ControlledRenderer = defineComponent({
-  name: "ControlledRenderer",
+  name: 'ControlledRenderer',
   props: {
     value: String,
     onChange: Function,
   },
-  emits: ["update:value"],
+  emits: ['update:value'],
   setup(props, { emit }) {
     return () =>
-      h("input", {
-        "data-testid": "controlled-renderer",
+      h('input', {
+        'data-testid': 'controlled-renderer',
         value: props.value,
         onInput: (event: Event) => {
-          emit("update:value", (event.target as HTMLInputElement).value)
+          emit('update:value', (event.target as HTMLInputElement).value)
         },
       })
   },
 })
 
 const TransformRenderer = defineComponent({
-  name: "TransformRenderer",
+  name: 'TransformRenderer',
   props: {
     value: String,
     placeholder: String,
   },
   setup(props) {
     return () =>
-      h("input", {
-        "data-testid": "transform-renderer",
+      h('input', {
+        'data-testid': 'transform-renderer',
         value: props.value,
         placeholder: props.placeholder,
       })
@@ -124,15 +126,15 @@ const TransformRenderer = defineComponent({
 })
 
 const ChangeRenderer = defineComponent({
-  name: "ChangeRenderer",
+  name: 'ChangeRenderer',
   props: {
     value: String,
     onChange: Function,
   },
   setup(props) {
     return () =>
-      h("input", {
-        "data-testid": "change-renderer",
+      h('input', {
+        'data-testid': 'change-renderer',
         value: props.value,
         onInput: (event: Event) => {
           props.onChange?.((event.target as HTMLInputElement).value)
@@ -142,7 +144,7 @@ const ChangeRenderer = defineComponent({
 })
 
 const ProbeRenderer = defineComponent({
-  name: "ProbeRenderer",
+  name: 'ProbeRenderer',
   props: {
     value: String,
     readonly: Boolean,
@@ -153,11 +155,11 @@ const ProbeRenderer = defineComponent({
   },
   setup(props) {
     return () =>
-      h("input", {
-        "data-testid": "probe-renderer",
-        "data-readonly": String(props.readonly),
-        "data-disabled": String(props.disabled),
-        "data-form-item-disabled": String((props.formItemProps as any)?.disabled),
+      h('input', {
+        'data-testid': 'probe-renderer',
+        'data-readonly': String(props.readonly),
+        'data-disabled': String(props.disabled),
+        'data-form-item-disabled': String((props.formItemProps as any)?.disabled),
         value: props.value,
         onInput: (event: Event) => {
           props.onChange?.((event.target as HTMLInputElement).value)
@@ -170,26 +172,28 @@ const ProbeRenderer = defineComponent({
 })
 
 const DictionaryRenderer = defineComponent({
-  name: "DictionaryRenderer",
+  name: 'DictionaryRenderer',
   props: {
     options: Array,
     loading: Boolean,
   },
   setup() {
-    return () => h("div", { "data-testid": "dictionary-renderer" })
+    return () => h('div', { 'data-testid': 'dictionary-renderer' })
   },
 })
 
-describe("Field 集成测试", () => {
-  it("同 key 字段的路径 prop 更新后立即切换读写，不等待视图防抖", async () => {
+describe('Field 集成测试', () => {
+  it('同 key 字段的路径 prop 更新后立即切换读写，不等待视图防抖', async () => {
     vi.useFakeTimers()
+
     // 父层提供当前 Schema，稳定 key 保留同一 Field 实例。
     const form = createForm({
-      initialValues: { name: "Ada", nickname: "Grace" },
-      schemas: [{ key: "person", name: "name", label: "姓名", componentType: "input" }],
+      initialValues: { name: 'Ada', nickname: 'Grace' },
+      schemas: [{ key: 'person', name: 'name', label: '姓名', componentType: 'input' }],
     })
 
-    form.registerRenderer("input", ControlledRenderer)
+    form.registerRenderer('input', ControlledRenderer)
+
     const schema = shallowRef(form.getViewSchemas()[0])
 
     const Host = defineComponent({
@@ -206,16 +210,18 @@ describe("Field 集成测试", () => {
     const wrapper = mount(Host)
 
     try {
-      expect(wrapper.get<HTMLInputElement>("input").element.value).toBe("Ada")
+      expect(wrapper.get<HTMLInputElement>('input').element.value).toBe('Ada')
+
       form.setSchemas([
-        { key: "person", name: "nickname", label: "昵称", componentType: "input" },
+        { key: 'person', name: 'nickname', label: '昵称', componentType: 'input' },
       ])
+
       schema.value = form.getViewSchemas()[0]
       await nextTick()
-      expect(wrapper.get<HTMLInputElement>("input").element.value).toBe("Grace")
-      await wrapper.get("input").setValue("Updated")
-      expect(form.getFieldValue("nickname")).toBe("Updated")
-      expect(form.getFieldValue("name")).toBe("Ada")
+      expect(wrapper.get<HTMLInputElement>('input').element.value).toBe('Grace')
+      await wrapper.get('input').setValue('Updated')
+      expect(form.getFieldValue('nickname')).toBe('Updated')
+      expect(form.getFieldValue('name')).toBe('Ada')
     } finally {
       wrapper.unmount()
       form.destroy()
@@ -223,20 +229,21 @@ describe("Field 集成测试", () => {
     }
   })
 
-  it("共享 Runtime 同步 Schema、字段值和错误，卸载后释放并可重新挂载", async () => {
+  it('共享 Runtime 同步 Schema、字段值和错误，卸载后释放并可重新挂载', async () => {
     const form = createForm({
-      initialValues: { name: "initial" },
-      schemas: [{ name: "name", label: "原标签", componentType: "input" }],
+      initialValues: { name: 'initial' },
+      schemas: [{ name: 'name', label: '原标签', componentType: 'input' }],
     })
 
-    form.registerRenderer("input", ControlledRenderer)
+    form.registerRenderer('input', ControlledRenderer)
+
     let field: FieldInstance | undefined
 
     const Probe = defineComponent({
       setup() {
         field = useFieldContext()
 
-        return () => h("span")
+        return () => h('span')
       },
     })
 
@@ -247,48 +254,53 @@ describe("Field 集成测试", () => {
       config: createFormContext(),
     })
 
-    expect(wrapper.get<HTMLInputElement>("input").element.value).toBe("initial")
+    expect(wrapper.get<HTMLInputElement>('input').element.value).toBe('initial')
+
     form.updateSchemas((schemas) =>
-      schemas.map((schema) => ({ ...schema, label: "新标签" }))
+      schemas.map((schema) => ({ ...schema, label: '新标签' }))
     )
-    form.setFieldValue("name", "updated")
-    form.setFieldErrors("name", ["字段错误"])
+
+    form.setFieldValue('name', 'updated')
+    form.setFieldErrors('name', ['字段错误'])
     await nextTick()
+
     await vi.waitFor(() =>
-      expect(wrapper.get(".schemx-field__label-text").text()).toContain("新标签")
+      expect(wrapper.get('.schemx-field__label-text').text()).toContain('新标签')
     )
-    expect(wrapper.get<HTMLInputElement>("input").element.value).toBe("updated")
-    expect(wrapper.get(".schemx-field__error").text()).toContain("字段错误")
-    expect(field?.value.value).toBe("updated")
-    expect(field?.errors.value).toEqual(["字段错误"])
+
+    expect(wrapper.get<HTMLInputElement>('input').element.value).toBe('updated')
+    expect(wrapper.get('.schemx-field__error').text()).toContain('字段错误')
+    expect(field?.value.value).toBe('updated')
+    expect(field?.errors.value).toEqual(['字段错误'])
     wrapper.unmount()
-    form.setFieldValue("name", "after-unmount")
-    form.setFieldErrors("name", ["卸载后的错误"])
+    form.setFieldValue('name', 'after-unmount')
+    form.setFieldErrors('name', ['卸载后的错误'])
     await nextTick()
-    expect(field?.value.value).toBe("updated")
-    expect(field?.errors.value).toEqual(["字段错误"])
-    expect(form.getFieldValue("name")).toBe("after-unmount")
+    expect(field?.value.value).toBe('updated')
+    expect(field?.errors.value).toEqual(['字段错误'])
+    expect(form.getFieldValue('name')).toBe('after-unmount')
+
     const remounted = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
       form,
       config: createFormContext(),
     })
 
-    expect(remounted.get<HTMLInputElement>("input").element.value).toBe("after-unmount")
-    expect(remounted.get(".schemx-field__error").text()).toContain("卸载后的错误")
+    expect(remounted.get<HTMLInputElement>('input').element.value).toBe('after-unmount')
+    expect(remounted.get('.schemx-field__error').text()).toContain('卸载后的错误')
     remounted.unmount()
     form.destroy()
   })
 
-  it("响应式 Renderer 保持字段绑定且不产生组件代理警告", async () => {
+  it('响应式 Renderer 保持字段绑定且不产生组件代理警告', async () => {
     const form = createForm({
-      initialValues: { name: "Schemx" },
-      schemas: [{ name: "name", label: "姓名", componentType: "input" }],
+      initialValues: { name: 'Schemx' },
+      schemas: [{ name: 'name', label: '姓名', componentType: 'input' }],
     })
 
-    form.registerRenderer("input", reactive(ControlledRenderer))
+    form.registerRenderer('input', reactive(ControlledRenderer))
 
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -297,15 +309,15 @@ describe("Field 集成测试", () => {
     })
 
     try {
-      const input = wrapper.get<HTMLInputElement>("input")
+      const input = wrapper.get<HTMLInputElement>('input')
 
-      expect(input.element.value).toBe("Schemx")
-      form.setFieldValue("name", "更新后的值")
+      expect(input.element.value).toBe('Schemx')
+      form.setFieldValue('name', '更新后的值')
       await nextTick()
-      expect(input.element.value).toBe("更新后的值")
+      expect(input.element.value).toBe('更新后的值')
 
-      await input.setValue("输入后的值")
-      expect(form.getFieldValue("name")).toBe("输入后的值")
+      await input.setValue('输入后的值')
+      expect(form.getFieldValue('name')).toBe('输入后的值')
       expect(warn).not.toHaveBeenCalled()
     } finally {
       wrapper.unmount()
@@ -314,28 +326,28 @@ describe("Field 集成测试", () => {
     }
   })
 
-  it("在创建 Renderer 前使用 transformProps 返回最终 Props", () => {
+  it('在创建 Renderer 前使用 transformProps 返回最终 Props', () => {
     const form = createForm({
-      initialValues: { name: "Schemx" },
+      initialValues: { name: 'Schemx' },
       schemas: [
         {
-          name: "name",
-          label: "姓名",
-          componentType: "input" as any,
-          placeholder: "请输入姓名",
+          name: 'name',
+          label: '姓名',
+          componentType: 'input' as any,
+          placeholder: '请输入姓名',
         } as any,
       ],
     })
 
     const transformProps = vi.fn<RendererPropsTransformer>((props, context) => {
-      expect(props.placeholder).toBe("请输入姓名")
+      expect(props.placeholder).toBe('请输入姓名')
       expect(context.form).toBe(form)
-      expect(context.schema.name).toBe("name")
+      expect(context.schema.name).toBe('name')
 
-      return { placeholder: "转换后的占位符" }
+      return { placeholder: '转换后的占位符' }
     })
 
-    form.registerRenderer("input", {
+    form.registerRenderer('input', {
       component: TransformRenderer,
       transformProps,
     })
@@ -348,23 +360,23 @@ describe("Field 集成测试", () => {
 
     const input = wrapper.get<HTMLInputElement>('[data-testid="transform-renderer"]')
 
-    expect(input.attributes("placeholder")).toBe("转换后的占位符")
-    expect(input.attributes("value")).toBeUndefined()
+    expect(input.attributes('placeholder')).toBe('转换后的占位符')
+    expect(input.attributes('value')).toBeUndefined()
     expect(transformProps).toHaveBeenCalled()
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("在字段响应式 Props 变化后重新执行 transformProps", async () => {
+  it('在字段响应式 Props 变化后重新执行 transformProps', async () => {
     const form = createForm({
-      initialValues: { name: "one" },
+      initialValues: { name: 'one' },
       schemas: [
         {
-          name: "name",
-          label: "姓名",
-          componentType: "input" as any,
-          placeholder: "请输入姓名",
+          name: 'name',
+          label: '姓名',
+          componentType: 'input' as any,
+          placeholder: '请输入姓名',
         } as any,
       ],
     })
@@ -374,7 +386,7 @@ describe("Field 集成测试", () => {
       placeholder: `${props.placeholder}:${props.value}`,
     })
 
-    form.registerRenderer("input", {
+    form.registerRenderer('input', {
       component: TransformRenderer,
       transformProps,
     })
@@ -386,51 +398,51 @@ describe("Field 集成测试", () => {
     })
 
     expect(
-      wrapper.get('[data-testid="transform-renderer"]').attributes("placeholder")
-    ).toBe("请输入姓名:one")
+      wrapper.get('[data-testid="transform-renderer"]').attributes('placeholder')
+    ).toBe('请输入姓名:one')
 
-    form.setFieldValue("name", "two")
+    form.setFieldValue('name', 'two')
     await nextTick()
 
     expect(
-      wrapper.get('[data-testid="transform-renderer"]').attributes("placeholder")
-    ).toBe("请输入姓名:two")
+      wrapper.get('[data-testid="transform-renderer"]').attributes('placeholder')
+    ).toBe('请输入姓名:two')
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("字段整体插槽应更新当前字段值，并保留扩展区和默认错误区", async () => {
+  it('字段整体插槽应更新当前字段值，并保留扩展区和默认错误区', async () => {
     const schema: SchemxBaseField = {
-      name: "website",
-      label: "个人网站",
-      componentType: "input" as any,
-      class: "schema-website",
-      style: { color: "red" },
-      contentAlign: "left",
+      name: 'website',
+      label: '个人网站',
+      componentType: 'input' as any,
+      class: 'schema-website',
+      style: { color: 'red' },
+      contentAlign: 'left',
     }
 
     const form = createForm({
-      initialValues: { website: "schemx.dev" },
+      initialValues: { website: 'schemx.dev' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("input" as any, InputRenderer)
+    form.registerRenderer('input' as any, InputRenderer)
 
     const wrapper = mountWithForm(Field as Component, {
       props: {
         schema: form.getViewSchemas()[0],
-        class: "parent-website",
-        style: { color: "blue", marginTop: "4px" },
+        class: 'parent-website',
+        style: { color: 'blue', marginTop: '4px' },
       },
       attrs: {
-        "data-testid": "website-wrapper",
+        'data-testid': 'website-wrapper',
       },
       slots: {
-        websiteBefore: () => h("span", { "data-testid": "before-slot" }),
+        websiteBefore: () => h('span', { 'data-testid': 'before-slot' }),
         website: (slotProps: SchemxFieldSlotValue) =>
-          h("span", { "data-testid": "website-slot" }, String(slotProps.value ?? "")),
-        websiteAfter: () => h("span", { "data-testid": "after-slot" }),
+          h('span', { 'data-testid': 'website-slot' }, String(slotProps.value ?? '')),
+        websiteAfter: () => h('span', { 'data-testid': 'after-slot' }),
       },
       form,
       config: createFormContext(),
@@ -438,100 +450,101 @@ describe("Field 集成测试", () => {
 
     const fieldWrapper = wrapper.get('[data-testid="website-wrapper"]')
 
-    expect(fieldWrapper.classes()).toContain("schemx-field-wrapper")
-    expect(fieldWrapper.classes()).toContain("parent-website")
-    expect(fieldWrapper.classes()).toContain("schema-website")
-    expect(fieldWrapper.attributes("style")).toContain("color: red")
-    expect(fieldWrapper.attributes("style")).toContain("margin-top: 4px")
-    expect(fieldWrapper.attributes("style")).toContain("--schemx-content-align: left")
-    expect(fieldWrapper.attributes("style")).toContain("--schemx-error-align: left")
-    expect(wrapper.find(".schemx-field").exists()).toBe(false)
-    expect(wrapper.get('[data-testid="website-slot"]').text()).toBe("schemx.dev")
-    expect(wrapper.find(".schemx-field__error").exists()).toBe(false)
+    expect(fieldWrapper.classes()).toContain('schemx-field-wrapper')
+    expect(fieldWrapper.classes()).toContain('parent-website')
+    expect(fieldWrapper.classes()).toContain('schema-website')
+    expect(fieldWrapper.attributes('style')).toContain('color: red')
+    expect(fieldWrapper.attributes('style')).toContain('margin-top: 4px')
+    expect(fieldWrapper.attributes('style')).toContain('--schemx-content-align: left')
+    expect(fieldWrapper.attributes('style')).toContain('--schemx-error-align: left')
+    expect(wrapper.find('.schemx-field').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="website-slot"]').text()).toBe('schemx.dev')
+    expect(wrapper.find('.schemx-field__error').exists()).toBe(false)
 
-    form.setFieldValue("website", "schema-form.dev")
-    form.setFieldErrors("website", ["网址格式错误", "第二条错误"])
+    form.setFieldValue('website', 'schema-form.dev')
+    form.setFieldErrors('website', ['网址格式错误', '第二条错误'])
     await nextTick()
 
-    expect(wrapper.get('[data-testid="website-slot"]').text()).toBe("schema-form.dev")
-    expect(wrapper.get(".schemx-field__error").text()).toBe("网址格式错误")
+    expect(wrapper.get('[data-testid="website-slot"]').text()).toBe('schema-form.dev')
+    expect(wrapper.get('.schemx-field__error').text()).toBe('网址格式错误')
+
     expect(Array.from(fieldWrapper.element.children)).toEqual([
       wrapper.get('[data-testid="before-slot"]').element,
       wrapper.get('[data-testid="website-slot"]').element,
-      wrapper.get(".schemx-field__error").element,
+      wrapper.get('.schemx-field__error').element,
       wrapper.get('[data-testid="after-slot"]').element,
     ])
 
-    form.clearFieldErrors("website")
+    form.clearFieldErrors('website')
     await nextTick()
 
-    expect(wrapper.find(".schemx-field__error").exists()).toBe(false)
+    expect(wrapper.find('.schemx-field__error').exists()).toBe(false)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it.each(["left", "top"] as const)(
-    "应按顺序渲染字段各区域插槽（标签在 %s）",
+  it.each(['left', 'top'] as const)(
+    '应按顺序渲染字段各区域插槽（标签在 %s）',
     (labelPosition) => {
       const slotProps: Record<string, SchemxFieldSlotValue> = {}
 
       const form = createForm({
-        initialValues: { "profile.name": "Schemx" },
+        initialValues: { 'profile.name': 'Schemx' },
         schemas: [
           {
-            name: "profile.name",
-            label: "名称",
+            name: 'profile.name',
+            label: '名称',
             labelPosition,
             labelWidth: 96.5,
-            labelAlign: "right",
-            componentType: "input",
+            labelAlign: 'right',
+            componentType: 'input',
           } as any,
         ],
       })
 
-      form.registerRenderer("input", InputRenderer)
+      form.registerRenderer('input', InputRenderer)
 
       const wrapper = mountWithForm(Field as Component, {
         props: { schema: form.getViewSchemas()[0] },
         slots: {
-          "profile.nameLabel": (props: SchemxFieldSlotValue) => {
+          'profile.nameLabel': (props: SchemxFieldSlotValue) => {
             slotProps.label = props
 
-            return h("span", { "data-testid": "label-slot" })
+            return h('span', { 'data-testid': 'label-slot' })
           },
-          "profile.nameBefore": (props: SchemxFieldSlotValue) => {
+          'profile.nameBefore': (props: SchemxFieldSlotValue) => {
             slotProps.before = props
 
-            return h("span", { "data-testid": "before-slot" })
+            return h('span', { 'data-testid': 'before-slot' })
           },
-          "profile.nameContent": (props: SchemxFieldSlotValue) => {
+          'profile.nameContent': (props: SchemxFieldSlotValue) => {
             slotProps.content = props
 
-            return h("div", { "data-testid": "content-slot" }, [
+            return h('div', { 'data-testid': 'content-slot' }, [
               (props as SchemxFieldContentSlotProps).columnElement,
             ])
           },
-          "profile.nameAfter": (props: SchemxFieldSlotValue) => {
+          'profile.nameAfter': (props: SchemxFieldSlotValue) => {
             slotProps.after = props
 
-            return h("span", { "data-testid": "after-slot" })
+            return h('span', { 'data-testid': 'after-slot' })
           },
-          "profile.nameError": (props: SchemxFieldSlotValue) => {
+          'profile.nameError': (props: SchemxFieldSlotValue) => {
             slotProps.error = props
 
-            return h("span", { "data-testid": "error-slot" })
+            return h('span', { 'data-testid': 'error-slot' })
           },
         },
         form,
         config: createFormContext(),
       })
 
-      for (const name of ["label", "before", "content", "after", "error"]) {
+      for (const name of ['label', 'before', 'content', 'after', 'error']) {
         expect(wrapper.find(`[data-testid="${name}-slot"]`).exists()).toBe(true)
         expect(slotProps[name].schema).toEqual(form.getViewSchemas()[0])
         expect(slotProps[name].componentProps).toEqual(expect.any(Object))
-        expect(slotProps[name].value).toBe("Schemx")
+        expect(slotProps[name].value).toBe('Schemx')
         expect(slotProps[name].field).toBeDefined()
         expect(slotProps[name].form).toBe(form)
       }
@@ -539,26 +552,33 @@ describe("Field 集成测试", () => {
       expect(
         (slotProps.content as SchemxFieldContentSlotProps).columnElement
       ).toBeDefined()
+
       expect((slotProps.error as { errors: readonly string[] }).errors).toEqual([])
+
       expect(
         wrapper.find(".schemx-field__label > [data-testid='label-slot']").exists()
       ).toBe(true)
+
       expect(
         wrapper.find(".schemx-field__content > [data-testid='content-slot']").exists()
       ).toBe(true)
+
       expect(
         wrapper.find(".schemx-field__error > [data-testid='error-slot']").exists()
       ).toBe(true)
-      expect(wrapper.get<HTMLElement>(".schemx-field__label").element.style.width).toBe(
-        labelPosition === "top" ? "100%" : "96.5px"
+
+      expect(wrapper.get<HTMLElement>('.schemx-field__label').element.style.width).toBe(
+        labelPosition === 'top' ? '100%' : '96.5px'
       )
+
       expect(
-        wrapper.get<HTMLElement>(".schemx-field__label").element.style.textAlign
-      ).toBe(labelPosition === "top" ? "left" : "right")
-      expect(Array.from(wrapper.get(".schemx-field-wrapper").element.children)).toEqual([
+        wrapper.get<HTMLElement>('.schemx-field__label').element.style.textAlign
+      ).toBe(labelPosition === 'top' ? 'left' : 'right')
+
+      expect(Array.from(wrapper.get('.schemx-field-wrapper').element.children)).toEqual([
         wrapper.get('[data-testid="before-slot"]').element,
-        wrapper.get(".schemx-field").element,
-        wrapper.get(".schemx-field__error").element,
+        wrapper.get('.schemx-field').element,
+        wrapper.get('.schemx-field__error').element,
         wrapper.get('[data-testid="after-slot"]').element,
       ])
 
@@ -567,40 +587,41 @@ describe("Field 集成测试", () => {
     }
   )
 
-  it("应合并内部、父级和 Schema 的 class/style 到字段容器", () => {
+  it('应合并内部、父级和 Schema 的 class/style 到字段容器', () => {
     const form = createForm({
-      initialValues: { username: "Schemx" },
+      initialValues: { username: 'Schemx' },
       schemas: [
         {
-          name: "username",
-          label: "用户名",
-          componentType: "input",
-          class: "schema-item",
-          style: { color: "red" },
+          name: 'username',
+          label: '用户名',
+          componentType: 'input',
+          class: 'schema-item',
+          style: { color: 'red' },
         } as any,
       ],
     })
 
-    form.registerRenderer("input", InputRenderer)
+    form.registerRenderer('input', InputRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: {
         schema: form.getViewSchemas()[0],
-        class: "parent-item",
-        style: { color: "blue", marginTop: "4px" },
+        class: 'parent-item',
+        style: { color: 'blue', marginTop: '4px' },
       },
       form,
       config: createFormContext(),
     })
 
-    const itemWrapper = wrapper.find(".schemx-field-wrapper")
+    const itemWrapper = wrapper.find('.schemx-field-wrapper')
 
-    expect(itemWrapper.classes()).toContain("schemx-field-wrapper")
-    expect(itemWrapper.classes()).toContain("parent-item")
-    expect(itemWrapper.classes()).toContain("schema-item")
-    expect(itemWrapper.attributes("style")).toContain("color: red")
-    expect(itemWrapper.attributes("style")).toContain("margin-top: 4px")
-    expect(wrapper.find(".schemx-field").classes()).not.toContain("schema-item")
+    expect(itemWrapper.classes()).toContain('schemx-field-wrapper')
+    expect(itemWrapper.classes()).toContain('parent-item')
+    expect(itemWrapper.classes()).toContain('schema-item')
+    expect(itemWrapper.attributes('style')).toContain('color: red')
+    expect(itemWrapper.attributes('style')).toContain('margin-top: 4px')
+    expect(wrapper.find('.schemx-field').classes()).not.toContain('schema-item')
+
     expect(
       wrapper.find('.schemx-field__content > [data-testid="input-renderer"]').exists()
     ).toBe(true)
@@ -609,17 +630,17 @@ describe("Field 集成测试", () => {
     form.destroy()
   })
 
-  it("Dictionary Renderer 应在依赖字段变化时自动清空自身字段值", async () => {
+  it('Dictionary Renderer 应在依赖字段变化时自动清空自身字段值', async () => {
     const form = createForm({
-      initialValues: { province: "GD", city: "Guangzhou" },
+      initialValues: { province: 'GD', city: 'Guangzhou' },
       schemas: [
         {
-          name: "city",
-          label: "城市",
-          componentType: "dictionary" as any,
+          name: 'city',
+          label: '城市',
+          componentType: 'dictionary' as any,
           dict: {
             api: vi.fn().mockResolvedValue([]),
-            dependsOn: ["province"],
+            dependsOn: ['province'],
             resetOnDepsChange: true,
             immediate: false,
           },
@@ -627,7 +648,7 @@ describe("Field 集成测试", () => {
       ],
     })
 
-    form.registerRenderer("dictionary" as any, DictionaryRenderer)
+    form.registerRenderer('dictionary' as any, DictionaryRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -636,32 +657,32 @@ describe("Field 集成测试", () => {
     })
 
     await form.waitForDependencies()
-    form.setFieldValue("province", "ZJ")
+    form.setFieldValue('province', 'ZJ')
     await nextTick()
 
-    expect(form.getFieldValue("city")).toBeUndefined()
+    expect(form.getFieldValue('city')).toBeUndefined()
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("ViewSchema 驱动 visible 随依赖字段变化", async () => {
+  it('ViewSchema 驱动 visible 随依赖字段变化', async () => {
     const schema: SchemxBaseField = {
-      name: "city",
-      label: "城市",
-      componentType: "input" as any,
+      name: 'city',
+      label: '城市',
+      componentType: 'input' as any,
       dependencies: {
-        triggerFields: ["province"],
+        triggerFields: ['province'],
         visible: (values: any) => !!values.province,
       },
     }
 
     const form = createForm({
-      initialValues: { province: "guangdong" },
+      initialValues: { province: 'guangdong' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("input", InputRenderer)
+    form.registerRenderer('input', InputRenderer)
     await form.waitForDependencies()
 
     const wrapper = mountWithForm(Field, {
@@ -673,32 +694,32 @@ describe("Field 集成测试", () => {
     await nextTick()
 
     // province 有值 → visible 应为 true → 组件应渲染
-    expect(wrapper.find(".schemx-field-wrapper").exists()).toBe(true)
+    expect(wrapper.find('.schemx-field-wrapper').exists()).toBe(true)
 
     // 将 province 设为空字符串
-    form.setFieldValue("province", "")
+    form.setFieldValue('province', '')
     await form.waitForDependencies()
     await new Promise((resolve) => setTimeout(resolve, 30))
     await nextTick()
 
     // province 为空 → visible 应为 false → 组件不应渲染
-    expect(wrapper.find(".schemx-field-wrapper").exists()).toBe(false)
+    expect(wrapper.find('.schemx-field-wrapper').exists()).toBe(false)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("无 dependencies 时静态 visible: false 直接生效，组件不渲染", async () => {
+  it('无 dependencies 时静态 visible: false 直接生效，组件不渲染', async () => {
     const form = createForm({
-      initialValues: { name: "" },
+      initialValues: { name: '' },
     })
 
-    form.registerRenderer("input", InputRenderer)
+    form.registerRenderer('input', InputRenderer)
 
     const schema: SchemxBaseField = {
-      name: "name",
-      label: "姓名",
-      componentType: "input" as any,
+      name: 'name',
+      label: '姓名',
+      componentType: 'input' as any,
       visible: false,
     }
 
@@ -711,26 +732,26 @@ describe("Field 集成测试", () => {
     await nextTick()
 
     // visible 为 false（静态值），组件不应渲染
-    expect(wrapper.find(".schemx-field-wrapper").exists()).toBe(false)
+    expect(wrapper.find('.schemx-field-wrapper').exists()).toBe(false)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("字段挂载时不应使用 schema initialValue 覆盖已存在的字段值", async () => {
+  it('字段挂载时不应使用 schema initialValue 覆盖已存在的字段值', async () => {
     const schema: SchemxBaseField = {
-      name: "pickupStore",
-      label: "自提门店",
-      componentType: "input" as any,
-      initialValue: "mixc",
+      name: 'pickupStore',
+      label: '自提门店',
+      componentType: 'input' as any,
+      initialValue: 'mixc',
     }
 
     const form = createForm({
-      initialValues: { pickupStore: "hubin" },
+      initialValues: { pickupStore: 'hubin' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("input", InputRenderer)
+    form.registerRenderer('input', InputRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -741,25 +762,25 @@ describe("Field 集成测试", () => {
     await nextTick()
     await Promise.resolve()
 
-    expect(form.getFieldValue("pickupStore")).toBe("hubin")
+    expect(form.getFieldValue('pickupStore')).toBe('hubin')
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("向受控 renderer 下发字段值，并将 update:value 写回 store", async () => {
+  it('向受控 renderer 下发字段值，并将 update:value 写回 store', async () => {
     const schema: SchemxBaseField = {
-      name: "website",
-      label: "个人网站",
-      componentType: "controlled" as any,
+      name: 'website',
+      label: '个人网站',
+      componentType: 'controlled' as any,
     }
 
     const form = createForm({
-      initialValues: { website: "www.baidu.com" },
+      initialValues: { website: 'www.baidu.com' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("controlled" as any, ControlledRenderer)
+    form.registerRenderer('controlled' as any, ControlledRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -771,29 +792,29 @@ describe("Field 集成测试", () => {
 
     const input = wrapper.get<HTMLInputElement>('[data-testid="controlled-renderer"]')
 
-    expect(input.element.value).toBe("www.baidu.com")
+    expect(input.element.value).toBe('www.baidu.com')
 
-    await input.setValue("schemx.dev")
+    await input.setValue('schemx.dev')
 
-    expect(form.getFieldValue("website")).toBe("schemx.dev")
-    expect(form.isFieldTouched("website")).toBe(false)
+    expect(form.getFieldValue('website')).toBe('schemx.dev')
+    expect(form.isFieldTouched('website')).toBe(false)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("将 renderer 的 onChange 值写回 store", async () => {
+  it('将 renderer 的 onChange 值写回 store', async () => {
     const schema: SchemxBaseField = {
-      name: "bio",
-      label: "个人简介",
-      componentType: "change" as any,
+      name: 'bio',
+      label: '个人简介',
+      componentType: 'change' as any,
     }
 
     const form = createForm({
       schemas: [schema as any],
     })
 
-    form.registerRenderer("change" as any, ChangeRenderer)
+    form.registerRenderer('change' as any, ChangeRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -803,30 +824,31 @@ describe("Field 集成测试", () => {
 
     await nextTick()
 
-    await wrapper.get('[data-testid="change-renderer"]').setValue("新的简介")
+    await wrapper.get('[data-testid="change-renderer"]').setValue('新的简介')
 
-    expect(form.getFieldValue("bio")).toBe("新的简介")
+    expect(form.getFieldValue('bio')).toBe('新的简介')
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("validationTrigger=onChange 时值变化后触发字段校验", async () => {
+  it('validationTrigger=onChange 时值变化后触发字段校验', async () => {
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       required: true,
-      validationTrigger: "onChange",
+      validationTrigger: 'onChange',
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
-    const change = vi.spyOn(form, "changeField")
+    form.registerRenderer('probe' as any, ProbeRenderer)
+
+    const change = vi.spyOn(form, 'changeField')
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -835,35 +857,36 @@ describe("Field 集成测试", () => {
     })
 
     await nextTick()
-    await wrapper.get('[data-testid="probe-renderer"]').setValue("")
+    await wrapper.get('[data-testid="probe-renderer"]').setValue('')
 
-    expect(change).toHaveBeenCalledExactlyOnceWith("title", "")
+    expect(change).toHaveBeenCalledExactlyOnceWith('title', '')
     await expect(change.mock.results[0]?.value).resolves.toMatchObject({ valid: false })
-    expect(form.isFieldTouched("title")).toBe(true)
-    expect(form.getFieldErrors("title")).toHaveLength(1)
+    expect(form.isFieldTouched('title')).toBe(true)
+    expect(form.getFieldErrors('title')).toHaveLength(1)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("validationTrigger=onBlur 时失焦后触发字段校验", async () => {
+  it('validationTrigger=onBlur 时失焦后触发字段校验', async () => {
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       required: true,
-      validationTrigger: "onBlur",
+      validationTrigger: 'onBlur',
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
-    const change = vi.spyOn(form, "changeField")
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
-    const blur = vi.spyOn(form, "blurField")
+    const change = vi.spyOn(form, 'changeField')
+
+    const blur = vi.spyOn(form, 'blurField')
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -875,34 +898,34 @@ describe("Field 集成测试", () => {
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    await input.setValue("")
+    await input.setValue('')
     await expect(change.mock.results[0]?.value).resolves.toBeUndefined()
-    expect(form.getFieldErrors("title")).toEqual([])
+    expect(form.getFieldErrors('title')).toEqual([])
 
-    await input.trigger("blur")
-    expect(blur).toHaveBeenCalledExactlyOnceWith("title")
+    await input.trigger('blur')
+    expect(blur).toHaveBeenCalledExactlyOnceWith('title')
     await expect(blur.mock.results[0]?.value).resolves.toMatchObject({ valid: false })
-    expect(form.isFieldTouched("title")).toBe(true)
+    expect(form.isFieldTouched('title')).toBe(true)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("readonly=true 时下发给 renderer、隐藏 required 星号并跳过校验", async () => {
+  it('readonly=true 时下发给 renderer、隐藏 required 星号并跳过校验', async () => {
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       readonly: true,
       required: true,
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -914,41 +937,42 @@ describe("Field 集成测试", () => {
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    expect(input.attributes("data-readonly")).toBe("true")
-    expect(input.attributes("data-disabled")).toBe("false")
-    expect(wrapper.find(".is-required").exists()).toBe(false)
-    expect(wrapper.find(".schemx-field.is-readonly").exists()).toBe(true)
+    expect(input.attributes('data-readonly')).toBe('true')
+    expect(input.attributes('data-disabled')).toBe('false')
+    expect(wrapper.find('.is-required').exists()).toBe(false)
+    expect(wrapper.find('.schemx-field.is-readonly').exists()).toBe(true)
 
-    await input.setValue("")
-    await input.trigger("blur")
+    await input.setValue('')
+    await input.trigger('blur')
 
-    expect(form.getFieldValue("title")).toBe("旧标题")
-    expect(form.isFieldTouched("title")).toBe(false)
-    expect(form.getFieldErrors("title")).toEqual([])
+    expect(form.getFieldValue('title')).toBe('旧标题')
+    expect(form.isFieldTouched('title')).toBe(false)
+    expect(form.getFieldErrors('title')).toEqual([])
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("required=true 默认显示必填星号，showRequiredMark=false 只隐藏星号且仍按 change/blur 校验", async () => {
+  it('required=true 默认显示必填星号，showRequiredMark=false 只隐藏星号且仍按 change/blur 校验', async () => {
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       required: true,
       showRequiredMark: false,
-      validationTrigger: ["onChange", "onBlur"],
+      validationTrigger: ['onChange', 'onBlur'],
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
-    const change = vi.spyOn(form, "changeField")
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
-    const blur = vi.spyOn(form, "blurField")
+    const change = vi.spyOn(form, 'changeField')
+
+    const blur = vi.spyOn(form, 'blurField')
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -958,57 +982,57 @@ describe("Field 集成测试", () => {
 
     await nextTick()
 
-    expect(wrapper.find(".is-required").exists()).toBe(false)
+    expect(wrapper.find('.is-required').exists()).toBe(false)
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    await input.setValue("")
+    await input.setValue('')
     await expect(change.mock.results[0]?.value).resolves.toMatchObject({ valid: false })
-    await input.trigger("blur")
+    await input.trigger('blur')
     await expect(blur.mock.results[0]?.value).resolves.toMatchObject({ valid: false })
 
-    expect(change).toHaveBeenCalledExactlyOnceWith("title", "")
-    expect(blur).toHaveBeenCalledExactlyOnceWith("title")
+    expect(change).toHaveBeenCalledExactlyOnceWith('title', '')
+    expect(blur).toHaveBeenCalledExactlyOnceWith('title')
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("Vue Field 应调用 Schema 顶层 onChange 和 onBlur 回调", async () => {
+  it('Vue Field 应调用 Schema 顶层 onChange 和 onBlur 回调', async () => {
     // Core 同步提交状态和 Schema 回调后，组件回调仍只接收一次原始参数。
     const order: string[] = []
 
     const onChange = vi.fn(() => {
-      order.push("schema-change")
+      order.push('schema-change')
     })
 
     const onBlur = vi.fn(() => {
-      order.push("schema-blur")
+      order.push('schema-blur')
     })
 
     const rendererChange = vi.fn(() => {
-      order.push("renderer-change")
+      order.push('renderer-change')
     })
 
     const rendererBlur = vi.fn(() => {
-      order.push("renderer-blur")
+      order.push('renderer-blur')
     })
 
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       onChange,
       onBlur,
       componentProps: { onChange: rendererChange, onBlur: rendererBlur },
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -1018,47 +1042,49 @@ describe("Field 集成测试", () => {
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    await input.setValue("新标题")
-    await input.trigger("blur")
+    await input.setValue('新标题')
+    await input.trigger('blur')
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith("新标题", form)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('新标题', form)
     expect(onBlur).toHaveBeenCalledExactlyOnceWith(form)
-    expect(rendererChange).toHaveBeenCalledExactlyOnceWith("新标题")
+    expect(rendererChange).toHaveBeenCalledExactlyOnceWith('新标题')
     expect(rendererBlur).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent))
+
     expect(order).toEqual([
-      "schema-change",
-      "renderer-change",
-      "schema-blur",
-      "renderer-blur",
+      'schema-change',
+      'renderer-change',
+      'schema-blur',
+      'renderer-blur',
     ])
-    expect(form.isFieldTouched("title")).toBe(true)
+
+    expect(form.isFieldTouched('title')).toBe(true)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it.each(["model-first", "change-first"])(
-    "Renderer 同时发出 model 和 change 时，只提交一次值变化并校验一次：%s",
+  it.each(['model-first', 'change-first'])(
+    'Renderer 同时发出 model 和 change 时，只提交一次值变化并校验一次：%s',
     async (eventOrder) => {
       // 模拟适配包的两种同步事件顺序，不在 Field 中增加去重标记。
       const Renderer = defineComponent({
         props: { value: String, onChange: Function },
-        emits: ["update:value"],
+        emits: ['update:value'],
         setup(props, { emit }) {
           return () =>
-            h("input", {
+            h('input', {
               value: props.value,
               onInput(event: Event) {
                 const value = (event.target as HTMLInputElement).value
 
-                if (eventOrder === "model-first") {
-                  emit("update:value", value)
+                if (eventOrder === 'model-first') {
+                  emit('update:value', value)
                 }
 
                 props.onChange?.(value)
 
-                if (eventOrder === "change-first") {
-                  emit("update:value", value)
+                if (eventOrder === 'change-first') {
+                  emit('update:value', value)
                 }
               },
             })
@@ -1074,14 +1100,14 @@ describe("Field 集成测试", () => {
       const validate = vi.fn(() => ({ valid: true as const }))
 
       const form = createForm({
-        initialValues: { title: "Old" },
+        initialValues: { title: 'Old' },
         onValuesChange,
         schemas: [
           {
-            name: "title",
-            label: "标题",
-            componentType: "input",
-            validationTrigger: "change",
+            name: 'title',
+            label: '标题',
+            componentType: 'input',
+            validationTrigger: 'change',
             onChange,
             componentProps: { onChange: rendererChange },
             rules: { validate },
@@ -1089,8 +1115,9 @@ describe("Field 集成测试", () => {
         ],
       })
 
-      form.registerRenderer("input", Renderer)
-      const change = vi.spyOn(form, "changeField")
+      form.registerRenderer('input', Renderer)
+
+      const change = vi.spyOn(form, 'changeField')
 
       const wrapper = mountWithForm(Field, {
         props: { schema: form.getViewSchemas()[0] },
@@ -1098,14 +1125,14 @@ describe("Field 集成测试", () => {
         config: createFormContext(),
       })
 
-      await wrapper.get("input").setValue("New")
-      expect(change).toHaveBeenCalledExactlyOnceWith("title", "New")
+      await wrapper.get('input').setValue('New')
+      expect(change).toHaveBeenCalledExactlyOnceWith('title', 'New')
       await expect(change.mock.results[0]?.value).resolves.toMatchObject({ valid: true })
-      expect(form.getFieldValue("title")).toBe("New")
-      expect(form.isFieldTouched("title")).toBe(true)
+      expect(form.getFieldValue('title')).toBe('New')
+      expect(form.isFieldTouched('title')).toBe(true)
       expect(onValuesChange).toHaveBeenCalledTimes(1)
-      expect(onChange).toHaveBeenCalledExactlyOnceWith("New", form)
-      expect(rendererChange).toHaveBeenCalledExactlyOnceWith("New")
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('New', form)
+      expect(rendererChange).toHaveBeenCalledExactlyOnceWith('New')
       expect(validate).toHaveBeenCalledTimes(1)
 
       wrapper.unmount()
@@ -1113,8 +1140,8 @@ describe("Field 集成测试", () => {
     }
   )
 
-  it.each(["readonly", "disabled"] as const)(
-    "Core 忽略 %s 字段的 change 和 blur",
+  it.each(['readonly', 'disabled'] as const)(
+    'Core 忽略 %s 字段的 change 和 blur',
     async (state) => {
       const onChange = vi.fn()
 
@@ -1123,25 +1150,26 @@ describe("Field 集成测试", () => {
       const validate = vi.fn(() => ({ valid: true as const }))
 
       const form = createForm({
-        initialValues: { title: "Old" },
+        initialValues: { title: 'Old' },
         schemas: [
           {
-            name: "title",
-            label: "标题",
-            componentType: "input",
+            name: 'title',
+            label: '标题',
+            componentType: 'input',
             [state]: true,
             onChange,
             onBlur,
             rules: { validate },
-            validationTrigger: ["change", "blur"],
+            validationTrigger: ['change', 'blur'],
           },
         ],
       })
 
-      form.registerRenderer("input", ProbeRenderer)
-      const change = vi.spyOn(form, "changeField")
+      form.registerRenderer('input', ProbeRenderer)
 
-      const blur = vi.spyOn(form, "blurField")
+      const change = vi.spyOn(form, 'changeField')
+
+      const blur = vi.spyOn(form, 'blurField')
 
       const wrapper = mountWithForm(Field, {
         props: { schema: form.getViewSchemas()[0] },
@@ -1149,12 +1177,12 @@ describe("Field 集成测试", () => {
         config: createFormContext(),
       })
 
-      await wrapper.get("input").setValue("Ignored")
-      await wrapper.get("input").trigger("blur")
+      await wrapper.get('input').setValue('Ignored')
+      await wrapper.get('input').trigger('blur')
       await expect(change.mock.results[0]?.value).resolves.toBeUndefined()
       await expect(blur.mock.results[0]?.value).resolves.toBeUndefined()
-      expect(form.getFieldValue("title")).toBe("Old")
-      expect(form.isFieldTouched("title")).toBe(false)
+      expect(form.getFieldValue('title')).toBe('Old')
+      expect(form.isFieldTouched('title')).toBe(false)
       expect(onChange).not.toHaveBeenCalled()
       expect(onBlur).not.toHaveBeenCalled()
       expect(validate).not.toHaveBeenCalled()
@@ -1164,56 +1192,57 @@ describe("Field 集成测试", () => {
     }
   )
 
-  it("空触发配置不被 Vue 默认值覆盖，交互仍标记 touched", async () => {
+  it('空触发配置不被 Vue 默认值覆盖，交互仍标记 touched', async () => {
     const validate = vi.fn(() => ({ valid: true as const }))
 
     const form = createForm({
-      initialValues: { title: "Old" },
+      initialValues: { title: 'Old' },
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          componentType: "input",
+          name: 'title',
+          label: '标题',
+          componentType: 'input',
           validationTrigger: [],
           rules: { validate },
         },
       ],
     })
 
-    form.registerRenderer("input", ProbeRenderer)
-    const change = vi.spyOn(form, "changeField")
+    form.registerRenderer('input', ProbeRenderer)
 
-    const blur = vi.spyOn(form, "blurField")
+    const change = vi.spyOn(form, 'changeField')
+
+    const blur = vi.spyOn(form, 'blurField')
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
       form,
-      config: createFormContext({ schemaConfig: { validationTrigger: "change" } }),
+      config: createFormContext({ schemaConfig: { validationTrigger: 'change' } }),
     })
 
-    await wrapper.get("input").setValue("New")
-    await wrapper.get("input").trigger("blur")
+    await wrapper.get('input').setValue('New')
+    await wrapper.get('input').trigger('blur')
     await expect(change.mock.results[0]?.value).resolves.toBeUndefined()
     await expect(blur.mock.results[0]?.value).resolves.toBeUndefined()
-    expect(form.isFieldTouched("title")).toBe(true)
+    expect(form.isFieldTouched('title')).toBe(true)
     expect(validate).not.toHaveBeenCalled()
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("Core 交互的 Promise 拒绝交给 Vue errorHandler", async () => {
-    const error = new Error("Schema change failed")
+  it('Core 交互的 Promise 拒绝交给 Vue errorHandler', async () => {
+    const error = new Error('Schema change failed')
 
     const errorHandler = vi.fn()
 
     const form = createForm({
-      initialValues: { title: "Old" },
+      initialValues: { title: 'Old' },
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          componentType: "input",
+          name: 'title',
+          label: '标题',
+          componentType: 'input',
           onChange() {
             throw error
           },
@@ -1221,7 +1250,8 @@ describe("Field 集成测试", () => {
       ],
     })
 
-    form.registerRenderer("input", ProbeRenderer)
+    form.registerRenderer('input', ProbeRenderer)
+
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
       form,
@@ -1229,7 +1259,7 @@ describe("Field 集成测试", () => {
       global: { config: { errorHandler } },
     })
 
-    await wrapper.get("input").setValue("New")
+    await wrapper.get('input').setValue('New')
     expect(errorHandler).toHaveBeenCalledTimes(1)
     expect(errorHandler.mock.calls[0]?.[0]).toBe(error)
 
@@ -1237,20 +1267,20 @@ describe("Field 集成测试", () => {
     form.destroy()
   })
 
-  it("labelIcon 应渲染在标签文本之前", async () => {
+  it('labelIcon 应渲染在标签文本之前', async () => {
     const form = createForm({
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          labelIcon: "!",
+          name: 'title',
+          label: '标题',
+          labelIcon: '!',
           colon: false,
-          componentType: "input" as any,
+          componentType: 'input' as any,
         },
       ],
     })
 
-    form.registerRenderer("input" as any, InputRenderer)
+    form.registerRenderer('input' as any, InputRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -1260,36 +1290,36 @@ describe("Field 集成测试", () => {
 
     await nextTick()
 
-    const label = wrapper.get(".schemx-field__label")
+    const label = wrapper.get('.schemx-field__label')
 
-    expect(label.get(".schemx-field__label-icon").text()).toBe("!")
-    expect(label.get(".schemx-field__label-text").text()).toBe("标题")
+    expect(label.get('.schemx-field__label-icon').text()).toBe('!')
+    expect(label.get('.schemx-field__label-text').text()).toBe('标题')
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("标签图标支持直接传入 Vue Component", async () => {
+  it('标签图标支持直接传入 Vue Component', async () => {
     const LabelIcon = defineComponent({
-      name: "LabelIcon",
+      name: 'LabelIcon',
       setup() {
-        return () => h("i", { "data-testid": "label-icon-component" }, "icon")
+        return () => h('i', { 'data-testid': 'label-icon-component' }, 'icon')
       },
     })
 
     const form = createForm({
       schemas: [
         {
-          name: "title",
-          label: "标题",
+          name: 'title',
+          label: '标题',
           labelIcon: LabelIcon,
           colon: false,
-          componentType: "input" as any,
+          componentType: 'input' as any,
         },
       ],
     })
 
-    form.registerRenderer("input" as any, InputRenderer)
+    form.registerRenderer('input' as any, InputRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -1305,25 +1335,26 @@ describe("Field 集成测试", () => {
     form.destroy()
   })
 
-  it("required=false 且 showRequiredMark=true 时显示星号，但不会触发 required 校验", async () => {
+  it('required=false 且 showRequiredMark=true 时显示星号，但不会触发 required 校验', async () => {
     const schema: SchemxBaseField = {
-      name: "title",
-      label: "标题",
-      componentType: "probe" as any,
+      name: 'title',
+      label: '标题',
+      componentType: 'probe' as any,
       required: false,
       showRequiredMark: true,
-      validationTrigger: ["onChange", "onBlur"],
+      validationTrigger: ['onChange', 'onBlur'],
     }
 
     const form = createForm({
-      initialValues: { title: "旧标题" },
+      initialValues: { title: '旧标题' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
-    const change = vi.spyOn(form, "changeField")
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
-    const blur = vi.spyOn(form, "blurField")
+    const change = vi.spyOn(form, 'changeField')
+
+    const blur = vi.spyOn(form, 'blurField')
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -1333,34 +1364,34 @@ describe("Field 集成测试", () => {
 
     await nextTick()
 
-    const labelText = wrapper.get(".schemx-field__label-text")
+    const labelText = wrapper.get('.schemx-field__label-text')
 
-    expect(labelText.classes()).toContain("is-required")
+    expect(labelText.classes()).toContain('is-required')
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    await input.setValue("")
+    await input.setValue('')
     await expect(change.mock.results[0]?.value).resolves.toMatchObject({ valid: true })
-    await input.trigger("blur")
+    await input.trigger('blur')
     await expect(blur.mock.results[0]?.value).resolves.toMatchObject({ valid: true })
 
-    expect(change).toHaveBeenCalledExactlyOnceWith("title", "")
-    expect(blur).toHaveBeenCalledExactlyOnceWith("title")
-    expect(form.getFieldErrors("title")).toEqual([])
+    expect(change).toHaveBeenCalledExactlyOnceWith('title', '')
+    expect(blur).toHaveBeenCalledExactlyOnceWith('title')
+    expect(form.getFieldErrors('title')).toEqual([])
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it.each(["disabled", "readonly"])(
-    "%s 时即使 showRequiredMark=true 也不显示必填星号",
+  it.each(['disabled', 'readonly'])(
+    '%s 时即使 showRequiredMark=true 也不显示必填星号',
     async (state) => {
       const form = createForm({
         schemas: [
           {
-            name: "title",
-            label: "标题",
-            componentType: "input" as any,
+            name: 'title',
+            label: '标题',
+            componentType: 'input' as any,
             required: false,
             showRequiredMark: true,
             [state]: true,
@@ -1368,7 +1399,7 @@ describe("Field 集成测试", () => {
         ],
       })
 
-      form.registerRenderer("input", InputRenderer)
+      form.registerRenderer('input', InputRenderer)
 
       const wrapper = mountWithForm(Field, {
         props: { schema: form.getViewSchemas()[0] },
@@ -1378,7 +1409,7 @@ describe("Field 集成测试", () => {
 
       await nextTick()
 
-      expect(wrapper.find(".is-required").exists()).toBe(false)
+      expect(wrapper.find('.is-required').exists()).toBe(false)
 
       wrapper.unmount()
       form.destroy()
@@ -1386,23 +1417,23 @@ describe("Field 集成测试", () => {
   )
 
   it.each([
-    ["普通 rules", { rules: { validate: () => ({ valid: true as const }) } }, false],
-    ["required=true", { required: true }, true],
-    ["RequiredOptions", { required: { message: "请输入标题" } }, true],
-    ["disabled required", { required: true, disabled: true }, false],
-  ])("%s 的必填标记符合 required 语义", async (_name, schemaOptions, expected) => {
+    ['普通 rules', { rules: { validate: () => ({ valid: true as const }) } }, false],
+    ['required=true', { required: true }, true],
+    ['RequiredOptions', { required: { message: '请输入标题' } }, true],
+    ['disabled required', { required: true, disabled: true }, false],
+  ])('%s 的必填标记符合 required 语义', async (_name, schemaOptions, expected) => {
     const form = createForm({
       schemas: [
         {
-          name: "title",
-          label: "标题",
-          componentType: "probe" as any,
+          name: 'title',
+          label: '标题',
+          componentType: 'probe' as any,
           ...schemaOptions,
         },
       ],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
+    form.registerRenderer('probe' as any, ProbeRenderer)
 
     const wrapper = mountWithForm(Field, {
       props: { schema: form.getViewSchemas()[0] },
@@ -1412,29 +1443,29 @@ describe("Field 集成测试", () => {
 
     await nextTick()
 
-    expect(wrapper.find(".is-required").exists()).toBe(expected)
+    expect(wrapper.find('.is-required').exists()).toBe(expected)
 
     wrapper.unmount()
     form.destroy()
   })
 
-  it("dependencies 更新 disabled 后应同步下发给 renderer 与 formItemProps", async () => {
+  it('dependencies 更新 disabled 后应同步下发给 renderer 与 formItemProps', async () => {
     const schema: SchemxBaseField = {
-      name: "quantity",
-      label: "数量",
-      componentType: "probe" as any,
+      name: 'quantity',
+      label: '数量',
+      componentType: 'probe' as any,
       dependencies: {
-        triggerFields: ["deliveryMethod"],
-        disabled: (values: any) => values.deliveryMethod === "selfPickup",
+        triggerFields: ['deliveryMethod'],
+        disabled: (values: any) => values.deliveryMethod === 'selfPickup',
       },
     }
 
     const form = createForm({
-      initialValues: { deliveryMethod: "express", quantity: "1" },
+      initialValues: { deliveryMethod: 'express', quantity: '1' },
       schemas: [schema as any],
     })
 
-    form.registerRenderer("probe" as any, ProbeRenderer)
+    form.registerRenderer('probe' as any, ProbeRenderer)
     await form.waitForDependencies()
 
     const wrapper = mountWithForm(Field, {
@@ -1446,18 +1477,18 @@ describe("Field 集成测试", () => {
     await nextTick()
 
     expect(
-      wrapper.get('[data-testid="probe-renderer"]').attributes("data-disabled")
-    ).toBe("false")
+      wrapper.get('[data-testid="probe-renderer"]').attributes('data-disabled')
+    ).toBe('false')
 
-    form.setFieldValue("deliveryMethod", "selfPickup")
+    form.setFieldValue('deliveryMethod', 'selfPickup')
     await form.waitForDependencies()
     await new Promise((resolve) => setTimeout(resolve, 30))
     await nextTick()
 
     const input = wrapper.get('[data-testid="probe-renderer"]')
 
-    expect(input.attributes("data-disabled")).toBe("true")
-    expect(input.attributes("data-form-item-disabled")).toBe("true")
+    expect(input.attributes('data-disabled')).toBe('true')
+    expect(input.attributes('data-form-item-disabled')).toBe('true')
 
     wrapper.unmount()
     form.destroy()

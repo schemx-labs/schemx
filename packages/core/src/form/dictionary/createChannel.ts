@@ -3,21 +3,20 @@
  *
  * @module core/form/dictionary/createChannel
  */
-
-import { createDictionaryChannel } from "../../shared/dictionary/createDictionaryChannel"
-import { normalizeDictionaryOptions } from "../../shared/dictionary/normalizeOptions"
-import { resolveDictionaryTarget } from "../../shared/dictionary/target"
-import { runSignalUntracked } from "../../shared/reactivity"
+import { createDictionaryChannel } from '../../shared/dictionary'
+import { normalizeDictionaryOptions } from '../../shared/dictionary'
+import { resolveDictionaryTarget } from '../../shared/dictionary'
+import { runSignalUntracked } from '../../shared/reactivity'
 
 import type {
   FieldDictionaryChannel,
   FieldDictionaryResult,
   SchemxDictionary,
-} from "./types"
-import type { DictionaryRequest } from "../../shared/dictionary/types"
-import type { Scheduler } from "../../shared/scheduler"
-import type { Scope } from "../../shared/scope"
-import type { NamePath, SchemxInstance, Values } from "../types"
+} from './types'
+import type { Scope } from '../../shared'
+import type { DictionaryRequest } from '../../shared/dictionary'
+import type { Scheduler } from '../../shared/scheduler'
+import type { NamePath, SchemxInstance, Values } from '../types'
 
 /**
  * 字段字典装配参数。
@@ -130,7 +129,7 @@ export function createFieldDictionaryChannel<TValues extends Values = Values>(
       fetch: (signal) => config.api(values, form, signal),
       // response 是 API 已完成的原始响应。
       format: (response) =>
-        typeof config.formatter === "function"
+        typeof config.formatter === 'function'
           ? config.formatter(response, form)
           : normalizeDictionaryOptions(response, config.keys),
       // loadedOptions 是刚成功提交的选项。

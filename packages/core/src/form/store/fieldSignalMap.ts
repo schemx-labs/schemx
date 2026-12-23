@@ -7,14 +7,14 @@
  * @module core/store/fieldSignalMap
  */
 
-import { cloneDeep, isEqual } from "es-toolkit"
+import { cloneDeep, isEqual } from 'es-toolkit'
 
 import {
   batchUpdates,
   createComputed,
   createReactiveScope,
   createSignal,
-} from "../../shared/reactivity"
+} from '../../shared/reactivity'
 import {
   areNamePathListsEqual,
   createFieldKey,
@@ -25,13 +25,13 @@ import {
   setInWithStructuralSharing,
   toNamePathSegments,
   toStructuralPathSegments,
-} from "../utils"
+} from '../utils'
 
-import type { FieldState, StorePending, StoreState } from "./index"
-import type { ComputedSignal, Signal } from "../../shared/reactivity"
-import type { FieldArrayChange, FieldValue, NamePath, Values } from "../types"
-import type { FieldKey } from "../utils"
-import type { ValidationRuleIssue } from "../validator"
+import type { FieldState, StorePending, StoreState } from './types'
+import type { ComputedSignal, Signal } from '../../shared/reactivity'
+import type { FieldArrayChange, FieldValue, NamePath, Values } from '../types'
+import type { FieldKey } from '../utils'
+import type { ValidationRuleIssue } from '../validator'
 
 /**
  * FieldSignalMap 的构造配置。
@@ -319,25 +319,35 @@ function visitBranch<TValues extends Values>(
 class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValues> {
   // 当前表单值的值。
   private currentValues: TValues
+
   // 根值版本与字段版本属于同一值树，不再由 Store 再维护一份版本。
   private readonly valuesRevision = createSignal(0)
+
   // 原生 computed 只在值树变化后重新读取，未变化子树依然保持原引用。
   readonly values: ComputedSignal<TValues> = createComputed(() => {
     void this.valuesRevision.value
 
     return this.currentValues
   })
+
   // 公共订阅归路径容器所有，底层依赖图交给 Signal 管理。
   private readonly scope = createReactiveScope()
+
   readonly state: StoreState<TValues>
+
   // reset 使用的初始值基线。
   private initialValues: Partial<TValues>
+
   // 初始值变更后通知 Store 的回调。
   private readonly onInitialValueChanged: () => void
+
   // 按规范化路径缓存惰性创建的字段状态。
   private readonly states = new Map<FieldKey, FieldSignals<TValues>>()
+
   private readonly pathIndex: FieldPathBranch<TValues> = {}
+
   private readonly literalPaths = new Map<string, FieldSignals<TValues>>()
+
   // 字段状态集合变化后递增，供字段集合读取建立结构依赖。
   private readonly stateRevision = createSignal(0)
 
@@ -484,7 +494,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     batchUpdates(() => {
       this.initialValues = next
       this.onInitialValueChanged()
-      this.notifyChangedValues(segments, previous, next, "initialRevision")
+      this.notifyChangedValues(segments, previous, next, 'initialRevision')
     })
 
     return true
@@ -546,14 +556,14 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
         if (state === branch.state) {
           next =
             change.ranges.length > 0 || change.resetKeys === true
-              ? current.filter((error) => error.type === "configuration")
+              ? current.filter((error) => error.type === 'configuration')
               : current
         } else if (
           isFieldArrayDescendantOutOfRange(state.path, arrayPath, change.nextLength)
         ) {
           next = []
         } else if (isFieldArrayDescendantAffected(state.path, arrayPath, change)) {
-          next = current.filter((error) => error.type === "configuration")
+          next = current.filter((error) => error.type === 'configuration')
         } else {
           return
         }
@@ -616,7 +626,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
     const current = state.peek()
 
-    const next = current.filter((issue) => issue.code !== "pending")
+    const next = current.filter((issue) => issue.code !== 'pending')
 
     if (next.length === current.length) return
 
@@ -685,7 +695,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     path: TName
   ): FieldState<TValues, TName> {
     if (this.scope.disposed) {
-      throw new Error("[schemx] Store state has been destroyed.")
+      throw new Error('[schemx] Store state has been destroyed.')
     }
 
     const signals = this.ensureState(path)
@@ -749,6 +759,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     }
 
     this.states.set(key, state)
+
     let branch = this.pathIndex
 
     for (const segment of state.segments) {
@@ -773,7 +784,8 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
 
   // compat 的字符串路径优先读取同名直接属性，保留该额外的通知入口。
   private indexLiteralPath(path: NamePath<TValues>, state: FieldSignals<TValues>): void {
-    if (typeof path !== "string" || !path || state.segments[0] === path) return
+    if (typeof path !== 'string' || !path || state.segments[0] === path) return
+
     if (this.literalPaths.has(path)) return
 
     state.literalPaths ??= new Set()
@@ -815,7 +827,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
       if (changed) {
         this.currentValues = next
         this.valuesRevision.value = this.valuesRevision.peek() + 1
-        this.notifyChangedValues(segments, previous, next, "valueRevision")
+        this.notifyChangedValues(segments, previous, next, 'valueRevision')
       }
 
       cleanup?.()
@@ -829,7 +841,7 @@ class FieldSignalMapImpl<TValues extends Values> implements FieldSignalMap<TValu
     segments: readonly string[],
     previous: Partial<TValues>,
     next: Partial<TValues>,
-    revisionKey: "valueRevision" | "initialRevision"
+    revisionKey: 'valueRevision' | 'initialRevision'
   ): void {
     const changed = (path: NamePath<TValues>): boolean =>
       !Object.is(getByPath(previous, path), getByPath(next, path))

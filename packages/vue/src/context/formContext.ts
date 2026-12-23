@@ -1,21 +1,21 @@
-import { getCurrentInstance, inject, provide } from "vue"
-import type { ComponentInternalInstance, InjectionKey } from "vue"
+import { getCurrentInstance, inject, provide } from 'vue'
+import type { ComponentInternalInstance, InjectionKey } from 'vue'
 
-import { useVueFormRuntime } from "../bridge"
+import { useVueFormRuntime } from '../bridge'
 
-import type { SchemxButtonComponent } from "../components/Button"
+import type { SchemxButtonComponent } from '../components/Button'
 import type {
   SchemxColComponent,
   SchemxIconComponent,
   SchemxRowComponent,
   SchemxInstance as VueInstance,
-} from "../types"
-import type { SchemxConfig, SchemxInstance, Values } from "@schemx/core"
+} from '../types'
+import type { SchemxFormConfig, SchemxInstance, Values } from '@schemx/core'
 
 /**
  * 当前表单的展示默认配置与组件实现 Context。
  *
- * `schemaConfig` 与 {@link SchemxConfig} 的嵌套默认值保持同一类型，
+ * `schemaConfig` 与 {@link SchemxFormConfig} 的嵌套默认值保持同一类型，
  * 手工提供 Context 时可传局部默认值；SchemxForm 提供 Vue 层合并结果，
  * 不包含 Core 全局和内置默认值的解析结果。
  * 组件实现单独存储，由 Row、Col、Button 和 Icon 渲染入口消费。
@@ -26,7 +26,7 @@ export interface FormConfigContextValue<TValues extends Values = Values> {
   /**
    * 当前表单的 Vue 展示默认值，保留其 `TValues` 和适配层扩展。
    */
-  schemaConfig: NonNullable<SchemxConfig<TValues>["schemaConfig"]>
+  schemaConfig: NonNullable<SchemxFormConfig<TValues>['schemaConfig']>
   /** 当前 Form 使用的 Icon Adapter。 */
   iconComponent?: SchemxIconComponent
   /** 当前 Form 使用的 Row 组件。 */
@@ -59,7 +59,7 @@ interface FormContextState<TValues extends Values = Values> {
 }
 
 // 新旧入口共享一个注入键和每个组件的提供状态。
-const formContextKey: InjectionKey<FormContextState> = Symbol("schemx:form")
+const formContextKey: InjectionKey<FormContextState> = Symbol('schemx:form')
 
 const providedContexts = new WeakMap<ComponentInternalInstance, FormContextState>()
 
@@ -80,7 +80,7 @@ export function injectFormContextState<TValues extends Values = Values>():
  * @example provideFormContextState({ form })
  */
 export function provideFormContextState<TValues extends Values = Values>(
-  context: Pick<FormContextState<TValues>, "form" | "config">
+  context: Pick<FormContextState<TValues>, 'form' | 'config'>
 ): void {
   const owner = getCurrentInstance()
 
@@ -92,6 +92,7 @@ export function provideFormContextState<TValues extends Values = Values>(
     const parent = injectFormContextState<TValues>()
 
     state = { form: parent?.form, config: parent?.config }
+
     if (owner !== null) {
       providedContexts.set(owner, state as FormContextState)
     }
@@ -167,8 +168,8 @@ export function useFormContextValue<
   }
 
   throw new Error(
-    "[schemx] useFormContextValue() must be called inside a <SchemxForm> descendant. " +
-      "Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup()."
+    '[schemx] useFormContextValue() must be called inside a <SchemxForm> descendant. ' +
+      'Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup().'
   )
 }
 
@@ -194,8 +195,8 @@ export function readFormContextInstance<
 
   if (form === undefined) {
     throw new Error(
-      "[schemx] useFormContext() must be called inside a <SchemxForm> descendant. " +
-        "Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup()."
+      '[schemx] useFormContext() must be called inside a <SchemxForm> descendant. ' +
+        'Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup().'
     )
   }
 

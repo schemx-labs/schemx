@@ -1,12 +1,12 @@
 // 子进程执行与运行中进程跟踪，不生成任务反馈。
-import { spawn } from "node:child_process"
+import { spawn } from 'node:child_process'
 
-import type { Renderer } from "./renderer.ts"
+import type { Renderer } from './renderer.ts'
 
 /**
  * 子进程输出策略。inherit 保留 TTY，采集模式使用管道。
  */
-export type OutputMode = "inherit" | "capture" | "tee"
+export type OutputMode = 'inherit' | 'capture' | 'tee'
 
 /**
  * 执行独立子进程，单次配置覆盖工厂默认值；不经过 shell。
@@ -101,15 +101,15 @@ async function executeProcess(
   environment: CommandEnvironment
 ): Promise<CommandResult> {
   // 默认直接继承真实终端；管道模式只在明确要求时启用。
-  const mode = options.outputMode ?? "inherit"
+  const mode = options.outputMode ?? 'inherit'
 
-  if (mode !== "capture") {
+  if (mode !== 'capture') {
     environment.renderer.beginNative()
   }
 
   // 原生 TTY 由子进程控制；托管日志和采集模式继续使用任务动画。
   const resumeLoading =
-    mode === "inherit" ? environment.renderer.pauseLoading() : undefined
+    mode === 'inherit' ? environment.renderer.pauseLoading() : undefined
 
   try {
     return await new Promise<CommandResult>(
@@ -119,35 +119,36 @@ async function executeProcess(
        * @param reject - 将操作错误保留给调用方。
        */ (resolve, reject) => {
         // 采集和透传采集模式都需要读取子进程输出管道。
-        const pipe = mode !== "inherit"
+        const pipe = mode !== 'inherit'
 
         // 参数逐项传递，避免 shell 解释命令和转义字符。
         const child = spawn(options.command, [...(options.args ?? [])], {
           cwd: options.cwd ?? environment.cwd,
           env: { ...environment.env, ...options.env },
           stdio: [
-            options.input !== undefined || pipe ? "pipe" : "inherit",
-            pipe ? "pipe" : "inherit",
-            pipe ? "pipe" : "inherit",
+            options.input !== undefined || pipe ? 'pipe' : 'inherit',
+            pipe ? 'pipe' : 'inherit',
+            pipe ? 'pipe' : 'inherit',
           ],
           shell: false,
           signal: environment.signal,
         })
 
         // 两路输出独立保留，便于消费端解析 stdout。
-        let stdout = ""
+        let stdout = ''
 
         // 诊断输出保留空白、颜色及重复行。
-        let stderr = ""
+        let stderr = ''
 
         // 合并视图按父进程收到数据块的顺序追加。
-        let output = ""
+        let output = ''
 
         // error 事件不直接结算，等待 close 确认流已关闭。
         let failure: Error | undefined
 
-        child.stdout?.setEncoding("utf8")
-        child.stderr?.setEncoding("utf8")
+        child.stdout?.setEncoding('utf8')
+        child.stderr?.setEncoding('utf8')
+
         /**
          * 采集标准输出，tee 模式同时逐块透传。
          * @param chunk - UTF-8 解码后的原始标准输出。
@@ -155,8 +156,9 @@ async function executeProcess(
         const onStdout = (chunk: string): void => {
           stdout += chunk
           output += chunk
-          if (mode === "tee") {
-            environment.renderer.writeNative(chunk, "stdout")
+
+          if (mode === 'tee') {
+            environment.renderer.writeNative(chunk, 'stdout')
           }
         }
 
@@ -167,8 +169,9 @@ async function executeProcess(
         const onStderr = (chunk: string): void => {
           stderr += chunk
           output += chunk
-          if (mode === "tee") {
-            environment.renderer.writeNative(chunk, "stderr")
+
+          if (mode === 'tee') {
+            environment.renderer.writeNative(chunk, 'stderr')
           }
         }
 
@@ -203,22 +206,22 @@ async function executeProcess(
          * @param error - stdin 管道的写入错误。
          */
         const onInputError = (error: NodeJS.ErrnoException): void => {
-          if (error.code !== "EPIPE") {
+          if (error.code !== 'EPIPE') {
             failure = error
           }
         }
 
-        child.stdout?.on("data", onStdout)
-        child.stderr?.on("data", onStderr)
-        child.on("error", onError)
-        child.on("close", onClose)
-        child.stdin?.on("error", onInputError)
+        child.stdout?.on('data', onStdout)
+        child.stderr?.on('data', onStderr)
+        child.on('error', onError)
+        child.on('close', onClose)
+        child.stdin?.on('error', onInputError)
         child.stdin?.end(options.input)
       }
     )
   } finally {
-    if (mode !== "capture") {
-      environment.renderer.endNative(mode === "inherit")
+    if (mode !== 'capture') {
+      environment.renderer.endNative(mode === 'inherit')
     }
 
     resumeLoading?.()
@@ -256,14 +259,16 @@ export function createCommands(environment: CommandsOptions): Commands {
   const { checkExecution, getSignalExit } = environment
 
   // 等待自有进程结束；信号阶段交由协调器清理并统一退出。
-  const executeCommand: TerminalCommands["executeCommand"] = async (
+  const executeCommand: TerminalCommands['executeCommand'] = async (
     options: ExecuteCommandOptions
   ): Promise<CommandResult> => {
     checkExecution()
+
     // 原始进程 Promise 只等待进程关闭，不等待宿主退出。
     const operation = executeProcess(options, environment)
 
     operations.add(operation)
+
     try {
       // 保留执行器或业务回调的原始结果，不额外复制或解释业务值。
       const result = await operation

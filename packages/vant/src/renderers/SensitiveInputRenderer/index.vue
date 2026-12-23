@@ -33,6 +33,7 @@
         <span>{{ props.revealText }}</span>
       </button>
     </template>
+
     <SchemxInput
       v-if="showInput"
       ref="inputRef"
@@ -59,26 +60,26 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, ref } from "vue"
+  import { computed, nextTick, ref } from 'vue'
 
-  import { Icon } from "vant"
+  import { Icon } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import SchemxInput from "../../components/Input"
-  import { isEmptyDisplayValue } from "../../utils"
+  import SchemxInput from '../../components/Input'
+  import { isEmptyDisplayValue } from '../../utils'
 
-  import { defaultMaskFormatter } from "./helper"
+  import { defaultMaskFormatter } from './helper'
 
-  import type { SensitiveInputRendererProps } from "./types"
+  import type { SensitiveInputRendererProps } from './types'
 
   defineOptions({
-    name: "SensitiveInput",
+    name: 'SensitiveInput',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<SensitiveInputRendererProps>(), {
-    value: "",
+    value: '',
     onChange: undefined,
     onBlur: undefined,
     onFocus: undefined,
@@ -86,25 +87,25 @@
     maskFormatter: defaultMaskFormatter,
     defaultRevealed: false,
     revealable: true,
-    revealText: "",
-    hideText: "",
-    revealIcon: "eye-o",
-    hideIcon: "closed-eye",
+    revealText: '',
+    hideText: '',
+    revealIcon: 'eye-o',
+    hideIcon: 'closed-eye',
     focusOnReveal: true,
     hideOnBlur: false,
     revealWhenReadonly: true,
-    placeholder: "",
-    readonlyPlaceholder: "-",
+    placeholder: '',
+    readonlyPlaceholder: '-',
     disabled: false,
     readonly: false,
-    align: "right",
-    className: "",
+    align: 'right',
+    className: '',
   })
 
   const emit = defineEmits<{
-    "update:value": [value: string]
+    'update:value': [value: string]
     change: [value: string]
-    "reveal-change": [revealed: boolean]
+    'reveal-change': [revealed: boolean]
     blur: [event: FocusEvent]
   }>()
 
@@ -112,23 +113,24 @@
 
   const revealed = ref(props.defaultRevealed)
 
-  const rawValue = computed(() => String(props.value ?? ""))
+  const rawValue = computed(() => String(props.value ?? ''))
 
   const isEmpty = computed(() => isEmptyDisplayValue(rawValue.value))
 
   const canReveal = computed(() => {
     if (isEmpty.value || !props.revealable || props.disabled) return false
+
     if (props.readonly && !props.revealWhenReadonly) return false
 
     return true
   })
 
   const formattedValue = computed(
-    () => props.formatter?.(rawValue.value.trim().replace(/\s/g, "")) ?? rawValue.value
+    () => props.formatter?.(rawValue.value.trim().replace(/\s/g, '')) ?? rawValue.value
   )
 
   const maskedValue = computed(() =>
-    props.maskFormatter(rawValue.value.trim().replace(/\s/g, ""), {
+    props.maskFormatter(rawValue.value.trim().replace(/\s/g, ''), {
       placeholder: props.placeholder,
       readonlyPlaceholder: props.readonlyPlaceholder,
     })
@@ -179,7 +181,7 @@
     if (revealed.value === next) return
 
     revealed.value = next
-    emit("reveal-change", next)
+    emit('reveal-change', next)
   }
 
   const toggleReveal = () => {
@@ -202,13 +204,13 @@
     }
 
     props.onChange?.(value)
-    emit("update:value", value)
-    emit("change", value)
+    emit('update:value', value)
+    emit('change', value)
   }
 
   const handleInputBlur = (event: FocusEvent) => {
     props.onBlur?.(event)
-    emit("blur", event)
+    emit('blur', event)
 
     if (props.hideOnBlur) {
       setRevealed(false)

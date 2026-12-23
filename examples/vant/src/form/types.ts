@@ -1,6 +1,6 @@
 /** 合并表单示例使用的表单值与数组项类型。 */
 
-export type MemberRole = "designer" | "developer" | "tester"
+export type MemberRole = 'designer' | 'developer' | 'tester'
 
 export interface DynamicArrayMember {
   name: string
@@ -19,7 +19,7 @@ export interface FormGroupsValues {
     bio: string
     age: number
     notification: boolean
-    gender: "male" | "female"
+    gender: 'male' | 'female'
     hobbies: string[]
     birthday?: string
     travelDate?: string
@@ -36,7 +36,7 @@ export interface FormGroupsValues {
   }
   dynamic: {
     showDeliveryDetails: boolean
-    deliveryMethod: "express" | "selfPickup" | "other"
+    deliveryMethod: 'express' | 'selfPickup' | 'other'
     province?: string
     city?: string
     distance?: number
@@ -45,21 +45,21 @@ export interface FormGroupsValues {
     serviceRating?: number
   }
   dependency: {
-    orderType: "standard" | "express"
+    orderType: 'standard' | 'express'
     showConfiguration: boolean
-    orderAccess: "edit" | "review" | "locked"
+    orderAccess: 'edit' | 'review' | 'locked'
     quantity?: number
     expectedDate?: string
-    deliveryMode?: "courier" | "pickup"
+    deliveryMode?: 'courier' | 'pickup'
     pickupStore?: string
     pickupCode?: string
-    expressLevel?: "priority" | "same_day" | "concierge"
+    expressLevel?: 'priority' | 'same_day' | 'concierge'
     expressFee?: number
     serviceRating?: number
   }
   dynamicArray: {
     showMembers: boolean
-    memberAccess: "edit" | "readonly" | "disabled"
+    memberAccess: 'edit' | 'readonly' | 'disabled'
     members: DynamicArrayMember[]
   }
 }

@@ -1,10 +1,10 @@
-import { effect, signal } from "@preact/signals-core"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { effect, signal } from '@preact/signals-core'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSchemas, createSignalEffect } from "../../../index"
+import { createSchemas, createSignalEffect } from '../../..'
 
-describe("Core 与外部 Preact Signals 互操作", () => {
-  it("Core effect 追踪外部 signal", () => {
+describe('Core 与外部 Preact Signals 互操作', () => {
+  it('Core effect 追踪外部 signal', () => {
     const source = signal(0)
 
     const listener = vi.fn()
@@ -19,7 +19,7 @@ describe("Core 与外部 Preact Signals 互操作", () => {
     }
   })
 
-  it("外部 Preact effect 追踪公开的 Schema source signal", () => {
+  it('外部 Preact effect 追踪公开的 Schema source signal', () => {
     const source = createSchemas()
 
     const listener = vi.fn()
@@ -27,7 +27,7 @@ describe("Core 与外部 Preact Signals 互操作", () => {
     const stop = effect(() => listener(source.signal.value.length))
 
     try {
-      source.set([{ name: "name", label: "姓名", componentType: "input" }])
+      source.set([{ name: 'name', label: '姓名', componentType: 'input' }])
       expect(listener.mock.calls).toEqual([[0], [1]])
     } finally {
       stop()

@@ -16,6 +16,7 @@
       @update:model-value="updateName"
       @blur="handleBlur"
     />
+
     <van-field
       :model-value="contact.phone"
       label="电话"
@@ -37,11 +38,13 @@
       >
         填充示例
       </van-button>
+
       <span v-if="field.pending.value" class="contact-card-renderer__status"
         >处理中…</span
       >
+
       <span v-else class="contact-card-renderer__status">
-        {{ field.dirty.value ? "已修改" : "未修改" }}
+        {{ field.dirty.value ? '已修改' : '未修改' }}
       </span>
     </div>
 
@@ -52,21 +55,21 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from "vue"
+  import { computed } from 'vue'
 
   import {
     Button as VanButton,
     Cell as VanCell,
     Field as VanField,
     Tag as VanTag,
-  } from "vant"
+  } from 'vant'
 
-  import { useFieldContext } from "@schemx/vant"
+  import { useFieldContext } from '@schemx/vant'
 
-  import type { ContactCardRendererProps, ContactCardValue } from "./types"
+  import type { ContactCardRendererProps, ContactCardValue } from './types'
 
   defineOptions({
-    name: "ContactCardRenderer",
+    name: 'ContactCardRenderer',
     inheritAttrs: false,
   })
 
@@ -75,15 +78,15 @@
   const field = useFieldContext()
 
   const contact = computed<ContactCardValue>(() => ({
-    name: props.value?.name ?? "",
-    phone: props.value?.phone ?? "",
+    name: props.value?.name ?? '',
+    phone: props.value?.phone ?? '',
   }))
 
   const updateValue = (patch: Partial<ContactCardValue>): void => {
     const nextValue: ContactCardValue = { ...contact.value, ...patch }
 
     props.onChange?.(nextValue)
-    props["onUpdate:value"]?.(nextValue)
+    props['onUpdate:value']?.(nextValue)
   }
 
   const updateName = (value: string | number): void => {
@@ -99,7 +102,7 @@
   }
 
   const fillExample = (): void => {
-    updateValue({ name: "Ada Lovelace", phone: "13800138000" })
+    updateValue({ name: 'Ada Lovelace', phone: '13800138000' })
   }
 </script>
 

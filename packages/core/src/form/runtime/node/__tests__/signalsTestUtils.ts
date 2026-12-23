@@ -7,8 +7,8 @@
  * @module core/runtime/node/__tests__/signalsTestUtils
  */
 
-import { isSchemaNode } from ".."
-import { createComputed, createSignal } from "../../../../shared/reactivity"
+import { isSchemaNode } from '..'
+import { createComputed, createSignal } from '../../../../shared/reactivity'
 
 import type {
   FieldDependencyOverrideKey,
@@ -20,21 +20,21 @@ import type {
   PresentationState,
   ResolvedFieldSchema,
   SchemaNode,
-} from ".."
-import type { ComputedSignal, Signal } from "../../../../shared/reactivity"
+} from '..'
+import type { ComputedSignal, Signal } from '../../../../shared/reactivity'
 import type {
   FieldRules,
   NamePath,
   SchemxBaseField,
   SchemxComponentProps,
   Values,
-} from "../../../types"
+} from '../../../types'
 
 /**
  * 写入测试用字段动态覆盖时附带的诊断信息。
  */
 interface DependencyOverrideMeta<TValues extends Values = Values> {
-  readonly source: "dependencies"
+  readonly source: 'dependencies'
   readonly triggerFields: readonly NamePath<TValues>[]
   readonly error?: Error | null
 }
@@ -101,7 +101,7 @@ export interface FieldRuntimeSignals<TValues extends Values = Values> {
 
 type FieldDiagnosticsPatch<TValues extends Values> = Omit<
   FieldRuntimeDiagnostics<TValues>,
-  "version"
+  'version'
 >
 
 /**
@@ -161,7 +161,7 @@ export function createFieldRuntimeSignals<TValues extends Values>(
       visible: presentationState.visible,
       disabled: presentationState.disabled,
       readonly: presentationState.readonly,
-      label: compiledSchemaValue.label || "",
+      label: compiledSchemaValue.label || '',
       required,
       rules: dependencyOverridesValue.rules ?? compiledSchemaValue.rules ?? [],
     }
@@ -190,14 +190,14 @@ export function createFieldRuntimeSignals<TValues extends Values>(
       compiledSchemaValue.readonlyPlaceholder
 
     const placeholder =
-      dependencyOverridesValue.placeholder ?? compiledSchemaValue.placeholder ?? ""
+      dependencyOverridesValue.placeholder ?? compiledSchemaValue.placeholder ?? ''
 
     const requiredMarkOverride =
-      Reflect.get(dependencyOverridesValue, "showRequiredMark") ??
-      Reflect.get(compiledSchemaValue, "showRequiredMark")
+      Reflect.get(dependencyOverridesValue, 'showRequiredMark') ??
+      Reflect.get(compiledSchemaValue, 'showRequiredMark')
 
     const showRequiredMark =
-      typeof requiredMarkOverride === "boolean"
+      typeof requiredMarkOverride === 'boolean'
         ? requiredMarkOverride
         : Boolean(validationStateValue.required)
 
@@ -215,7 +215,7 @@ export function createFieldRuntimeSignals<TValues extends Values>(
       compiledStateProps: {
         disabled: compiledSchemaValue.disabled ?? false,
         readonly: compiledSchemaValue.readonly ?? false,
-        placeholder: compiledSchemaValue.placeholder ?? "",
+        placeholder: compiledSchemaValue.placeholder ?? '',
         readonlyPlaceholder: compiledSchemaValue.readonlyPlaceholder,
       },
     })
@@ -264,8 +264,9 @@ export function setFieldCompiledSchema<TValues extends Values>(
 ): void {
   node.compiledSchema.value = config.compiledSchema
   node.name.value = config.name
+
   updateFieldDiagnostics(node, {
-    lastUpdatedBy: "static-schema",
+    lastUpdatedBy: 'static-schema',
     triggerFields: [],
     overriddenKeys: [],
     error: null,
@@ -286,8 +287,9 @@ export function setFieldDependencyOverrides<TValues extends Values>(
   meta: DependencyOverrideMeta<TValues>
 ): void {
   node.dependencyOverrides.value = dependencyOverrides
+
   updateFieldDiagnostics(node, {
-    lastUpdatedBy: "dependencies",
+    lastUpdatedBy: 'dependencies',
     triggerFields: meta.triggerFields,
     overriddenKeys: Object.keys(dependencyOverrides) as FieldDependencyOverrideKey[],
     error: meta.error ?? null,
@@ -303,9 +305,10 @@ export function setFieldDependencyOverrides<TValues extends Values>(
  */
 export function resetFieldDependencyOverrides<TValues extends Values>(
   node: FieldRuntimeSignals<TValues>,
-  reason: "reset" | "dispose" = "reset"
+  reason: 'reset' | 'dispose' = 'reset'
 ): void {
   node.dependencyOverrides.value = {}
+
   updateFieldDiagnostics(node, {
     lastUpdatedBy: reason,
     triggerFields: [],
@@ -436,7 +439,7 @@ export function resolvePresentationState(
  */
 type RendererStateProps = Pick<
   ResolvedFieldSchema,
-  "disabled" | "readonly" | "placeholder" | "readonlyPlaceholder"
+  'disabled' | 'readonly' | 'placeholder' | 'readonlyPlaceholder'
 >
 
 /**
@@ -588,7 +591,7 @@ function createInitialDiagnostics<
   TValues extends Values,
 >(): FieldRuntimeDiagnostics<TValues> {
   return {
-    lastUpdatedBy: "static-schema",
+    lastUpdatedBy: 'static-schema',
     version: 0,
     triggerFields: [],
     overriddenKeys: [],

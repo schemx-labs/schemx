@@ -1,4 +1,4 @@
-import { batchUpdates, createSignal } from "../reactivity"
+import { batchUpdates, createSignal } from '../reactivity'
 
 import type {
   ActiveRequest,
@@ -10,7 +10,7 @@ import type {
   DictionaryResult,
   DictionarySnapshot,
   DictionaryStatus,
-} from "./types"
+} from './types'
 
 /**
  * 默认重试间隔，单位为毫秒。
@@ -35,7 +35,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     // 定时结束时解除对信号的监听。
     const timer = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort)
+      signal.removeEventListener('abort', onAbort)
       resolve()
     }, delay)
 
@@ -44,7 +44,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
      */
     const onAbort = (): void => {
       clearTimeout(timer)
-      reject(new Error("Dictionary request aborted"))
+      reject(new Error('Dictionary request aborted'))
     }
 
     if (signal.aborted) {
@@ -53,7 +53,7 @@ function waitForRetry(delay: number, signal: AbortSignal): Promise<void> {
       return
     }
 
-    signal.addEventListener("abort", onAbort, { once: true })
+    signal.addEventListener('abort', onAbort, { once: true })
   })
 }
 
@@ -96,7 +96,7 @@ export function createDictionaryChannel<TResponse, TOption>(
   const error = createSignal<Error | undefined>(undefined)
 
   // 当前请求状态。
-  const status = createSignal<DictionaryStatus>("idle")
+  const status = createSignal<DictionaryStatus>('idle')
 
   // 远端成功提交的次数。
   const version = createSignal(0)
@@ -149,7 +149,7 @@ export function createDictionaryChannel<TResponse, TOption>(
     const interval = options.retryInterval ?? DEFAULT_RETRY_INTERVAL
 
     // 重试耗尽时报告最近的一次失败。
-    let lastError = new Error("Dictionary request failed")
+    let lastError = new Error('Dictionary request failed')
 
     for (let attempt = 0; attempt <= retryCount; attempt++) {
       if (signal.aborted) {
@@ -186,7 +186,7 @@ export function createDictionaryChannel<TResponse, TOption>(
       active !== current || signal.aborted || options.scope.disposed
 
     if (stale()) {
-      return { ok: false, reason: "aborted" }
+      return { ok: false, reason: 'aborted' }
     }
 
     // 只在实际启动后捕获一次上下文，保留准备失败时的 Promise 拒绝语义。
@@ -194,21 +194,21 @@ export function createDictionaryChannel<TResponse, TOption>(
 
     try {
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       // shouldFetch 可能同步调用取消或替换，执行后需复核身份。
       const shouldFetch = request.shouldFetch?.() ?? true
 
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       if (!shouldFetch) {
         batchUpdates(() => {
           optionsSignal.value = []
           error.value = undefined
-          status.value = "success"
+          status.value = 'success'
           loading.value = false
         })
 
@@ -217,41 +217,41 @@ export function createDictionaryChannel<TResponse, TOption>(
 
       batchUpdates(() => {
         loading.value = true
-        status.value = "loading"
+        status.value = 'loading'
         error.value = undefined
       })
 
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       // 等待原始响应后才进入格式化。
       const response = await fetchResponse(request, signal)
 
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       // 异步格式化与网络请求一样可能在被替换后才完成。
       const formatted = await request.format(response)
 
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       if (!Array.isArray(formatted)) {
-        throw new Error("[schemx] Dictionary formatter must return an array.")
+        throw new Error('[schemx] Dictionary formatter must return an array.')
       }
 
       batchUpdates(() => {
         optionsSignal.value = formatted
         version.value += 1
         loading.value = false
-        status.value = "success"
+        status.value = 'success'
       })
 
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       request.onSuccess?.(formatted)
@@ -259,7 +259,7 @@ export function createDictionaryChannel<TResponse, TOption>(
       return success()
     } catch (cause) {
       if (stale()) {
-        return { ok: false, reason: "aborted" }
+        return { ok: false, reason: 'aborted' }
       }
 
       // 错误对象同时用于状态、回调和请求结果。
@@ -267,19 +267,20 @@ export function createDictionaryChannel<TResponse, TOption>(
 
       batchUpdates(() => {
         error.value = normalized
+
         if (!options.retainOptionsOnFailure) {
           optionsSignal.value = []
         }
 
         loading.value = false
-        status.value = "failed"
+        status.value = 'failed'
       })
 
       if (!stale()) {
         request.onError?.(normalized)
       }
 
-      return { ok: false, reason: "failed", error: normalized }
+      return { ok: false, reason: 'failed', error: normalized }
     } finally {
       current.controller = undefined
     }
@@ -293,7 +294,7 @@ export function createDictionaryChannel<TResponse, TOption>(
     refreshOptions: DictionaryRefreshOptions = {}
   ): Promise<DictionaryResult<TOption>> => {
     if (options.scope.disposed) {
-      return Promise.resolve({ ok: false, reason: "disposed" })
+      return Promise.resolve({ ok: false, reason: 'disposed' })
     }
 
     // 替换前保留旧资源，便于在新请求发布后再释放。
@@ -314,7 +315,8 @@ export function createDictionaryChannel<TResponse, TOption>(
 
     // resolve 和 reject 用于交付本轮请求的执行结果。
     const promise = new Promise<DictionaryResult<TOption>>((resolve, reject) => {
-      settleAborted = () => resolve({ ok: false, reason: "aborted" })
+      settleAborted = () => resolve({ ok: false, reason: 'aborted' })
+
       start = () => {
         void run(current, controller.signal).then(resolve, reject)
       }
@@ -344,14 +346,14 @@ export function createDictionaryChannel<TResponse, TOption>(
    */
   const load = (): Promise<DictionaryResult<TOption>> => {
     if (options.scope.disposed) {
-      return Promise.resolve({ ok: false, reason: "disposed" })
+      return Promise.resolve({ ok: false, reason: 'disposed' })
     }
 
     if (active) {
       return active.promise
     }
 
-    if (status.peek() === "success") {
+    if (status.peek() === 'success') {
       return Promise.resolve(success())
     }
 
@@ -370,8 +372,9 @@ export function createDictionaryChannel<TResponse, TOption>(
     try {
       batchUpdates(() => {
         loading.value = false
+
         status.value =
-          version.peek() > 0 || optionsSignal.peek().length > 0 ? "success" : "idle"
+          version.peek() > 0 || optionsSignal.peek().length > 0 ? 'success' : 'idle'
       })
     } finally {
       stopRequest(previous)
@@ -384,14 +387,14 @@ export function createDictionaryChannel<TResponse, TOption>(
    */
   const setOptions = (action: DictionaryOptionsAction<TOption>): void => {
     // updater 抛错时保持原有选项。
-    const next = typeof action === "function" ? action(optionsSignal.peek()) : action
+    const next = typeof action === 'function' ? action(optionsSignal.peek()) : action
 
     batchUpdates(() => {
       optionsSignal.value = next
       error.value = undefined
 
       if (!loading.peek()) {
-        status.value = "success"
+        status.value = 'success'
       }
     })
   }

@@ -1,6 +1,9 @@
-import { createForm, getFormAdapter } from "../../index"
+import { createSchemx } from '../..'
+import { getFormAdapter } from '../..'
 
-import type { DeepReadonly, ReadonlyState } from "../../index"
+import type { DeepReadonly, ReadonlyState } from '../..'
+
+const { createForm } = createSchemx()
 
 /**
  * 用嵌套对象验证路径与原生状态的只读类型。
@@ -18,7 +21,7 @@ interface FormValues {
 
 // 表单类型约束所有字段状态。
 const form = createForm<FormValues>({
-  initialValues: { profile: { name: "Ada" }, tags: ["first"] },
+  initialValues: { profile: { name: 'Ada' }, tags: ['first'] },
 })
 
 // 原生只读状态统一入口。
@@ -39,28 +42,36 @@ const stop: () => void = state.subscribe((current) => {
 })
 
 // 路径状态保留具体字段类型。
-const profile: ReadonlyState<FormValues["profile"] | undefined> =
-  adapter.field("profile").value
+const profile: ReadonlyState<FormValues['profile'] | undefined> =
+  adapter.field('profile').value
 
 // 表单聚合状态与原生布尔状态具有相同的读取协议。
 const loading: boolean = adapter.loading.peek()
 
 // @ts-expect-error 不支持业务类型之外的路径。
-adapter.field("missing")
+adapter.field('missing')
+
 // @ts-expect-error 不暴露共享适配器销毁入口。
 adapter.dispose()
+
 // @ts-expect-error 已移除额外来源协议转换。
 adapter.source(profile)
+
 // @ts-expect-error 原生状态的 value 只读。
 adapter.loading.value = true
+
 // @ts-expect-error 快照仍然深层只读。
-values.profile.name = "Grace"
+values.profile.name = 'Grace'
+
 // @ts-expect-error 不允许修改原生只读数组。
-adapter.field("tags").value.peek()?.push("next")
+adapter.field('tags').value.peek()?.push('next')
+
 // @ts-expect-error 原生成员状态没有新增 getSnapshot 协议。
 profile.getSnapshot()
+
 // @ts-expect-error 固定路径状态没有节点身份属性。
-void adapter.field("profile").name
+void adapter.field('profile').name
 
 void stop
+
 void loading

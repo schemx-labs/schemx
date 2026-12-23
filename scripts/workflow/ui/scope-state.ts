@@ -1,5 +1,5 @@
 // 实例内范围登记和状态校验，不输出文字或执行任务。
-import { randomUUID } from "node:crypto"
+import { randomUUID } from 'node:crypto'
 
 /**
  * 标识由对应实例生成，并由实例验证归属。
@@ -24,7 +24,7 @@ export type ParentId = FlowId | GroupId | TaskId
 /**
  * 范围的固定种类，决定工厂生成的标识前缀。
  */
-export type ScopeKind = "flow" | "group" | "task"
+export type ScopeKind = 'flow' | 'group' | 'task'
 
 // 将登记时的种类与返回标识关联，不允许调用方自行拼装记录。
 type ScopeId<TKind extends ScopeKind> = `${TKind}:${string}`
@@ -170,17 +170,19 @@ export function createScopeState(options: ScopeStateOptions): ScopeState {
   }
 
   // 缺省父级仍需验证实例没有释放。
-  const checkParent: ScopeState["checkParent"] = (parentId) => {
+  const checkParent: ScopeState['checkParent'] = (parentId) => {
     options.check()
+
     if (parentId !== undefined && requireScope(parentId).ended) {
       throw new Error(`父级已经结束：${parentId}`)
     }
   }
 
   // 标识与记录同时登记，后续只能通过本实例查询。
-  const register: ScopeState["register"] = (metadata) => {
+  const register: ScopeState['register'] = (metadata) => {
     options.checkExecution()
     checkParent(metadata.parentId)
+
     // 上下文模板类型保留 kind 与标识前缀的关联。
     const id: ScopeId<typeof metadata.kind> = `${metadata.kind}:${randomUUID()}`
 
@@ -198,13 +200,14 @@ export function createScopeState(options: ScopeStateOptions): ScopeState {
   }
 
   // 一次查询同时完成校验和更新，重复结束无需额外分支。
-  const end: ScopeState["end"] = (id) => {
+  const end: ScopeState['end'] = (id) => {
     requireScope(id).ended = true
   }
 
   // 沿显式父链判断后代，不依赖当前绘制位置。
-  const descendants: ScopeState["descendants"] = (parentId) => {
+  const descendants: ScopeState['descendants'] = (parentId) => {
     requireScope(parentId)
+
     // 返回列表副本，消费端遍历时结束记录不改变遍历顺序。
     const found: ScopeRecord[] = []
 
@@ -216,6 +219,7 @@ export function createScopeState(options: ScopeStateOptions): ScopeState {
       while (parent !== undefined) {
         if (parent === parentId) {
           found.push(record)
+
           break
         }
 

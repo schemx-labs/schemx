@@ -5,11 +5,11 @@
  *
  * @module types/form
  */
-
-import type { FieldRules, SchemxBaseField } from "./index"
-import type { FieldValue, NamePath, Values } from "../../shared/path/types"
-import type { SchemxConfigKey } from "../config"
-import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
+import type { SchemxBaseField } from './field'
+import type { FieldRules } from './rule'
+import type { FieldValue, NamePath, Values } from '../../shared/path'
+import type { SchemxConfigKey } from '../config'
+import type { PresetRuleEntry } from '../registry'
 
 /**
  * 设置字段值时使用的直接值或函数式 updater。
@@ -51,7 +51,7 @@ export type Dynamic<TValue, TValues extends Values = Values> =
  * 支持两种命名风格：`onBlur` / `blur`，内部会归一化处理。
  */
 export type ValidationTrigger =
-  "onBlur" | "onChange" | "onSubmit" | "blur" | "change" | "submit"
+  'onBlur' | 'onChange' | 'onSubmit' | 'blur' | 'change' | 'submit'
 
 /**
  * 表单级字段校验规则映射。
@@ -66,7 +66,7 @@ export type SchemxFieldRulesMap<TValues extends Values = Values> = {
 /**
  * 表单级 Schema 默认值的扩展接口。
  *
- * 扩展属性属于 {@link import("../config/types").SchemxConfig} 的 `schemaConfig`，通常声明为可选属性。
+ * 扩展属性属于 {@link import("../config/types").SchemxFormConfig} 的 `schemaConfig`，通常声明为可选属性。
  * 该接口只描述默认配置；实际 Field、Group、Dynamic Schema 的属性分别由
  * `SchemxFieldDefinition`、`SchemxGroupFieldDefinition`、
  * `SchemxDynamicDefinition` 等接口扩展。需要同时支持局部 Schema 属性与
@@ -88,7 +88,7 @@ export type SchemxFieldRulesMap<TValues extends Values = Values> = {
 export interface SchemxSchemaConfigDefinition<TValues extends Values = Values> {}
 
 /**
- * 当前表单的 Schema 默认配置，即 `SchemxConfig.schemaConfig` 的值类型。
+ * 当前表单的 Schema 默认配置，即 `SchemxFormConfig.schemaConfig` 的值类型。
  *
  * Core 基础默认项从 {@link SchemxBaseField} 派生；展示和布局默认项由
  * {@link SchemxSchemaConfigDefinition} 补充。整体配置中的 Registry、

@@ -2,6 +2,7 @@
   <div class="app">
     <header class="header">
       <h1>Schemx 示例</h1>
+
       <nav class="nav">
         <button
           v-for="example in examples"
@@ -21,14 +22,14 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, markRaw, ref } from "vue"
+  import { computed, markRaw, ref } from 'vue'
 
-  import AutoColExample from "./AutoColExample.vue"
-  import CustomRendererForm from "./custom/CustomRendererForm.vue"
-  import ArrayValueUpdateForm from "./form/ArrayValueUpdateForm.vue"
-  import FormGroupsForm from "./form/FormGroupsForm.vue"
-  import SlotsForm from "./slots/SlotsForm.vue"
-  import TableExample from "./table/TableExample.vue"
+  import AutoColExample from './AutoColExample.vue'
+  import CustomRendererForm from './custom/CustomRendererForm.vue'
+  import ArrayValueUpdateForm from './form/ArrayValueUpdateForm.vue'
+  import FormGroupsForm from './form/FormGroupsForm.vue'
+  import SlotsForm from './slots/SlotsForm.vue'
+  import TableExample from './table/TableExample.vue'
 
   /**
    * 示例模块列表。
@@ -37,28 +38,28 @@
    * 减少不必要的性能开销。
    */
   const examples = [
-    { id: "auto-col", name: "自动列布局", component: markRaw(AutoColExample) },
+    { id: 'auto-col', name: '自动列布局', component: markRaw(AutoColExample) },
     {
-      id: "form-groups",
-      name: "基础 / 动态 / 联动 / 动态数组",
+      id: 'form-groups',
+      name: '基础 / 动态 / 联动 / 动态数组',
       component: markRaw(FormGroupsForm),
     },
     {
-      id: "array-value-update",
-      name: "数组字段批量赋值",
+      id: 'array-value-update',
+      name: '数组字段批量赋值',
       component: markRaw(ArrayValueUpdateForm),
     },
-    { id: "slots", name: "插槽系统", component: markRaw(SlotsForm) },
-    { id: "table", name: "Schema 表格", component: markRaw(TableExample) },
+    { id: 'slots', name: '插槽系统', component: markRaw(SlotsForm) },
+    { id: 'table', name: 'Schema 表格', component: markRaw(TableExample) },
     {
-      id: "custom-renderer",
-      name: "自定义子渲染器",
+      id: 'custom-renderer',
+      name: '自定义子渲染器',
       component: markRaw(CustomRendererForm),
     },
   ]
 
   /** 当前激活的 tab id */
-  const currentExample = ref("form-groups")
+  const currentExample = ref('form-groups')
 
   /** 根据当前 tab id 查找对应的示例组件，默认回退到合并表单示例。 */
   const currentComponent = computed(() => {
@@ -76,7 +77,7 @@
   body {
     margin: 0;
     font-family:
-      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
       sans-serif;
     background: #f5f5f5;
   }

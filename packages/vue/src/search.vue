@@ -1,25 +1,25 @@
 <script setup lang="ts" generic="TValues extends Values = Values">
-  import { computed, getCurrentInstance, ref, useSlots } from "vue"
-  import type { Slot, Slots } from "vue"
+  import { computed, getCurrentInstance, ref, useSlots } from 'vue'
+  import type { Slot, Slots } from 'vue'
 
-  import { getFormCreator, getFormUi } from "./adapter/formCreators"
-  import ActionButtons from "./components/Action/buttons.vue"
-  import SchemaList from "./components/SchemaList"
-  import SearchCollapse from "./components/SearchCollapse/index.vue"
-  import { formComponentDefaults } from "./config/formComponentDefaults"
-  import { useFormComponent, useScrollToField, useViewSchemas } from "./hooks"
+  import { getFormCreator, getFormUi } from './adapter/formCreators'
+  import ActionButtons from './components/Action/buttons.vue'
+  import SchemaList from './components/SchemaList'
+  import SearchCollapse from './components/SearchCollapse/index.vue'
+  import { formComponentDefaults } from './config/formComponentDefaults'
+  import { useFormComponent, useScrollToField, useViewSchemas } from './hooks'
 
   import type {
     SchemxFormAction,
     SchemxRowConfig,
     SchemxSearchCollapseSlotProps,
     SchemxSearchProps,
-  } from "./types"
-  import type { SchemxViewSchema, Values } from "@schemx/core"
+  } from './types'
+  import type { SchemxViewSchema, Values } from '@schemx/core'
 
-  import "./styles/index.css"
+  import './styles/index.css'
 
-  defineOptions({ name: "SchemxSearch", inheritAttrs: false })
+  defineOptions({ name: 'SchemxSearch', inheritAttrs: false })
 
   /**
    * 规范化表单组件的公开输入，并为未提供的可选项补充默认值。
@@ -39,7 +39,7 @@
    * 外部 modelValue 同步窗口内不回发模型更新。
    */
   const emit = defineEmits<{
-    "update:modelValue": [value: TValues]
+    'update:modelValue': [value: TValues]
   }>()
 
   /**
@@ -68,7 +68,7 @@
   const { form, config } = useFormComponent<TValues>(
     props,
     // values 是 Core 同步出的完整业务模型。
-    (values) => emit("update:modelValue", values),
+    (values) => emit('update:modelValue', values),
     creator
   )
 
@@ -87,10 +87,10 @@
     }
 
     if (action === true) {
-      return { text: "查询" }
+      return { text: '查询' }
     }
 
-    return { ...action, text: action.text ?? "查询" }
+    return { ...action, text: action.text ?? '查询' }
   })
 
   /**
@@ -100,7 +100,7 @@
     Object.fromEntries(
       Object.entries(slots).filter(
         // name 是业务插槽名。
-        ([name]) => name !== "submitter" && name !== "resetter" && name !== "collapse"
+        ([name]) => name !== 'submitter' && name !== 'resetter' && name !== 'collapse'
       )
     )
 
@@ -149,6 +149,7 @@
       :row-config="rowConfig"
       :field-slots="getFieldSlots()"
     />
+
     <template #actions>
       <ActionButtons
         class="schemx-search-buttons"
@@ -160,11 +161,13 @@
         <template v-if="slots.submitter" #submitter="slotProps">
           <component :is="slots.submitter" v-bind="slotProps" />
         </template>
+
         <template v-if="slots.resetter" #resetter="slotProps">
           <component :is="slots.resetter" v-bind="slotProps" />
         </template>
       </ActionButtons>
     </template>
+
     <template v-if="slots.collapse" #collapse="slotProps">
       <component :is="slots.collapse" v-bind="slotProps" />
     </template>

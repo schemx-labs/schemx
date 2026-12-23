@@ -6,7 +6,7 @@
 
 本包的 `createSchemx()` 在 Vue 工厂配置上增加本包的默认 Renderer。Form、Search 和 Table 使用本包的默认工厂，自行创建的工厂拥有独立的 Registry。根入口同时透传 Vue 的组件接入函数和公共类型。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。变更仅影响后续创建的表单。`getSchemxConfig()` 读取本包默认工厂的分域配置，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。可通过导出的 `rendererRegistry` 更新默认工厂的注册内容。
 
-UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
+UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。工厂配置统一由 `createSchemx()` 合并。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
 
 工厂默认值、App、`ConfigProvider` 和表单局部选项均支持 `debug`、`schedulerOptions`、`validationConcurrency`。局部选项优先，显式 `debug: false` 可关闭继承值；调度对象整体替换，并保存独立快照。这些选项只在创建时生效，更新配置不会重配已有表单。共享配置过滤实例数据、生命周期及业务回调，单次创建选项不受影响。
 
@@ -235,9 +235,22 @@ Search 根据已渲染条件的实际位置和高度折叠，自动列与栅格�
 
 ## Schema 表格
 
-`SchemxTable` 将 Core 列 Schema 渲染为 Element Plus 表格，分组的 `children` 对应嵌套的 `ElTableColumn`。支持 `rows`、`row-key`、`empty-text`、全局 `cell` 和 `cell-${columnKey}` 插槽。表格布局属性可以直接传给组件，例如 `size="small"`。每个表格默认创建自己的组件注册表，工厂可通过 `table.rendererRegistry` 指定共享的表格注册表。用法见 [搜索示例](../../examples/element-plus/src/search/SearchExample.vue)。
+`SchemxTable` 将 Core 列 Schema 渲染为 Element Plus 表格，分组的 `children` 对应嵌套的 `ElTableColumn`。支持 `rows`、`row-key`、`empty-text`、全局 `cell` 和 `cell-${columnKey}` 插槽。表格布局属性可以直接传给组件，例如 `size="small"`。每个 Element Plus 工厂默认创建独立的表格组件注册表，同一工厂创建的表格共享该注册表；可通过 `table.rendererRegistry` 替换。用法见 [搜索示例](../../examples/element-plus/src/search/SearchExample.vue)。
 
 本包在工厂中默认注册 Element Plus 的 Table 和普通 Column 组件。调用方可通过 `table.tableComponent` 和 `table.columnComponents` 覆盖。提供自定义 Table 时，列组件由同一份配置决定。
+
+表格默认注册 `tag` 子渲染器。列使用 `componentType: "tag"` 时，单元格最终文本会作为 `ElTag` 的默认插槽内容；`componentProps` 透传 Element Plus Tag 属性：
+
+```ts
+const schemas: SchemxTableSchema<{ status: string }>[] = [
+  {
+    name: "status",
+    label: "状态",
+    componentType: "tag",
+    componentProps: { type: "success", size: "small", effect: "light" },
+  },
+]
+```
 
 在列 Schema 的 `elementPlus` 中配置单元格对齐 `align`、表头对齐 `headerAlign`、固定列 `fixed` 和溢出提示 `showOverflowTooltip`。Element Plus 以顶级列决定分组的固定位置，独立固定的叶子列应放在顶层。单元格格式化及组件 ref 的字典加载方法见 [Vue 表格文档](../vue/README.md#schema-表格)。
 

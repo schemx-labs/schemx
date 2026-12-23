@@ -1,9 +1,9 @@
-import Form from "../formRuntime.js"
+import Form from '../formRuntime.js'
 
-import { bindFormCreator, withInstall } from "./index"
+import { bindFormCreator, withInstall } from './index'
 
-import type { SchemxFormPlugin } from "./index"
-import type { SchemxApi } from "@schemx/core"
+import type { SchemxFormPlugin } from './index'
+import type { SchemxApi } from '@schemx/core'
 
 /**
  * 复制公开 Form 入口定义并绑定创建器，返回保留泛型、插槽与公开实例契约的可安装组件。
@@ -13,8 +13,8 @@ import type { SchemxApi } from "@schemx/core"
  * @example const Form = createFormComponent(schemx.createForm, "MySchemxForm")
  */
 export function createFormComponent(
-  creator: SchemxApi["createForm"],
-  name = "SchemxForm",
+  creator: SchemxApi['createForm'],
+  name = 'SchemxForm',
   ui?: string
 ): SchemxFormPlugin {
   // 手写调用签名描述泛型消费；运行时导出是编译后的 Vue 组件选项对象。

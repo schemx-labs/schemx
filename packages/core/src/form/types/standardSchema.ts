@@ -101,8 +101,8 @@ export declare namespace StandardSchemaV1 {
    * @typeParam TSchema - StandardSchemaV1 实例类型
    */
   type InferInput<TSchema extends StandardSchemaV1> = NonNullable<
-    TSchema["~standard"]["types"]
-  >["input"]
+    TSchema['~standard']['types']
+  >['input']
 
   /**
    * 从 StandardSchemaV1 实例中提取输出类型。
@@ -110,8 +110,8 @@ export declare namespace StandardSchemaV1 {
    * @typeParam TSchema - StandardSchemaV1 实例类型
    */
   type InferOutput<TSchema extends StandardSchemaV1> = NonNullable<
-    TSchema["~standard"]["types"]
-  >["output"]
+    TSchema['~standard']['types']
+  >['output']
 }
 
 /**
@@ -127,5 +127,5 @@ export interface StandardSchemaV1<TInput = unknown, TOutput = TInput> {
   /**
    * Standard Schema v1 的协议属性集合。
    */
-  readonly "~standard": StandardSchemaV1.Props<TInput, TOutput>
+  readonly '~standard': StandardSchemaV1.Props<TInput, TOutput>
 }

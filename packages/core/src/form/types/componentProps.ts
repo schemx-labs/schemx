@@ -5,20 +5,15 @@
  *
  * @module types/componentProps
  */
-
-import type {
-  NamePath,
-  SchemxBase,
-  SchemxFieldDependencies,
-  SchemxRendererDefinition,
-  SchemxRendererKey,
-  Values,
-} from "./index"
+import type { SchemxFieldDependencies } from './dependencies'
+import type { SchemxBase } from './field'
+import type { NamePath, Values } from '../../shared/path'
+import type { SchemxRendererDefinition, SchemxRendererKey } from '../../shared/registry'
 
 /** Field 组件的展示 Props；由 Vue 等 UI 适配层消费。 */
 export type SchemxFormItemProps<TValues extends Values = Values> = Omit<
   SchemxBase<TValues, NamePath<TValues>, string>,
-  "componentProps" | "dict" | "componentType" | "dependencies"
+  'componentProps' | 'dict' | 'componentType' | 'dependencies'
 > & {
   /**
    * Renderer key 保留原有约束，避免公共 Props 的默认泛型递归依赖注册表。
@@ -109,7 +104,7 @@ export type SchemxRendererPropsMap<TValues extends Values = Values> = Partial<{
   [TKey in SchemxRendererKey<TValues>]: Partial<
     Omit<
       SchemxComponentProps<TValues, TKey>,
-      "value" | "onUpdate:value" | "formItemProps"
+      'value' | 'onUpdate:value' | 'formItemProps'
     >
   >
 }>

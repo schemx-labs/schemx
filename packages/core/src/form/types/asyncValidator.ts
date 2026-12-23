@@ -4,7 +4,7 @@
  * @module types/asyncValidator
  */
 
-import type { RuleItem } from "async-validator"
+import type { RuleItem } from 'async-validator'
 
 /**
  * 单条 async-validator 规则。

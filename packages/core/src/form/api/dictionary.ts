@@ -6,10 +6,9 @@
  *
  * @module core/form/dictionary
  */
-
-import type { FieldDictionaryChannel, FieldDictionaryResult } from "../dictionary/types"
-import type { RuntimeFieldAccess } from "../runtime"
-import type { NamePath, SchemxInstance, Values } from "../types"
+import type { FieldDictionaryChannel, FieldDictionaryResult } from '../dictionary'
+import type { RuntimeFieldAccess } from '../runtime'
+import type { NamePath, SchemxInstance, Values } from '../types'
 
 /**
  * 实例上暴露的六个字典方法。
@@ -18,12 +17,12 @@ import type { NamePath, SchemxInstance, Values } from "../types"
  */
 export type FormDictionaryApi<TValues extends Values = Values> = Pick<
   SchemxInstance<TValues>,
-  | "getFieldDict"
-  | "getFieldDictOptions"
-  | "loadFieldDict"
-  | "refreshFieldDict"
-  | "cancelFieldDict"
-  | "setFieldDictOptions"
+  | 'getFieldDict'
+  | 'getFieldDictOptions'
+  | 'loadFieldDict'
+  | 'refreshFieldDict'
+  | 'cancelFieldDict'
+  | 'setFieldDictOptions'
 >
 
 /**
@@ -35,7 +34,7 @@ interface FormDictionaryContext<TValues extends Values> {
   /**
    * 读取当前字段的字典运行资源。
    */
-  readonly fields: Pick<RuntimeFieldAccess<TValues>, "getFieldDictionaryChannels">
+  readonly fields: Pick<RuntimeFieldAccess<TValues>, 'getFieldDictionaryChannels'>
   /**
    * 表单是否已销毁。
    */
@@ -68,7 +67,7 @@ export function createFormDictionary<TValues extends Values>(
   const firstPending = (
     pending: readonly Promise<FieldDictionaryResult>[]
   ): Promise<FieldDictionaryResult> =>
-    pending[0] ?? Promise.resolve({ ok: false, reason: "unregistered" })
+    pending[0] ?? Promise.resolve({ ok: false, reason: 'unregistered' })
 
   /**
    * 对路径上的全部字典执行同一同步操作。
@@ -92,23 +91,23 @@ export function createFormDictionary<TValues extends Values>(
    * 读取第一个字典的选项和请求状态。
    * @param name - 字段当前路径。
    */
-  const getFieldDict: FormDictionaryApi<TValues>["getFieldDict"] = (name) =>
+  const getFieldDict: FormDictionaryApi<TValues>['getFieldDict'] = (name) =>
     getFieldDictionaryChannels(name)[0]?.snapshot()
 
   /**
    * 仅读取第一个字典的当前选项。
    * @param name - 字段当前路径。
    */
-  const getFieldDictOptions: FormDictionaryApi<TValues>["getFieldDictOptions"] = (name) =>
+  const getFieldDictOptions: FormDictionaryApi<TValues>['getFieldDictOptions'] = (name) =>
     getFieldDictionaryChannels(name)[0]?.options() ?? EMPTY_OPTIONS
 
   /**
    * 按需加载路径上的字典，复用成功结果或在途请求。
    * @param name - 字段当前路径。
    */
-  const loadFieldDict: FormDictionaryApi<TValues>["loadFieldDict"] = (name) => {
+  const loadFieldDict: FormDictionaryApi<TValues>['loadFieldDict'] = (name) => {
     if (context.isDisposed()) {
-      return Promise.resolve({ ok: false, reason: "disposed" })
+      return Promise.resolve({ ok: false, reason: 'disposed' })
     }
 
     // channel 是该路径下的字典运行态。
@@ -119,9 +118,9 @@ export function createFormDictionary<TValues extends Values>(
    * 刷新路径上的字典，以远端结果覆盖当前选项。
    * @param name - 字段当前路径。
    */
-  const refreshFieldDict: FormDictionaryApi<TValues>["refreshFieldDict"] = (name) => {
+  const refreshFieldDict: FormDictionaryApi<TValues>['refreshFieldDict'] = (name) => {
     if (context.isDisposed()) {
-      return Promise.resolve({ ok: false, reason: "disposed" })
+      return Promise.resolve({ ok: false, reason: 'disposed' })
     }
 
     // channel 是该路径下的字典运行态。
@@ -134,7 +133,7 @@ export function createFormDictionary<TValues extends Values>(
    * 取消路径上的全部字典请求。
    * @param name - 字段当前路径。
    */
-  const cancelFieldDict: FormDictionaryApi<TValues>["cancelFieldDict"] = (name) => {
+  const cancelFieldDict: FormDictionaryApi<TValues>['cancelFieldDict'] = (name) => {
     // channel 是需要中止请求的字典。
     forEach(name, (channel) => channel.cancel())
   }
@@ -144,7 +143,7 @@ export function createFormDictionary<TValues extends Values>(
    * @param name - 字段当前路径。
    * @param action - 新列表或返回新列表的 updater。
    */
-  const setFieldDictOptions: FormDictionaryApi<TValues>["setFieldDictOptions"] = (
+  const setFieldDictOptions: FormDictionaryApi<TValues>['setFieldDictOptions'] = (
     name,
     action
   ) => {

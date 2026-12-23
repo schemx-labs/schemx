@@ -4,12 +4,12 @@
  * @module hooks/useScrollToFieldHighlight
  */
 
-import { onScopeDispose } from "vue"
+import { onScopeDispose } from 'vue'
 
-import scrollIntoView from "scroll-into-view-if-needed"
+import scrollIntoView from 'scroll-into-view-if-needed'
 
-import type { ScrollToFieldOptions } from "../types"
-import type { CustomScrollBehaviorCallback } from "scroll-into-view-if-needed"
+import type { ScrollToFieldOptions } from '../types'
+import type { CustomScrollBehaviorCallback } from 'scroll-into-view-if-needed'
 
 /**
  * 滚动库计算得到的容器与目标坐标。
@@ -61,13 +61,13 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
     // 默认开启定位提示；高亮配置不传给滚动库。
     const {
       highlight: highlightOptions = true,
-      behavior = "smooth",
-      block = "center",
-      inline = "nearest",
+      behavior = 'smooth',
+      block = 'center',
+      inline = 'nearest',
     } = options ?? {}
 
     // 对齐参数在两种滚动路径中保持一致。
-    const alignment = { block, inline, scrollMode: "if-needed" } as const
+    const alignment = { block, inline, scrollMode: 'if-needed' } as const
 
     if (!highlightOptions) {
       scrollIntoView(target, { ...alignment, behavior })
@@ -77,12 +77,12 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
 
     // 仅接受内置视觉类型，兼容未配置及 JavaScript 调用方传入的无效值。
     const requestedType =
-      typeof highlightOptions === "object" ? highlightOptions.type : undefined
+      typeof highlightOptions === 'object' ? highlightOptions.type : undefined
 
     // 默认提示沿用原有样式，警告和错误通过独立修饰类切换主题变量。
-    let highlightType = "default"
+    let highlightType = 'default'
 
-    if (requestedType === "warning" || requestedType === "error") {
+    if (requestedType === 'warning' || requestedType === 'error') {
       highlightType = requestedType
     }
 
@@ -91,13 +91,13 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
 
     // 0 保留持续提示；非法数值回退到默认时长。
     const requestedDuration =
-      typeof highlightOptions === "object" ? highlightOptions.duration : undefined
+      typeof highlightOptions === 'object' ? highlightOptions.duration : undefined
 
     // 浏览器定时器使用有符号 32 位毫秒数，0 不创建结束计时器。
     let duration = 1500
 
     if (
-      typeof requestedDuration === "number" &&
+      typeof requestedDuration === 'number' &&
       Number.isFinite(requestedDuration) &&
       requestedDuration >= 0
     ) {
@@ -114,8 +114,8 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
     }
 
     // 减少动态效果时立即定位，提示仍保持可见。
-    const scrollBehavior = view.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
+    const scrollBehavior = view.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
       : behavior
 
     // 与滚动库标准路径保持相同的 scroll-margin 修正。
@@ -162,12 +162,12 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
 
     // 保留调用方原有的内联变量及优先级。
     const previousDuration = target.style.getPropertyValue(
-      "--schemx-field-highlight-duration"
+      '--schemx-field-highlight-duration'
     )
 
     // 原有持续时间变量的 CSS 优先级。
     const previousPriority = target.style.getPropertyPriority(
-      "--schemx-field-highlight-duration"
+      '--schemx-field-highlight-duration'
     )
 
     /**
@@ -179,6 +179,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       }
 
       isCleared = true
+
       if (cancelCurrent === cleanup) {
         cancelCurrent = undefined
       }
@@ -191,30 +192,31 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       stopWaiting()
       mutationObserver?.disconnect()
       resizeObserver?.disconnect()
-      view.removeEventListener("resize", checkAvailability)
-      target.removeEventListener("pointerdown", cleanup, true)
-      target.removeEventListener("click", cleanup, true)
-      target.removeEventListener("input", cleanup, true)
-      target.removeEventListener("change", cleanup, true)
+      view.removeEventListener('resize', checkAvailability)
+      target.removeEventListener('pointerdown', cleanup, true)
+      target.removeEventListener('click', cleanup, true)
+      target.removeEventListener('input', cleanup, true)
+      target.removeEventListener('change', cleanup, true)
 
       if (isHighlighted) {
         target.classList.remove(
-          "schemx-field-wrapper--highlighted",
-          "schemx-field-wrapper--highlight-persistent",
+          'schemx-field-wrapper--highlighted',
+          'schemx-field-wrapper--highlight-persistent',
           highlightTypeClass
         )
+
         if (duration === 0) {
           return
         }
 
         if (previousDuration) {
           target.style.setProperty(
-            "--schemx-field-highlight-duration",
+            '--schemx-field-highlight-duration',
             previousDuration,
             previousPriority
           )
         } else {
-          target.style.removeProperty("--schemx-field-highlight-duration")
+          target.style.removeProperty('--schemx-field-highlight-duration')
         }
       }
     }
@@ -229,9 +231,9 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       return (
         target.isConnected &&
         target.getClientRects().length > 0 &&
-        !target.closest("[inert]") &&
-        visibility !== "hidden" &&
-        visibility !== "collapse"
+        !target.closest('[inert]') &&
+        visibility !== 'hidden' &&
+        visibility !== 'collapse'
       )
     }
 
@@ -261,11 +263,12 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       }
 
       mutationObserver?.disconnect()
+
       // element 是目标本身或能影响其可见性的祖先。
       for (const element of ancestors) {
         mutationObserver?.observe(element, {
           attributes: true,
-          attributeFilter: ["class", "style", "hidden", "inert"],
+          attributeFilter: ['class', 'style', 'hidden', 'inert'],
           childList: true,
         })
       }
@@ -305,7 +308,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
         (element instanceof HTMLElement &&
           (element.isContentEditable ||
             element.closest(
-              "input, textarea, select, [contenteditable]:not([contenteditable=false])"
+              'input, textarea, select, [contenteditable]:not([contenteditable=false])'
             )))
       ) {
         return
@@ -313,15 +316,15 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
 
       if (
         [
-          "ArrowUp",
-          "ArrowDown",
-          "ArrowLeft",
-          "ArrowRight",
-          "PageUp",
-          "PageDown",
-          "Home",
-          "End",
-          " ",
+          'ArrowUp',
+          'ArrowDown',
+          'ArrowLeft',
+          'ArrowRight',
+          'PageUp',
+          'PageDown',
+          'Home',
+          'End',
+          ' ',
         ].includes(event.key)
       ) {
         cleanup()
@@ -332,9 +335,9 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
      * 开始展示后移除全局滚动中断监听，区域外操作不影响已有提示。
      */
     const stopWaiting = (): void => {
-      view.removeEventListener("wheel", cleanup, true)
-      view.removeEventListener("touchmove", cleanup, true)
-      view.removeEventListener("keydown", interruptScrollByKey, true)
+      view.removeEventListener('wheel', cleanup, true)
+      view.removeEventListener('touchmove', cleanup, true)
+      view.removeEventListener('keydown', interruptScrollByKey, true)
     }
 
     /**
@@ -345,6 +348,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       timer = undefined
       frame = undefined
       stopWaiting()
+
       if (!isAvailable()) {
         cleanup()
 
@@ -352,24 +356,27 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       }
 
       isHighlighted = true
+
       if (duration === 0) {
-        target.classList.add("schemx-field-wrapper--highlight-persistent")
+        target.classList.add('schemx-field-wrapper--highlight-persistent')
       } else {
-        target.style.setProperty("--schemx-field-highlight-duration", `${duration}ms`)
+        target.style.setProperty('--schemx-field-highlight-duration', `${duration}ms`)
         timer = view.setTimeout(cleanup, duration)
       }
 
       // 连续定位同一字段时也重新启动 CSS 动画。
       void target.offsetWidth
-      target.classList.add("schemx-field-wrapper--highlighted", highlightTypeClass)
+      target.classList.add('schemx-field-wrapper--highlighted', highlightTypeClass)
       mutationObserver = new MutationObserver(checkAvailability)
+
       resizeObserver =
-        typeof ResizeObserver === "undefined"
+        typeof ResizeObserver === 'undefined'
           ? undefined
           : new ResizeObserver(checkAvailability)
+
       resizeObserver?.observe(target)
       observeAncestors()
-      view.addEventListener("resize", checkAvailability)
+      view.addEventListener('resize', checkAvailability)
     }
 
     /**
@@ -390,6 +397,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       )
 
       settledFrames = hasArrived ? settledFrames + 1 : 0
+
       if (settledFrames >= 2) {
         highlight()
 
@@ -400,14 +408,14 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
     }
 
     cancelCurrent = cleanup
-    view.addEventListener("wheel", cleanup, { capture: true, passive: true })
-    view.addEventListener("touchmove", cleanup, { capture: true, passive: true })
-    view.addEventListener("keydown", interruptScrollByKey, true)
+    view.addEventListener('wheel', cleanup, { capture: true, passive: true })
+    view.addEventListener('touchmove', cleanup, { capture: true, passive: true })
+    view.addEventListener('keydown', interruptScrollByKey, true)
     // 区域内的点击和编辑在捕获阶段清理，不拦截原控件的事件或默认行为。
-    target.addEventListener("pointerdown", cleanup, true)
-    target.addEventListener("click", cleanup, true)
-    target.addEventListener("input", cleanup, true)
-    target.addEventListener("change", cleanup, true)
+    target.addEventListener('pointerdown', cleanup, true)
+    target.addEventListener('click', cleanup, true)
+    target.addEventListener('input', cleanup, true)
+    target.addEventListener('change', cleanup, true)
     timer = view.setTimeout(cleanup, 3000)
 
     try {
@@ -422,7 +430,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
             const maxLeft = Math.max(0, el.scrollWidth - el.clientWidth)
 
             // 当前容器是否使用从右向左的水平坐标。
-            const isRtl = view.getComputedStyle(el).direction === "rtl"
+            const isRtl = view.getComputedStyle(el).direction === 'rtl'
 
             return {
               el,
@@ -457,6 +465,7 @@ export function useScrollToFieldHighlight(): UseScrollToFieldHighlightReturn {
       })
     } catch (error) {
       cleanup()
+
       throw error
     }
   }

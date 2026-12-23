@@ -1,15 +1,15 @@
-import { existsSync, readFileSync, statSync } from "node:fs"
-import { dirname, resolve } from "node:path"
-import { pathToFileURL } from "node:url"
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-import { loadEnv } from "vite"
+import { loadEnv } from 'vite'
 
 import type {
   WorkspaceSourceConfig,
   WorkspaceSourceOptions,
   WorkspaceSourcePackage,
   WorkspaceSourceProject,
-} from "./types.js"
+} from './types.js'
 
 /**
  * Loaded workspace registration and its location.
@@ -52,12 +52,12 @@ export async function loadWorkspaceRegistration(
   let directory = resolve(projectRoot)
 
   for (;;) {
-    const configPath = resolve(directory, "workspace-source.config.ts")
+    const configPath = resolve(directory, 'workspace-source.config.ts')
 
     if (existsSync(configPath)) {
       const url = pathToFileURL(configPath)
 
-      url.searchParams.set("mtime", String(statSync(configPath).mtimeMs))
+      url.searchParams.set('mtime', String(statSync(configPath).mtimeMs))
 
       const loaded: { default: WorkspaceSourceConfig } = await import(url.href)
 
@@ -94,13 +94,13 @@ export async function loadWorkspaceSourceContext(
     throw new Error(`Workspace source project is not registered: ${projectRoot}`)
   }
 
-  const env = loadEnv(options.mode ?? "development", projectRoot, "VITE_USE_SOURCE")
+  const env = loadEnv(options.mode ?? 'development', projectRoot, 'VITE_USE_SOURCE')
 
   return {
     ...registration,
     projectRoot,
     project,
-    enabled: env.VITE_USE_SOURCE === "true",
+    enabled: env.VITE_USE_SOURCE === 'true',
   }
 }
 
@@ -119,7 +119,7 @@ export function resolveSourceEntries(
   // Dependency versions need not use workspace:; examples can override published packages.
   const visit = (manifestRoot: string): void => {
     const manifest: WorkspaceManifest = JSON.parse(
-      readFileSync(resolve(manifestRoot, "package.json"), "utf8")
+      readFileSync(resolve(manifestRoot, 'package.json'), 'utf8')
     )
 
     for (const name of Object.keys({
@@ -149,15 +149,15 @@ export function resolveSourceEntries(
   }
 
   const entries: Record<string, string> = {
-    "@": resolve(projectRoot, "src"),
-    "@/*": resolve(projectRoot, "src/*"),
+    '@': resolve(projectRoot, 'src'),
+    '@/*': resolve(projectRoot, 'src/*'),
   }
 
   for (const name of selected) {
     const definition: WorkspaceSourcePackage = config.packages[name]
 
     for (const [key, entry] of Object.entries(definition.entries)) {
-      const specifier = key === "." ? name : `${name}/${key.slice(2)}`
+      const specifier = key === '.' ? name : `${name}/${key.slice(2)}`
 
       entries[specifier] = resolve(workspaceRoot, definition.root, entry)
     }

@@ -1,9 +1,9 @@
-import type { SchemxTableCell, SchemxTableCellFormatInput } from "./cell"
-import type { SchemxTableGroupSchema } from "./group"
-import type { SchemxTableBaseSchema } from "./leaf"
-import type { SchemxTableSpecialSchema } from "./special"
-import type { Values } from "../../shared/path/types"
-import type { SchemxTableRendererKey } from "../registry"
+import type { SchemxTableCell, SchemxTableCellFormatInput } from './cell'
+import type { SchemxTableGroupSchema } from './group'
+import type { SchemxTableBaseSchema } from './leaf'
+import type { SchemxTableSpecialSchema } from './special'
+import type { Values } from '../../shared/path'
+import type { SchemxTableRendererKey } from '../registry'
 
 /**
  * 叶子视图共用的布局信息和单元格渲染操作。
@@ -17,7 +17,7 @@ interface TableColumnViewBase<TRow extends Values> {
   /**
    * Schema 声明的渲染器键。省略时由适配层选择组件。
    */
-  readonly componentType: SchemxTableRendererKey | undefined
+  readonly componentType: SchemxTableRendererKey<TRow> | undefined
   /**
    * 单元格组件的生效 Props，包含字典写入目标属性的选项。
    */
@@ -47,7 +47,7 @@ interface TableAccessorColumnView<TRow extends Values> extends TableColumnViewBa
   /**
    * 宿主可从该列读取业务值。
    */
-  readonly kind: "accessor"
+  readonly kind: 'accessor'
   /**
    * 对应的基础列 Schema。
    */
@@ -69,7 +69,7 @@ interface TableSpecialColumnView<TRow extends Values> extends TableColumnViewBas
   /**
    * 宿主可以照常渲染单元格，业务值固定为 undefined。
    */
-  readonly kind: "display"
+  readonly kind: 'display'
   /**
    * 适配层使用的原始特殊列 Schema。
    */
@@ -98,7 +98,7 @@ export interface SchemxViewTableColumnGroup<TRow extends Values> {
   /**
    * 仅负责组织表头的分组节点。
    */
-  readonly kind: "group"
+  readonly kind: 'group'
   /**
    * 原始分组 Schema。
    */

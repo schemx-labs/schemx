@@ -6,18 +6,18 @@ import {
   UI_RAIL,
   UI_SEPARATOR,
   UI_TASK_TEXT,
-} from "./config.ts"
-import { UI_OUTCOME_ROLE } from "./theme.ts"
+} from './config.ts'
+import { UI_OUTCOME_ROLE } from './theme.ts'
 
-import type { HeadingOptions, Messages, TerminalMessages } from "./messages.ts"
-import type { Renderer } from "./renderer.ts"
-import type { FlowId, GroupId, ParentId, ScopeState, TaskId } from "./scope-state.ts"
-import type { Formatter } from "./theme.ts"
+import type { HeadingOptions, Messages, TerminalMessages } from './messages.ts'
+import type { Renderer } from './renderer.ts'
+import type { FlowId, GroupId, ParentId, ScopeState, TaskId } from './scope-state.ts'
+import type { Formatter } from './theme.ts'
 
 /**
  * 流程结束状态。
  */
-export type Outcome = "success" | "failed" | "cancelled"
+export type Outcome = 'success' | 'failed' | 'cancelled'
 
 /**
  * 流程标题；domain 仅为可选展示标签。
@@ -251,9 +251,9 @@ interface ScopesOptions {
   // 收尾前检查实例尚未释放。
   readonly check: () => void
   // 说明文字使用共享的正文输出规则。
-  readonly text: TerminalMessages["text"]
+  readonly text: TerminalMessages['text']
   // 异常载荷复用消息模块的错误展示。
-  readonly reportError: Messages["reportError"]
+  readonly reportError: Messages['reportError']
   // 读取实例是否已被系统信号取消。
   readonly isCancelled: () => boolean
   // 清理期间普通结束请求需要延后。
@@ -301,15 +301,16 @@ export function createScopes(environment: ScopesOptions): Scopes {
     ]
 
   // 流程起点根据既有主线选择新起点或分支连接符。
-  const startFlow: TerminalScopes["startFlow"] = (options) => {
+  const startFlow: TerminalScopes['startFlow'] = (options) => {
     // 登记模块负责校验、标识生成和开始时间戳。
-    const id = state.register({ kind: "flow", title: options.title })
+    const id = state.register({ kind: 'flow', title: options.title })
 
     renderer.space(UI_LAYOUT.STAGE_GAP_LINES)
+
     // 展示标签和标题独立上色，未提供标签时不保留多余分隔符。
     const title = [
-      options.domain === undefined ? undefined : format(options.domain, "accent"),
-      format(options.title, "heading"),
+      options.domain === undefined ? undefined : format(options.domain, 'accent'),
+      format(options.title, 'heading'),
     ]
       .filter(
         /**
@@ -324,6 +325,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
       content: title,
       edge: renderer.connected ? UI_RAIL.BRANCH : UI_RAIL.START,
     })
+
     if (options.description) {
       text({ content: options.description, parentId: id })
     }
@@ -334,18 +336,20 @@ export function createScopes(environment: ScopesOptions): Scopes {
   }
 
   // 记录逻辑层级，视觉上仍使用固定的基础缩进。
-  const startGroup: TerminalScopes["startGroup"] = (options) => {
+  const startGroup: TerminalScopes['startGroup'] = (options) => {
     // 登记模块负责校验、标识生成和开始时间戳。
     const id = state.register({
-      kind: "group",
+      kind: 'group',
       title: options.title,
       parentId: options.parentId,
     })
 
     renderer.space(UI_LAYOUT.STAGE_GAP_LINES)
+
     renderer.write({
-      content: `${format(UI_ICON.GROUP, "accent")} ${format(options.title, "heading")}`,
+      content: `${format(UI_ICON.GROUP, 'accent')} ${format(options.title, 'heading')}`,
     })
+
     if (options.description) {
       text({ content: options.description, parentId: id })
     }
@@ -359,7 +363,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
   const refreshLoading = (): void => {
     const active = state
       .snapshot()
-      .findLast((record) => record.kind === "task" && !record.ended)
+      .findLast((record) => record.kind === 'task' && !record.ended)
 
     if (!active || environment.isCancelled()) {
       renderer.setLoading()
@@ -369,34 +373,35 @@ export function createScopes(environment: ScopesOptions): Scopes {
 
     renderer.setLoading(
       [active.target, active.title]
-        .filter((part) => part !== undefined && part !== "")
+        .filter((part) => part !== undefined && part !== '')
         .join(UI_SEPARATOR.PART)
     )
   }
 
   // 只登记反馈和计时，执行操作由消费端或组合方法负责。
-  const startTask: TerminalScopes["startTask"] = (options) => {
+  const startTask: TerminalScopes['startTask'] = (options) => {
     // 登记模块负责校验、标识生成和开始时间戳。
     const id = state.register({
-      kind: "task",
+      kind: 'task',
       title: options.title,
       parentId: options.parentId,
       target: options.target,
     })
 
     renderer.space(UI_LAYOUT.TASK_GAP_LINES)
+
     renderer.write({
       content: [
-        format(`${UI_ICON.STARTED} ${UI_TASK_TEXT.STARTED}`, "accent"),
-        options.target === undefined ? undefined : format(options.target, "target"),
-        format(options.title, "command"),
+        format(`${UI_ICON.STARTED} ${UI_TASK_TEXT.STARTED}`, 'accent'),
+        options.target === undefined ? undefined : format(options.target, 'target'),
+        format(options.title, 'command'),
       ]
         .filter(
           /**
            * 省略缺省和空的展示片段，避免多余分隔符。
            * @param part - 等待拼接的原始展示片段。
            */
-          (part) => part !== undefined && part !== ""
+          (part) => part !== undefined && part !== ''
         )
         .join(UI_SEPARATOR.PART),
     })
@@ -414,8 +419,9 @@ export function createScopes(environment: ScopesOptions): Scopes {
    */
   const finishTask = (taskId: TaskId, outcome: Outcome, message?: string): void => {
     check()
+
     // 校验标识后访问当前实例的范围记录。
-    const record = requireScope(taskId, "task")
+    const record = requireScope(taskId, 'task')
 
     if (record.ended || (environment.isHandlingSignal() && !environment.isFinalizing())) {
       return
@@ -423,8 +429,9 @@ export function createScopes(environment: ScopesOptions): Scopes {
 
     state.end(taskId)
     refreshLoading()
+
     // 实例取消优先于正在返回的成功或失败结果。
-    const result = environment.isCancelled() ? "cancelled" : outcome
+    const result = environment.isCancelled() ? 'cancelled' : outcome
 
     // 结果标记同时包含符号和文字，颜色不可用时仍能辨识。
     const marker = {
@@ -436,9 +443,9 @@ export function createScopes(environment: ScopesOptions): Scopes {
     renderer.write({
       content: [
         format(marker, UI_OUTCOME_ROLE[result]),
-        record.target === undefined ? undefined : format(record.target, "target"),
-        format(record.title, "command"),
-        format(formatDuration(Date.now() - record.started), "value"),
+        record.target === undefined ? undefined : format(record.target, 'target'),
+        format(record.title, 'command'),
+        format(formatDuration(Date.now() - record.started), 'value'),
         message,
       ]
         .filter(
@@ -446,22 +453,24 @@ export function createScopes(environment: ScopesOptions): Scopes {
            * 省略缺省和空的展示片段，避免多余分隔符。
            * @param part - 等待拼接的原始展示片段。
            */
-          (part) => part !== undefined && part !== ""
+          (part) => part !== undefined && part !== ''
         )
         .join(UI_SEPARATOR.PART),
     })
+
     renderer.space(UI_LAYOUT.TASK_GAP_LINES)
   }
 
   // 成功反馈与其他结束方式共用计时和幂等处理。
-  const succeedTask: TerminalScopes["succeedTask"] = ({ taskId, message }) =>
-    finishTask(taskId, "success", message)
+  const succeedTask: TerminalScopes['succeedTask'] = ({ taskId, message }) =>
+    finishTask(taskId, 'success', message)
 
   // 在任务尚可结束时先显示异常，再输出一次失败标记。
-  const failTask: TerminalScopes["failTask"] = ({ taskId, message, error: failure }) => {
+  const failTask: TerminalScopes['failTask'] = ({ taskId, message, error: failure }) => {
     check()
+
     // 校验标识后访问当前实例的范围记录。
-    const record = requireScope(taskId, "task")
+    const record = requireScope(taskId, 'task')
 
     if (record.ended || (environment.isHandlingSignal() && !environment.isFinalizing())) {
       return
@@ -471,12 +480,12 @@ export function createScopes(environment: ScopesOptions): Scopes {
       reportError(failure)
     }
 
-    finishTask(taskId, "failed", message)
+    finishTask(taskId, 'failed', message)
   }
 
   // 仅更新展示，不负责终止消费端自己的异步操作。
-  const cancelTask: TerminalScopes["cancelTask"] = ({ taskId, reason }) =>
-    finishTask(taskId, "cancelled", reason)
+  const cancelTask: TerminalScopes['cancelTask'] = ({ taskId, reason }) =>
+    finishTask(taskId, 'cancelled', reason)
 
   /**
    * 收尾父范围的未完成后代，查询顺序由登记模块保证。
@@ -489,7 +498,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
         continue
       }
 
-      if (record.kind === "task" && record.id.startsWith("task:")) {
+      if (record.kind === 'task' && record.id.startsWith('task:')) {
         // 种类和前缀均已验证，Map 记录的键无法由 TypeScript 联合收窄。
         cancelTask({ taskId: record.id as TaskId })
       } else {
@@ -499,10 +508,11 @@ export function createScopes(environment: ScopesOptions): Scopes {
   }
 
   // 流程结束使用底部连接符，信号清理期间先缓存结束请求。
-  const endFlow: TerminalScopes["endFlow"] = (options) => {
+  const endFlow: TerminalScopes['endFlow'] = (options) => {
     check()
+
     // 校验标识后访问当前实例的范围记录。
-    const record = requireScope(options.flowId, "flow")
+    const record = requireScope(options.flowId, 'flow')
 
     if (record.ended) {
       return
@@ -517,6 +527,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
     closeDescendants(options.flowId)
     state.end(options.flowId)
     renderer.space(UI_LAYOUT.STAGE_GAP_LINES)
+
     renderer.write({
       content: `${format(symbol(options.outcome), UI_OUTCOME_ROLE[options.outcome])} ${format(options.message, UI_OUTCOME_ROLE[options.outcome])}`,
       edge: UI_RAIL.END,
@@ -524,10 +535,11 @@ export function createScopes(environment: ScopesOptions): Scopes {
   }
 
   // 分组结束保留主线，后续阶段可以继续沿同列输出。
-  const endGroup: TerminalScopes["endGroup"] = (options) => {
+  const endGroup: TerminalScopes['endGroup'] = (options) => {
     check()
+
     // 校验标识后访问当前实例的范围记录。
-    const record = requireScope(options.groupId, "group")
+    const record = requireScope(options.groupId, 'group')
 
     if (record.ended) {
       return
@@ -541,9 +553,11 @@ export function createScopes(environment: ScopesOptions): Scopes {
 
     closeDescendants(options.groupId)
     state.end(options.groupId)
+
     renderer.write({
       content: `${format(symbol(options.outcome), UI_OUTCOME_ROLE[options.outcome])} ${format(options.message, UI_OUTCOME_ROLE[options.outcome])}`,
     })
+
     renderer.space(UI_LAYOUT.STAGE_GAP_LINES)
   }
 
@@ -555,32 +569,34 @@ export function createScopes(environment: ScopesOptions): Scopes {
   const writeSkippedTask = (options: SkipTaskOptions, icon: string): void => {
     checkParent(options.parentId)
     renderer.space(UI_LAYOUT.TASK_GAP_LINES)
+
     renderer.write({
       content: [
-        format(icon, "muted"),
-        options.target === undefined ? undefined : format(options.target, "target"),
-        format(options.title, "command"),
-        format(options.reason, "muted"),
+        format(icon, 'muted'),
+        options.target === undefined ? undefined : format(options.target, 'target'),
+        format(options.title, 'command'),
+        format(options.reason, 'muted'),
       ]
         .filter(
           /**
            * 省略缺省和空的展示片段，避免多余分隔符。
            * @param part - 等待拼接的原始展示片段。
            */
-          (part) => part !== undefined && part !== ""
+          (part) => part !== undefined && part !== ''
         )
         .join(UI_SEPARATOR.PART),
     })
+
     renderer.space(UI_LAYOUT.TASK_GAP_LINES)
   }
 
   // 跳过项不创建需要结束的任务记录。
-  const skipTask: TerminalScopes["skipTask"] = (options) =>
+  const skipTask: TerminalScopes['skipTask'] = (options) =>
     writeSkippedTask(options, UI_ICON.SKIPPED)
 
   // 未执行项使用独立图标，省略标题时不增加空分隔符。
-  const pendingTask: TerminalScopes["pendingTask"] = (options) =>
-    writeSkippedTask({ ...options, title: options.title ?? "" }, UI_ICON.PENDING)
+  const pendingTask: TerminalScopes['pendingTask'] = (options) =>
+    writeSkippedTask({ ...options, title: options.title ?? '' }, UI_ICON.PENDING)
 
   // 先取消运行中任务，再完成消费端延后的范围结束。
   const finishSignal = (): void => {
@@ -590,7 +606,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
        * 只统计仍需信号收尾的任务或流程。
        * @param record - 当前实例的范围记录。
        */
-      (record) => !record.ended && (record.kind === "task" || record.kind === "flow")
+      (record) => !record.ended && (record.kind === 'task' || record.kind === 'flow')
     )
 
     // 范围按登记顺序遍历，保留既有反馈顺序。
@@ -598,7 +614,7 @@ export function createScopes(environment: ScopesOptions): Scopes {
       // 标识只从登记模块的记录中取得。
       const id = record.id
 
-      if (record.kind === "task" && !record.ended && id.startsWith("task:")) {
+      if (record.kind === 'task' && !record.ended && id.startsWith('task:')) {
         // Map 的键和记录不能联合收窄；种类和键前缀已在分支中验证。
         cancelTask({ taskId: id as TaskId })
       }
@@ -614,11 +630,11 @@ export function createScopes(environment: ScopesOptions): Scopes {
       // 标识只从登记模块的记录中取得。
       const id = record.id
 
-      if (record.kind === "flow" && !record.ended && id.startsWith("flow:")) {
+      if (record.kind === 'flow' && !record.ended && id.startsWith('flow:')) {
         // 同时验证种类和前缀后，键才可作为流程标识传回。
         endFlow({
           flowId: id as FlowId,
-          outcome: "cancelled",
+          outcome: 'cancelled',
           message: `${record.title}已取消。`,
         })
       }

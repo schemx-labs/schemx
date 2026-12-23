@@ -91,26 +91,26 @@
    *
    * @module renderers/SelectPickerRenderer
    */
-  import { computed, ref } from "vue"
+  import { computed, ref } from 'vue'
 
-  import { Button, Cell, Checkbox, CheckboxGroup, Popup, Radio, RadioGroup } from "vant"
+  import { Button, Cell, Checkbox, CheckboxGroup, Popup, Radio, RadioGroup } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
 
-  import { getReadonlyDisplayValue, isEmptyDisplayValue } from "../../utils"
+  import { getReadonlyDisplayValue, isEmptyDisplayValue } from '../../utils'
 
   import type {
     SelectPickerConfirmEventParams,
     SelectPickerOption,
     SelectPickerRendererProps,
     SelectPickerValue,
-  } from "./types"
+  } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "SelectPickerRendererComponent",
+    name: 'SelectPickerRendererComponent',
     inheritAttrs: false,
   })
 
@@ -118,37 +118,37 @@
     value: undefined,
     onChange: () => {},
     onConfirm: () => {},
-    className: "",
-    popupClassName: "",
-    readonlyPlaceholder: "-",
+    className: '',
+    popupClassName: '',
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
-    title: "",
+    title: '',
     options: () => [],
     columns: () => [],
     fieldNames: () => ({}),
-    type: "checkbox",
+    type: 'checkbox',
   })
 
-  const selectPickerValue = defineModel<SelectPickerValue>("value")
+  const selectPickerValue = defineModel<SelectPickerValue>('value')
 
   const pendingValue = ref<SelectPickerValue>()
 
   const showPicker = ref(false)
 
-  const placeholder = computed(() => props.placeholder || "请选择")
+  const placeholder = computed(() => props.placeholder || '请选择')
 
-  const type = computed(() => props.type || "checkbox")
+  const type = computed(() => props.type || 'checkbox')
 
-  const labelName = computed(() => props.fieldNames?.label || "label")
+  const labelName = computed(() => props.fieldNames?.label || 'label')
 
-  const valueName = computed(() => props.fieldNames?.value || "value")
+  const valueName = computed(() => props.fieldNames?.value || 'value')
 
-  const disabledName = computed(() => props.fieldNames?.disabled || "disabled")
+  const disabledName = computed(() => props.fieldNames?.disabled || 'disabled')
 
   const isReadonly = computed(() => props.readonly)
 
-  const popupProps = computed((): SelectPickerRendererProps["popupProps"] => {
+  const popupProps = computed((): SelectPickerRendererProps['popupProps'] => {
     const {
       value: _value,
       onChange: _onChange,
@@ -171,16 +171,16 @@
     } = props
 
     const { show: _show, ...popupRest } = (popupPropsConfig || {}) as NonNullable<
-      SelectPickerRendererProps["popupProps"]
+      SelectPickerRendererProps['popupProps']
     > & { show?: boolean }
 
     return {
       round: true,
-      position: "bottom" as const,
+      position: 'bottom' as const,
       safeAreaInsetBottom: true,
-      teleport: "body",
+      teleport: 'body',
       closeable: true,
-      closeIconPosition: "top-right",
+      closeIconPosition: 'top-right',
       ...popupRest,
     }
   })
@@ -192,9 +192,9 @@
   })
 
   const normalizeValue = (value: SelectPickerValue | undefined): SelectPickerValue => {
-    if (type.value === "checkbox") return Array.isArray(value) ? value : []
+    if (type.value === 'checkbox') return Array.isArray(value) ? value : []
 
-    return value ?? ""
+    return value ?? ''
   }
 
   const displayValue = computed<SelectPickerValue>(() =>
@@ -210,7 +210,7 @@
   )
 
   const radioValue = computed(() =>
-    Array.isArray(activeValue.value) ? "" : activeValue.value
+    Array.isArray(activeValue.value) ? '' : activeValue.value
   )
 
   const getOption = (value: unknown): SelectPickerOption | undefined => {
@@ -231,7 +231,7 @@
   const getOptionLabel = (value: unknown): string => {
     const option = getOption(value)
 
-    return String(option?.[labelName.value] ?? value ?? "")
+    return String(option?.[labelName.value] ?? value ?? '')
   }
 
   const fieldValue = computed(() => {
@@ -241,7 +241,7 @@
       return value
         .map((item) => getOptionLabel(item))
         .filter(Boolean)
-        .join("、")
+        .join('、')
     }
 
     return getOptionLabel(value)

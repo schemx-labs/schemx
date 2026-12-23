@@ -4,6 +4,6 @@
  * @module renderers/InputRenderer
  */
 
-export { default } from "./index.vue"
-export type { InputRendererProps, InputValue } from "./types"
-export { cutString, formatNumber, getStringLength } from "./types"
+export { default } from './index.vue'
+export type { InputRendererProps, InputValue } from './types'
+export { cutString, formatNumber, getStringLength } from './types'

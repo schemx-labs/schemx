@@ -1,26 +1,26 @@
-import { createTableDictionary } from "./api/dictionary"
-import { createTableConfig } from "./config/createTableConfig"
-import { createTableRenderer } from "./registry"
-import { createTableRuntime } from "./runtime/createTableRuntime"
+import { createTableDictionary } from './api'
+import { createTableConfig } from './config'
+import { createTableRenderer } from './registry'
+import { createTableRuntime } from './runtime'
 
-import type { TableRendererRegistry } from "./registry"
-import type { CreateTableOptions, SchemxTableInstance } from "./types/instance"
-import type { Values } from "../shared/path/types"
+import type { CreateTableOptions, SchemxTableInstance } from './types'
+import type { SchemxTableConfig } from './types'
+import type { Values } from '../shared/path'
 
 /**
  * 使用实例配置及工厂默认值装配表格与公开 API。
  * @typeParam TRow - 行数据类型。
  * @param options - 初始列、行、行标识及可选的表格组件注册表。
- * @param defaultRendererRegistry - 工厂可提供的默认表格注册表。
+ * @param defaults - 工厂提供的表格默认配置；实例选项优先，列与行数据不参与合并。
  * @example
- * const table = createTableWithRegistry({ rows: [{ id: 1 }], schemas: [] })
+ * const table = createTable({ rows: [{ id: 1 }], schemas: [] })
  */
-export function createTableWithRegistry<TRow extends Values>(
+export function createTable<TRow extends Values>(
   options: CreateTableOptions<TRow>,
-  defaultRendererRegistry?: TableRendererRegistry
+  defaults?: SchemxTableConfig
 ): SchemxTableInstance<TRow> {
   // 由配置模块解析实例、工厂和内置默认值。
-  const config = createTableConfig<TRow>(options, defaultRendererRegistry)
+  const config = createTableConfig<TRow>(options, defaults?.rendererRegistry)
 
   // 绑定当前表格的组件注册和查询方法。
   const renderer = createTableRenderer(config.rendererRegistry)

@@ -5,16 +5,16 @@ import {
   type Catalog,
   orderByDependencies,
   type WorkspacePackage,
-} from "../core/catalog.ts"
-import { usageError } from "../core/errors.ts"
-import { workspaceDependencyNames } from "../core/package-json.ts"
-import { WORKFLOW_SCOPE_LABEL } from "../display-config.ts"
-import { UI_SEPARATOR } from "../ui/config.ts"
+} from '../core/catalog.ts'
+import { usageError } from '../core/errors.ts'
+import { workspaceDependencyNames } from '../core/package-json.ts'
+import { WORKFLOW_SCOPE_LABEL } from '../display-config.ts'
+import { UI_SEPARATOR } from '../ui/config.ts'
 
-import type { ChoiceGroup } from "../ui/index.ts"
+import type { ChoiceGroup } from '../ui/index.ts'
 
 /** 稳定排序的发布候选顺序。 */
-const SCOPES = ["packages", "plugins"] as const
+const SCOPES = ['packages', 'plugins'] as const
 
 /**
  * 返回某个发布候选的内部 workspace 依赖。
@@ -39,7 +39,7 @@ function dependenciesOf(item: WorkspacePackage, catalog: Catalog): readonly stri
  * @returns 当前版本；不属于 workspace 时返回空串。
  */
 export function dependencyVersion(npmName: string, catalog: Catalog): string {
-  return catalog.find(npmName)?.manifest.version ?? ""
+  return catalog.find(npmName)?.manifest.version ?? ''
 }
 
 /**
@@ -105,20 +105,20 @@ export function groupedOptions(catalog: Catalog): ChoiceGroup<string>[] {
 export function resolveTargets(catalog: Catalog, target: string): readonly string[] {
   const publishable = catalog.publishable()
 
-  if (target === "") {
-    throw usageError("发布目标不能为空。")
+  if (target === '') {
+    throw usageError('发布目标不能为空。')
   }
 
-  if (target === "all") {
+  if (target === 'all') {
     return orderByDependencies(publishable, (item) => dependenciesOf(item, catalog)).map(
       (item) => item.directory
     )
   }
 
-  const selected = target.split(",").filter((item) => item !== "")
+  const selected = target.split(',').filter((item) => item !== '')
 
   if (selected.length === 0) {
-    throw usageError("发布目标不能为空。")
+    throw usageError('发布目标不能为空。')
   }
 
   const seen = new Set<string>()

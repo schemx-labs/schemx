@@ -14,33 +14,33 @@ import {
   defineComponent,
   ErrorCodes,
   getCurrentInstance,
-} from "vue"
-import type { ClassValue, PropType, SlotsType, StyleValue, VNodeChild } from "vue"
+} from 'vue'
+import type { ClassValue, PropType, SlotsType, StyleValue, VNodeChild } from 'vue'
 
-import { isSchemxViewFieldSchema } from "@schemx/core"
-import classnames from "classnames"
+import { isSchemxViewFieldSchema } from '@schemx/core'
+import classnames from 'classnames'
 
-import { useVueFormRuntime } from "../../bridge"
-import { createFieldContext, useFormContextValue } from "../../context"
+import { useVueFormRuntime } from '../../bridge'
+import { createFieldContext, useFormContextValue } from '../../context'
 import {
   createFieldHook,
   useFieldScrollTarget,
   useStableRef,
   useViewSchema,
-} from "../../hooks"
-import { normalizeNameKey, resolveSlot } from "../../utils"
-import Col from "../Col"
+} from '../../hooks'
+import { normalizeNameKey, resolveSlot } from '../../utils'
+import Col from '../Col'
 
-import { createFieldSlotRenderers } from "./index"
+import { createFieldSlotRenderers } from './index'
 
-import type { SchemxFieldSlots } from "../../types"
+import type { SchemxFieldSlots } from '../../types'
 import type {
   FieldValue,
   NamePath,
   SchemxComponentProps,
   SchemxViewFieldSchema,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * Field 属性。
@@ -63,7 +63,7 @@ export interface SchemxFieldProps {
 }
 
 const Field = defineComponent({
-  name: "SchemxField",
+  name: 'SchemxField',
   inheritAttrs: false,
 
   props: {
@@ -159,6 +159,7 @@ const Field = defineComponent({
         owner,
         ErrorCodes.COMPONENT_EVENT_HANDLER
       )
+
       rendererProps?.onChange?.(value)
     }
 
@@ -176,6 +177,7 @@ const Field = defineComponent({
         owner,
         ErrorCodes.COMPONENT_EVENT_HANDLER
       )
+
       rendererProps?.onBlur?.(value)
     }
 
@@ -199,7 +201,7 @@ const Field = defineComponent({
           value: field.value.value,
           onChange: handleChange,
           onBlur: handleBlur,
-          "onUpdate:value": updateValue,
+          'onUpdate:value': updateValue,
         } as SchemxComponentProps<Values>
       }
     )
@@ -238,9 +240,9 @@ const Field = defineComponent({
         fieldSlot(createSlotProps())
       ) : (
         <div
-          class={classnames("schemx-field", `schemx-field--label-${labelPosition}`, {
-            "is-readonly": schemaRef.value.readonly,
-            "is-disabled": schemaRef.value.disabled,
+          class={classnames('schemx-field', `schemx-field--label-${labelPosition}`, {
+            'is-readonly': schemaRef.value.readonly,
+            'is-disabled': schemaRef.value.disabled,
           })}
         >
           {renderLabel()}
@@ -253,23 +255,23 @@ const Field = defineComponent({
           {...attrs}
           ref={setWrapperElement}
           class={classnames(
-            "schemx-field-wrapper",
+            'schemx-field-wrapper',
             props.class,
             attrs.class,
             schemaRef.value.class,
-            schemaRef.value.bordered ? "is-bordered" : "",
-            isError.value ? "is-error" : ""
+            schemaRef.value.bordered ? 'is-bordered' : '',
+            isError.value ? 'is-error' : ''
           )}
           style={[
             attrs.style,
             props.style,
             schemaRef.value.style,
             {
-              "--schemx-content-align": schemaRef.value.contentAlign,
-              "--schemx-error-align":
+              '--schemx-content-align': schemaRef.value.contentAlign,
+              '--schemx-error-align':
                 schemaRef.value.errorAlign ??
                 formContext.schemaConfig.errorAlign ??
-                "left",
+                'left',
             },
           ]}
         >
@@ -287,4 +289,4 @@ const Field = defineComponent({
 
 export default Field
 
-export { createFieldSlotRenderers } from "./slot"
+export { createFieldSlotRenderers } from './slot'

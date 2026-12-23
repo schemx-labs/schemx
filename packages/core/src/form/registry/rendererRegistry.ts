@@ -64,19 +64,19 @@
  * ```
  */
 
-import { createBaseRendererRegistry } from "../../shared/registry"
+import { createBaseRendererRegistry } from '../../shared/registry'
 
-import type { RendererDictionaryTarget } from "../../shared/dictionary/types"
-import type { Values } from "../../shared/path/types"
-import type { RegistryOptions, SchemxRendererKey } from "../../shared/registry"
+import type { RendererDictionaryTarget } from '../../shared/dictionary'
+import type { Values } from '../../shared/path'
+import type { RegistryOptions, SchemxRendererKey } from '../../shared/registry'
 import type {
   RendererComponentOnly,
   RendererDescriptor as SharedRendererDescriptor,
   RendererEntry as SharedRendererEntry,
   RendererPropsTransformer as SharedRendererPropsTransformer,
-} from "../../shared/registry/rendererDescriptor"
-import type { SchemxViewFieldSchema } from "../runtime/view"
-import type { SchemxComponentProps, SchemxInstance } from "../types"
+} from '../../shared/registry'
+import type { SchemxViewFieldSchema } from '../runtime/view'
+import type { SchemxComponentProps, SchemxInstance } from '../types'
 
 /** 阻止 fallbackType 反向推断 Registry 的表单值泛型。 */
 type RendererRegistryNoInfer<TValues> = [TValues][TValues extends unknown ? 0 : never]
@@ -196,15 +196,15 @@ type FormRendererRegistryBase<TValues extends Values> = ReturnType<
  */
 export interface RendererRegistry<TValues extends Values = Values> extends Pick<
   FormRendererRegistryBase<TValues>,
-  | "get"
-  | "resolve"
-  | "has"
-  | "unregister"
-  | "keys"
-  | "setFallback"
-  | "getFallback"
-  | "clear"
-  | "size"
+  | 'get'
+  | 'resolve'
+  | 'has'
+  | 'unregister'
+  | 'keys'
+  | 'setFallback'
+  | 'getFallback'
+  | 'clear'
+  | 'size'
 > {
   /**
    * 注册带 Props 转换器或字典默认配置的 Renderer。

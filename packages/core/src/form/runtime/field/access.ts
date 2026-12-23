@@ -1,13 +1,13 @@
 /** 按当前字段路径提供表单域需要的运行时读取接口。 */
 
-import { runSignalUntracked } from "../../../shared/reactivity"
-import { isFieldNode } from "../node/helper"
+import { runSignalUntracked } from '../../../shared/reactivity'
+import { isFieldNode } from '../node/helper'
 
-import type { ReadonlySignal } from "../../../shared/reactivity"
-import type { FieldDictionaryChannel } from "../../dictionary/types"
-import type { NamePath, Values } from "../../types"
-import type { NodeManager } from "../node/nodeManager"
-import type { FieldNode, ResolvedFieldSchema } from "../node/types"
+import type { ReadonlySignal } from '../../../shared/reactivity'
+import type { FieldDictionaryChannel } from '../../dictionary'
+import type { NamePath, Values } from '../../types'
+import type { NodeManager } from '../node'
+import type { FieldNode, ResolvedFieldSchema } from '../node'
 
 /**
  * 字段交互和校验读取的有效配置。
@@ -15,15 +15,15 @@ import type { FieldNode, ResolvedFieldSchema } from "../node/types"
  */
 export type RuntimeFieldConfig<TValues extends Values> = Pick<
   ResolvedFieldSchema<TValues>,
-  | "visible"
-  | "readonly"
-  | "disabled"
-  | "label"
-  | "required"
-  | "placeholder"
-  | "validationTrigger"
-  | "onChange"
-  | "onBlur"
+  | 'visible'
+  | 'readonly'
+  | 'disabled'
+  | 'label'
+  | 'required'
+  | 'placeholder'
+  | 'validationTrigger'
+  | 'onChange'
+  | 'onBlur'
 >
 
 /**
@@ -73,20 +73,20 @@ export function createRuntimeFieldAccess<TValues extends Values>(
   }
 
   // name 为待读取当前配置的字段路径。
-  const getFieldConfig: RuntimeFieldAccess<TValues>["getFieldConfig"] = (name) => {
+  const getFieldConfig: RuntimeFieldAccess<TValues>['getFieldConfig'] = (name) => {
     const field = getField(name)
 
     return field && !field.disposed.value ? field.resolvedSchema.value : undefined
   }
 
   // name 为当前异步操作要绑定的字段路径。
-  const getFieldPathSignal: RuntimeFieldAccess<TValues>["getFieldPathSignal"] = (name) =>
+  const getFieldPathSignal: RuntimeFieldAccess<TValues>['getFieldPathSignal'] = (name) =>
     disposed.value
       ? undefined
       : runSignalUntracked(() => getField(name)?.pathController.signal)
 
   // name 为要查找全部字典资源的字段路径。
-  const getFieldDictionaryChannels: RuntimeFieldAccess<TValues>["getFieldDictionaryChannels"] =
+  const getFieldDictionaryChannels: RuntimeFieldAccess<TValues>['getFieldDictionaryChannels'] =
     (name) => {
       // 按节点索引顺序保留活动字典，供公开入口读取第一项或操作全部。
       const channels: FieldDictionaryChannel[] = []

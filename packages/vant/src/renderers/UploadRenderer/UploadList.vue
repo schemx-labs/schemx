@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { Icon, Loading } from "vant"
+  import { Icon, Loading } from 'vant'
 
-  import type { UploadDisplayFile } from "./types"
+  import type { UploadDisplayFile } from './types'
 
   interface Props {
     /** 已统一解析的展示文件列表。 */
@@ -11,7 +11,7 @@
   }
 
   defineOptions({
-    name: "UploadList",
+    name: 'UploadList',
   })
 
   /** 横向附件卡片展示配置。 */
@@ -29,7 +29,7 @@
    * @param file - 用户点击的展示文件。
    */
   const handlePreview = (file: UploadDisplayFile): void => {
-    emit("preview", file)
+    emit('preview', file)
   }
 
   /**
@@ -38,7 +38,7 @@
    * @param file - 用户请求删除的展示文件。
    */
   const handleDelete = (file: UploadDisplayFile): void => {
-    emit("delete", file)
+    emit('delete', file)
   }
 </script>
 
@@ -60,6 +60,7 @@
       <span class="schemx-upload-list__name van-ellipsis">
         {{ displayFile.baseName }}
       </span>
+
       <span class="schemx-upload-list__extension">
         {{ displayFile.extension }}
       </span>
@@ -74,7 +75,9 @@
           v-if="displayFile.file.status === 'uploading'"
           class="schemx-upload-list__loading"
         />
+
         <Icon v-else name="close" class="schemx-upload-list__status-icon" />
+
         <span v-if="displayFile.file.message" class="schemx-upload-list__status-message">
           {{ displayFile.file.message }}
         </span>

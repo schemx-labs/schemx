@@ -1,8 +1,8 @@
-import { nextTick, toRaw, watch } from "vue"
+import { nextTick, toRaw, watch } from 'vue'
 
-import { useFormSelector } from "./index"
+import { useFormSelector } from './index'
 
-import type { SchemxInstance, Values } from "@schemx/core"
+import type { SchemxInstance, Values } from '@schemx/core'
 
 /**
  * 同步组件模型与 Core 表单值，避免外部写入和标准 v-model 回传产生循环。
@@ -72,6 +72,6 @@ export function useFormModel<TValues extends Values>(
 
       emitModelValue(form.getFieldsSnapshot())
     },
-    { flush: "sync" }
+    { flush: 'sync' }
   )
 }

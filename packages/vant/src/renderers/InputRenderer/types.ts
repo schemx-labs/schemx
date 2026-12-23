@@ -4,13 +4,13 @@
  * @module renderers/InputRenderer/types
  */
 
-import type { FieldProps } from "vant"
+import type { FieldProps } from 'vant'
 
-import type { InputValue, TextAreaAutosize } from "../../components/Input/types"
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { InputValue, TextAreaAutosize } from '../../components/Input/types'
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 export type { InputValue }
-export { cutString, formatNumber, getStringLength } from "../../components/Input/types"
+export { cutString, formatNumber, getStringLength } from '../../components/Input/types'
 
 /**
  * 输入渲染器 Props
@@ -19,7 +19,7 @@ export { cutString, formatNumber, getStringLength } from "../../components/Input
  */
 export interface InputRendererProps extends Omit<
   SchemxBaseComponentProps,
-  "onChange" | "onBlur" | "value" | "onUpdate:value"
+  'onChange' | 'onBlur' | 'value' | 'onUpdate:value'
 > {
   /** 当前值 */
   value?: InputValue
@@ -30,7 +30,7 @@ export interface InputRendererProps extends Omit<
   /** 聚焦回调 */
   onFocus?: (event: FocusEvent) => void
   /** 输入类型 */
-  type?: FieldProps["type"]
+  type?: FieldProps['type']
   /** 是否只读 */
   readonly?: boolean
   /** 是否禁用 */
@@ -50,21 +50,21 @@ export interface InputRendererProps extends Omit<
   /** 文本域自适应高度配置 */
   autosize?: boolean | TextAreaAutosize
   /** 自定义格式化函数 */
-  formatter?: FieldProps["formatter"]
+  formatter?: FieldProps['formatter']
   /** 格式化触发时机 */
-  formatTrigger?: FieldProps["formatTrigger"]
+  formatTrigger?: FieldProps['formatTrigger']
   /** 是否可清除 */
-  clearable?: FieldProps["clearable"]
+  clearable?: FieldProps['clearable']
   /** 清除图标名称 */
-  clearIcon?: FieldProps["clearIcon"]
+  clearIcon?: FieldProps['clearIcon']
   /** 清除按钮触发方式 */
-  clearTrigger?: FieldProps["clearTrigger"]
+  clearTrigger?: FieldProps['clearTrigger']
   /** 左侧图标名称 */
-  leftIcon?: FieldProps["leftIcon"]
+  leftIcon?: FieldProps['leftIcon']
   /** 右侧图标名称 */
-  rightIcon?: FieldProps["rightIcon"]
+  rightIcon?: FieldProps['rightIcon']
   /** 是否显示字数统计 */
-  showWordLimit?: FieldProps["showWordLimit"]
+  showWordLimit?: FieldProps['showWordLimit']
   /** 自定义 CSS 类名 */
   className?: string
   /** 只读时的占位文本 */
@@ -76,11 +76,11 @@ export interface InputRendererProps extends Omit<
   /** 自动纠正属性 */
   autocorrect?: string
   /** 回车键类型提示 */
-  enterkeyhint?: FieldProps["enterkeyhint"]
+  enterkeyhint?: FieldProps['enterkeyhint']
   /** 拼写检查 */
   spellcheck?: boolean | null
   /** 输入模式 */
-  inputmode?: FieldProps["inputmode"]
+  inputmode?: FieldProps['inputmode']
   /** 文本对齐方式 */
-  align?: "left" | "right" | "center"
+  align?: 'left' | 'right' | 'center'
 }

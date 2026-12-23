@@ -5,13 +5,13 @@
  * 检查，父子进程边界只是为了让 Shell 获得独立的 `set -euo pipefail`；在单进程的
  * TypeScript 实现里直接调用即可。
  */
-import { type Catalog } from "../core/catalog.ts"
-import { run } from "../core/exec.ts"
+import { type Catalog } from '../core/catalog.ts'
+import { run } from '../core/exec.ts'
 
-import * as git from "./adapters/git.ts"
-import * as github from "./adapters/github.ts"
-import { queryVersionState, registryOf, withNpmToken } from "./adapters/npm.ts"
-import { dependencyVersion } from "./targets.ts"
+import * as git from './adapters/git.ts'
+import * as github from './adapters/github.ts'
+import { queryVersionState, registryOf, withNpmToken } from './adapters/npm.ts'
+import { dependencyVersion } from './targets.ts'
 
 /** 校验结果；`undefined` 表示通过。 */
 export type CheckResult = string | undefined
@@ -24,7 +24,7 @@ export type CheckResult = string | undefined
 export async function assertCleanWorktree(): Promise<CheckResult> {
   const status = await git.statusPorcelain()
 
-  return status === "" ? undefined : "工作区存在未提交改动"
+  return status === '' ? undefined : '工作区存在未提交改动'
 }
 
 /**
@@ -35,7 +35,7 @@ export async function assertCleanWorktree(): Promise<CheckResult> {
 export async function assertMainBranch(): Promise<CheckResult> {
   const branch = await git.currentBranch()
 
-  return branch === "main"
+  return branch === 'main'
     ? undefined
     : `正式发布必须位于 main 分支；当前分支：${branch}。`
 }
@@ -51,7 +51,7 @@ export async function assertRegistry(env: NodeJS.ProcessEnv): Promise<CheckResul
 
   // 必须与发布走同一套配置，否则一次性 npmrc 里的 registry 不参与判定。
   const result = await withNpmToken(env, (scoped) =>
-    run("pnpm", ["config", "get", "registry"], { env: scoped, capture: true })
+    run('pnpm', ['config', 'get', 'registry'], { env: scoped, capture: true })
   )
 
   const actual = result.stdout.trim()
@@ -72,7 +72,7 @@ export async function assertRegistry(env: NodeJS.ProcessEnv): Promise<CheckResul
  */
 export async function assertNpmAuth(env: NodeJS.ProcessEnv): Promise<CheckResult> {
   const result = await withNpmToken(env, (scoped) =>
-    run("npm", ["whoami", "--registry", registryOf(scoped)], {
+    run('npm', ['whoami', '--registry', registryOf(scoped)], {
       env: scoped,
       capture: true,
     })
@@ -83,8 +83,8 @@ export async function assertNpmAuth(env: NodeJS.ProcessEnv): Promise<CheckResult
   }
 
   const reason = env.NPM_TOKEN
-    ? "NPM_TOKEN 无效或对目标 registry 无发布权限。"
-    : "未检测到 npm 凭据：NPM_TOKEN 未设置且 pnpm 未登录。"
+    ? 'NPM_TOKEN 无效或对目标 registry 无发布权限。'
+    : '未检测到 npm 凭据：NPM_TOKEN 未设置且 pnpm 未登录。'
 
   return `${reason}请在 shell 中导出 NPM_TOKEN，或执行 pnpm login。`
 }
@@ -113,11 +113,11 @@ export async function assertVersionAvailable(
 ): Promise<CheckResult> {
   const state = await queryVersionState(env, packageName, version)
 
-  if (state === "published") {
+  if (state === 'published') {
     return `${packageName}@${version} 已发布。`
   }
 
-  if (state === "unknown") {
+  if (state === 'unknown') {
     return `无法确认 ${packageName}@${version} 是否可用：registry 查询失败。`
   }
 
@@ -139,11 +139,11 @@ export async function assertVersionPublished(
 ): Promise<CheckResult> {
   const state = await queryVersionState(env, packageName, version)
 
-  if (state === "published") {
+  if (state === 'published') {
     return undefined
   }
 
-  if (state === "available") {
+  if (state === 'available') {
     return `${packageName}@${version} 尚未发布；依赖它的包发布后无法安装。`
   }
 
@@ -165,11 +165,11 @@ export async function assertPrereleaseBaselineAvailable(
 ): Promise<CheckResult> {
   const state = await queryVersionState(env, packageName, baselineVersion)
 
-  if (state === "published") {
+  if (state === 'published') {
     return `预发布基线 ${packageName}@${baselineVersion} 已发布；请选择下一条版本线。`
   }
 
-  if (state === "unknown") {
+  if (state === 'unknown') {
     return `无法确认预发布基线 ${packageName}@${baselineVersion} 是否可用：registry 查询失败。`
   }
 
@@ -191,7 +191,7 @@ export async function assertDependencyAvailable(
 ): Promise<CheckResult> {
   const version = dependencyVersion(dependencyName, catalog)
 
-  if (version === "") {
+  if (version === '') {
     return undefined
   }
 

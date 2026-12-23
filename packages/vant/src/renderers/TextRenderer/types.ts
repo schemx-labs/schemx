@@ -4,7 +4,7 @@
  * @module renderers/TextRenderer/types
  */
 
-import type { InputValue, SchemxInputProps } from "../../components/Input/types"
+import type { InputValue, SchemxInputProps } from '../../components/Input/types'
 
 export type TextValue = Extract<InputValue, string>
 
@@ -13,7 +13,7 @@ export type TextValue = Extract<InputValue, string>
  *
  * 定义文本输入组件的所有可配置属性。
  */
-export interface TextRendererProps extends Omit<SchemxInputProps, "value" | "onChange"> {
+export interface TextRendererProps extends Omit<SchemxInputProps, 'value' | 'onChange'> {
   /** 自定义 CSS 类名 */
   className?: string
   /** 占位提示文本 */
@@ -33,13 +33,13 @@ export interface TextRendererProps extends Omit<SchemxInputProps, "value" | "onC
   /** 聚焦回调 */
   onFocus?: (event: FocusEvent) => void
   /** 文本对齐方式 */
-  align?: "left" | "center" | "right"
+  align?: 'left' | 'center' | 'right'
   /** 是否可清除 */
   clearable?: boolean
   /** 清除图标名称 */
   clearIcon?: string
   /** 清除按钮触发方式 */
-  clearTrigger?: "focus" | "always"
+  clearTrigger?: 'focus' | 'always'
   /** 左侧图标名称 */
   leftIcon?: string
   /** 右侧图标名称 */
@@ -55,7 +55,7 @@ export interface TextRendererProps extends Omit<SchemxInputProps, "value" | "onC
   /** 自定义格式化函数 */
   formatter?: (value: TextValue) => string
   /** 格式化触发时机 */
-  formatTrigger?: "onChange" | "onBlur"
+  formatTrigger?: 'onChange' | 'onBlur'
   /** 自动完成属性 */
   autocomplete?: string
   /** 自动大写属性 */

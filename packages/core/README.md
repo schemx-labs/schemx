@@ -15,7 +15,7 @@ pnpm add @schemx/core
 ## 快速开始
 
 ```ts
-import { createForm, type SchemxField } from "@schemx/core"
+import { createSchemx, type SchemxField } from "@schemx/core"
 
 type LoginValues = {
   email: string
@@ -44,7 +44,7 @@ const schemas: SchemxField<LoginValues>[] = [
   },
 ]
 
-const form = createForm<LoginValues>({
+const form = createSchemx().createForm<LoginValues>({
   initialValues: { email: "", password: "" },
   schemas,
 })
@@ -62,7 +62,7 @@ if (result.valid) {
 form.destroy()
 ```
 
-## `createForm(options)`
+## `factory.createForm(options)`
 
 创建稳定的 `SchemxInstance`。常用选项如下；完整类型见 `CreateFormOptions<TValues>`。
 
@@ -87,7 +87,9 @@ form.destroy()
 独立的 `lifecycle` 模块负责钩子通知和异常隔离；Reconciler 决定通知阶段，并仅在配置了对应钩子时捕获快照。生命周期钩子统一接收只读 `NodeSnapshot`。读取字段路径使用 `snapshot.name`，读取配置使用 `snapshot.compiledSchema`，不再访问 `.value`、`peek()`、Scope 或内部 Node。`updated(current, previous)` 的两个参数均为阶段快照；其他钩子只接收一个参数。
 
 ```ts
-const form = createForm({
+import { createSchemx } from "@schemx/core"
+
+const form = createSchemx().createForm({
   schemas: [{ name: "name", label: "姓名", componentType: "input" }],
   lifecycleHooks: {
     updated(current, previous) {
@@ -162,9 +164,9 @@ TypeScript 从 Renderer Props 推导字段字典。Renderer 只声明 `columns` 
 `getFormAdapter(form)` 提供稳定的原生只读状态入口。values、touched、pending、config 和字段状态直接返回 Core 已有对象；loading 与 disposed 仅提供现有 Signal 的只读访问；ViewSchema 沿用原有视图读取和防抖订阅。获取入口或读取值不会提前建立订阅，也不创建框架容器、第二份状态或监听器分发层。
 
 ```ts
-import { createForm, getFormAdapter } from "@schemx/core"
+import { createSchemx, getFormAdapter } from "@schemx/core"
 
-const form = createForm({ initialValues: { email: "" } })
+const form = createSchemx().createForm({ initialValues: { email: "" } })
 const adapter = getFormAdapter(form)
 const state = adapter.field("email").value
 
@@ -364,7 +366,7 @@ const accountFields: SchemxField<AccountValues> = {
 动态数组字段使用 `SchemxDynamicField` 描述对象数组的行模板。`key` 是必填的稳定模板标识，`name` 指向表单中的对象数组，`item` 描述每一行的相对字段。Core 负责数组行的增删、移动、索引路径更新和行状态复用，不负责新增、删除按钮或拖拽等 UI 行为。
 
 ```ts
-import { createForm, type SchemxDynamicField } from "@schemx/core"
+import { createSchemx, type SchemxDynamicField } from "@schemx/core"
 
 type Member = {
   name: string
@@ -400,7 +402,7 @@ const membersSchema: SchemxDynamicField<TeamValues, Member> = {
   ],
 }
 
-const form = createForm<TeamValues>({
+const form = createSchemx().createForm<TeamValues>({
   initialValues: {
     members: [{ name: "张三", role: "developer" }],
   },
@@ -419,7 +421,7 @@ form.setFieldValue("members", (members) => [
 
 ## 表单实例 API
 
-`createForm()` 返回的 `SchemxInstance` 按以下类别提供 API。
+工厂的 `createForm()` 返回的 `SchemxInstance` 按以下类别提供 API。
 
 | 类别             | API                                                                                                                                | 用途                                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -473,7 +475,7 @@ const emailRule: ValidationRule<string> = {
 const rules = createPresetRuleRegistry()
 rules.register("email", emailRule)
 
-const form = createForm({
+const form = createSchemx().createForm({
   presetRuleRegistry: rules,
   schemas: [{ name: "email", label: "邮箱", componentType: "input", rules: ["email"] }],
 })
@@ -482,7 +484,9 @@ const form = createForm({
 Core 内置 async-validator descriptor 支持，无需安装额外适配包，也无需在 `validatorAdapters` 中注册。可直接使用 `type`、`required`、`pattern`、`min`、`max`、`len`、`enum`、`fields`、`defaultField`、`validator` 和 `asyncValidator` 等配置：
 
 ```ts
-const form = createForm({
+import { createSchemx } from "@schemx/core"
+
+const form = createSchemx().createForm({
   initialValues: { email: "invalid" },
   schemas: [
     {
@@ -508,14 +512,14 @@ const form = createForm({
 以下示例假设已准备好业务组件 `TextInput` 和 `SelectInput`：
 
 ```ts
-import { createForm, createRendererRegistry } from "@schemx/core"
+import { createSchemx, createRendererRegistry } from "@schemx/core"
 
 const renderers = createRendererRegistry("text")
 
 renderers.register("text", TextInput)
 renderers.register("select", SelectInput)
 
-const form = createForm({
+const form = createSchemx().createForm({
   rendererRegistry: renderers,
   schemas: [{ name: "name", label: "名称", componentType: "text" }],
 })
@@ -550,23 +554,25 @@ form.destroy()
 
 工厂返回 `createForm`、`createTable` 和三个配置读取方法。每次创建独立推导业务值类型。表单配置优先级为实例显式选项、业务覆盖层、创建基线、Core 内置默认值。
 
-`CreateSchemxFactoryOptions` 声明 `form` 和 `table`。`form` 使用 `SchemxConfig`，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`table.rendererRegistry` 可为该工厂的表格指定共享注册表。`CreateFormOptions` 额外声明实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。
+`SchemxConfig` 声明 `form` 和 `table`。`form` 使用 `SchemxFormConfig`，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`table.rendererRegistry` 可为该工厂的表格指定共享注册表。`CreateFormOptions` 额外声明实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。
+
+`createSchemx(configA, configB)` 和 `createSchemx([configA, configB])` 都能叠加多份配置。靠前的层优先，空的 `undefined` 层跳过。配置项须为对象，使用数组时只传一个参数。
+
+- **Form** 的顶层属性取高优先级的已定义值。`schemaConfig` 和各 Renderer 的 Props 按属性覆盖，显式 `undefined` 清除继承属性。嵌套布局和调度选项整体替换，校验 adapter 按 ID 覆盖。
+- **Table** 按顶层属性覆盖，`undefined` 沿用低优先级的值。Registry 和组件按原引用传递。
 
 `getSchemxConfig()` 读取 `{ form, table }`，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。Form 工厂的 Registry 在创建时固定。Table 实例传入的 Registry 优先于工厂配置。`createSchemx` 的平铺参数已弃用，将在下一个大版本移除。混用时分域参数优先。
 
 已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数。每次调用替换整个业务覆盖层，省略的字段回退到创建基线，无参数时清空覆盖层。变更仅影响后续创建的表单。
 
-`mergeConfig` 统一过滤实例字段、合并共享配置并返回冻结快照；单个配置也可直接调用。缺省字段保持缺省，不补齐内置默认值，调度对象整体替换。受管层级复制和冻结不修改输入，也不深冻结 Registry、组件及扩展对象。创建表单时将实例数据和行为保留在原始选项中，例如 `createForm({ ...options, ...mergeConfig(options, defaults) })`。原 `/adapter` 的 `normalizeCreateSchemxOptions` 已移除，改用 Core 根入口的 `mergeConfig`。
-
-框架或 UI 的 Form 默认配置可通过 `createSchemx({ form: defaultConfig })` 作为创建基线。布局组件等扩展值由 Core 保留，具体渲染由框架负责。
+框架或 UI 的 Form 默认配置可通过 `createSchemx(userConfig, { form: defaultConfig })` 传入创建基线。布局组件等扩展值由 Core 保留，具体渲染由框架负责。
 
 ## 配置与响应式工具
 
-`SchemxFormConfig`、`mergeFormConfig` 和 `resolveFormConfig` 对应原有的 `SchemxConfig`、`mergeConfig` 和 `resolveSchemxConfig`。两组名称使用同一类型和实现，`SchemxConfigDefinition` 继续用于声明合并。
+`SchemxConfigDefinition` 继续用于扩展 `SchemxFormConfig`。
 
 | API                                               | 说明                                 |
 | ------------------------------------------------- | ------------------------------------ |
-| `mergeFormConfig`、`resolveFormConfig`            | 合并、解析 Form 配置。              |
 | `defaultSchemxConfig`                             | Core 内置默认配置。                  |
 | `createSignalEffect(fn)`                          | 创建底层响应式副作用，返回清理函数。 |
 | `runSignalUntracked(fn)`                          | 在不收集依赖的上下文执行函数。       |

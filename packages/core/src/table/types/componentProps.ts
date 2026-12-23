@@ -1,5 +1,5 @@
-import type { Values } from "../../shared/path/types"
-import type { SchemxTableRendererDefinition, SchemxTableRendererKey } from "../registry"
+import type { Values } from '../../shared/path'
+import type { SchemxTableRendererDefinition } from '../registry'
 
 /**
  * 单元格组件共用的展示配置。
@@ -18,7 +18,7 @@ interface TableCellRendererProps {
  */
 export type TableCellComponentProps<
   TRow extends Values,
-  TKey extends SchemxTableRendererKey | undefined,
+  TKey extends string | undefined,
 > = TKey extends keyof SchemxTableRendererDefinition<TRow>
   ? TableCellRendererProps & SchemxTableRendererDefinition<TRow>[TKey]
   : TableCellRendererProps

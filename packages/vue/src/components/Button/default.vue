@@ -1,17 +1,17 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import type { SchemxDefaultButtonOptions } from "./index"
+  import type { SchemxDefaultButtonOptions } from './index'
 
-  defineOptions({ name: "SchemxDefaultButton", inheritAttrs: false })
+  defineOptions({ name: 'SchemxDefaultButton', inheritAttrs: false })
 
   const props = withDefaults(defineProps<SchemxDefaultButtonOptions>(), {
     loading: false,
     loadingText: undefined,
     disabled: false,
-    size: "medium",
+    size: 'medium',
     type: undefined,
-    nativeType: "button",
+    nativeType: 'button',
   })
 
   // 透传给原生 button 的非组件 Props 属性。
@@ -22,7 +22,7 @@
 
   // 根据按钮尺寸生成内置样式类。
   const buttonClass = computed(() => [
-    "schemx-button",
+    'schemx-button',
     `schemx-button--${props.size}`,
     props.type ? `schemx-button--${props.type}` : undefined,
   ])
@@ -40,6 +40,7 @@
     <span v-if="$slots.prefix" class="schemx-button__prefix">
       <slot name="prefix" />
     </span>
+
     <svg
       v-if="props.loading"
       class="schemx-button__loading"
@@ -66,7 +67,9 @@
     <template v-if="props.loading && props.loadingText">
       {{ props.loadingText }}
     </template>
+
     <slot v-else />
+
     <span v-if="$slots.suffix" class="schemx-button__suffix">
       <slot name="suffix" />
     </span>

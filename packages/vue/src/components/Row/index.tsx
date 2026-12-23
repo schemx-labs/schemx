@@ -7,17 +7,17 @@
  * @module components/Row
  */
 
-import { computed, defineComponent, h, markRaw, type PropType, toRaw } from "vue"
-import type { ClassValue, VNodeChild } from "vue"
+import { computed, defineComponent, h, markRaw, type PropType, toRaw } from 'vue'
+import type { ClassValue, VNodeChild } from 'vue'
 
-import { useOptionalFormContextValue } from "../../context"
+import { useOptionalFormContextValue } from '../../context'
 
-import { DefaultRow } from "./index"
+import { DefaultRow } from './index'
 
-import type { SchemxRowConfig } from "../../types"
+import type { SchemxRowConfig } from '../../types'
 
 const Row = defineComponent({
-  name: "SchemxRow",
+  name: 'SchemxRow',
   inheritAttrs: false,
 
   props: {
@@ -66,7 +66,7 @@ const Row = defineComponent({
         ...restAttrs,
       }
 
-      const rowClassValue = ["schemx-row", attrsClass] as ClassValue[]
+      const rowClassValue = ['schemx-row', attrsClass] as ClassValue[]
 
       return h(
         resolvedComponent.value,
@@ -76,7 +76,7 @@ const Row = defineComponent({
           justify,
           align,
           class: rowClassValue,
-          style: { width: "100%", ...(attrsStyle as any) },
+          style: { width: '100%', ...(attrsStyle as any) },
         },
         slots
       )
@@ -86,4 +86,4 @@ const Row = defineComponent({
 
 export default Row
 
-export { default as DefaultRow } from "./default.vue"
+export { default as DefaultRow } from './default.vue'

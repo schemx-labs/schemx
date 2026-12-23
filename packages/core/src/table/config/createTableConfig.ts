@@ -1,8 +1,8 @@
-import { createTableRendererRegistry } from "../registry"
+import { createTableRendererRegistry } from '../registry'
 
-import type { Values } from "../../shared/path/types"
-import type { TableRendererRegistry } from "../registry"
-import type { SchemxTableRowId } from "../types/rowId"
+import type { Values } from '../../shared/path'
+import type { TableRendererRegistry } from '../registry'
+import type { SchemxTableRowId } from '../types'
 
 /**
  * 可在表格创建时覆盖的实例配置。

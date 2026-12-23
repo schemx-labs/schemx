@@ -23,7 +23,7 @@ export interface WorkspaceSourceProject {
   /**
    * Library builds always consume dependency artifacts.
    */
-  readonly kind: "library" | "application"
+  readonly kind: 'library' | 'application'
 }
 
 /**

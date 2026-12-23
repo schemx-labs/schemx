@@ -1,10 +1,10 @@
-import { createSchemaSource } from "../shared/createSchemaSource"
+import { createSchemaSource } from '../shared'
 
-import { resolveColumnSchemas } from "./columns/resolveColumnSchemas"
+import { resolveColumnSchemas } from './columns'
 
-import type { SchemxTableSchema } from "./types/schema"
-import type { SchemaSource } from "../shared/createSchemaSource"
-import type { Values } from "../shared/path/types"
+import type { SchemxTableSchema } from './types'
+import type { SchemaSource } from '../shared'
+import type { Values } from '../shared/path'
 
 /**
  * 可在表格实例之间共享的列 Schema 数据源。

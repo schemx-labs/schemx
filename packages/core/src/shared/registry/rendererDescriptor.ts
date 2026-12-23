@@ -1,6 +1,6 @@
-import { resolveDictionaryTarget } from "../dictionary/target"
+import { resolveDictionaryTarget } from '../dictionary'
 
-import type { DictionaryKeyMap } from "../dictionary/types"
+import type { DictionaryKeyMap } from '../dictionary'
 
 /**
  * 同步返回交给组件的最终 Props。
@@ -40,7 +40,7 @@ export interface RendererDescriptor<TRenderer, TProps, TContext, TTarget extends
   /** 字典默认配置。true 使用 options，显式 undefined 表示不提供默认配置。 */
   dictionary?:
     | RendererDictionaryDescriptor<TTarget>
-    | ("options" extends TTarget ? true : never)
+    | ('options' extends TTarget ? true : never)
     | undefined
 }
 
@@ -84,12 +84,12 @@ export function normalizeRenderer<TRenderer, TProps, TContext>(
 ): RendererEntry<TRenderer, TProps, TContext> {
   // 组件对象也可能有 component 属性，通过附加配置区分描述对象。
   if (
-    typeof renderer !== "object" ||
+    typeof renderer !== 'object' ||
     renderer === null ||
-    !("component" in renderer) ||
+    !('component' in renderer) ||
     !(
-      ("transformProps" in renderer && typeof renderer.transformProps === "function") ||
-      Object.hasOwn(renderer, "dictionary")
+      ('transformProps' in renderer && typeof renderer.transformProps === 'function') ||
+      Object.hasOwn(renderer, 'dictionary')
     )
   ) {
     return { component: renderer as TRenderer }
@@ -107,8 +107,8 @@ export function normalizeRenderer<TRenderer, TProps, TContext>(
     return { component, transformProps }
   }
 
-  if (dictionary !== true && (dictionary === null || typeof dictionary !== "object")) {
-    throw new TypeError("[schemx] Renderer dictionary 必须为 true 或字典默认配置对象。")
+  if (dictionary !== true && (dictionary === null || typeof dictionary !== 'object')) {
+    throw new TypeError('[schemx] Renderer dictionary 必须为 true 或字典默认配置对象。')
   }
 
   return {

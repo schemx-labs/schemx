@@ -1,13 +1,13 @@
 <script lang="ts" setup generic="TValues extends Values = Values">
-  import { computed, useSlots } from "vue"
+  import { computed, useSlots } from 'vue'
 
-  import Button from "../Button"
+  import Button from '../Button'
 
-  import type { ActionButtonsProps } from "./types"
-  import type { SchemxFormActionConfig, SchemxFormProps } from "../../types"
-  import type { SchemxInstance, Values } from "@schemx/core"
+  import type { ActionButtonsProps } from './types'
+  import type { SchemxFormActionConfig, SchemxFormProps } from '../../types'
+  import type { SchemxInstance, Values } from '@schemx/core'
 
-  defineOptions({ name: "SchemxActionButtons" })
+  defineOptions({ name: 'SchemxActionButtons' })
 
   // 操作配置的默认值由表单入口统一提供。
   const props = defineProps<ActionButtonsProps<TValues>>()
@@ -27,7 +27,7 @@
    * @returns 可直接用于渲染按钮的配置对象。
    */
   const normalizeActionConfig = (
-    action: SchemxFormProps<TValues>["submitter"]
+    action: SchemxFormProps<TValues>['submitter']
   ): SchemxFormActionConfig => (action === true ? {} : action || {})
 
   /**
@@ -51,7 +51,7 @@
     const buttonProps = Object.fromEntries(
       Object.entries(config.buttonProps ?? {}).filter(
         // name 是待透传的按钮属性名。
-        ([name]) => name !== "nativeType" && name !== "native-type" && name !== "onClick"
+        ([name]) => name !== 'nativeType' && name !== 'native-type' && name !== 'onClick'
       )
     )
 
@@ -106,7 +106,7 @@
   /**
    * 响应提交按钮点击，并返回 Core Promise 以让 Vue 处理异常。
    */
-  const handleSubmit: SchemxInstance<TValues>["submit"] = () => props.form.submit()
+  const handleSubmit: SchemxInstance<TValues>['submit'] = () => props.form.submit()
 
   /**
    * 响应重置按钮点击。
@@ -126,6 +126,7 @@
       :disabled="isResetterDisabled"
       :reset="handleReset"
     />
+
     <Button
       v-else-if="isResetterVisible"
       v-bind="resetterButtonProps"
@@ -134,8 +135,9 @@
       :disabled="isResetterDisabled"
       @click="handleReset"
     >
-      {{ resetterConfig.text ?? "重置" }}
+      {{ resetterConfig.text ?? '重置' }}
     </Button>
+
     <slot
       v-if="isSubmitterVisible && slots.submitter"
       name="submitter"
@@ -144,6 +146,7 @@
       :disabled="isSubmitterDisabled"
       :submit="handleSubmit"
     />
+
     <Button
       v-else-if="isSubmitterVisible"
       v-bind="submitterButtonProps"
@@ -153,8 +156,9 @@
       :disabled="isSubmitterDisabled"
       @click="handleSubmit"
     >
-      {{ submitterConfig.text ?? "提交" }}
+      {{ submitterConfig.text ?? '提交' }}
     </Button>
+
     <slot />
   </div>
 </template>

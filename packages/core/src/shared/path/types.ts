@@ -1,4 +1,4 @@
-import type { DeepNamePath, PathValue } from "./namePathType"
+import type { DeepNamePath, PathValue } from './namePathType'
 
 /**
  * 可按字段路径读写的值对象。

@@ -1,36 +1,36 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
 import {
   createValidationCancelled,
   createValidationFailure,
   createValidationSuccess,
-} from "../../../index"
+} from '../../..'
 
-import type { ValidationError } from "../../../index"
+import type { ValidationError } from '../../..'
 
-describe("validation result factories", () => {
-  it("拒绝没有错误的普通失败结果", () => {
-    expect(() => createValidationFailure({ email: "" }, [])).toThrow(TypeError)
+describe('validation result factories', () => {
+  it('拒绝没有错误的普通失败结果', () => {
+    expect(() => createValidationFailure({ email: '' }, [])).toThrow(TypeError)
   })
 
-  it("复制错误数组，保留错误顺序和原始原因", () => {
+  it('复制错误数组，保留错误顺序和原始原因', () => {
     // 工厂只复制错误列表，保留错误对象及其原因的引用。
-    const cause = new Error("server rejected")
+    const cause = new Error('server rejected')
 
-    const fieldError: ValidationError<"email"> = {
-      scope: "field",
-      name: "email",
-      issues: [{ type: "external", message: "邮箱已存在", code: "email_taken", cause }],
+    const fieldError: ValidationError<'email'> = {
+      scope: 'field',
+      name: 'email',
+      issues: [{ type: 'external', message: '邮箱已存在', code: 'email_taken', cause }],
     }
 
     const formError: ValidationError = {
-      scope: "form",
-      issues: [{ message: "无法提交表单" }],
+      scope: 'form',
+      issues: [{ message: '无法提交表单' }],
     }
 
-    const errors: ValidationError<"email">[] = [fieldError, formError]
+    const errors: ValidationError<'email'>[] = [fieldError, formError]
 
-    const failure = createValidationFailure({ email: "invalid" }, errors)
+    const failure = createValidationFailure({ email: 'invalid' }, errors)
 
     errors.length = 0
 
@@ -39,12 +39,12 @@ describe("validation result factories", () => {
     expect(failure.errors[0]?.issues[0].cause).toBe(cause)
   })
 
-  it("保留调用方提供的值引用，由调用方控制快照时机", () => {
-    const values = { email: "user@example.com" }
+  it('保留调用方提供的值引用，由调用方控制快照时机', () => {
+    const values = { email: 'user@example.com' }
 
     const error: ValidationError = {
-      scope: "form",
-      issues: [{ message: "依赖解析超时" }],
+      scope: 'form',
+      issues: [{ message: '依赖解析超时' }],
     }
 
     expect(createValidationSuccess(values).values).toBe(values)

@@ -1,8 +1,8 @@
-import type { RESERVED_TARGETS } from "./target"
-import type { Values } from "../path/types"
-import type { SchemxRendererDefinition } from "../registry/rendererDefinition"
-import type { Scheduler } from "../scheduler"
-import type { Scope } from "../scope"
+import type { Scope } from '..'
+import type { RESERVED_TARGETS } from './target'
+import type { Values } from '../path'
+import type { SchemxRendererDefinition } from '../registry'
+import type { Scheduler } from '../scheduler'
 
 /**
  * 将后端选项字段映射为 `label`、`value`、`children` 和 `disabled`，保留原字段。
@@ -59,10 +59,10 @@ export type OptionOf<TList> =
  * @typeParam TProps - 对应 Renderer 的 Props。
  */
 type DefaultTargetFor<TProps> =
-  "options" extends ArrayTarget<TProps>
+  'options' extends ArrayTarget<TProps>
     ? {
         [TTarget in ArrayTarget<TProps>]: [
-          OptionOf<TProps["options" & keyof TProps]>,
+          OptionOf<TProps['options' & keyof TProps]>,
         ] extends [OptionOf<TProps[TTarget]>]
           ? TTarget
           : never
@@ -84,7 +84,7 @@ export type RendererDictionaryTarget<
 /**
  * 字典当前请求状态。成功状态也涵盖本地写入和按条件跳过请求。
  */
-export type DictionaryStatus = "idle" | "loading" | "success" | "failed"
+export type DictionaryStatus = 'idle' | 'loading' | 'success' | 'failed'
 
 /**
  * 同一轮读取到的选项和请求状态。
@@ -140,7 +140,7 @@ export type DictionaryResult<TOption> =
       /**
        * 已释放通道拒绝新请求。在途请求失效时报告中止。
        */
-      readonly reason: "disposed" | "aborted" | "failed"
+      readonly reason: 'disposed' | 'aborted' | 'failed'
       /**
        * 请求失败时的规范化错误。
        */
@@ -200,7 +200,7 @@ export interface DictionaryChannelOptions<TResponse, TOption> {
   /**
    * 可选的逻辑任务跟踪，使请求参与所属运行时的完成等待。
    */
-  readonly scheduler?: Pick<Scheduler, "trackCancellable">
+  readonly scheduler?: Pick<Scheduler, 'trackCancellable'>
   /**
    * 每轮实际加载调用一次，用于捕获请求、格式化及回调所需的上下文。
    * @param signal - 本轮请求共用的取消信号。

@@ -4,11 +4,11 @@
  * @module renderers/SliderRenderer/types
  */
 
-import type { SliderProps } from "vant"
+import type { SliderProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type SliderValue = SliderProps["modelValue"]
+export type SliderValue = SliderProps['modelValue']
 
 /**
  * 滑块渲染器 Props
@@ -18,27 +18,27 @@ export type SliderValue = SliderProps["modelValue"]
 export interface SliderRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<SliderProps, "modelValue" | "onUpdate:modelValue" | "onChange">> {
+    Partial<Omit<SliderProps, 'modelValue' | 'onUpdate:modelValue' | 'onChange'>> {
   /** 当前值，支持单值或范围值 */
   value?: SliderValue
   /** 值变化回调 */
   onChange?: (value: SliderValue) => void
   /** 最小值 */
-  min?: SliderProps["min"]
+  min?: SliderProps['min']
   /** 最大值 */
-  max?: SliderProps["max"]
+  max?: SliderProps['max']
   /** 步长 */
-  step?: SliderProps["step"]
+  step?: SliderProps['step']
   /** 是否开启范围选择 */
-  range?: SliderProps["range"]
+  range?: SliderProps['range']
   /** 自定义 CSS 类名 */
   className?: string
   /** 是否只读 */
-  readonly?: SliderProps["readonly"]
+  readonly?: SliderProps['readonly']
   /** 只读时的占位文本 */
   readonlyPlaceholder?: string
   /** 是否禁用 */
-  disabled?: SliderProps["disabled"]
+  disabled?: SliderProps['disabled']
 }

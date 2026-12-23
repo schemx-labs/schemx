@@ -4,48 +4,48 @@
  * @remarks 原实现把规则拆散在 8 次 jq 调用里，且在任一 package.json 缺失时整体跳过
  * 依赖相关规则；这里把规则表集中声明，缺文件时逐条报告，不再连带抑制。
  */
-import { readFile } from "node:fs/promises"
-import path from "node:path"
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 
-import { type PackageManifest, readManifestSafe } from "../core/package-json.ts"
+import { type PackageManifest, readManifestSafe } from '../core/package-json.ts'
 
 /** 必须存在且合法的 package.json。 */
 const REQUIRED_MANIFESTS = [
-  "packages/vue/package.json",
-  "packages/vant/package.json",
-  "packages/element-plus/package.json",
-  "packages/core/package.json",
+  'packages/vue/package.json',
+  'packages/vant/package.json',
+  'packages/element-plus/package.json',
+  'packages/core/package.json',
 ] as const
 
 /** 内部依赖声明规则。 */
 const INTERNAL_DEPENDENCIES: readonly (readonly [string, string])[] = [
-  ["packages/vue/package.json", "@schemx/core"],
-  ["packages/vant/package.json", "@schemx/core"],
-  ["packages/vant/package.json", "@schemx/vue"],
-  ["packages/element-plus/package.json", "@schemx/core"],
-  ["packages/element-plus/package.json", "@schemx/vue"],
+  ['packages/vue/package.json', '@schemx/core'],
+  ['packages/vant/package.json', '@schemx/core'],
+  ['packages/vant/package.json', '@schemx/vue'],
+  ['packages/element-plus/package.json', '@schemx/core'],
+  ['packages/element-plus/package.json', '@schemx/vue'],
 ]
 
 /** 不允许内联 VITE_* 环境变量的 script 所属包。 */
 const VITE_SCRIPT_MANIFESTS = [
-  "packages/core/package.json",
-  "packages/vue/package.json",
-  "packages/vant/package.json",
-  "packages/element-plus/package.json",
+  'packages/core/package.json',
+  'packages/vue/package.json',
+  'packages/vant/package.json',
+  'packages/element-plus/package.json',
 ] as const
 
 /** 文件必须包含的文本。 */
 const REQUIRED_TEXT: readonly (readonly [string, readonly string[]])[] = [
-  ["packages/vue/.env", ["VITE_USE_SOURCE="]],
-  ["packages/vant/.env", ["VITE_USE_SOURCE="]],
-  ["packages/element-plus/.env", ["VITE_USE_SOURCE="]],
+  ['packages/vue/.env', ['VITE_USE_SOURCE=']],
+  ['packages/vant/.env', ['VITE_USE_SOURCE=']],
+  ['packages/element-plus/.env', ['VITE_USE_SOURCE=']],
 ]
 
 /** 文件不得包含的文本。 */
 const FORBIDDEN_TEXT: readonly (readonly [string, readonly string[]])[] = [
-  ["packages/vant/package.json", ["standalone normalize-vant-dts", "--mode standalone"]],
-  ["packages/vant/.env", ["VITE_BUILD_STANDALONE"]],
-  [".gitignore", ["packages/vant/.env.standalone"]],
+  ['packages/vant/package.json', ['standalone normalize-vant-dts', '--mode standalone']],
+  ['packages/vant/.env', ['VITE_BUILD_STANDALONE']],
+  ['.gitignore', ['packages/vant/.env.standalone']],
 ]
 
 /** 内联 VITE_* 环境变量的模式。 */
@@ -67,7 +67,7 @@ export interface ConfigCheckResult {
  */
 async function readTextSafe(filePath: string): Promise<string | undefined> {
   try {
-    return await readFile(filePath, "utf8")
+    return await readFile(filePath, 'utf8')
   } catch {
     return undefined
   }
@@ -91,7 +91,7 @@ function checkInternalDependency(
 
   if (specifier === undefined) {
     failures.push(`${relativePath}: dependencies 缺少 ${dependencyName}`)
-  } else if (specifier !== "workspace:*") {
+  } else if (specifier !== 'workspace:*') {
     failures.push(`${relativePath}: dependencies.${dependencyName} 必须为 workspace:*`)
   }
 
@@ -138,13 +138,15 @@ async function checkRequiredText(
   for (const [relativePath, needles] of REQUIRED_TEXT) {
     if (
       directories &&
-      !directories.some((directory) => relativePath.startsWith(directory + "/"))
+      !directories.some((directory) => relativePath.startsWith(directory + '/'))
     )
       continue
+
     const text = await readTextSafe(path.join(root, relativePath))
 
     if (text === undefined) {
       failures.push(`${relativePath}: 文件不存在`)
+
       continue
     }
 
@@ -171,13 +173,15 @@ async function checkForbiddenText(
   for (const [relativePath, needles] of FORBIDDEN_TEXT) {
     if (
       directories &&
-      !directories.some((directory) => relativePath.startsWith(directory + "/"))
+      !directories.some((directory) => relativePath.startsWith(directory + '/'))
     )
       continue
+
     const text = await readTextSafe(path.join(root, relativePath))
 
     if (text === undefined) {
       failures.push(`${relativePath}: 文件不存在`)
+
       continue
     }
 
@@ -208,13 +212,15 @@ export async function checkPackageConfig(
   for (const relativePath of REQUIRED_MANIFESTS) {
     if (
       directories &&
-      !directories.some((directory) => relativePath.startsWith(directory + "/"))
+      !directories.some((directory) => relativePath.startsWith(directory + '/'))
     )
       continue
+
     const manifest = readManifestSafe(path.join(root, relativePath))
 
     if (!manifest) {
       failures.push(`${relativePath}: 文件不存在或不是有效 JSON`)
+
       continue
     }
 

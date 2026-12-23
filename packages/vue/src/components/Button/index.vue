@@ -1,13 +1,13 @@
 <script setup lang="ts">
-  import { computed, markRaw, toRaw, useAttrs } from "vue"
+  import { computed, markRaw, toRaw, useAttrs } from 'vue'
 
-  import { useOptionalFormContextValue } from "../../context"
+  import { useOptionalFormContextValue } from '../../context'
 
-  import { DefaultButton } from "./index"
+  import { DefaultButton } from './index'
 
-  import type { SchemxButtonOptions } from "./index"
+  import type { SchemxButtonOptions } from './index'
 
-  defineOptions({ name: "SchemxButton", inheritAttrs: false })
+  defineOptions({ name: 'SchemxButton', inheritAttrs: false })
 
   // 公共状态不包含任何内置按钮样式。
   const props = withDefaults(defineProps<SchemxButtonOptions>(), {

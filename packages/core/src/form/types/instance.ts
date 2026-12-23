@@ -5,30 +5,23 @@
  *
  * @module types/instance
  */
-
-import type {
-  FieldRules,
-  FieldValue,
-  NamePath,
-  SchemxField,
-  SchemxRendererKey,
-  SchemxSchemaConfig,
-  SetValueAction,
-  SetValuesAction,
-  Values,
-} from "./index"
-import type { RegistryOptions, RendererComponentOnly } from "../../shared/registry"
-import type { FormConfig } from "../config/createFormConfig"
+import type { SchemxSchemaConfig, SetValueAction, SetValuesAction } from './form'
+import type { FieldRules } from './rule'
+import type { SchemxField } from './schema'
+import type { FieldValue, NamePath, Values } from '../../shared/path'
+import type { RegistryOptions, RendererComponentOnly } from '../../shared/registry'
+import type { SchemxRendererKey } from '../../shared/registry'
+import type { FormConfig } from '../config'
 import type {
   FieldDictionaryOptionsAction,
   FieldDictionaryResult,
   FieldDictionarySnapshot,
-} from "../dictionary/types"
-import type { RendererDescriptor, RendererEntry } from "../registry/rendererRegistry"
-import type { SchemxViewSchema } from "../runtime/view"
-import type { StorePending } from "../store"
-import type { ValidationResult } from "../validator"
-import type { PresetRuleEntry } from "../registry/presetRuleRegistry"
+} from '../dictionary'
+import type { PresetRuleEntry } from '../registry'
+import type { RendererDescriptor, RendererEntry } from '../registry'
+import type { SchemxViewSchema } from '../runtime/view'
+import type { StorePending } from '../store'
+import type { ValidationResult } from '../validator'
 
 /**
  * 框架层为表单实例追加方法的声明合并入口。
@@ -604,14 +597,16 @@ export type SchemxInstance<TValues extends Values = Values> = {
   ) => void
 
   /**
-   * 完整替换消费配置，并以最高优先级与固定库默认值合并。
+   * 完整替换消费配置，未提供的属性回退到创建时的初始生效配置。
    *
-   * 未提供的属性恢复库默认值；空对象撤销全部消费覆盖。
+   * 空对象撤销运行期全部覆盖并恢复创建时配置（含创建时 `options` 中的共享配置）；
+   * 对比 `updateSchemaConfig` 基于上一次生效值做局部合并，本方法是全量替换。
    * Registry、Validator、Scheduler 等创建选项保持固定。
    * 生效结果通过 state.config 读取与订阅，销毁后忽略更新。
    *
    * @param config - 当前消费端的完整运行期配置。
    * @throws TypeError 输入包含创建期选项。
+   *
    * @example
    * form.setConfig({ schemaConfig: { disabled: true } })
    * form.setConfig({})
@@ -938,41 +933,41 @@ export type SchemxInstance<TValues extends Values = Values> = {
  */
 export type SchemxFormApi<TValues extends Values = Values> = Pick<
   SchemxInstance<TValues>,
-  | "setFieldValue"
-  | "setFieldsValue"
-  | "getFieldValue"
-  | "getFieldsValue"
-  | "getFieldSnapshot"
-  | "getFieldsSnapshot"
-  | "getInitialValue"
-  | "getInitialValues"
-  | "setInitialValue"
-  | "setInitialValues"
-  | "isFieldTouched"
-  | "isFieldsTouched"
-  | "setFieldTouched"
-  | "setFieldsTouched"
-  | "getTouchedFields"
-  | "setFieldPending"
-  | "setFieldsPending"
-  | "isFieldPending"
-  | "isFieldsPending"
-  | "getPendingFields"
-  | "isLoading"
-  | "getFieldErrors"
-  | "getFieldsErrors"
-  | "setFieldErrors"
-  | "setFieldsErrors"
-  | "clearFieldErrors"
-  | "clearFieldsErrors"
-  | "clearErrors"
-  | "setFieldRules"
-  | "setFieldsRules"
-  | "removeFieldRules"
-  | "removeFieldsRules"
-  | "resetField"
-  | "resetFields"
-  | "reset"
-  | "validateField"
-  | "validate"
+  | 'setFieldValue'
+  | 'setFieldsValue'
+  | 'getFieldValue'
+  | 'getFieldsValue'
+  | 'getFieldSnapshot'
+  | 'getFieldsSnapshot'
+  | 'getInitialValue'
+  | 'getInitialValues'
+  | 'setInitialValue'
+  | 'setInitialValues'
+  | 'isFieldTouched'
+  | 'isFieldsTouched'
+  | 'setFieldTouched'
+  | 'setFieldsTouched'
+  | 'getTouchedFields'
+  | 'setFieldPending'
+  | 'setFieldsPending'
+  | 'isFieldPending'
+  | 'isFieldsPending'
+  | 'getPendingFields'
+  | 'isLoading'
+  | 'getFieldErrors'
+  | 'getFieldsErrors'
+  | 'setFieldErrors'
+  | 'setFieldsErrors'
+  | 'clearFieldErrors'
+  | 'clearFieldsErrors'
+  | 'clearErrors'
+  | 'setFieldRules'
+  | 'setFieldsRules'
+  | 'removeFieldRules'
+  | 'removeFieldsRules'
+  | 'resetField'
+  | 'resetFields'
+  | 'reset'
+  | 'validateField'
+  | 'validate'
 >

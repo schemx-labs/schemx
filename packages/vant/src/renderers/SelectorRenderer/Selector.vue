@@ -21,34 +21,34 @@
    *
    * @module renderers/SelectorRenderer/Selector
    */
-  import { computed } from "vue"
+  import { computed } from 'vue'
 
-  import type { SelectorOption, SelectorProps, SelectValue } from "./types"
+  import type { SelectorOption, SelectorProps, SelectValue } from './types'
 
-  import "./selector.scss"
+  import './selector.scss'
 
   defineOptions({
-    name: "SSelector",
+    name: 'SSelector',
   })
 
   const props = withDefaults(defineProps<SelectorProps>(), {
     modelValue: () => [],
     options: () => [],
     multiple: false,
-    fieldNames: () => ({ label: "label", value: "value", disabled: "disabled" }),
+    fieldNames: () => ({ label: 'label', value: 'value', disabled: 'disabled' }),
     disabled: false,
   })
 
   const emit = defineEmits<{
-    "update:modelValue": [value: SelectValue]
+    'update:modelValue': [value: SelectValue]
     change: [value: SelectValue, option: SelectorOption]
   }>()
 
-  const labelKey = computed(() => props.fieldNames?.label || "label")
+  const labelKey = computed(() => props.fieldNames?.label || 'label')
 
-  const valueKey = computed(() => props.fieldNames?.value || "value")
+  const valueKey = computed(() => props.fieldNames?.value || 'value')
 
-  const disabledKey = computed(() => props.fieldNames?.disabled || "disabled")
+  const disabledKey = computed(() => props.fieldNames?.disabled || 'disabled')
 
   const selectedValues = computed(() => {
     if (props.multiple) {
@@ -82,14 +82,14 @@
         ? selectedValues.value.filter((item) => item !== value)
         : [...selectedValues.value, value]
 
-      emit("update:modelValue", next)
-      emit("change", next, option)
+      emit('update:modelValue', next)
+      emit('change', next, option)
 
       return
     }
 
-    emit("update:modelValue", value)
-    emit("change", value, option)
+    emit('update:modelValue', value)
+    emit('change', value, option)
   }
 
   /**

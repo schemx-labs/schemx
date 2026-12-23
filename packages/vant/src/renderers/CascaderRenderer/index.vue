@@ -47,54 +47,54 @@
    *
    * @module renderers/CascaderRenderer
    */
-  import { computed, ref, useAttrs } from "vue"
+  import { computed, ref, useAttrs } from 'vue'
 
-  import { Cascader, Cell, Popup } from "vant"
-  import type { PopupProps } from "vant"
+  import { Cascader, Cell, Popup } from 'vant'
+  import type { PopupProps } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
-  import { omitBy } from "es-toolkit"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
+  import { omitBy } from 'es-toolkit'
 
-  import { findTreeItem, getReadonlyDisplayValue, isEmptyDisplayValue } from "../../utils"
+  import { findTreeItem, getReadonlyDisplayValue, isEmptyDisplayValue } from '../../utils'
 
-  import type { CascaderFieldNames, CascaderRendererProps, CascaderValue } from "./types"
+  import type { CascaderFieldNames, CascaderRendererProps, CascaderValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "CascaderRendererComponent",
+    name: 'CascaderRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<CascaderRendererProps>(), {
     value: () => [],
     onConfirm: undefined,
-    className: "",
+    className: '',
     showAllLevels: true,
     emitPath: true,
-    fieldNames: () => ({ text: "label", value: "value", children: "children" }),
-    separator: " - ",
+    fieldNames: () => ({ text: 'label', value: 'value', children: 'children' }),
+    separator: ' - ',
     placeholder: undefined,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
     onChange: undefined,
     options: () => [],
     title: undefined,
     popupProps: () => ({}) as PopupProps,
-    popupClassName: "",
+    popupClassName: '',
   })
 
   const attrs = useAttrs()
 
-  const cascaderModel = defineModel<CascaderValue>("value")
+  const cascaderModel = defineModel<CascaderValue>('value')
 
   const showCascader = ref(false)
 
   // ==================== 计算属性 ====================
 
-  const placeholder = computed(() => props.placeholder || "请选择")
+  const placeholder = computed(() => props.placeholder || '请选择')
 
   const fieldNames = computed<CascaderFieldNames>(() => props.fieldNames)
 
@@ -184,20 +184,20 @@
       childrenKey: fieldNames.value.children,
     })
 
-    if (!result.labels.length) return ""
+    if (!result.labels.length) return ''
 
     const labels = props.showAllLevels ? result.labels : result.labels.slice(-1)
 
     return labels.join(props.separator)
   })
 
-  const popupProps = computed((): Partial<Omit<PopupProps, "show">> => {
+  const popupProps = computed((): Partial<Omit<PopupProps, 'show'>> => {
     return {
       round: true,
-      position: "bottom",
+      position: 'bottom',
       safeAreaInsetBottom: true,
-      teleport: "body",
-      ...omitBy(props.popupProps as PopupProps, (_, key) => key === "show"),
+      teleport: 'body',
+      ...omitBy(props.popupProps as PopupProps, (_, key) => key === 'show'),
     }
   })
 
@@ -205,13 +205,14 @@
 
   const handleClick = (): void => {
     if (props.readonly || props.disabled) return
+
     showCascader.value = true
   }
 
   const handleConfirm = (data: { selectedOptions: any[]; value: any }): void => {
     if (props.readonly || props.disabled) return
 
-    const valueKey = fieldNames.value.value || "value"
+    const valueKey = fieldNames.value.value || 'value'
 
     const valuePath = data.selectedOptions.map((i) => i[valueKey])
 

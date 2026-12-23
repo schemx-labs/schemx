@@ -7,15 +7,15 @@
  * @module vue/bridge/formBridge
  */
 
-import { getCurrentScope, onScopeDispose } from "vue"
+import { getCurrentScope, onScopeDispose } from 'vue'
 
-import { createFormStateAdapter } from "@schemx/core"
+import { createFormStateAdapter } from '@schemx/core'
 
 import {
   createVueFormInstance,
   createVueStateBridge,
   createVueViewSchemaState,
-} from "./index"
+} from './index'
 
 import type {
   VueFieldDependency,
@@ -23,8 +23,8 @@ import type {
   VueFormResources,
   VueFormRuntime,
   VueStateRef,
-} from "./index"
-import type { NamePath, SchemxInstance, SnapshotSource, Values } from "@schemx/core"
+} from './index'
+import type { NamePath, SchemxInstance, SnapshotSource, Values } from '@schemx/core'
 
 /**
  * 原始 Core Form 与 Vue Instance 共用同一个 Runtime 缓存项。
@@ -53,7 +53,7 @@ export function useVueFormRuntime<TValues extends Values = Values>(
   form: SchemxInstance<TValues>
 ): VueFormRuntime<TValues> {
   if (!getCurrentScope()) {
-    throw new Error("[schemx] useVueFormRuntime() requires an active Vue scope.")
+    throw new Error('[schemx] useVueFormRuntime() requires an active Vue scope.')
   }
 
   // 本次获取单独计为一个 owner，由当前 scope 负责释放。
@@ -158,7 +158,7 @@ function createVueFormRuntime<TValues extends Values>(
   // 激活共享缓存，具体状态首次读取时才订阅；永久销毁后不能重新激活。
   const ensureResources = (): VueFormResources<TValues> => {
     if (destroyed) {
-      throw new Error("[schemx] Vue Form Runtime has been destroyed.")
+      throw new Error('[schemx] Vue Form Runtime has been destroyed.')
     }
 
     if (!resources) {

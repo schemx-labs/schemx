@@ -1,10 +1,10 @@
-import { isDependencySchema, isFieldSchema, isGroupSchema } from "../../utils"
+import { isDependencySchema, isFieldSchema, isGroupSchema } from '../../utils'
 
-import { rebaseDynamicPath } from "./paths"
-import { attachDynamicRow, getDynamicRow } from "./rowContext"
+import { rebaseDynamicPath } from './paths'
+import { attachDynamicRow, getDynamicRow } from './rowContext'
 
-import type { NamePath, SchemxField, Values } from "../../types"
-import type { DynamicRowState } from "../node/types"
+import type { NamePath, SchemxField, Values } from '../../types'
+import type { DynamicRowState } from '../node'
 
 /**
  * 同步重定位已经生成的行内字段；复用原 Schema 和节点 key，不等待 renderer 返回。

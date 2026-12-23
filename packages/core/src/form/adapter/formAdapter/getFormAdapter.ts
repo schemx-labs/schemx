@@ -1,12 +1,12 @@
-import { runSignalUntracked } from "../../../shared/reactivity"
-import { getFormStateAdapterContext } from "../formStateAdapter/context"
+import { runSignalUntracked } from '../../../shared/reactivity'
+import { getFormStateAdapterContext } from '../formStateAdapter/context'
 
-import type { FormAdapter } from "./types"
-import type { ReadonlySignal, ReadonlyState } from "../../../shared/reactivity"
-import type { SchemxViewSchema } from "../../runtime/view"
-import type { FieldState } from "../../store"
-import type { DeepReadonly, NamePath, SchemxInstance, Values } from "../../types"
-import type { FormStateAdapterContext } from "../formStateAdapter/context"
+import type { FormAdapter } from './types'
+import type { ReadonlySignal, ReadonlyState } from '../../../shared/reactivity'
+import type { SchemxViewSchema } from '../../runtime/view'
+import type { FieldState } from '../../store'
+import type { DeepReadonly, NamePath, SchemxInstance, Values } from '../../types'
+import type { FormStateAdapterContext } from '../formStateAdapter'
 
 // 只缓存稳定入口，不缓存状态副本、订阅列表或框架容器。
 const adapters = new WeakMap<object, unknown>()
@@ -48,7 +48,7 @@ export function getFormAdapter<TValues extends Values>(
     name: TName
   ): FieldState<TValues, TName> {
     if (context.disposed.peek()) {
-      throw new Error("[schemx] Form has been destroyed.")
+      throw new Error('[schemx] Form has been destroyed.')
     }
 
     return context.store.state.field(name)
@@ -116,7 +116,7 @@ function createSignalState<TValue, TValues extends Values>(
   }
 
   // getter 不允许赋值；peek 与 subscribe 均不依赖 this。
-  return Object.defineProperty({ peek, subscribe }, "value", {
+  return Object.defineProperty({ peek, subscribe }, 'value', {
     enumerable: true,
     get: read,
   }) as ReadonlyState<TValue>
@@ -160,7 +160,7 @@ function createViewState<TValues extends Values>(
     })
 
   // 所有读取都委托原始视图，不增加响应式派生层。
-  return Object.defineProperty({ peek, subscribe }, "value", {
+  return Object.defineProperty({ peek, subscribe }, 'value', {
     enumerable: true,
     get: read,
   }) as ReadonlyState<readonly SchemxViewSchema<TValues>[]>

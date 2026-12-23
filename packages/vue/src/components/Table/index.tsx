@@ -5,17 +5,17 @@ import {
   onScopeDispose,
   shallowRef,
   watch,
-} from "vue"
-import type { Component, PropType, PublicProps, ShallowRef, VNode, VNodeChild } from "vue"
+} from 'vue'
+import type { Component, PropType, PublicProps, ShallowRef, VNode, VNodeChild } from 'vue'
 
-import { createSignalEffect } from "@schemx/core"
-import { get } from "es-toolkit/compat"
+import { createSignalEffect } from '@schemx/core'
+import { get } from 'es-toolkit/compat'
 
-import { useTableConfigContextRef } from "../../context"
+import { useTableConfigContextRef } from '../../context'
 
-import { Table } from "./TableLayout"
+import { Table } from './TableLayout'
 
-import type { SchemxTableDisplayOptions } from "../../config/tableDisplayOptions"
+import type { SchemxTableDisplayOptions } from '../../config/tableDisplayOptions'
 import type {
   createSchemx,
   NamePath,
@@ -28,7 +28,7 @@ import type {
   TableDictionaryApi,
   TableRendererEntry,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * UI 适配包共用的 Table 组件 Props。
@@ -53,7 +53,7 @@ export interface SchemxTableCellSlot<
   TRow extends Values,
 > extends SchemxTableCellContext<TRow> {
   /** 单元格所属列的 Schema。 */
-  readonly column: SchemxViewTableColumn<TRow>["schema"]
+  readonly column: SchemxViewTableColumn<TRow>['schema']
   /** 已解析的列标识，可用于加载或刷新该列字典。 */
   readonly columnKey: string
 }
@@ -126,21 +126,21 @@ export interface SchemxTableLayoutContext {
  * @example const Table = createTableComponent(schemx.createTable)
  */
 export function createTableComponent(
-  createTable: ReturnType<typeof createSchemx>["createTable"],
+  createTable: ReturnType<typeof createSchemx>['createTable'],
   renderTable?: (context: SchemxTableLayoutContext) => VNode,
   defaults: SchemxTableDisplayOptions &
-    Pick<SchemxTableConfigDefinition, "tableComponent" | "columnComponents"> = {}
+    Pick<SchemxTableConfigDefinition, 'tableComponent' | 'columnComponents'> = {}
 ): SchemxTableComponent {
   const component = defineComponent({
-    name: "SchemxTable",
+    name: 'SchemxTable',
     inheritAttrs: false,
     props: {
       schemas: {
-        type: Array as PropType<SchemxTableProps<Values>["schemas"]>,
+        type: Array as PropType<SchemxTableProps<Values>['schemas']>,
         required: true,
       },
       rows: {
-        type: Array as PropType<SchemxTableProps<Values>["rows"]>,
+        type: Array as PropType<SchemxTableProps<Values>['rows']>,
         required: true,
       },
       rowKey: { type: String, default: undefined },
@@ -183,7 +183,7 @@ export function createTableComponent(
        * 从实例查询指定组件条目，使使用它的布局响应注册变更。
        * @param type - 要读取的表格组件键。
        */
-      const getRendererEntry: SchemxTableLayoutContext["getRendererEntry"] = (type) => {
+      const getRendererEntry: SchemxTableLayoutContext['getRendererEntry'] = (type) => {
         if (!layoutScope?.active) {
           return table.getRendererEntry(type)
         }
@@ -200,6 +200,7 @@ export function createTableComponent(
               current.value = table.getRendererEntry(type)
             })
           )
+
           rendererEntries.set(type, current)
           entry = current
         }
@@ -210,8 +211,10 @@ export function createTableComponent(
       // 嵌套列变更时由调用方替换顶层分组，避免追踪字典与渲染配置内部。
       watch(() => [...props.schemas], table.setSchemas)
       watch(() => [...props.rows], table.setRows)
+
       onScopeDispose(() => {
         stop()
+
         for (const stopRendererEffect of stopRendererEffects) {
           stopRendererEffect()
         }
@@ -226,11 +229,11 @@ export function createTableComponent(
        * @param row - 当前行。
        * @param index - 行在当前视图中的位置。
        */
-      const getRowKey: SchemxTableLayoutContext["getRowKey"] = (row, index) => {
+      const getRowKey: SchemxTableLayoutContext['getRowKey'] = (row, index) => {
         const value: unknown =
           props.rowKey === undefined ? undefined : get(row, props.rowKey)
 
-        return typeof value === "string" || typeof value === "number" ? value : index
+        return typeof value === 'string' || typeof value === 'number' ? value : index
       }
 
       /**
@@ -239,7 +242,7 @@ export function createTableComponent(
        * @param column - 已解析的列。
        * @param rowIndex - 当前行在布局中的位置，从 0 开始。
        */
-      const renderCell: SchemxTableLayoutContext["renderCell"] = (
+      const renderCell: SchemxTableLayoutContext['renderCell'] = (
         row,
         column,
         rowIndex
@@ -289,7 +292,7 @@ export function createTableComponent(
             props.emptyText ??
             tableConfig?.value.emptyText ??
             defaults.emptyText ??
-            "暂无数据",
+            '暂无数据',
           attrs,
           getRendererEntry,
           getRowKey,

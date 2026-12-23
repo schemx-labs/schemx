@@ -6,20 +6,20 @@
  * @module core/scheduler
  */
 
-export {
-  createAbortableTaskRunner,
-  type AbortableTaskRunner,
-  type AbortableTaskRunnerOptions,
-} from "./abortableTaskRunner"
+export { createAbortableTaskRunner } from './abortableTaskRunner'
 
-export {
-  createScheduler,
-  type Scheduler,
-  type SchedulerDiagnostics,
-  type SchedulerOptions,
-  type ScheduledTask,
-  type SchedulerTaskPriority,
-  yieldToHost,
-} from "./scheduler"
+export type {
+  AbortableTaskRunner,
+  AbortableTaskRunnerOptions,
+} from './abortableTaskRunner'
 
-export type { CancellableTask } from "./scheduler"
+export { createScheduler, yieldToHost } from './scheduler'
+
+export type {
+  CancellableTask,
+  ScheduledTask,
+  Scheduler,
+  SchedulerDiagnostics,
+  SchedulerOptions,
+  SchedulerTaskPriority,
+} from './scheduler'

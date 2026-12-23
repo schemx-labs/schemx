@@ -3,36 +3,32 @@
  *
  * @module core/runtime/dependencies/guardedFormApi
  */
+import { createValidationCancelled, createValidationFailure } from '../../validator'
 
-import {
-  createValidationCancelled,
-  createValidationFailure,
-} from "../../validator/result"
-
-import type { SchemxFormApi, Values } from "../../types"
+import type { SchemxFormApi, Values } from '../../types'
 
 /** 任务取消后需要拦截的表单写入方法。 */
 const mutatingMethods = new Set<PropertyKey>([
-  "setFieldValue",
-  "setFieldsValue",
-  "setInitialValue",
-  "setInitialValues",
-  "setFieldTouched",
-  "setFieldsTouched",
-  "setFieldPending",
-  "setFieldsPending",
-  "setFieldErrors",
-  "setFieldsErrors",
-  "clearFieldErrors",
-  "clearFieldsErrors",
-  "clearErrors",
-  "setFieldRules",
-  "setFieldsRules",
-  "removeFieldRules",
-  "removeFieldsRules",
-  "resetField",
-  "resetFields",
-  "reset",
+  'setFieldValue',
+  'setFieldsValue',
+  'setInitialValue',
+  'setInitialValues',
+  'setFieldTouched',
+  'setFieldsTouched',
+  'setFieldPending',
+  'setFieldsPending',
+  'setFieldErrors',
+  'setFieldsErrors',
+  'clearFieldErrors',
+  'clearFieldsErrors',
+  'clearErrors',
+  'setFieldRules',
+  'setFieldsRules',
+  'removeFieldRules',
+  'removeFieldsRules',
+  'resetField',
+  'resetFields',
+  'reset',
 ])
 
 /** 一次依赖任务独占的 API 与完成通知。 */
@@ -81,9 +77,9 @@ export function createGuardedFormApi<TValues extends Values>(
       // 当前属性的原始实现。
       const value = Reflect.get(target, property, receiver)
 
-      if (typeof value !== "function") return value
+      if (typeof value !== 'function') return value
 
-      if (property === "validate" || property === "validateField") {
+      if (property === 'validate' || property === 'validateField') {
         // args 为校验调用的原始参数，任务正常结束后原样转发。
         return (...args: unknown[]) => {
           if (signal.aborted) {
@@ -94,12 +90,12 @@ export function createGuardedFormApi<TValues extends Values>(
             return Promise.resolve(
               createValidationFailure(formApi.getFieldsSnapshot(), [
                 {
-                  scope: "form",
+                  scope: 'form',
                   issues: [
                     {
-                      type: "configuration",
-                      code: "dependency_validation_reentry",
-                      message: "依赖计算期间无法执行表单校验，请在依赖完成后校验",
+                      type: 'configuration',
+                      code: 'dependency_validation_reentry',
+                      message: '依赖计算期间无法执行表单校验，请在依赖完成后校验',
                     },
                   ],
                 },

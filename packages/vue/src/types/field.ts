@@ -4,7 +4,7 @@
  * @module types/field
  */
 
-import type { ComputedRef, Ref, VNodeChild, WritableComputedRef } from "vue"
+import type { ComputedRef, Ref, VNodeChild, WritableComputedRef } from 'vue'
 
 import type {
   DeepReadonly,
@@ -18,7 +18,7 @@ import type {
   SchemxViewGroupSchema,
   ValidationResult,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * Vue Renderer 的旧版公共 Props 类型。
@@ -34,7 +34,7 @@ export type SchemxVueBaseComponentProps<
   TValue = FieldValue<TValues, TName>,
 > = Omit<
   SchemxBaseComponentProps<TValues>,
-  "value" | "onUpdate:value" | "onChange" | "onBlur"
+  'value' | 'onUpdate:value' | 'onChange' | 'onBlur'
 > & {
   /**
    * Renderer 当前接收的字段值。
@@ -44,7 +44,7 @@ export type SchemxVueBaseComponentProps<
    * Vue v-model 更新事件。
    * @param value - Renderer 提交的最新字段值。
    */
-  "onUpdate:value"?: (value: TValue) => void
+  'onUpdate:value'?: (value: TValue) => void
   /**
    * 值变化事件。
    * @param value - 用户提交的最新字段值。

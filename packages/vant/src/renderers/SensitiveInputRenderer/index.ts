@@ -4,6 +4,6 @@
  * @module renderers/SensitiveInputRenderer
  */
 
-export { default } from "./index.vue"
-export type { SensitiveInputRendererProps, SensitiveInputValue } from "./types"
-export { defaultMaskFormatter } from "./helper"
+export { default } from './index.vue'
+export type { SensitiveInputRendererProps, SensitiveInputValue } from './types'
+export { defaultMaskFormatter } from './helper'

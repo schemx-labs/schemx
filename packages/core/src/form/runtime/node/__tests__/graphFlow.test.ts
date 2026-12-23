@@ -7,29 +7,29 @@
  * @module core/runtime/node/__tests__/graphFlow.test
  */
 
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { isGroupNode } from ".."
+import { isGroupNode } from '..'
 
-import { createRawFieldSchema, createRuntimeGraphHarness } from "./graphTestUtils"
+import { createRawFieldSchema, createRuntimeGraphHarness } from './graphTestUtils'
 
-import type { ContainerNode } from ".."
+import type { ContainerNode } from '..'
 
 // 运行时节点流：key 复用、kind 替换、嵌套提交与 cleanup 观察时机。
-describe("runtime node flow", () => {
-  it("root schema commit 复用同 key 节点并释放被移除节点", () => {
+describe('runtime node flow', () => {
+  it('root schema commit 复用同 key 节点并释放被移除节点', () => {
     const { commitSchemas, root } = createRuntimeGraphHarness()
 
     commitSchemas(root, [
-      createRawFieldSchema("name", "name"),
-      createRawFieldSchema("age", "age"),
+      createRawFieldSchema('name', 'name'),
+      createRawFieldSchema('age', 'age'),
     ])
 
     const name = root.childNodes.value[0]
 
     const age = root.childNodes.value[1]
 
-    commitSchemas(root, [createRawFieldSchema("name", "name")])
+    commitSchemas(root, [createRawFieldSchema('name', 'name')])
 
     expect(root.childNodes.value).toHaveLength(1)
     expect(root.childNodes.value[0]).toBe(name)
@@ -37,39 +37,42 @@ describe("runtime node flow", () => {
     expect(age?.parent).toBeNull()
   })
 
-  it("same key different kind 会替换节点并保留新结构", () => {
+  it('same key different kind 会替换节点并保留新结构', () => {
     const { commitSchemas, root } = createRuntimeGraphHarness()
 
-    commitSchemas(root, [createRawFieldSchema("slot", "slot")])
+    commitSchemas(root, [createRawFieldSchema('slot', 'slot')])
+
     const first = root.childNodes.value[0]
 
     commitSchemas(root, [
       {
-        key: "slot",
-        label: "slot",
-        children: [createRawFieldSchema("child", "child")],
+        key: 'slot',
+        label: 'slot',
+        children: [createRawFieldSchema('child', 'child')],
       },
     ])
 
     expect(root.childNodes.value[0]).not.toBe(first)
     expect(isGroupNode(root.childNodes.value[0])).toBe(true)
+
     expect(
       isGroupNode(root.childNodes.value[0]) &&
         root.childNodes.value[0].childNodes.value[0]?.key
-    ).toBe("child")
+    ).toBe('child')
+
     expect(first?.disposed.value).toBe(true)
   })
 
-  it("nested group public commit 只推进一次结构提交", () => {
+  it('nested group public commit 只推进一次结构提交', () => {
     const { commitSchemas, root } = createRuntimeGraphHarness()
 
     commitSchemas(root, [
       {
-        label: "parent",
+        label: 'parent',
         children: [
           {
-            label: "child",
-            children: [createRawFieldSchema("field", "field")],
+            label: 'child',
+            children: [createRawFieldSchema('field', 'field')],
           },
         ],
       },
@@ -78,30 +81,30 @@ describe("runtime node flow", () => {
     expect(root.childNodes.value).toHaveLength(1)
   })
 
-  it("removed-node cleanup 观察到的是已经提交的新 parent.children", () => {
+  it('removed-node cleanup 观察到的是已经提交的新 parent.children', () => {
     // 回调创建早于 harness 返回 root，必须在创建后补充引用。
     // eslint-disable-next-line prefer-const
     let rootRef: Extract<ContainerNode, { childNodes: unknown }> | undefined
 
     const unmounted = vi.fn(() => {
-      expect(rootRef?.childNodes.value.map((child) => child.key)).toEqual(["next"])
+      expect(rootRef?.childNodes.value.map((child) => child.key)).toEqual(['next'])
     })
 
     const { commitSchemas, root } = createRuntimeGraphHarness({ unmounted })
 
     rootRef = root
 
-    commitSchemas(root, [createRawFieldSchema("previous", "previous")])
-    commitSchemas(root, [createRawFieldSchema("next", "next")])
+    commitSchemas(root, [createRawFieldSchema('previous', 'previous')])
+    commitSchemas(root, [createRawFieldSchema('next', 'next')])
 
     expect(unmounted).toHaveBeenCalledTimes(1)
   })
 
-  it("提交 Schema 后创建并协调 Node", () => {
+  it('提交 Schema 后创建并协调 Node', () => {
     const { commitSchemas, root } = createRuntimeGraphHarness()
 
-    commitSchemas(root, [createRawFieldSchema("field")])
+    commitSchemas(root, [createRawFieldSchema('field')])
 
-    expect(root.childNodes.value[0]?.key).toBe("field")
+    expect(root.childNodes.value[0]?.key).toBe('field')
   })
 })

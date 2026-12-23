@@ -1,6 +1,7 @@
-import { createComputed, createSignalEffect, runSignalUntracked } from "./index"
+import { createComputed } from './computed'
+import { createSignalEffect, runSignalUntracked } from './effect'
 
-import type { DeepReadonly } from "../types"
+import type { DeepReadonly } from '../types'
 
 /**
  * Core 原生只读响应式值；订阅遵循 Signal 语义，立即交付当前值。
@@ -101,7 +102,7 @@ export function createReactiveScope(): ReactiveScope {
    */
   const state = <TValue>(read: () => TValue): ReadonlyState<TValue> => {
     if (disposed) {
-      throw new Error("[schemx] Reactive scope has been disposed.")
+      throw new Error('[schemx] Reactive scope has been disposed.')
     }
 
     // 直接使用原生 computed 的惰性求值与缓存，不另存快照或管理监听器集合。
@@ -123,7 +124,7 @@ export function createReactiveScope(): ReactiveScope {
       })
 
     // getter 直接读取 computed，不建立独立快照来源或订阅分发器。
-    const readonlyState = Object.defineProperty({ peek, subscribe }, "value", {
+    const readonlyState = Object.defineProperty({ peek, subscribe }, 'value', {
       enumerable: true,
       get: getValue,
     }) as ReadonlyState<TValue>
@@ -140,6 +141,7 @@ export function createReactiveScope(): ReactiveScope {
     }
 
     disposed = true
+
     for (const cancel of Array.from(effects).reverse()) {
       cancel()
     }
@@ -148,7 +150,7 @@ export function createReactiveScope(): ReactiveScope {
   }
 
   // 仅生命周期状态使用 getter，其余能力都是稳定函数引用。
-  const scope = Object.defineProperty({ effect, state, dispose }, "disposed", {
+  const scope = Object.defineProperty({ effect, state, dispose }, 'disposed', {
     get: () => disposed,
   }) as ReactiveScope
 

@@ -1,27 +1,27 @@
 #!/usr/bin/env node
-import { resolve } from "node:path"
+import { resolve } from 'node:path'
 
-import { loadWorkspaceRegistration } from "./config.js"
-import { syncWorkspaceSource } from "./sync.js"
+import { loadWorkspaceRegistration } from './config.js'
+import { syncWorkspaceSource } from './sync.js'
 
 /**
  * Synchronize a single project or all registered projects without starting Vite.
  * @param args - CLI arguments after the executable name.
  */
 async function main(args: readonly string[]): Promise<void> {
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log("workspace-source sync [--project <directory> | --all] [--mode <mode>]")
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('workspace-source sync [--project <directory> | --all] [--mode <mode>]')
 
     return
   }
 
-  if (args[0] !== "sync") {
-    throw new Error("Expected command: workspace-source sync")
+  if (args[0] !== 'sync') {
+    throw new Error('Expected command: workspace-source sync')
   }
 
   let projectRoot = process.cwd()
 
-  let mode = "development"
+  let mode = 'development'
 
   let all = false
 
@@ -30,16 +30,16 @@ async function main(args: readonly string[]): Promise<void> {
   for (let index = 1; index < args.length; index += 1) {
     const argument = args[index]
 
-    if (argument === "--all") {
+    if (argument === '--all') {
       all = true
-    } else if (argument === "--project" || argument === "--mode") {
+    } else if (argument === '--project' || argument === '--mode') {
       const value = args[index + 1]
 
-      if (value === undefined || value.startsWith("--")) {
+      if (value === undefined || value.startsWith('--')) {
         throw new Error(`Missing value for ${argument}`)
       }
 
-      if (argument === "--project") {
+      if (argument === '--project') {
         projectRoot = resolve(value)
         projectSpecified = true
       } else {
@@ -53,7 +53,7 @@ async function main(args: readonly string[]): Promise<void> {
   }
 
   if (all && projectSpecified) {
-    throw new Error("Use either --all or --project")
+    throw new Error('Use either --all or --project')
   }
 
   let projects = [projectRoot]
@@ -70,7 +70,7 @@ async function main(args: readonly string[]): Promise<void> {
     const result = await syncWorkspaceSource({ projectRoot: root, mode })
 
     console.log(
-      `${result.changed ? "Updated" : "Unchanged"} ${result.filePath} (${result.enabled ? "source" : "artifacts"})`
+      `${result.changed ? 'Updated' : 'Unchanged'} ${result.filePath} (${result.enabled ? 'source' : 'artifacts'})`
     )
   }
 }

@@ -4,9 +4,9 @@
  * @module renderers/CalendarRenderer/types
  */
 
-import type { CalendarProps, FieldProps } from "vant"
+import type { CalendarProps, FieldProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 export type CalendarValue = string | string[] | Date | Date[]
 export type CalendarFormattedValue = string | string[]
@@ -19,9 +19,9 @@ export type CalendarFormattedValue = string | string[]
 export interface CalendarRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<CalendarProps, "show" | "onUpdate:show">> {
+    Partial<Omit<CalendarProps, 'show' | 'onUpdate:show'>> {
   /** 当前值，支持字符串、字符串数组、Date 或 Date 数组 */
   value?: CalendarValue
   /** 确认回调，用户点击确定按钮时触发 */
@@ -41,9 +41,9 @@ export interface CalendarRendererProps
   /** 是否禁用 */
   disabled?: boolean
   /** 日历类型：single 单选、range 范围选择、multiple 多选 */
-  type?: CalendarProps["type"]
+  type?: CalendarProps['type']
   /** 日历标题 */
-  title?: CalendarProps["title"]
+  title?: CalendarProps['title']
   /** 日期格式化字符串，如 "yyyy-MM-dd" */
   format?: string
   /** 范围选择时的分隔符 */
@@ -51,5 +51,5 @@ export interface CalendarRendererProps
   /**
    * 内容区域对齐方式
    */
-  contentAlign?: FieldProps["inputAlign"]
+  contentAlign?: FieldProps['inputAlign']
 }

@@ -7,10 +7,10 @@
  * @module core/runtime/context
  */
 
-import type { DynamicRowState, NodeId, NodeManager } from "./node"
-import type { Scheduler } from "../../shared/scheduler"
-import type { RendererDictionaryDescriptor } from "../../shared/registry"
-import type { Store } from "../store"
+import type { DynamicRowState, NodeId, NodeManager } from './node'
+import type { RendererDictionaryDescriptor } from '../../shared/registry'
+import type { Scheduler } from '../../shared/scheduler'
+import type { Store } from '../store'
 import type {
   SchemxField,
   SchemxFieldRulesMap,
@@ -18,8 +18,8 @@ import type {
   SchemxInstance,
   SchemxRendererKey,
   Values,
-} from "../types"
-import type { Validator } from "../validator"
+} from '../types'
+import type { Validator } from '../validator'
 
 /**
  * Runtime 访问字段状态和初始值所需的最小 Store 能力。
@@ -29,18 +29,18 @@ import type { Validator } from "../validator"
  */
 export type RuntimeStorePort<TValues extends Values = Values> = Pick<
   Store<TValues>,
-  | "registerFieldPath"
-  | "getArrayStructureHandle"
-  | "getFieldValue"
-  | "getFieldSnapshot"
-  | "getFieldsValue"
-  | "setFieldValue"
-  | "getInitialValues"
-  | "getInitialValue"
-  | "setInitialValue"
-  | "removeFieldValue"
-  | "resetField"
-  | "subscribeResets"
+  | 'registerFieldPath'
+  | 'getArrayStructureHandle'
+  | 'getFieldValue'
+  | 'getFieldSnapshot'
+  | 'getFieldsValue'
+  | 'setFieldValue'
+  | 'getInitialValues'
+  | 'getInitialValue'
+  | 'setInitialValue'
+  | 'removeFieldValue'
+  | 'resetField'
+  | 'subscribeResets'
 >
 
 /**
@@ -51,7 +51,7 @@ export type RuntimeStorePort<TValues extends Values = Values> = Pick<
  */
 export type RuntimeValidationPort<TValues extends Values = Values> = Pick<
   Validator<TValues>,
-  "setFieldConfig" | "setFieldRules" | "removeField" | "invalidateFieldArray"
+  'setFieldConfig' | 'setFieldRules' | 'removeField' | 'invalidateFieldArray'
 >
 
 /**

@@ -1,11 +1,7 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import {
-  createForm,
-  createSchemas,
-  isSchemxViewFieldSchema,
-  type SchemxField,
-} from "../../../../index"
+import { createForm } from '../../..'
+import { createSchemas, isSchemxViewFieldSchema, type SchemxField } from '../../../..'
 
 interface DependencyValues {
   flag: boolean
@@ -13,17 +9,17 @@ interface DependencyValues {
   derived: string
 }
 
-describe("runtime regression cases", () => {
-  it("移除字段 dependencies 后恢复静态呈现和校验", async () => {
+describe('runtime regression cases', () => {
+  it('移除字段 dependencies 后恢复静态呈现和校验', async () => {
     const schemas = createSchemas<DependencyValues>([
       {
-        key: "name-field",
-        name: "name",
-        label: "姓名",
-        componentType: "input",
+        key: 'name-field',
+        name: 'name',
+        label: '姓名',
+        componentType: 'input',
         required: true,
         dependencies: {
-          triggerFields: ["flag"],
+          triggerFields: ['flag'],
           visible: () => false,
         },
       },
@@ -31,7 +27,7 @@ describe("runtime regression cases", () => {
 
     const form = createForm<DependencyValues>({
       schemas,
-      initialValues: { flag: true, name: "", derived: "" },
+      initialValues: { flag: true, name: '', derived: '' },
     })
 
     await form.validate()
@@ -39,10 +35,10 @@ describe("runtime regression cases", () => {
 
     schemas.set([
       {
-        key: "name-field",
-        name: "name",
-        label: "姓名",
-        componentType: "input",
+        key: 'name-field',
+        name: 'name',
+        label: '姓名',
+        componentType: 'input',
         required: true,
         visible: true,
       },
@@ -53,31 +49,31 @@ describe("runtime regression cases", () => {
     const field = form.getViewSchemas()[0]
 
     const errorNames = result.errors.flatMap((error) =>
-      "name" in error ? [error.name] : []
+      'name' in error ? [error.name] : []
     )
 
     expect(field && isSchemxViewFieldSchema(field) && field.visible).toBe(true)
     expect(result.valid).toBe(false)
-    expect(errorNames).toContain("name")
+    expect(errorNames).toContain('name')
 
     form.destroy()
   })
 
-  it("全局默认配置刷新已生成的 dependency 子字段且不重跑 renderer", async () => {
+  it('全局默认配置刷新已生成的 dependency 子字段且不重跑 renderer', async () => {
     const renderer = vi.fn((): SchemxField<DependencyValues>[] => [
       {
-        name: "derived",
-        label: "派生字段",
-        componentType: "input",
+        name: 'derived',
+        label: '派生字段',
+        componentType: 'input',
       },
     ])
 
     const form = createForm<DependencyValues>({
-      initialValues: { flag: true, name: "ok", derived: "" },
+      initialValues: { flag: true, name: 'ok', derived: '' },
       schemas: [
         {
-          key: "dependency",
-          to: ["flag"],
+          key: 'dependency',
+          to: ['flag'],
           renderer,
         },
       ],
@@ -86,39 +82,41 @@ describe("runtime regression cases", () => {
     await form.validate()
     expect(renderer).toHaveBeenCalledTimes(1)
 
-    form.updateSchemaConfig({ required: true, labelWidth: "200px" })
+    form.updateSchemaConfig({ required: true, labelWidth: '200px' })
 
     const result = await form.validate()
 
     const derived = form
       .getViewSchemas()
-      .find((schema) => isSchemxViewFieldSchema(schema) && schema.name === "derived")
+      .find((schema) => isSchemxViewFieldSchema(schema) && schema.name === 'derived')
 
     const errorNames = result.errors.flatMap((error) =>
-      "name" in error ? [error.name] : []
+      'name' in error ? [error.name] : []
     )
 
     expect(renderer).toHaveBeenCalledTimes(1)
+
     expect(derived).toMatchObject({
-      name: "derived",
+      name: 'derived',
       required: true,
-      labelWidth: "200px",
+      labelWidth: '200px',
     })
-    expect(errorNames).toContain("derived")
+
+    expect(errorNames).toContain('derived')
 
     form.destroy()
   })
 
-  it("静态字段不能与已生成的 dependency 字段重名", async () => {
+  it('静态字段不能与已生成的 dependency 字段重名', async () => {
     const schemas = createSchemas<DependencyValues>([
       {
-        key: "dependency",
-        to: ["flag"],
+        key: 'dependency',
+        to: ['flag'],
         renderer: () => [
           {
-            name: "derived",
-            label: "派生字段",
-            componentType: "input",
+            name: 'derived',
+            label: '派生字段',
+            componentType: 'input',
             required: true,
           },
         ],
@@ -127,7 +125,7 @@ describe("runtime regression cases", () => {
 
     const form = createForm<DependencyValues>({
       schemas,
-      initialValues: { flag: true, name: "", derived: "" },
+      initialValues: { flag: true, name: '', derived: '' },
     })
 
     await form.validate()
@@ -135,9 +133,9 @@ describe("runtime regression cases", () => {
     expect(() =>
       schemas.set([
         {
-          name: "derived",
-          label: "静态字段",
-          componentType: "input",
+          name: 'derived',
+          label: '静态字段',
+          componentType: 'input',
         },
         ...schemas.peek(),
       ])
@@ -149,7 +147,8 @@ describe("runtime regression cases", () => {
       form
         .getViewSchemas()
         .flatMap((schema) => (isSchemxViewFieldSchema(schema) ? [schema.name] : []))
-    ).toEqual(["derived"])
+    ).toEqual(['derived'])
+
     expect(result.valid).toBe(false)
 
     form.destroy()

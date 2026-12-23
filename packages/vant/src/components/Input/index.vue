@@ -38,12 +38,15 @@
       <template v-if="$slots['left-icon']" #left-icon>
         <slot name="left-icon" />
       </template>
+
       <template v-if="$slots['right-icon']" #right-icon>
         <slot name="right-icon" />
       </template>
+
       <template v-if="$slots.button" #button>
         <slot name="button" />
       </template>
+
       <template v-if="$slots.extra" #extra>
         <slot name="extra" />
       </template>
@@ -57,28 +60,28 @@
    *
    * @module components/Input
    */
-  import { computed, ref, watch } from "vue"
+  import { computed, ref, watch } from 'vue'
 
-  import { Field } from "vant"
+  import { Field } from 'vant'
 
-  import classNames from "classnames"
+  import classNames from 'classnames'
 
-  import { formatNumber } from "./types"
+  import { formatNumber } from './types'
 
-  import type { SchemxInputProps, TextAreaAutosize } from "./types"
+  import type { SchemxInputProps, TextAreaAutosize } from './types'
 
   defineOptions({
-    name: "SchemxInput",
+    name: 'SchemxInput',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<SchemxInputProps>(), {
-    value: "",
+    value: '',
     onChange: undefined,
     onBlur: undefined,
     onFocus: undefined,
-    type: "text",
-    placeholder: "",
+    type: 'text',
+    placeholder: '',
     disabled: false,
     readonly: false,
     autofocus: false,
@@ -88,12 +91,12 @@
     rows: undefined,
     autosize: false,
     formatter: undefined,
-    formatTrigger: "onChange",
+    formatTrigger: 'onChange',
     clearable: false,
-    clearIcon: "clear",
-    clearTrigger: "focus",
-    leftIcon: "",
-    rightIcon: "",
+    clearIcon: 'clear',
+    clearTrigger: 'focus',
+    leftIcon: '',
+    rightIcon: '',
     showWordLimit: false,
     autocomplete: undefined,
     autocapitalize: undefined,
@@ -101,27 +104,27 @@
     enterkeyhint: undefined,
     spellcheck: null,
     inputmode: undefined,
-    align: "left",
-    className: "",
-    readonlyPlaceholder: "-",
+    align: 'left',
+    className: '',
+    readonlyPlaceholder: '-',
   })
 
   const emit = defineEmits<{
-    "update:value": [value: string]
+    'update:value': [value: string]
     change: [value: string]
     blur: [event: FocusEvent]
     focus: [event: FocusEvent]
     clear: [event: TouchEvent | MouseEvent]
     keypress: [event: KeyboardEvent]
-    "click-input": [event: MouseEvent]
-    "click-left-icon": [event: MouseEvent | KeyboardEvent]
-    "click-right-icon": [event: MouseEvent | KeyboardEvent]
+    'click-input': [event: MouseEvent]
+    'click-left-icon': [event: MouseEvent | KeyboardEvent]
+    'click-right-icon': [event: MouseEvent | KeyboardEvent]
   }>()
 
   const fieldRef = ref<InstanceType<typeof Field> | null>(null)
 
   /** 内部值 - 用于 v-model 绑定 */
-  const internalValue = ref(String(props.value ?? ""))
+  const internalValue = ref(String(props.value ?? ''))
 
   /** 计算 placeholder */
   const computedPlaceholder = computed(() => {
@@ -129,47 +132,50 @@
       return props.readonlyPlaceholder
     }
 
-    return props.placeholder || ""
+    return props.placeholder || ''
   })
 
   /** 计算 Field 组件的 type */
   const fieldType = computed(() => {
     const { type } = props
 
-    if (type === "textarea") {
-      return "textarea"
+    if (type === 'textarea') {
+      return 'textarea'
     }
 
-    if (type === "password") {
-      return "password"
+    if (type === 'password') {
+      return 'password'
     }
 
-    if (type === "number") {
-      return "number"
+    if (type === 'number') {
+      return 'number'
     }
 
-    if (type === "digit") {
-      return "digit"
+    if (type === 'digit') {
+      return 'digit'
     }
 
-    return "text"
+    return 'text'
   })
 
   /** 计算 inputmode */
   const computedInputmode = computed(() => {
     if (props.inputmode) return props.inputmode
+
     const { type } = props
 
-    if (type === "number") return "decimal"
-    if (type === "digit") return "numeric"
+    if (type === 'number') return 'decimal'
+
+    if (type === 'digit') return 'numeric'
 
     return undefined
   })
 
   /** 计算 autosize 配置 */
   const computedAutosize = computed(() => {
-    if (props.type !== "textarea") return false
-    if (!props.autosize || typeof props.autosize === "boolean") {
+    if (props.type !== 'textarea') return false
+
+    if (!props.autosize || typeof props.autosize === 'boolean') {
       return props.autosize
     }
 
@@ -196,8 +202,8 @@
   /** Field 组件的 formatter */
   const fieldFormatter = computed(() => {
     // 对于 number/digit 类型，使用内置的格式化
-    if (props.type === "number" || props.type === "digit") {
-      const isNumber = props.type === "number"
+    if (props.type === 'number' || props.type === 'digit') {
+      const isNumber = props.type === 'number'
 
       return (value: string) => formatNumber(value, isNumber, isNumber)
     }
@@ -208,28 +214,28 @@
 
   /** 处理值更新 */
   const handleUpdateModelValue = (value: string): void => {
-    let processedValue = value
+    const processedValue = value
 
     // 数字类型在 blur 时处理 min/max，这里不处理
     // 由 handleBlur 统一处理
 
     props.onChange?.(processedValue)
-    emit("update:value", processedValue)
-    emit("change", processedValue)
+    emit('update:value', processedValue)
+    emit('change', processedValue)
   }
 
   /** 聚焦事件 */
   const handleFocus = (event: FocusEvent): void => {
     props.onFocus?.(event)
-    emit("focus", event)
+    emit('focus', event)
   }
 
   /** 失焦事件 */
   const handleBlur = (event: FocusEvent): void => {
     // 数字类型在 blur 时处理 min/max
     if (
-      (props.type === "number" || props.type === "digit") &&
-      internalValue.value !== ""
+      (props.type === 'number' || props.type === 'digit') &&
+      internalValue.value !== ''
     ) {
       const { min, max } = props
 
@@ -246,41 +252,41 @@
 
           internalValue.value = stringValue
           props.onChange?.(stringValue)
-          emit("update:value", stringValue)
-          emit("change", stringValue)
+          emit('update:value', stringValue)
+          emit('change', stringValue)
         }
       }
     }
 
     props.onBlur?.(event)
-    emit("blur", event)
+    emit('blur', event)
   }
 
   /** 键盘事件 */
   const handleKeypress = (event: KeyboardEvent): void => {
-    emit("keypress", event)
+    emit('keypress', event)
   }
 
   /** 点击输入框 */
   const handleClickInput = (event: MouseEvent): void => {
-    emit("click-input", event)
+    emit('click-input', event)
   }
 
   /** 点击左侧图标 */
   const handleClickLeftIcon = (event: MouseEvent | KeyboardEvent): void => {
-    emit("click-left-icon", event)
+    emit('click-left-icon', event)
   }
 
   /** 点击右侧图标 */
   const handleClickRightIcon = (event: MouseEvent | KeyboardEvent): void => {
-    emit("click-right-icon", event)
+    emit('click-right-icon', event)
   }
 
   /** 清除按钮点击 */
   const handleClear = (event: TouchEvent | MouseEvent): void => {
-    props.onChange?.("")
-    emit("update:value", "")
-    emit("clear", event)
+    props.onChange?.('')
+    emit('update:value', '')
+    emit('clear', event)
   }
 
   /** 点击非交互展示区域时聚焦输入框 */
@@ -292,21 +298,21 @@
     if (!(target instanceof Element)) return
 
     const interactiveSelector = [
-      "input",
-      "textarea",
-      "button",
-      "a",
-      "select",
-      "option",
-      "label",
+      'input',
+      'textarea',
+      'button',
+      'a',
+      'select',
+      'option',
+      'label',
       "[role='button']",
-      "[tabindex]",
+      '[tabindex]',
       "[contenteditable='true']",
-      ".van-field__clear",
-      ".van-field__button",
-      ".van-field__left-icon",
-      ".van-field__right-icon",
-    ].join(",")
+      '.van-field__clear',
+      '.van-field__button',
+      '.van-field__left-icon',
+      '.van-field__right-icon',
+    ].join(',')
 
     if (target.closest(interactiveSelector)) return
 
@@ -315,7 +321,7 @@
 
   /** 聚焦方法 */
   const focus = (): void => {
-    const input = fieldRef.value?.$el?.querySelector?.("input, textarea") as
+    const input = fieldRef.value?.$el?.querySelector?.('input, textarea') as
       HTMLInputElement | HTMLTextAreaElement | null
 
     input?.focus?.()
@@ -323,7 +329,7 @@
 
   /** 失焦方法 */
   const blur = (): void => {
-    const input = fieldRef.value?.$el?.querySelector?.("input, textarea") as
+    const input = fieldRef.value?.$el?.querySelector?.('input, textarea') as
       HTMLInputElement | HTMLTextAreaElement | null
 
     input?.blur?.()
@@ -334,7 +340,7 @@
     blur,
     get inputRef() {
       // Field 组件通过 ref 可以获取到 input 元素
-      return fieldRef.value?.$el?.querySelector?.("input, textarea") || null
+      return fieldRef.value?.$el?.querySelector?.('input, textarea') || null
     },
   })
 
@@ -342,7 +348,7 @@
   watch(
     () => props.value,
     (newVal) => {
-      const stringVal = String(newVal ?? "")
+      const stringVal = String(newVal ?? '')
 
       if (stringVal !== internalValue.value) {
         internalValue.value = stringVal
@@ -350,6 +356,7 @@
     }
   )
 </script>
+
 <style lang="scss">
   .schemx-input {
     display: flex;

@@ -6,11 +6,13 @@
  * @module core/dictionary
  */
 
-export { createFieldDictionaryChannel } from "./createChannel"
+export { createFieldDictionaryChannel } from './createChannel'
 
-export { isSchemxDictionary, normalizeSchemxDictionary } from "./types"
+export { isSchemxDictionary, normalizeSchemxDictionary } from './types'
 
-export type { FieldDictionaryChannelOptions } from "./createChannel"
+export type { FieldDictionaryChannelOptions } from './createChannel'
+
+export type { FieldDictionaryConfig } from './fieldConfig'
 
 export type {
   FieldDictionaryChannel,
@@ -21,4 +23,4 @@ export type {
   FieldDictionaryStatus,
   SchemxDictionary,
   SchemxDictionaryInput,
-} from "./types"
+} from './types'

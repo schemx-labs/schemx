@@ -7,30 +7,36 @@
  * @module core/reactivity
  */
 
-export {
-  createSignal,
-  type ReadonlySignal,
-  type Signal,
-  type SignalOptions,
-} from "./signal"
+export { createSignal } from './signal'
 
-export {
-  createSignalEffect,
-  runSignalUntracked,
-  type SignalEffectOptions,
-  type SignalEffectDispose,
-} from "./effect"
+export type { ReadonlySignal, Signal, SignalOptions } from './signal'
 
-export {
-  type SignalWatchOptions,
-  type DebouncedSignalWatchOptions,
-  type DebouncedSignalWatchControls,
-  createSignalWatch,
-  createDebouncedSignalWatch,
-} from "./watch"
+export { createSignalEffect, runSignalUntracked } from './effect'
 
-export { batchUpdates } from "./batch"
+export type { SignalEffectDispose, SignalEffectOptions } from './effect'
 
-export { createComputed, type ComputedSignal } from "./computed"
+export { createSignalWatch, createDebouncedSignalWatch } from './watch'
 
-export { createReactiveScope, type ReactiveScope, type ReadonlyState } from "./state"
+export type {
+  DebouncedSignalWatchControls,
+  DebouncedSignalWatchOptions,
+  SignalWatchOptions,
+} from './watch'
+
+export { batchUpdates } from './batch'
+
+export { createComputed } from './computed'
+
+export type { ComputedSignal } from './computed'
+
+export { createReactiveScope } from './state'
+
+export type { ReactiveScope, ReadonlyState } from './state'
+
+export { createDebouncedFn } from './createDebouncedFn'
+
+export type {
+  DebouncedFnControls,
+  DebouncedFnOptions,
+  DebounceEdge,
+} from './createDebouncedFn'

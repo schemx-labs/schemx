@@ -103,7 +103,7 @@ export function mergeDeep(layers: Iterable<object>): MergeRecord {
   // layer 携带当前更高优先级的配置树。
   for (const layer of layers) {
     if (!isPlainRecord(layer)) {
-      throw new TypeError("[schemx] mergeDeep requires plain object layers.")
+      throw new TypeError('[schemx] mergeDeep requires plain object layers.')
     }
 
     assignDeepLayer(result, layer, empty)
@@ -142,6 +142,7 @@ function assignDeepLayer(
     if (nextEntry.done) {
       activeSources.delete(frame.source)
       stack.pop()
+
       continue
     }
 
@@ -154,11 +155,12 @@ function assignDeepLayer(
 
     if (!isPlainRecord(value)) {
       defineMergedProperty(frame.target, key, value)
+
       continue
     }
 
     if (activeSources.has(value)) {
-      throw new TypeError("[schemx] mergeDeep encountered a circular reference.")
+      throw new TypeError('[schemx] mergeDeep encountered a circular reference.')
     }
 
     // 只继承已写入的属性，避免把原型上的同名属性当成配置。
@@ -180,6 +182,7 @@ function assignDeepLayer(
 
     if (cached !== undefined) {
       defineMergedProperty(frame.target, key, cached)
+
       continue
     }
 
@@ -198,7 +201,7 @@ function assignDeepLayer(
  * @param value - 待检查的输入值。
  */
 function isPlainRecord(value: unknown): value is MergeRecord {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return false
   }
 
@@ -210,11 +213,12 @@ function isPlainRecord(value: unknown): value is MergeRecord {
 
 /**
  * 写入自有数据属性，保持 `__proto__` 等键的普通属性语义。
+ * @internal
  * @param target - 当前合并结果。
  * @param key - 待写入的属性名。
  * @param value - 待写入的属性值。
  */
-function defineMergedProperty(target: object, key: string, value: unknown): void {
+export function defineMergedProperty(target: object, key: string, value: unknown): void {
   Object.defineProperty(target, key, {
     value,
     writable: true,

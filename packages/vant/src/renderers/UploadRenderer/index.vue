@@ -7,52 +7,52 @@
    *
    * @module renderers/UploadRenderer
    */
-  import { computed, ref, useAttrs, watch } from "vue"
+  import { computed, ref, useAttrs, watch } from 'vue'
 
-  import { ImagePreview, showToast, Uploader } from "vant"
-  import type { UploaderBeforeRead } from "vant"
+  import { ImagePreview, showToast, Uploader } from 'vant'
+  import type { UploaderBeforeRead } from 'vant'
 
-  import { useFieldContext, Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
+  import { useFieldContext, Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
 
-  import { getFileName } from "../../utils"
+  import { getFileName } from '../../utils'
 
-  import UploadCardList from "./UploadCardList.vue"
-  import UploadList from "./UploadList.vue"
+  import UploadCardList from './UploadCardList.vue'
+  import UploadList from './UploadList.vue'
 
   import type {
     UploadDisplayFile,
     UploadFile,
     UploadRendererProps,
     UploadValue,
-  } from "./types"
+  } from './types'
 
   defineOptions({
-    name: "UploadRendererComponent",
+    name: 'UploadRendererComponent',
     inheritAttrs: false,
   })
 
   /** UploadRenderer 的公开配置及其默认值。 */
   const props = withDefaults(defineProps<UploadRendererProps>(), {
     value: () => [],
-    accept: "*",
+    accept: '*',
     onChange: () => {},
-    className: "",
+    className: '',
     showUpload: true,
-    listType: "card",
+    listType: 'card',
     disableUpload: false,
     deletable: true,
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
     multiple: true,
-    imageFit: "cover",
+    imageFit: 'cover',
     previewFullImage: true,
     uploader: () => Promise.resolve({}),
     propsHttp: () => ({
-      res: "data",
-      url: "link",
-      name: "originalName",
+      res: 'data',
+      url: 'link',
+      name: 'originalName',
     }),
   })
 
@@ -63,7 +63,7 @@
   const uploadAttrs = attrs as Record<string, any>
 
   /** 对外双向绑定的已完成文件列表。 */
-  const uploadValue = defineModel<UploadValue>("value")
+  const uploadValue = defineModel<UploadValue>('value')
 
   /** 用于同步上传过程的表单 pending 状态。 */
   const field = useFieldContext()
@@ -76,24 +76,24 @@
 
   /** 合并默认值和用户配置后的上传响应字段映射。 */
   const httpRes = computed(() => ({
-    res: "data",
-    url: "link",
-    name: "originalName",
+    res: 'data',
+    url: 'link',
+    name: 'originalName',
     ...props.propsHttp,
   }))
 
   /** 在缺少 MIME 类型时用于识别可预览图片的文件后缀。 */
   const imageExtensions = new Set([
-    "jpeg",
-    "jpg",
-    "gif",
-    "png",
-    "svg",
-    "webp",
-    "jfif",
-    "bmp",
-    "dpg",
-    "avif",
+    'jpeg',
+    'jpg',
+    'gif',
+    'png',
+    'svg',
+    'webp',
+    'jfif',
+    'bmp',
+    'dpg',
+    'avif',
   ])
 
   /** 控制受控 ImagePreview 的开闭状态。 */
@@ -109,13 +109,14 @@
    */
   const normalizeFile = (item: any): UploadFile | null => {
     if (!item) return null
+
     const url = item?.url || item
 
     return {
-      ...(typeof item === "string" ? {} : item),
+      ...(typeof item === 'string' ? {} : item),
       url,
       uid: item?.uid || getFileName(url),
-      status: item?.status || "done",
+      status: item?.status || 'done',
     }
   }
 
@@ -127,7 +128,7 @@
   const getFileSource = (file: UploadFile): string => {
     const source = file.objectUrl || file.content || file.url
 
-    return typeof source === "string" ? source : ""
+    return typeof source === 'string' ? source : ''
   }
 
   /**
@@ -136,7 +137,7 @@
    * @param file - 待解析名称的上传文件。
    */
   const getDisplayFileName = (file: UploadFile): string => {
-    if (typeof file.name === "string" && file.name) {
+    if (typeof file.name === 'string' && file.name) {
       return file.name
     }
 
@@ -153,10 +154,10 @@
    * @param fileName - 包含扩展名的文件名称。
    */
   const getFileExtension = (fileName: string): string => {
-    const extension = fileName.split(".").pop()
+    const extension = fileName.split('.').pop()
 
     if (!extension || extension === fileName) {
-      return "FILE"
+      return 'FILE'
     }
 
     return extension.toUpperCase()
@@ -170,7 +171,7 @@
   const getFileBaseName = (fileName: string): string => {
     const extension = getFileExtension(fileName)
 
-    if (extension === "FILE") {
+    if (extension === 'FILE') {
       return fileName
     }
 
@@ -189,7 +190,7 @@
     }
 
     if (file.file?.type) {
-      return file.file.type.startsWith("image")
+      return file.file.type.startsWith('image')
     }
 
     return imageExtensions.has(extension.toLowerCase())
@@ -285,8 +286,8 @@
 
   /** 将 accept 字符串拆分为可逐项比对的文件类型规则。 */
   const acceptRules = computed(() =>
-    String(props.accept ?? "")
-      .split(",")
+    String(props.accept ?? '')
+      .split(',')
       .map((rule) => rule.trim())
       .filter(Boolean)
   )
@@ -302,14 +303,15 @@
     return acceptRules.value.some((rule) => {
       const normalizedRule = rule.toLowerCase()
 
-      if (normalizedRule === "*" || normalizedRule === "*/*") return true
-      if (normalizedRule.startsWith(".")) return fileName.endsWith(normalizedRule)
+      if (normalizedRule === '*' || normalizedRule === '*/*') return true
 
-      if (normalizedRule.endsWith("/*")) {
+      if (normalizedRule.startsWith('.')) return fileName.endsWith(normalizedRule)
+
+      if (normalizedRule.endsWith('/*')) {
         return mimeType.startsWith(normalizedRule.slice(0, -1))
       }
 
-      if (normalizedRule.includes("/")) return mimeType === normalizedRule
+      if (normalizedRule.includes('/')) return mimeType === normalizedRule
 
       return fileName.endsWith(`.${normalizedRule}`)
     })
@@ -318,7 +320,7 @@
   /** 提示文件类型不符合 accept 配置。 */
   const showInvalidTypeWarning = (fileName: string): void => {
     showToast({
-      message: `${fileName} 类型不符合要求，仅支持：${acceptRules.value.join("、")}`,
+      message: `${fileName} 类型不符合要求，仅支持：${acceptRules.value.join('、')}`,
     })
   }
 
@@ -396,19 +398,19 @@
 
   /** 组合渲染器基础类与调用方自定义类。 */
   const rootClass = computed(() =>
-    classNames("schemx-renderer", "schemx-upload-renderer", props.className)
+    classNames('schemx-renderer', 'schemx-upload-renderer', props.className)
   )
 
   /** 根据 listType 选择卡片网格或横向附件卡片组件。 */
   const listComponent = computed(() =>
-    props.listType === "list" ? UploadList : UploadCardList
+    props.listType === 'list' ? UploadList : UploadCardList
   )
 
   /**
    * 在没有进行中的请求时清除表单的 pending 状态。
    */
   const resetFieldPending = () => {
-    const isPending = uploadingFiles.value.some((i) => i.status === "uploading")
+    const isPending = uploadingFiles.value.some((i) => i.status === 'uploading')
 
     if (!isPending) {
       field.setPending(false)
@@ -430,8 +432,8 @@
       ...uploadingFiles.value[index],
       url: res[httpRes.value.res][httpRes.value.url],
       name: res[httpRes.value.res][httpRes.value.name],
-      status: "done",
-      message: "上传成功",
+      status: 'done',
+      message: '上传成功',
     }
 
     uploadingFiles.value = uploadingFiles.value.filter((i) => i.uid !== file.uid)
@@ -462,8 +464,8 @@
 
     uploadingFiles.value[index] = {
       ...uploadingFiles.value[index],
-      status: "failed",
-      message: "上传失败",
+      status: 'failed',
+      message: '上传失败',
     }
 
     resetFieldPending()
@@ -514,19 +516,19 @@
 
       const _fileList = Array.isArray(files) ? files : [files]
 
-      field.setPending(true, "文件上传中")
+      field.setPending(true, '文件上传中')
 
       const uploadList = _fileList.map((item) => {
         const newItem: UploadFile = {
           ...item,
           url: item.objectUrl,
           uid: getFileName(item.objectUrl),
-          status: "uploading" as const,
-          message: "上传中...",
+          status: 'uploading' as const,
+          message: '上传中...',
         }
 
         if (!newItem.file) {
-          throw "file is undefined"
+          throw 'file is undefined'
         }
 
         props
@@ -543,7 +545,7 @@
 
       uploadingFiles.value = [...uploadingFiles.value, ...uploadList]
     } catch (error: any) {
-      console.error("Upload failed:", error.message || "上传失败")
+      console.error('Upload failed:', error.message || '上传失败')
     }
   }
 
@@ -562,7 +564,7 @@
       return
     }
 
-    if (file.status === "uploading" || file.status === "failed") {
+    if (file.status === 'uploading' || file.status === 'failed') {
       uploadingFiles.value = uploadingFiles.value.filter((i) => i.uid !== file.uid)
 
       return
@@ -584,7 +586,7 @@
    */
   const handleFileDelete = (displayFile: UploadDisplayFile): void => {
     const detail = {
-      name: props.name ?? uploadAttrs.name ?? "",
+      name: props.name ?? uploadAttrs.name ?? '',
       index: displayFile.index,
     }
 
@@ -606,7 +608,7 @@
           }
         })
         .catch((error: unknown) => {
-          console.error("Delete failed:", error)
+          console.error('Delete failed:', error)
         })
 
       return
@@ -651,6 +653,7 @@
   <Wrapper :class="rootClass" :readonly="props.readonly" :disabled="props.disabled">
     <template #readonly>
       <span v-if="innerFileList.length === 0">{{ props.readonlyPlaceholder }}</span>
+
       <component
         :is="listComponent"
         v-else

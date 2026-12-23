@@ -1,17 +1,18 @@
-import { createSchemx, createSearchComponent, SchemxSearch } from "../../index"
+import { createSchemx, createSearchComponent, SchemxSearch } from '../../index'
 
-import type { SchemxSearchPlugin, SchemxSearchProps } from "../../index"
+import type { SchemxSearchPlugin, SchemxSearchProps } from '../../index'
 
 // 创建器绑定后仍保留 Search 的业务类型与更新事件。
 const Search: SchemxSearchPlugin = createSearchComponent(createSchemx().createForm)
 
 Search<{ keyword: string }>({
-  modelValue: { keyword: "" },
-  "onUpdate:modelValue": (values) => {
+  modelValue: { keyword: '' },
+  'onUpdate:modelValue': (values) => {
     // values 保持搜索条件类型。
     const keyword: string = values.keyword
 
     void keyword
+
     // @ts-expect-error 搜索条件不会退化为 any。
     const invalid: number = values.keyword
 
@@ -50,10 +51,11 @@ void invalidCollapse
 
 SchemxSearch({ collapse: false })
 SchemxSearch({ collapse: true })
+
 SchemxSearch({
   collapse: {
     // @ts-expect-error 折叠状态必须是布尔值。
-    collapsed: "true",
+    collapsed: 'true',
   },
 })
 
@@ -66,8 +68,9 @@ const invalidCollapseAction: SchemxSearchProps = {
 void invalidCollapseAction
 
 SchemxSearch({
-  collapse: { buttonProps: { type: "primary", style: { color: "red" } } },
+  collapse: { buttonProps: { type: 'primary', style: { color: 'red' } } },
 })
+
 SchemxSearch({
   collapse: {
     buttonProps: {
@@ -76,11 +79,12 @@ SchemxSearch({
     },
   },
 })
+
 SchemxSearch({
   collapse: {
     buttonProps: {
       // @ts-expect-error 折叠按钮的原生行为由 Search 管理。
-      nativeType: "submit",
+      nativeType: 'submit',
     },
   },
 })

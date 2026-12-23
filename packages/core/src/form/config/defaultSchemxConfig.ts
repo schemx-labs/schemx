@@ -8,7 +8,7 @@ export const defaultSchemxConfig = Object.freeze({
   /**
    * 外层容器元素上的自定义 CSS 类名。
    */
-  class: "",
+  class: '',
 
   /**
    * 是否启用必填校验（静态默认值）
@@ -45,7 +45,7 @@ export const defaultSchemxConfig = Object.freeze({
    * 支持单个或多个触发时机组合，如 `'change'`、`'blur'`、`['change', 'blur']`。
    * 未设置时继承当前 Form 的 `schemaConfig.validationTrigger` 配置。
    */
-  validationTrigger: "blur",
+  validationTrigger: 'blur',
 } as const satisfies Record<SchemxConfigKey, unknown>)
 
 /**
@@ -53,7 +53,7 @@ export const defaultSchemxConfig = Object.freeze({
  * 显式字面量键供 Vue SFC 解析；默认配置通过 satisfies 校验键集合完整性。
  */
 export type SchemxConfigKey =
-  "required" | "readonly" | "disabled" | "visible" | "validationTrigger" | "class"
+  'required' | 'readonly' | 'disabled' | 'visible' | 'validationTrigger' | 'class'
 
 /**
  * `defaultSchemxConfig` 的所有键数组。
@@ -63,3 +63,5 @@ export type SchemxConfigKey =
 export const defaultSchemxConfigKeys = Object.keys(
   defaultSchemxConfig
 ) as SchemxConfigKey[]
+
+export const defaultSchemxFormConfig = {}

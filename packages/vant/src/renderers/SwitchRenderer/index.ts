@@ -4,5 +4,5 @@
  * @module renderers/SwitchRenderer
  */
 
-export { default } from "./index.vue"
-export type { SwitchRendererProps, SwitchValue } from "./types"
+export { default } from './index.vue'
+export type { SwitchRendererProps, SwitchValue } from './types'

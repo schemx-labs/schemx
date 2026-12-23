@@ -5,14 +5,14 @@
  * @module core/runtime/dynamic/resources
  */
 
-import { createFieldKey } from "../../../shared/path"
+import { createFieldKey } from '../../../shared/path'
 
-import { createDynamicSchemaExpander } from "./expandSchemas"
+import { createDynamicSchemaExpander } from './expandSchemas'
 
-import type { FieldArrayPath, NamePath, Values } from "../../types"
-import type { ChildReconciler, FormRuntimeContext } from "../context"
-import type { NodeUpdateSnapshot } from "../node/snapshot"
-import type { DynamicNode } from "../node/types"
+import type { ChildReconciler, FormRuntimeContext } from '..'
+import type { FieldArrayPath, NamePath, Values } from '../../types'
+import type { NodeUpdateSnapshot } from '../node'
+import type { DynamicNode } from '../node'
 
 /**
  * 挂载数组根的路径注册和结构监听。
@@ -42,7 +42,7 @@ export function mountDynamicResources<TValues extends Values>(
  */
 export function updateDynamicResources<TValues extends Values>(
   node: DynamicNode<TValues>,
-  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: "dynamic" }>,
+  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: 'dynamic' }>,
   context: FormRuntimeContext<TValues>,
   childReconciler: ChildReconciler<TValues>
 ): void {
@@ -135,9 +135,11 @@ function recreateDynamicSubscription<TValues extends Values>(
 
   dynamicEffectScope.add(() => {
     expander.dispose()
+
     if (node.dynamicEffectScope === dynamicEffectScope) {
       node.dynamicEffectScope = null
     }
   })
+
   syncRows(false)
 }

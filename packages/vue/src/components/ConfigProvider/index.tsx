@@ -6,28 +6,28 @@
  * @module components/ConfigProvider
  */
 
-import { computed, defineComponent, type PropType } from "vue"
+import { computed, defineComponent, type PropType } from 'vue'
 
-import { provideConfigProviderContext } from "../../context"
+import { provideConfigProviderContext } from '../../context'
 
-import type { SchemxTableDisplayOptions } from "../../config/tableDisplayOptions"
-import type { SchemxConfigProviderOptions } from "../../context"
+import type { SchemxTableDisplayOptions } from '../../config/tableDisplayOptions'
+import type { SchemxConfigProviderOptions } from '../../context'
 import type {
   SchemxButtonComponent,
   SchemxColComponent,
   SchemxIconComponent,
   SchemxRowComponent,
-} from "../../types"
+} from '../../types'
 import type {
   PresetRuleRegistry,
   RendererRegistry,
   SchedulerOptions,
-  SchemxConfig,
+  SchemxFormConfig,
   SchemxRendererKey,
   SchemxRendererPropsMap,
   ValidationAdapterOption,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * ConfigProvider 的公开 Props。
@@ -40,17 +40,17 @@ export type ConfigProviderProps<TValues extends Values = Values> =
   SchemxConfigProviderOptions<TValues>
 
 const ConfigProvider = defineComponent({
-  name: "SchemxConfigProvider",
+  name: 'SchemxConfigProvider',
   inheritAttrs: false,
 
   props: {
-    form: { type: Object as PropType<SchemxConfig>, default: undefined },
+    form: { type: Object as PropType<SchemxFormConfig>, default: undefined },
     table: { type: Object as PropType<SchemxTableDisplayOptions>, default: undefined },
     debug: { type: Boolean, default: undefined },
     schedulerOptions: { type: Object as PropType<SchedulerOptions>, default: undefined },
     validationConcurrency: { type: Number, default: undefined },
     schemaConfig: {
-      type: Object as PropType<SchemxConfig["schemaConfig"]>,
+      type: Object as PropType<SchemxFormConfig['schemaConfig']>,
       default: undefined,
     },
     rendererProps: {

@@ -4,5 +4,5 @@
  * @module renderers/StepperRenderer
  */
 
-export { default } from "./index.vue"
-export type { StepperRendererProps, StepperValue } from "./types"
+export { default } from './index.vue'
+export type { StepperRendererProps, StepperValue } from './types'

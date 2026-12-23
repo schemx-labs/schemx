@@ -1,10 +1,12 @@
-export { getLeafColumns } from "./columns/getLeafColumns"
-export { isSchemaBase, isSchemaGroup, isSchemaSpecial } from "./columns/schemaGuards"
-export { createTableWithRegistry } from "./createTable"
-export { createTableSchemas } from "./createTableSchemas"
-export { createTableRendererRegistry } from "./registry"
+export { getLeafColumns, isSchemaBase, isSchemaGroup, isSchemaSpecial } from './columns'
 
-export type { SchemxTableSchemas, SchemxTableSchemasInput } from "./createTableSchemas"
+export { createTable } from './createTable'
+
+export { createTableSchemas } from './createTableSchemas'
+
+export { createTableRendererRegistry } from './registry'
+
+export type { SchemxTableSchemas, SchemxTableSchemasInput } from './createTableSchemas'
 
 export type {
   SchemxTableRendererDefinition,
@@ -13,9 +15,9 @@ export type {
   TableRendererEntry,
   TableRendererRegistry,
   TableRendererTransformContext,
-} from "./registry"
+} from './registry'
 
-export type { TableDictionaryApi } from "./api/dictionary"
+export type { TableDictionaryApi } from './api'
 
 export type {
   CreateTableOptions,
@@ -35,7 +37,9 @@ export type {
   SchemxViewTableColumn,
   SchemxViewTableColumnGroup,
   SchemxViewTableColumnNode,
-} from "./types"
+  SchemxTableConfig,
+  SchemxTableConfigDefinition,
+} from './types'
 
 export type {
   TableDictionaryConfig,
@@ -43,4 +47,5 @@ export type {
   TableDictionaryInput,
   TableDictionaryOption,
   TableDictionaryResult,
-} from "./dictionary"
+} from './dictionary'
+export { getDefaultCellText } from './cell'

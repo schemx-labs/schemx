@@ -1,19 +1,19 @@
 // 公共工厂只负责创建、连接和组合各模块，不实现任务或进程状态机。
-import { createCommands } from "./commands.ts"
-import { createMessages } from "./messages.ts"
-import { createPrompts } from "./prompts/createPrompts.ts"
-import { createRenderer } from "./renderer.ts"
-import { createScopeState } from "./scope-state.ts"
-import { createScopes } from "./scopes.ts"
-import { createSession } from "./session.ts"
-import { subscribeSignals } from "./signals.ts"
-import { createTasks } from "./tasks.ts"
-import { createTheme } from "./theme.ts"
+import { createCommands } from './commands.ts'
+import { createMessages } from './messages.ts'
+import { createPrompts } from './prompts/createPrompts.ts'
+import { createRenderer } from './renderer.ts'
+import { createScopeState } from './scope-state.ts'
+import { createScopes } from './scopes.ts'
+import { createSession } from './session.ts'
+import { subscribeSignals } from './signals.ts'
+import { createTasks } from './tasks.ts'
+import { createTheme } from './theme.ts'
 
-import type { TerminalOutput } from "./renderer.ts"
-import type { TerminalSignal } from "./session.ts"
-import type { Terminal, TerminalOptions } from "./types.ts"
-import type { Readable } from "node:stream"
+import type { TerminalOutput } from './renderer.ts'
+import type { TerminalSignal } from './session.ts'
+import type { Terminal, TerminalOptions } from './types.ts'
+import type { Readable } from 'node:stream'
 
 // 普通可读流不提供 TTY 标记时，按非交互输入处理。
 interface TerminalInput extends Readable {
@@ -41,7 +41,7 @@ export function createTerminal(options: TerminalOptions = {}): Terminal {
   const cwd = options.cwd ?? process.cwd()
 
   // 交互能力由输入、输出和 CI 环境共同确定。
-  const isInteractive = input.isTTY === true && output.isTTY === true && env.CI !== "true"
+  const isInteractive = input.isTTY === true && output.isTTY === true && env.CI !== 'true'
 
   // 会话先创建，后续模块只接收必要的状态查询或取消资源。
   const session = createSession()
@@ -149,7 +149,7 @@ export function createTerminal(options: TerminalOptions = {}): Terminal {
   }
 
   // 会话决定立即释放或延迟释放，工厂只提供已绑定的资源操作。
-  const dispose: Terminal["dispose"] = () =>
+  const dispose: Terminal['dispose'] = () =>
     session.dispose({ unsubscribe: unsubscribeSignals, release: releaseResources })
 
   // 只列出公共成员，内部等待、登记和清理操作不会泄漏到消费端。
@@ -190,7 +190,7 @@ export function createTerminal(options: TerminalOptions = {}): Terminal {
     dispose,
   }
 
-  Object.defineProperty(terminal, "isCancelled", { get: session.getCancelled })
+  Object.defineProperty(terminal, 'isCancelled', { get: session.getCancelled })
 
   return terminal
 }

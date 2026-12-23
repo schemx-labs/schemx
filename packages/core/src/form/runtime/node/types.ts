@@ -8,9 +8,9 @@
  * @module core/runtime/node/types
  */
 
-import type { ComputedSignal, Signal } from "../../../shared/reactivity"
-import type { Scope } from "../../../shared/scope"
-import type { FieldDictionaryChannel } from "../../dictionary/types"
+import type { Scope } from '../../../shared'
+import type { ComputedSignal, Signal } from '../../../shared/reactivity'
+import type { FieldDictionaryChannel } from '../../dictionary'
 import type {
   FieldRules,
   NamePath,
@@ -20,9 +20,9 @@ import type {
   SchemxDynamicField,
   SchemxGroupField,
   Values,
-} from "../../types"
-import type { DependencyRendererEffect } from "../dependencies"
-import type { SchemxViewSchema } from "../view"
+} from '../../types'
+import type { DependencyRendererEffect } from '../dependencies'
+import type { SchemxViewSchema } from '../view'
 
 /**
  * 当前表单内节点和数组行的稳定身份；0 保留给根节点。
@@ -32,7 +32,7 @@ export type NodeId = number
 /**
  * Runtime node 支持的节点类型。
  */
-export type NodeType = "root" | "field" | "group" | "dependency" | "dynamic"
+export type NodeType = 'root' | 'field' | 'group' | 'dependency' | 'dynamic'
 
 /**
  * Group、Dependency、Dynamic 和 Field 共享的有效呈现状态。
@@ -61,15 +61,15 @@ export type PresentationDependencyOverrides = Partial<PresentationState>
  * 字段 dependencies 可以覆盖的字段属性。
  */
 export type FieldDependencyOverrideKey =
-  | "componentProps"
-  | "dict"
-  | "placeholder"
-  | "readonlyPlaceholder"
-  | "required"
-  | "readonly"
-  | "disabled"
-  | "visible"
-  | "rules"
+  | 'componentProps'
+  | 'dict'
+  | 'placeholder'
+  | 'readonlyPlaceholder'
+  | 'required'
+  | 'readonly'
+  | 'disabled'
+  | 'visible'
+  | 'rules'
 
 /**
  * 字段 dependencies 解析出的动态覆盖集合。
@@ -92,7 +92,7 @@ export interface FieldRuntimeDiagnostics<TValues extends Values = Values> {
   /**
    * 触发最近一次诊断更新的来源。
    */
-  readonly lastUpdatedBy: "static-schema" | "dependencies" | "reset" | "dispose"
+  readonly lastUpdatedBy: 'static-schema' | 'dependencies' | 'reset' | 'dispose'
   /**
    * 每次诊断更新递增的版本号。
    */
@@ -128,7 +128,7 @@ export interface ResolvedFieldSchema<TValues extends Values = Values> {
   /**
    * Renderer 类型。
    */
-  readonly componentType: SchemxBaseField<TValues>["componentType"]
+  readonly componentType: SchemxBaseField<TValues>['componentType']
   /**
    * 字段标签。
    */
@@ -148,7 +148,7 @@ export interface ResolvedFieldSchema<TValues extends Values = Values> {
   /**
    * 字段的最终必填配置。
    */
-  readonly required: SchemxBaseField<TValues>["required"]
+  readonly required: SchemxBaseField<TValues>['required']
   /**
    * 是否显示必填标记。
    */
@@ -172,15 +172,15 @@ export interface ResolvedFieldSchema<TValues extends Values = Values> {
   /**
    * 字段校验触发时机。
    */
-  readonly validationTrigger: SchemxBaseField<TValues>["validationTrigger"]
+  readonly validationTrigger: SchemxBaseField<TValues>['validationTrigger']
   /**
    * 用户修改字段值后的业务回调。
    */
-  readonly onChange?: SchemxBaseField<TValues>["onChange"]
+  readonly onChange?: SchemxBaseField<TValues>['onChange']
   /**
    * 用户离开字段后的业务回调。
    */
-  readonly onBlur?: SchemxBaseField<TValues>["onBlur"]
+  readonly onBlur?: SchemxBaseField<TValues>['onBlur']
 }
 
 /**
@@ -210,7 +210,7 @@ export interface FieldValidationState<TValues extends Values = Values> {
   /**
    * 字段的最终必填配置。
    */
-  readonly required: SchemxBaseField<TValues>["required"]
+  readonly required: SchemxBaseField<TValues>['required']
   /**
    * 字段的最终规则声明。
    */
@@ -272,7 +272,7 @@ export interface RootNode<TValues extends Values = Values> extends BaseNode<TVal
   /**
    * 根节点类型标记。
    */
-  readonly type: "root"
+  readonly type: 'root'
 
   /**
    * 根节点没有父节点，始终为 `null`。
@@ -296,7 +296,7 @@ export interface FieldNode<TValues extends Values = Values> extends BaseNode<TVa
   /**
    * 字段节点类型标记。
    */
-  readonly type: "field"
+  readonly type: 'field'
 
   /**
    * 字段节点的父容器；根字段的 `parent` 为 `null`。
@@ -377,7 +377,7 @@ export interface GroupNode<TValues extends Values = Values> extends BaseNode<TVa
   /**
    * 分组节点类型标记。
    */
-  readonly type: "group"
+  readonly type: 'group'
 
   /**
    * 分组节点的父容器；根分组的 `parent` 为 `null`。
@@ -429,7 +429,7 @@ export interface DependencyNode<
   /**
    * 依赖节点类型标记。
    */
-  readonly type: "dependency"
+  readonly type: 'dependency'
 
   /**
    * 依赖节点的父容器；根依赖的 `parent` 为 `null`。
@@ -491,7 +491,7 @@ export interface DynamicNode<TValues extends Values = Values> extends BaseNode<T
   /**
    * 动态数组节点类型标记。
    */
-  readonly type: "dynamic"
+  readonly type: 'dynamic'
 
   /**
    * 动态数组节点的父容器；根 Dynamic 的 parent 为 `null`。

@@ -1,12 +1,12 @@
 /**
  * 质量检查范围与 workspace 依赖关系。
  */
-import { existsSync } from "node:fs"
-import path from "node:path"
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 
-import { usageError } from "../core/errors.ts"
+import { usageError } from '../core/errors.ts'
 
-import type { Catalog, SourceDirectory, WorkspacePackage } from "../core/catalog.ts"
+import type { Catalog, SourceDirectory, WorkspacePackage } from '../core/catalog.ts'
 
 /**
  * 已解析的检查目录及其构建依赖。
@@ -44,7 +44,7 @@ export interface QualityScope {
 export async function resolveQualityScope(
   catalog: Catalog,
   root: string,
-  requested = "all"
+  requested = 'all'
 ): Promise<QualityScope> {
   // 实际源码与 workspace 包互补，空包也必须校验脚本配置。
   const sources = await catalog.discoverSources()
@@ -85,8 +85,8 @@ export async function resolveQualityScope(
   // 完整检查目录的去重集合。
   const selected = new Set<string>()
 
-  for (const token of requested.split(",")) {
-    if (token === "all") {
+  for (const token of requested.split(',')) {
+    if (token === 'all') {
       for (const directory of directories.keys()) {
         selected.add(directory)
       }
@@ -115,7 +115,7 @@ export async function resolveQualityScope(
 
     if (matches.length !== 1) {
       throw usageError(
-        `检查目标${matches.length === 0 ? "不存在" : "存在歧义"}：${token}`
+        `检查目标${matches.length === 0 ? '不存在' : '存在歧义'}：${token}`
       )
     }
 
@@ -132,12 +132,13 @@ export async function resolveQualityScope(
 
   while (changed) {
     changed = false
+
     for (const item of packages) {
       if (
         !selected.has(item.relativeDir) &&
         dependencies
           .get(item.name)
-          ?.some((name) => selected.has(byName.get(name)?.relativeDir ?? ""))
+          ?.some((name) => selected.has(byName.get(name)?.relativeDir ?? ''))
       ) {
         selected.add(item.relativeDir)
         changed = true
@@ -170,11 +171,12 @@ export async function resolveQualityScope(
 
     if (cycle >= 0) {
       throw usageError(
-        `质量检查存在循环依赖：${[...visiting.slice(cycle), item.name].join(" → ")}`
+        `质量检查存在循环依赖：${[...visiting.slice(cycle), item.name].join(' → ')}`
       )
     }
 
     visiting.push(item.name)
+
     for (const name of dependencies.get(item.name) ?? []) {
       // 当前需要准备的本地依赖。
       const dependency = byName.get(name)
@@ -194,19 +196,19 @@ export async function resolveQualityScope(
   }
 
   // 映射 CLI 由仓库插件提供；无论何种包范围都先准备它。
-  const plugin = byName.get("vite-plugin-workspace-source")
+  const plugin = byName.get('vite-plugin-workspace-source')
 
-  if (plugin && (checked.length > 0 || selected.has("scripts") || requested === "all")) {
+  if (plugin && (checked.length > 0 || selected.has('scripts') || requested === 'all')) {
     visit(plugin)
   }
 
   // 当前范围是否包含工作流自检。
   const scripts =
-    existsSync(path.join(root, "scripts/tsconfig.json")) &&
-    (checked.length > 0 || selected.has("scripts") || requested === "all")
+    existsSync(path.join(root, 'scripts/tsconfig.json')) &&
+    (checked.length > 0 || selected.has('scripts') || requested === 'all')
 
   if (scripts) {
-    selected.add("scripts")
+    selected.add('scripts')
   }
 
   return {

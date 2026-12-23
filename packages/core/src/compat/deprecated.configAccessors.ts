@@ -1,5 +1,5 @@
-import type { DeprecatedSchemxFormConfigApi } from "./deprecated.types"
-import type { SchemxConfigAccessors } from "../createSchemx"
+import type { SchemxApi } from '..'
+import type { DeprecatedSchemxFormConfigApi } from './deprecated.types'
 
 /**
  * 为原有 Form 配置读取方法保留别名。
@@ -7,7 +7,7 @@ import type { SchemxConfigAccessors } from "../createSchemx"
  * @example const aliases = createDeprecatedFormConfigAccessors(factory.getSchemxFormConfig)
  */
 export function createDeprecatedFormConfigAccessors(
-  getSchemxFormConfig: SchemxConfigAccessors["getSchemxFormConfig"]
+  getSchemxFormConfig: SchemxApi['getSchemxFormConfig']
 ): DeprecatedSchemxFormConfigApi {
   return { getConfig: getSchemxFormConfig }
 }

@@ -7,20 +7,20 @@
  * @module vue/bridge/types
  */
 
-import type { ComputedRef, ShallowRef } from "vue"
+import type { ComputedRef, ShallowRef } from 'vue'
 
-import type { VueFieldState, VueStateBridge, VueStateRef } from "./index"
-import type { SchemxInstance as VueInstance } from "../types"
+import type { VueFieldState, VueStateBridge, VueStateRef } from './index'
+import type { SchemxInstance as VueInstance } from '../types'
 import type {
   FormStateAdapter,
   NamePath,
   SchemxInstance,
   SchemxViewSchema,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 // 统一转出原生字段状态的 Vue 投影类型。
-export type { VueFieldState } from "./index"
+export type { VueFieldState } from './index'
 
 /**
  * Vue 可追踪的表单实例旧类型名。
@@ -36,7 +36,7 @@ export type VueSchemxInstance<TValues extends Values = Values> = VueInstance<TVa
  * @typeParam TValues - Form 的值类型。
  */
 export type PendingFieldsSnapshot<TValues extends Values> = readonly ReturnType<
-  SchemxInstance<TValues>["getPendingFields"]
+  SchemxInstance<TValues>['getPendingFields']
 >[number][]
 
 /**
@@ -81,12 +81,12 @@ export interface VueFormResources<TValues extends Values> {
 /**
  * Instance 需要追踪的字段级 Vue 依赖。
  */
-export type VueFieldDependency = "value" | "errors" | "touched" | "pending"
+export type VueFieldDependency = 'value' | 'errors' | 'touched' | 'pending'
 
 /**
  * Instance 需要追踪的 Form 级 Vue 依赖。
  */
-export type VueFormDependency = "values" | "touchedFields" | "pendingFields" | "loading"
+export type VueFormDependency = 'values' | 'touchedFields' | 'pendingFields' | 'loading'
 
 /**
  * 每个 Core Form 唯一的 Vue Runtime。

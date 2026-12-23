@@ -3,25 +3,25 @@
  *
  * @remarks 发布过程中的不可逆步骤按包记录在发布进度文件中，中断后可以续跑。
  */
-import { existsSync } from "node:fs"
+import { existsSync } from 'node:fs'
 
-import { type Context } from "../core/context.ts"
-import { formatWorkflowText } from "../presentation.ts"
-import { workflowExitCode, workflowRunner } from "../presentation.ts"
-import { runWorkflowTask } from "../presentation.ts"
+import { type Context } from '../core/context.ts'
+import { formatWorkflowText } from '../presentation.ts'
+import { workflowExitCode, workflowRunner } from '../presentation.ts'
+import { runWorkflowTask } from '../presentation.ts'
 
-import * as git from "./adapters/git.ts"
-import { renderOutcome, renderPlan } from "./feedback.ts"
-import { confirmExecution } from "./inputs.ts"
+import * as git from './adapters/git.ts'
+import { renderOutcome, renderPlan } from './feedback.ts'
+import { confirmExecution } from './inputs.ts'
 import {
   commitPublishedVersions,
   createMarkers,
   publishPackages,
   verifyPlan,
-} from "./operations.ts"
-import { readPlan, type ReleasePlan } from "./plan.ts"
-import { assertMatchesPlan, hasStep, publishedNames, statePath } from "./state.ts"
-import { VersionBackup } from "./version-backup.ts"
+} from './operations.ts'
+import { readPlan, type ReleasePlan } from './plan.ts'
+import { assertMatchesPlan, hasStep, publishedNames, statePath } from './state.ts'
+import { VersionBackup } from './version-backup.ts'
 
 /**
  * 决定是否需要在发布前写入目标版本。
@@ -30,7 +30,7 @@ import { VersionBackup } from "./version-backup.ts"
  * @returns 是否写入版本。
  */
 function needsVersionWrite(plan: ReleasePlan): boolean {
-  return plan.channel !== "latest" || plan.versionAction !== "current"
+  return plan.channel !== 'latest' || plan.versionAction !== 'current'
 }
 
 /**
@@ -57,7 +57,7 @@ function finalizeVersions(
     return
   }
 
-  if (plan.channel !== "latest") {
+  if (plan.channel !== 'latest') {
     backup.restoreAll()
     backup.discard()
 
@@ -71,9 +71,10 @@ function finalizeVersions(
     const reason = error instanceof Error ? error.message : String(error)
 
     context.terminal.status({
-      tone: "error",
+      tone: 'error',
       message: `发布进度不可用（${reason}）；已保留版本备份且未执行任何回滚：${backup.directory}`,
     })
+
     throw error
   }
 }
@@ -96,8 +97,8 @@ async function executeSteps(
   // 预发布续跑只补标记时无需改写版本；正式版仍保留版本提交所需的恢复逻辑。
   const writeVersion =
     needsVersionWrite(plan) &&
-    (plan.channel === "latest" ||
-      plan.packages.some((item) => !hasStep(planFile, item.package, "published")))
+    (plan.channel === 'latest' ||
+      plan.packages.some((item) => !hasStep(planFile, item.package, 'published')))
 
   const backup = writeVersion ? VersionBackup.create(catalog, plan.packages) : undefined
 
@@ -108,11 +109,11 @@ async function executeSteps(
   let publish = 0
 
   const groupId1 = terminal.startGroup({
-    title: "执行发布",
+    title: '执行发布',
     description: formatWorkflowText({
       terminal,
       content:
-        "以下步骤将依次执行 npm 发布、Git Tag 与 GitHub Release；发布成功的包无法自动撤回，进度会逐包记录以便续跑。",
+        '以下步骤将依次执行 npm 发布、Git Tag 与 GitHub Release；发布成功的包无法自动撤回，进度会逐包记录以便续跑。',
     }),
     parentId: context.parentId,
   })
@@ -131,16 +132,17 @@ async function executeSteps(
         { ...context, parentId: groupId1 },
         plan,
         planFile,
-        "chore(发布): 更新正式版本"
+        'chore(发布): 更新正式版本'
       )
+
       // 版本提交已包含已发布的版本，推送与标记都以该提交为准，保证 npm 与版本库一致。
       if (
         followUp === 0 &&
-        plan.packages.some((item) => hasStep(planFile, item.package, "published"))
+        plan.packages.some((item) => hasStep(planFile, item.package, 'published'))
       ) {
         const pushCode = await runWorkflowTask({
           terminal: terminal,
-          title: "推送正式版提交",
+          title: '推送正式版提交',
           parentId: groupId1,
           execute: async () => await git.pushReleaseCommit(workflowRunner({ terminal })),
         })
@@ -148,7 +150,7 @@ async function executeSteps(
         if (pushCode !== 0) {
           followUp = pushCode
         } else {
-          tagTarget = "HEAD"
+          tagTarget = 'HEAD'
         }
       }
     }
@@ -165,8 +167,8 @@ async function executeSteps(
     // 步骤本身抛出（例如状态文件损坏）时不猜测回滚范围。
     terminal.endGroup({
       groupId: groupId1,
-      outcome: "failed",
-      message: "发布步骤执行失败。",
+      outcome: 'failed',
+      message: '发布步骤执行失败。',
     })
 
     return workflowExitCode(error)
@@ -177,8 +179,8 @@ async function executeSteps(
   if (followUp !== 0) {
     terminal.endGroup({
       groupId: groupId1,
-      outcome: "failed",
-      message: "已发布包的版本提交或标记步骤失败。",
+      outcome: 'failed',
+      message: '已发布包的版本提交或标记步骤失败。',
     })
 
     return followUp
@@ -187,18 +189,19 @@ async function executeSteps(
   if (publish !== 0) {
     terminal.endGroup({
       groupId: groupId1,
-      outcome: "failed",
-      message: "发布中断：已完成的步骤可在续跑时跳过。",
+      outcome: 'failed',
+      message: '发布中断：已完成的步骤可在续跑时跳过。',
     })
 
     return publish
   }
 
   renderOutcome(terminal, plan, planFile)
+
   terminal.endGroup({
     groupId: groupId1,
-    outcome: "success",
-    message: "发布步骤执行完成。",
+    outcome: 'success',
+    message: '发布步骤执行完成。',
   })
 
   return 0
@@ -222,7 +225,7 @@ export async function executePlan(context: Context, planFile: string): Promise<n
     const reason = error instanceof Error ? error.message : String(error)
 
     terminal.status({
-      tone: "error",
+      tone: 'error',
       message: `${reason}；请删除 ${statePath(planFile)} 后重新发布。`,
       parentId: context.parentId,
     })
@@ -231,18 +234,19 @@ export async function executePlan(context: Context, planFile: string): Promise<n
   }
 
   renderPlan(terminal, plan)
+
   if (existsSync(statePath(planFile))) {
     terminal.status({
-      tone: "warning",
-      message: "检测到未完成的发布进度，本次执行会跳过已完成的步骤。",
+      tone: 'warning',
+      message: '检测到未完成的发布进度，本次执行会跳过已完成的步骤。',
       parentId: context.parentId,
     })
   }
 
   if (!(await confirmExecution(context))) {
     terminal.status({
-      tone: "warning",
-      message: "已取消发布；冻结计划与发布进度未被修改。",
+      tone: 'warning',
+      message: '已取消发布；冻结计划与发布进度未被修改。',
       parentId: context.parentId,
     })
 
@@ -259,7 +263,7 @@ export async function executePlan(context: Context, planFile: string): Promise<n
     return await executeSteps(context, plan, planFile)
   } catch (error) {
     terminal.status({
-      tone: "error",
+      tone: 'error',
       message: error instanceof Error ? error.message : String(error),
       parentId: context.parentId,
     })

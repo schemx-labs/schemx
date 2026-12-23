@@ -1,11 +1,11 @@
 // 仅适配 Clack 的导轨与颜色，不改变重绘的物理行数或光标控制。
-import { Writable } from "node:stream"
-import { stripVTControlCharacters } from "node:util"
+import { Writable } from 'node:stream'
+import { stripVTControlCharacters } from 'node:util'
 
-import { UI_RAIL } from "../config.ts"
+import { UI_RAIL } from '../config.ts'
 
-import type { Renderer, TerminalOutput } from "../renderer.ts"
-import type { Formatter } from "../theme.ts"
+import type { Renderer, TerminalOutput } from '../renderer.ts'
+import type { Formatter } from '../theme.ts'
 
 // 交互流借用目标输出，不拥有其关闭权限。
 interface PromptOutputOptions {
@@ -29,18 +29,18 @@ interface PromptOutput {
 const ESC = String.fromCharCode(27)
 
 // 只匹配颜色和字体属性，不吞掉重绘的光标控制序列。
-const SGR = new RegExp(`${ESC}\\[[0-9;]*m`, "g")
+const SGR = new RegExp(`${ESC}\\[[0-9;]*m`, 'g')
 
 // 保留行首光标控制，将控件的竖线和末端折角统一到主线。
 const GUIDE = new RegExp(
   `(^|\\n)((?:${ESC}\\[[0-?]*[ -/]*[@-~])*)([│└])((?:${ESC}\\[[0-9;]*m)*)`,
-  "g"
+  'g'
 )
 
 // 仅替换 Clack 使用的状态色和强调色，保留其他文本内容。
 const PROMPT_COLOR = new RegExp(
   `${ESC}\\[(31|32|33|36|91|92|93|96)m([^${ESC}]*)${ESC}\\[39m`,
-  "g"
+  'g'
 )
 
 /**
@@ -53,7 +53,7 @@ export function createPromptOutput(options: PromptOutputOptions): PromptOutput {
   const { output, format, renderer } = options
 
   // Formatter 在实例生命周期中不变，沿用强调色探针判断是否清除 SGR。
-  const stripColors = format("x", "accent") === "x"
+  const stripColors = format('x', 'accent') === 'x'
 
   /**
    * 同步透传当前重绘块，避免适配流队列落后于后续工作流标题。
@@ -78,7 +78,7 @@ export function createPromptOutput(options: PromptOutputOptions): PromptOutput {
     const replaceGuide = (_match: string, start: string, controls: string): string => {
       sawGuide = true
 
-      return `${start}${controls.replace(SGR, "")}${format(UI_RAIL.LINE, "rail")}`
+      return `${start}${controls.replace(SGR, '')}${format(UI_RAIL.LINE, 'rail')}`
     }
 
     /**
@@ -88,19 +88,19 @@ export function createPromptOutput(options: PromptOutputOptions): PromptOutput {
      * @param content - 颜色包裹的文字。
      */
     const replaceColor = (_match: string, color: string, content: string): string => {
-      if (color === "31" || color === "91") {
-        return format(content, "error")
+      if (color === '31' || color === '91') {
+        return format(content, 'error')
       }
 
-      if (color === "32" || color === "92") {
-        return format(content, "success")
+      if (color === '32' || color === '92') {
+        return format(content, 'success')
       }
 
-      if (color === "33" || color === "93") {
-        return format(content, "warning")
+      if (color === '33' || color === '93') {
+        return format(content, 'warning')
       }
 
-      return format(content, "accent")
+      return format(content, 'accent')
     }
 
     // 替换不改变物理行数，控件原有的重绘坐标仍然有效。
@@ -110,12 +110,12 @@ export function createPromptOutput(options: PromptOutputOptions): PromptOutput {
       .replace(PROMPT_COLOR, replaceColor)
 
     if (stripColors) {
-      rendered = rendered.replace(SGR, "")
+      rendered = rendered.replace(SGR, '')
     }
 
     if (sawGuide) {
       // 只在计数时移除控制字符，实际透传内容保持原有光标指令。
-      const lines = stripVTControlCharacters(rendered).trimEnd().split("\n")
+      const lines = stripVTControlCharacters(rendered).trimEnd().split('\n')
 
       // 控件尾部已有的空导轨可以抵扣工作流待写间隔。
       let trailing = 0
@@ -153,13 +153,15 @@ export function createPromptOutput(options: PromptOutputOptions): PromptOutput {
     columns: { get: getColumns },
     rows: { get: getRows },
   })
-  // 让 Clack 继续接收真实目标流的尺寸变化。
-  const resize = (): boolean => stream.emit("resize")
 
-  output.on("resize", resize)
+  // 让 Clack 继续接收真实目标流的尺寸变化。
+  const resize = (): boolean => stream.emit('resize')
+
+  output.on('resize', resize)
+
   // 移除本实例添加的监听，不关闭调用方的实际输出流。
   const dispose = (): void => {
-    output.off("resize", resize)
+    output.off('resize', resize)
     stream.destroy()
   }
 

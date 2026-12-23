@@ -7,15 +7,15 @@
  * @module core/runtime/dependencies/rendererEffect
  */
 
-import { createSignal } from "../../../shared/reactivity"
+import { createSignal } from '../../../shared/reactivity'
 
-import { createDependencySchedulerEffect } from "./createDependencySchedulerEffect"
+import { createDependencySchedulerEffect } from './createDependencySchedulerEffect'
 
-import type { Signal } from "../../../shared/reactivity"
-import type { Scope } from "../../../shared/scope"
-import type { SchemxField, Values } from "../../types"
-import type { ChildReconciler, FormRuntimeContext } from "../context"
-import type { DependencyNode } from "../node"
+import type { ChildReconciler, FormRuntimeContext } from '..'
+import type { Scope } from '../../../shared'
+import type { Signal } from '../../../shared/reactivity'
+import type { SchemxField, Values } from '../../types'
+import type { DependencyNode } from '../node'
 
 /**
  * 检查 DependencyNode 是否有 renderer effect。
@@ -188,7 +188,7 @@ export function createDependencyRendererEffect<TValues extends Values = Values>(
 
       context.scheduler.schedule({
         id: `dependency:${node.id}:renderer:commit`,
-        priority: "normal",
+        priority: 'normal',
         scope: resourceScope,
         run: () => {
           if (
@@ -205,6 +205,7 @@ export function createDependencyRendererEffect<TValues extends Values = Values>(
     },
     onError: (runError) => {
       error.value = runError
+
       console.error(
         `[schemx] Dependency Schema "${node.key}" renderer 执行错误`,
         runError

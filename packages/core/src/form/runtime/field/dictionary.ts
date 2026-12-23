@@ -1,16 +1,15 @@
 /**
  * 字段节点的字典资源装配与清理。
  */
+import { resolveDictionaryTarget } from '../../../shared/dictionary'
+import { createComputed, createSignalEffect } from '../../../shared/reactivity'
+import { createFieldDictionaryChannel } from '../../dictionary'
+import { normalizeSchemxDictionary } from '../../dictionary'
 
-import { resolveDictionaryTarget } from "../../../shared/dictionary/target"
-import { createComputed, createSignalEffect } from "../../../shared/reactivity"
-import { createFieldDictionaryChannel } from "../../dictionary/createChannel"
-import { normalizeSchemxDictionary } from "../../dictionary/types"
-
-import type { SchemxDictionaryInput } from "../../dictionary/types"
-import type { Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
-import type { FieldNode } from "../node"
+import type { FormRuntimeContext } from '..'
+import type { SchemxDictionaryInput } from '../../dictionary'
+import type { Values } from '../../types'
+import type { FieldNode } from '../node'
 
 /**
  * 在字段作用域中观察字典配置。立即替换资源，延后启动自动请求。
@@ -85,7 +84,7 @@ export function mountFieldDictionary<TValues extends Values>(
 
       context.scheduler.schedule({
         id: `field:${node.id}:dictionary`,
-        priority: "post",
+        priority: 'post',
         scope,
         run: () => {
           if (!node.dictionaryConfigPending.peek()) {
@@ -99,6 +98,7 @@ export function mountFieldDictionary<TValues extends Values>(
   })
 
   node.scope.add(stopConfig)
+
   node.scope.add(() => {
     node.dictionary.value = null
   })

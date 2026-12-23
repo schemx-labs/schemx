@@ -1,21 +1,21 @@
-import { createDictionaryChannel } from "../../shared/dictionary/createDictionaryChannel"
-import { createScope } from "../../shared/scope"
+import { createScope } from '../../shared'
+import { createDictionaryChannel } from '../../shared/dictionary'
 
-import { isTableDictionaryOption } from "./options"
+import { isTableDictionaryOption } from './options'
 
 import type {
   ColumnDictionaryChannel,
   TableDictionaryConfig,
   TableDictionaryContext,
   TableDictionaryOption,
-} from "./types"
+} from './types'
 
 /**
  * 记录列字典的通知回调异常。
  * @param error - 回调抛出的异常或 Promise 拒绝原因。
  */
 function reportCallbackError(error: unknown): void {
-  console.error("[schemx] Table dictionary callback failed.", error)
+  console.error('[schemx] Table dictionary callback failed.', error)
 }
 
 /**
@@ -51,7 +51,7 @@ export function createColumnDictionaryChannel(
             : response
 
           if (!Array.isArray(result)) {
-            throw new TypeError("[schemx] Table dictionary must return an options array.")
+            throw new TypeError('[schemx] Table dictionary must return an options array.')
           }
 
           // 逐项检查并将合格选项写入通道独立持有的列表。

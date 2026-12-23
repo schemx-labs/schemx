@@ -53,49 +53,49 @@
    *
    * @module renderers/PickerRenderer
    */
-  import { computed, ref, useAttrs } from "vue"
+  import { computed, ref, useAttrs } from 'vue'
 
-  import { Cell, Picker, Popup } from "vant"
-  import type { PickerConfirmEventParams, PickerOption } from "vant"
+  import { Cell, Picker, Popup } from 'vant'
+  import type { PickerConfirmEventParams, PickerOption } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
 
-  import { findTreeItem, getReadonlyDisplayValue, isEmptyDisplayValue } from "../../utils"
+  import { findTreeItem, getReadonlyDisplayValue, isEmptyDisplayValue } from '../../utils'
 
-  import type { PickerFieldNames, PickerRendererProps, PickerValue } from "./types"
+  import type { PickerFieldNames, PickerRendererProps, PickerValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "PickerRendererComponent",
+    name: 'PickerRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<PickerRendererProps>(), {
-    separator: " - ",
+    separator: ' - ',
     value: undefined,
     showAllLevels: false,
     emitPath: false,
     onConfirm: () => {},
-    className: "",
-    popupClassName: "",
+    className: '',
+    popupClassName: '',
     onChange: () => {},
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
-    title: "",
+    title: '',
     options: () => [],
-    fieldNames: () => ({ text: "text", value: "value", children: "children" }),
+    fieldNames: () => ({ text: 'text', value: 'value', children: 'children' }),
   })
 
   const attrs = useAttrs()
 
-  const pickerValue = defineModel<PickerValue>("value")
+  const pickerValue = defineModel<PickerValue>('value')
 
   const showPicker = ref(false)
 
-  const placeholder = computed(() => props?.placeholder || "请选择")
+  const placeholder = computed(() => props?.placeholder || '请选择')
 
   const title = computed(() => props.title || placeholder.value)
 
@@ -156,9 +156,9 @@
 
   const popupProps = computed(() => ({
     round: true,
-    position: "bottom" as const,
+    position: 'bottom' as const,
     safeAreaInsetBottom: true,
-    teleport: "body",
+    teleport: 'body',
     ...props.popupProps,
   }))
 
@@ -195,7 +195,7 @@
     if (
       pickerValue.value === undefined ||
       pickerValue.value === null ||
-      pickerValue.value === ""
+      pickerValue.value === ''
     ) {
       return []
     }
@@ -224,6 +224,7 @@
   /** 处理点击 */
   const handleClick = (): void => {
     if (props.readonly || props.disabled) return
+
     showPicker.value = true
   }
 

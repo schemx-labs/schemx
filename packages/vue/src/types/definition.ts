@@ -4,7 +4,7 @@
  * @module types
  */
 
-import type { ClassValue, Component, StyleValue } from "vue"
+import type { ClassValue, Component, StyleValue } from 'vue'
 
 import type {
   SchemxColComponent,
@@ -15,10 +15,10 @@ import type {
   SchemxLayout,
   SchemxRowComponent,
   SchemxRowConfig,
-} from "./index"
-import type { SchemxButtonComponent } from "../components/Button"
-import type { SchemxTableColumnComponents } from "../components/Table/Column"
-import type { FieldValue, SchemxConditionFn, Values } from "@schemx/core"
+} from './index'
+import type { SchemxButtonComponent } from '../components/Button'
+import type { SchemxTableColumnComponents } from '../components/Table/Column'
+import type { FieldValue, SchemxConditionFn, Values } from '@schemx/core'
 
 /**
  * 保持 Vue 层 Core 声明合并文件出现在发布的类型入口中。
@@ -27,7 +27,7 @@ import type { FieldValue, SchemxConditionFn, Values } from "@schemx/core"
  */
 export type SchemxVueTypeAugmentations = never
 
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   /**
    * Vue Table 工厂可替换的布局组件。
    */
@@ -78,12 +78,12 @@ declare module "@schemx/core" {
     /**
      * 标签对齐方式。
      */
-    labelAlign?: "left" | "center" | "right"
+    labelAlign?: 'left' | 'center' | 'right'
 
     /**
      * 标签位置。
      */
-    labelPosition?: "left" | "top" | "right"
+    labelPosition?: 'left' | 'top' | 'right'
 
     /**
      * 标签宽度。
@@ -93,12 +93,12 @@ declare module "@schemx/core" {
     /**
      * 内容区域对齐方式。
      */
-    contentAlign?: "left" | "center" | "right"
+    contentAlign?: 'left' | 'center' | 'right'
 
     /**
      * 错误区域对齐方式。
      */
-    errorAlign?: "left" | "center" | "right"
+    errorAlign?: 'left' | 'center' | 'right'
 
     /**
      * 是否在标签后显示冒号。
@@ -238,7 +238,7 @@ declare module "@schemx/core" {
   /**
    * `schemaConfig` 属性的 Vue 展示与布局类型扩展。
    *
-   * 扩展 `SchemxConfig.schemaConfig` 的配置项类型；组件实现由顶层 `SchemxConfigDefinition` 声明。
+   * 扩展 `SchemxFormConfig.schemaConfig` 的配置项类型；组件实现由顶层 `SchemxConfigDefinition` 声明。
    *
    * @typeParam TValues - 当前表单值类型。
    */
@@ -269,12 +269,12 @@ declare module "@schemx/core" {
     /**
      * 表单级标签对齐默认值。
      */
-    labelAlign?: "left" | "center" | "right"
+    labelAlign?: 'left' | 'center' | 'right'
 
     /**
      * 表单级标签位置默认值。
      */
-    labelPosition?: "left" | "top" | "right"
+    labelPosition?: 'left' | 'top' | 'right'
 
     /**
      * 表单级标签宽度默认值。
@@ -284,12 +284,12 @@ declare module "@schemx/core" {
     /**
      * 表单级内容对齐默认值。
      */
-    contentAlign?: "left" | "center" | "right"
+    contentAlign?: 'left' | 'center' | 'right'
 
     /**
      * 表单级校验错误对齐默认值。
      */
-    errorAlign?: "left" | "center" | "right"
+    errorAlign?: 'left' | 'center' | 'right'
 
     /**
      * 表单级冒号默认值。
@@ -320,14 +320,14 @@ declare module "@schemx/core" {
      *
      * @deprecated 对齐配置应由 Renderer 专属 Props 定义，见 {@link SchemxRendererDefinition}；兼容期间仍接受。
      */
-    align?: "left" | "center" | "right"
+    align?: 'left' | 'center' | 'right'
 
     /**
      * Vue v-model 更新事件。
      *
      * @param value - Renderer 提交的最新字段值。
      */
-    "onUpdate:value"?: (value: FieldValue<TValues>) => void
+    'onUpdate:value'?: (value: FieldValue<TValues>) => void
 
     /** Renderer 当前接收的字段值。 */
     value?: FieldValue<TValues>

@@ -6,26 +6,26 @@
  * @module config/defaultConfig
  */
 
-import { ElementPlusButton } from "../components/Button"
-import { ElementPlusCol } from "../layout/defaultCol"
-import { ElementPlusRow } from "../layout/defaultRow"
+import { ElementPlusButton } from '../components/Button'
+import { ElementPlusCol } from '../layout/defaultCol'
+import { ElementPlusRow } from '../layout/defaultRow'
 
-import type { SchemxConfig } from "@schemx/core"
+import type { SchemxFormConfig } from '@schemx/core'
 
 /**
  * 本包的表单展示基线。
  */
-export const uiConfig: SchemxConfig = {
+export const uiConfig: SchemxFormConfig = {
   colComponent: ElementPlusCol,
   rowComponent: ElementPlusRow,
   buttonComponent: ElementPlusButton,
   schemaConfig: {
     col: { span: 12 },
     row: { gutter: [14, 0] },
-    labelAlign: "right",
+    labelAlign: 'right',
     labelWidth: 120,
-    labelPosition: "left",
-    contentAlign: "left",
+    labelPosition: 'left',
+    contentAlign: 'left',
     bordered: false,
   },
   actionCol: {
@@ -34,13 +34,13 @@ export const uiConfig: SchemxConfig = {
   },
   submitter: {
     buttonProps: {
-      type: "primary",
-      class: "schemx-element-plus-button",
+      type: 'primary',
+      class: 'schemx-element-plus-button',
     },
   },
   resetter: {
     buttonProps: {
-      class: "schemx-element-plus-button",
+      class: 'schemx-element-plus-button',
     },
   },
 }

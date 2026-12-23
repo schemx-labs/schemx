@@ -1,17 +1,17 @@
 <script setup lang="ts">
-  import { computed, ref } from "vue"
+  import { computed, ref } from 'vue'
 
-  import { SchemxSearch, SchemxTable } from "@schemx/element-plus"
-  import { ElButton, ElTag } from "element-plus"
+  import { SchemxSearch, SchemxTable } from '@schemx/element-plus'
+  import { ElButton } from 'element-plus'
 
   import {
     projects,
     projectTableSchemas,
     statusOptions,
-  } from "../../../shared/projectTable"
+  } from '../../../shared/projectTable'
 
-  import type { ProjectStatus } from "../../../shared/projectTable"
-  import type { SchemxField, SchemxInstance } from "@schemx/element-plus"
+  import type { ProjectStatus } from '../../../shared/projectTable'
+  import type { SchemxField, SchemxInstance } from '@schemx/element-plus'
 
   /**
    * 搜索条件独立于下方 Renderer 表单的数据。
@@ -24,7 +24,7 @@
     /**
      * 项目当前状态，空字符串表示不限。
      */
-    status: ProjectStatus | ""
+    status: ProjectStatus | ''
     /**
      * 所属部门，空字符串表示不限。
      */
@@ -62,12 +62,12 @@
 
   // 查询与重置共用的空条件基线。
   const initialValues: SearchValues = {
-    keyword: "",
-    status: "",
-    department: "",
-    owner: "",
-    city: "",
-    source: "",
+    keyword: '',
+    status: '',
+    department: '',
+    owner: '',
+    city: '',
+    source: '',
   }
 
   // 当前编辑中的条件；输入变化不会立即过滤结果。
@@ -79,63 +79,63 @@
   // 默认按自动列自然换行，也可切换为每行三个字段的栅格布局。
   const schemas: SchemxField<SearchValues>[] = [
     {
-      name: "keyword",
-      label: "项目名称",
-      componentType: "input",
-      componentProps: { placeholder: "输入项目名称", clearable: true },
+      name: 'keyword',
+      label: '项目名称',
+      componentType: 'input',
+      componentProps: { placeholder: '输入项目名称', clearable: true },
     },
     {
-      name: "status",
-      label: "状态",
-      componentType: "select",
+      name: 'status',
+      label: '状态',
+      componentType: 'select',
       componentProps: {
-        placeholder: "全部状态",
+        placeholder: '全部状态',
         clearable: true,
         options: statusOptions,
       },
     },
     {
-      name: "department",
-      label: "部门",
-      componentType: "select",
+      name: 'department',
+      label: '部门',
+      componentType: 'select',
       componentProps: {
-        placeholder: "全部部门",
+        placeholder: '全部部门',
         clearable: true,
         options: [
-          { label: "产品部", value: "产品部" },
-          { label: "研发部", value: "研发部" },
+          { label: '产品部', value: '产品部' },
+          { label: '研发部', value: '研发部' },
         ],
       },
     },
     {
-      name: "owner",
-      label: "负责人",
-      componentType: "input",
-      componentProps: { placeholder: "输入负责人", clearable: true },
+      name: 'owner',
+      label: '负责人',
+      componentType: 'input',
+      componentProps: { placeholder: '输入负责人', clearable: true },
     },
     {
-      name: "city",
-      label: "城市",
-      componentType: "select",
+      name: 'city',
+      label: '城市',
+      componentType: 'select',
       componentProps: {
-        placeholder: "全部城市",
+        placeholder: '全部城市',
         clearable: true,
         options: [
-          { label: "上海", value: "上海" },
-          { label: "杭州", value: "杭州" },
+          { label: '上海', value: '上海' },
+          { label: '杭州', value: '杭州' },
         ],
       },
     },
     {
-      name: "source",
-      label: "来源",
-      componentType: "select",
+      name: 'source',
+      label: '来源',
+      componentType: 'select',
       componentProps: {
-        placeholder: "全部来源",
+        placeholder: '全部来源',
         clearable: true,
         options: [
-          { label: "内部立项", value: "内部立项" },
-          { label: "客户需求", value: "客户需求" },
+          { label: '内部立项', value: '内部立项' },
+          { label: '客户需求', value: '客户需求' },
         ],
       },
     },
@@ -177,11 +177,11 @@
    * 展开搜索区并滚动到负责人字段。
    */
   const scrollToOwner = async (): Promise<void> => {
-    await searchRef.value?.scrollToField("owner", {
-      block: "center",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+    await searchRef.value?.scrollToField('owner', {
+      block: 'center',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
       highlight: { duration: 100000 },
     })
   }
@@ -189,9 +189,9 @@
   // 搜索结果沿用共享列 Schema 和当前页面的表格样式。
   const projectTableProps = {
     schemas: projectTableSchemas,
-    rowKey: "id",
-    size: "small",
-    emptyText: "没有匹配项，请重置条件。",
+    rowKey: 'id',
+    size: 'small',
+    emptyText: '没有匹配项，请重置条件。',
   } as const
 
   // 折叠状态和布局可直接通过 SchemxSearch 的 Props 配置。
@@ -218,21 +218,27 @@ await searchRef.value?.scrollToField("owner")`
     <header class="panel-heading">
       <div>
         <h2>搜索与折叠</h2>
+
         <p class="panel-description">
           默认使用 col: "auto" 自然换行，通过 collapse 折叠，onFinish 接收完整查询条件。
         </p>
       </div>
     </header>
+
     <div class="demo-toolbar">
       <div class="demo-segmented" role="group" aria-label="列布局">
         <button type="button" :aria-pressed="!autoColumns" @click="autoColumns = false">
-          col: { span: 8 }</button
-        ><button type="button" :aria-pressed="autoColumns" @click="autoColumns = true">
+          col: { span: 8 }
+        </button>
+
+        <button type="button" :aria-pressed="autoColumns" @click="autoColumns = true">
           col: 'auto'
         </button>
       </div>
+
       <ElButton size="small" @click="scrollToOwner">scrollToField('owner')</ElButton>
     </div>
+
     <div class="filter-preview">
       <SchemxSearch
         ref="searchRef"
@@ -250,21 +256,19 @@ await searchRef.value?.scrollToField("owner")`
         :on-reset="handleReset"
       />
     </div>
-    <SchemxTable :rows="filteredProjects" v-bind="projectTableProps">
-      <template #cell-status="{ row, text }">
-        <ElTag size="small" :type="row.status === 'done' ? 'info' : 'success'">
-          {{ text }}
-        </ElTag>
-      </template>
-    </SchemxTable>
+
+    <SchemxTable :rows="filteredProjects" v-bind="projectTableProps"> </SchemxTable>
+
     <p class="result-count" aria-live="polite">
       匹配 {{ filteredProjects.length }} / {{ projects.length }} 项
     </p>
   </section>
+
   <details class="api-source">
     <summary>API 用法</summary>
     <pre class="data-preview">{{ usageCode }}</pre>
   </details>
+
   <details class="api-source">
     <summary>查询条件</summary>
     <pre class="data-preview">{{ JSON.stringify(appliedValues, null, 2) }}</pre>

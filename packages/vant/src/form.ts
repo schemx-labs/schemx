@@ -1,5 +1,5 @@
-import { createFormComponent } from "@schemx/vue"
+import { createFormComponent } from '@schemx/vue'
 
-import { schemx } from "./schemx"
+import { schemx } from './schemx'
 
-export default createFormComponent(schemx.createForm, "VantSchemxForm", "vant")
+export default createFormComponent(schemx.createForm, 'VantSchemxForm', 'vant')

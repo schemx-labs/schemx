@@ -1,5 +1,5 @@
-import type { Values } from "@schemx/core"
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { Values } from '@schemx/core'
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 /** 自定义联系人 Renderer 的字段值。 */
 export interface ContactCardValue {
@@ -23,7 +23,7 @@ export interface ContactCardRendererProps<
   TValues extends Values = Values,
 > extends /* @vue-ignore */ Omit<
   SchemxBaseComponentProps<TValues>,
-  "value" | "onChange" | "onBlur" | "onUpdate:value"
+  'value' | 'onChange' | 'onBlur' | 'onUpdate:value'
 > {
   /** 是否禁用联系人输入及示例填充。 */
   disabled?: boolean
@@ -45,11 +45,11 @@ export interface ContactCardRendererProps<
    * 同步 Vue v-model 字段值。
    * @param value - 最新的完整联系人信息。
    */
-  "onUpdate:value"?: (value: ContactCardValue) => void
+  'onUpdate:value'?: (value: ContactCardValue) => void
 }
 
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   interface SchemxRendererDefinition<TValues extends Values> {
-    "contact-card": ContactCardRendererProps<TValues>
+    'contact-card': ContactCardRendererProps<TValues>
   }
 }

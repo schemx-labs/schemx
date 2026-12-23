@@ -6,7 +6,7 @@
  * @module core/reactivity/batch
  */
 
-import { batch } from "@preact/signals-core"
+import { batch } from '@preact/signals-core'
 
 /**
  * 将多次 signal 写入合并到一次通知周期中。

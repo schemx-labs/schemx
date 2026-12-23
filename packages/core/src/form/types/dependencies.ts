@@ -6,18 +6,12 @@
  *
  * @module types/dependencies
  */
-
-import type {
-  DefinedFieldValue,
-  FieldRules,
-  NamePath,
-  RequiredConfig,
-  SchemxBase,
-  SchemxFormApi,
-  SchemxRendererKey,
-  Values,
-} from "./index"
-import type { FieldDictionaryConfig } from "../dictionary/fieldConfig"
+import type { SchemxBase } from './field'
+import type { SchemxFormApi } from './instance'
+import type { DefinedFieldValue, FieldRules, RequiredConfig } from './rule'
+import type { NamePath, Values } from '../../shared/path'
+import type { SchemxRendererKey } from '../../shared/registry'
+import type { FieldDictionaryConfig } from '../dictionary'
 
 /**
  * 条件函数类型
@@ -143,7 +137,7 @@ export interface SchemxFieldDependencies<
    */
   componentProps?: SchemxConditionFn<
     TValues,
-    NonNullable<SchemxBase<TValues, TName, TKey>["componentProps"]>
+    NonNullable<SchemxBase<TValues, TName, TKey>['componentProps']>
   >
 
   /**
@@ -163,7 +157,7 @@ export interface SchemxFieldDependencies<
    */
   placeholder?: SchemxConditionFn<
     TValues,
-    NonNullable<SchemxBase<TValues, TName>["placeholder"]>
+    NonNullable<SchemxBase<TValues, TName>['placeholder']>
   >
 
   /**
@@ -183,7 +177,7 @@ export interface SchemxFieldDependencies<
    */
   readonlyPlaceholder?: SchemxConditionFn<
     TValues,
-    NonNullable<SchemxBase<TValues, TName>["readonlyPlaceholder"]>
+    NonNullable<SchemxBase<TValues, TName>['readonlyPlaceholder']>
   >
 
   /**
@@ -237,7 +231,7 @@ export interface SchemxDynamicDependencies<
  */
 export type SchemxFieldDependenciesConditionKey = Exclude<
   keyof SchemxFieldDependencies,
-  "triggerFields" | "trigger"
+  'triggerFields' | 'trigger'
 >
 
 /**

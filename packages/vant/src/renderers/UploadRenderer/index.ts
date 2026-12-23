@@ -4,10 +4,10 @@
  * @module renderers/UploadRenderer
  */
 
-export { default } from "./index.vue"
+export { default } from './index.vue'
 export type {
   UploadFile,
   UploadListType,
   UploadRendererProps,
   UploadValue,
-} from "./types"
+} from './types'

@@ -1,4 +1,4 @@
-import type { CreateFormOptions, SchemxInstance } from "../../index"
+import type { CreateFormOptions, SchemxInstance } from '../..'
 
 interface FormValues {
   name: string
@@ -18,4 +18,5 @@ declare const form: SchemxInstance<FormValues>
 const loading: boolean = form.isLoading()
 
 void options
+
 void loading

@@ -7,6 +7,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(textAreaValue, props.readonlyPlaceholder) }}
     </template>
+
     <SchemxInput
       ref="inputRef"
       v-model:value="textAreaValue"
@@ -19,12 +20,15 @@
       <template v-if="slots['left-icon']" #left-icon>
         <slot name="left-icon" />
       </template>
+
       <template v-if="slots['right-icon']" #right-icon>
         <slot name="right-icon" />
       </template>
+
       <template v-if="slots.button" #button>
         <slot name="button" />
       </template>
+
       <template v-if="slots.extra" #extra>
         <slot name="extra" />
       </template>
@@ -40,38 +44,38 @@
    *
    * @module renderers/TextAreaRenderer
    */
-  import { computed, ref, useSlots } from "vue"
+  import { computed, ref, useSlots } from 'vue'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import SchemxInput from "../../components/Input"
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import SchemxInput from '../../components/Input'
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import type { TextAreaAutosize, TextAreaRendererProps } from "./types"
+  import type { TextAreaAutosize, TextAreaRendererProps } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "TextAreaRendererComponent",
+    name: 'TextAreaRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<TextAreaRendererProps>(), {
-    className: "",
+    className: '',
     autosize: () => ({ minRows: 2, maxRows: 6 }),
     autoSize: undefined,
     rows: undefined,
     placeholder: undefined,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     readonly: false,
     disabled: false,
-    value: "",
+    value: '',
     onFocus: undefined,
-    align: "left",
+    align: 'left',
     showWordLimit: false,
   })
 
-  const textAreaValue = defineModel<string>("value")
+  const textAreaValue = defineModel<string>('value')
 
   const slots = useSlots()
 
@@ -91,7 +95,7 @@
 
     const autosize = computedAutosize.value
 
-    if (typeof autosize === "object" && autosize.minRows) {
+    if (typeof autosize === 'object' && autosize.minRows) {
       return autosize.minRows
     }
 
@@ -117,7 +121,7 @@
 
     return {
       ...rest,
-      type: "textarea" as const,
+      type: 'textarea' as const,
       rows: computedRows.value,
       autosize: computedAutosize.value,
       showWordLimit: props.showWordLimit && !props.readonly && !props.disabled,
@@ -126,8 +130,8 @@
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(props, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(props, 'align', 'right')
   ) as any
 
   defineExpose({

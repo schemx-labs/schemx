@@ -38,7 +38,7 @@ export function measureSearchLayout(
 
   // 只读取第一层列，嵌套分组作为一个整体参与外层换行。
   const columns = Array.from(
-    content.querySelectorAll<HTMLElement>(":scope > .schemx-schema-list > *")
+    content.querySelectorAll<HTMLElement>(':scope > .schemx-schema-list > *')
   ).filter(
     // column 是当前根级列；display:none 的节点不参与行高计算。
     (column) => column.getBoundingClientRect().height > 0

@@ -5,7 +5,7 @@
  *
  * @module utils/__tests__/schema
  */
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
 import {
   getSchemaKind,
@@ -14,59 +14,60 @@ import {
   isFieldSchema,
   isGroupSchema,
   isValidSchema,
-} from ".."
+} from '..'
 
-import type { SchemxField } from "../../types"
+import type { SchemxField } from '../../types'
 
 const baseField: SchemxField = {
-  name: "username",
-  label: "用户名",
-  componentType: "text",
+  name: 'username',
+  label: '用户名',
+  componentType: 'text',
 }
 
 const groupField: SchemxField = {
-  label: "基本信息",
+  label: '基本信息',
   children: [baseField],
 }
 
 const dependencyField: SchemxField = {
-  to: ["username"],
+  to: ['username'],
   renderer: () => [],
 }
 
 const dynamicField: SchemxField = {
-  key: "users-schema",
-  name: "users",
+  key: 'users-schema',
+  name: 'users',
   item: [],
 }
 
-describe("getSchemaKind", () => {
-  it("按结构识别普通字段、Group、Dependency 和 Dynamic", () => {
-    expect(getSchemaKind(baseField)).toBe("field")
-    expect(getSchemaKind(groupField)).toBe("group")
-    expect(getSchemaKind(dependencyField)).toBe("dependency")
-    expect(getSchemaKind(dynamicField)).toBe("dynamic")
+describe('getSchemaKind', () => {
+  it('按结构识别普通字段、Group、Dependency 和 Dynamic', () => {
+    expect(getSchemaKind(baseField)).toBe('field')
+    expect(getSchemaKind(groupField)).toBe('group')
+    expect(getSchemaKind(dependencyField)).toBe('dependency')
+    expect(getSchemaKind(dynamicField)).toBe('dynamic')
   })
 
-  it("children 优先于其他结构属性识别为 Group", () => {
-    expect(getSchemaKind({ ...baseField, dict: undefined, children: [] })).toBe("group")
-    expect(getSchemaKind({ ...dependencyField, label: "依赖分组", children: [] })).toBe(
-      "group"
+  it('children 优先于其他结构属性识别为 Group', () => {
+    expect(getSchemaKind({ ...baseField, dict: undefined, children: [] })).toBe('group')
+
+    expect(getSchemaKind({ ...dependencyField, label: '依赖分组', children: [] })).toBe(
+      'group'
     )
   })
 
-  it("无容器结构属性时识别为普通字段", () => {
-    expect(getSchemaKind({ label: "未知" } as never)).toBe("field")
+  it('无容器结构属性时识别为普通字段', () => {
+    expect(getSchemaKind({ label: '未知' } as never)).toBe('field')
   })
 
-  it("to 或 renderer 任一存在时识别为 Dependency", () => {
-    expect(getSchemaKind({ to: ["username"] } as never)).toBe("dependency")
-    expect(getSchemaKind({ renderer: () => [] } as never)).toBe("dependency")
+  it('to 或 renderer 任一存在时识别为 Dependency', () => {
+    expect(getSchemaKind({ to: ['username'] } as never)).toBe('dependency')
+    expect(getSchemaKind({ renderer: () => [] } as never)).toBe('dependency')
   })
 })
 
-describe("Raw Schema 类型守卫", () => {
-  it("分别收窄普通字段、Group、Dependency 和 Dynamic", () => {
+describe('Raw Schema 类型守卫', () => {
+  it('分别收窄普通字段、Group、Dependency 和 Dynamic', () => {
     expect(isFieldSchema(baseField)).toBe(true)
     expect(isGroupSchema(groupField)).toBe(true)
     expect(isDependencySchema(dependencyField)).toBe(true)
@@ -74,69 +75,75 @@ describe("Raw Schema 类型守卫", () => {
 
     expect(
       isDynamicSchema({
-        key: "legacy-users-schema",
-        name: "users",
+        key: 'legacy-users-schema',
+        name: 'users',
         children: [],
       } as never)
     ).toBe(false)
   })
 })
 
-describe("isValidSchema", () => {
-  it("接受合规的 Field、Group、Dynamic 和 Dependency Schema", () => {
-    expect(isValidSchema({ name: "name", label: "姓名", componentType: "input" })).toBe(
+describe('isValidSchema', () => {
+  it('接受合规的 Field、Group、Dynamic 和 Dependency Schema', () => {
+    expect(isValidSchema({ name: 'name', label: '姓名', componentType: 'input' })).toBe(
       true
     )
+
     expect(
       isValidSchema({
-        label: "资料",
-        children: [{ name: "email", label: "邮箱", componentType: "input" }],
+        label: '资料',
+        children: [{ name: 'email', label: '邮箱', componentType: 'input' }],
       })
     ).toBe(true)
+
     expect(
       isValidSchema({
-        key: "users",
-        name: "users",
-        item: [{ name: "name", label: "姓名", componentType: "input" }],
+        key: 'users',
+        name: 'users',
+        item: [{ name: 'name', label: '姓名', componentType: 'input' }],
       })
     ).toBe(true)
+
     expect(
       isValidSchema({
-        to: ["type"],
+        to: ['type'],
         renderer: () => [],
       })
     ).toBe(true)
   })
 
-  it("拒绝字段结构、重复路径和不允许的 Dynamic 嵌套", () => {
-    expect(isValidSchema({ name: "name", label: "姓名", componentType: "" })).toBe(false)
+  it('拒绝字段结构、重复路径和不允许的 Dynamic 嵌套', () => {
+    expect(isValidSchema({ name: 'name', label: '姓名', componentType: '' })).toBe(false)
+
     expect(
       isValidSchema({
-        label: "资料",
+        label: '资料',
         children: [
-          { name: "email", label: "邮箱", componentType: "input" },
-          { name: "email", label: "重复邮箱", componentType: "input" },
+          { name: 'email', label: '邮箱', componentType: 'input' },
+          { name: 'email', label: '重复邮箱', componentType: 'input' },
         ],
       })
     ).toBe(false)
+
     expect(
       isValidSchema({
-        key: "users",
-        name: "users",
+        key: 'users',
+        name: 'users',
         item: [
-          { name: "email", label: "邮箱", componentType: "input" },
-          { name: "email", label: "重复邮箱", componentType: "input" },
+          { name: 'email', label: '邮箱', componentType: 'input' },
+          { name: 'email', label: '重复邮箱', componentType: 'input' },
         ],
       })
     ).toBe(false)
+
     expect(
       isValidSchema({
-        key: "users",
-        name: "users",
+        key: 'users',
+        name: 'users',
         item: [
           {
-            key: "nested-users",
-            name: "users",
+            key: 'nested-users',
+            name: 'users',
             item: [],
           },
         ],
@@ -144,25 +151,26 @@ describe("isValidSchema", () => {
     ).toBe(false)
   })
 
-  it("拒绝不完整的 Group、Dynamic 和 Dependency Schema", () => {
-    expect(isValidSchema({ label: "资料", children: "invalid" })).toBe(false)
-    expect(isValidSchema({ key: "", name: "users", item: [] })).toBe(false)
+  it('拒绝不完整的 Group、Dynamic 和 Dependency Schema', () => {
+    expect(isValidSchema({ label: '资料', children: 'invalid' })).toBe(false)
+    expect(isValidSchema({ key: '', name: 'users', item: [] })).toBe(false)
     expect(isValidSchema({ to: [], renderer: () => [] })).toBe(false)
-    expect(isValidSchema({ to: ["type"], renderer: "invalid" })).toBe(false)
+    expect(isValidSchema({ to: ['type'], renderer: 'invalid' })).toBe(false)
   })
 
-  it("检查失败时输出带 Schema 路径的错误日志", () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+  it('检查失败时输出带 Schema 路径的错误日志', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     try {
       expect(
         isValidSchema({
-          label: "资料",
-          children: [{ label: "缺少名称", componentType: "input" }],
+          label: '资料',
+          children: [{ label: '缺少名称', componentType: 'input' }],
         })
       ).toBe(false)
+
       expect(errorSpy).toHaveBeenCalledWith(
-        "[schemx] schema.children[0].name 必须是非空字符串"
+        '[schemx] schema.children[0].name 必须是非空字符串'
       )
     } finally {
       errorSpy.mockRestore()

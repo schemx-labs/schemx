@@ -5,14 +5,14 @@
  *
  * @module core/scheduler/__tests__/abortableTaskRunner
  */
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createAbortableTaskRunner, createScheduler } from ".."
-import { createScope } from "../../scope"
+import { createAbortableTaskRunner, createScheduler } from '..'
+import { createScope } from '../..'
 
 // 验证 createAbortableTaskRunner 的任务执行、中止、scope 清理、dispose 等行为
-describe("createAbortableTaskRunner", () => {
-  it("run 应通过 scheduler 跟踪任务并提交成功结果", async () => {
+describe('createAbortableTaskRunner', () => {
+  it('run 应通过 scheduler 跟踪任务并提交成功结果', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -22,17 +22,17 @@ describe("createAbortableTaskRunner", () => {
     const runner = createAbortableTaskRunner({
       scope,
       scheduler,
-      run: () => "result",
+      run: () => 'result',
       onSuccess,
     })
 
     await runner.run()
 
-    expect(onSuccess).toHaveBeenCalledWith("result")
+    expect(onSuccess).toHaveBeenCalledWith('result')
     expect(await scheduler.whenIdle()).toBe(true)
   })
 
-  it("run 应返回当前任务的执行结果", async () => {
+  it('run 应返回当前任务的执行结果', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -40,13 +40,13 @@ describe("createAbortableTaskRunner", () => {
     const runner = createAbortableTaskRunner({
       scope,
       scheduler,
-      run: () => "result",
+      run: () => 'result',
     })
 
-    await expect(runner.run()).resolves.toBe("result")
+    await expect(runner.run()).resolves.toBe('result')
   })
 
-  it("run 应在任务执行前提交当前 AbortController", async () => {
+  it('run 应在任务执行前提交当前 AbortController', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -61,7 +61,7 @@ describe("createAbortableTaskRunner", () => {
       run: (signal) => {
         observedSignal = signal
 
-        return "result"
+        return 'result'
       },
       onStart,
     })
@@ -72,7 +72,7 @@ describe("createAbortableTaskRunner", () => {
     expect(onStart.mock.calls[0][0].signal).toBe(observedSignal)
   })
 
-  it("新的 run 应 abort 旧 run，旧结果不应提交", async () => {
+  it('新的 run 应 abort 旧 run，旧结果不应提交', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -90,7 +90,7 @@ describe("createAbortableTaskRunner", () => {
         runCount += 1
 
         if (runCount === 2) {
-          return "second"
+          return 'second'
         }
 
         return new Promise<string>((resolve) => {
@@ -104,15 +104,15 @@ describe("createAbortableTaskRunner", () => {
 
     const secondRun = runner.run()
 
-    resolveFirst("first")
+    resolveFirst('first')
     await Promise.all([firstRun, secondRun])
     await scheduler.whenIdle()
 
     expect(onSuccess).toHaveBeenCalledTimes(1)
-    expect(onSuccess).toHaveBeenCalledWith("second")
+    expect(onSuccess).toHaveBeenCalledWith('second')
   })
 
-  it("被替代但永不 settle 的旧任务不会阻塞 scheduler idle", async () => {
+  it('被替代但永不 settle 的旧任务不会阻塞 scheduler idle', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -129,17 +129,17 @@ describe("createAbortableTaskRunner", () => {
           return new Promise<string>(() => {})
         }
 
-        return "latest"
+        return 'latest'
       },
     })
 
     void runner.run()
-    await expect(runner.run()).resolves.toBe("latest")
+    await expect(runner.run()).resolves.toBe('latest')
 
     await expect(scheduler.whenIdle(20)).resolves.toBe(true)
   })
 
-  it("scope dispose 后不应提交成功或错误结果", async () => {
+  it('scope dispose 后不应提交成功或错误结果', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -154,7 +154,7 @@ describe("createAbortableTaskRunner", () => {
       run: async () => {
         scope.dispose()
 
-        return "late"
+        return 'late'
       },
       onSuccess,
       onError,
@@ -167,7 +167,7 @@ describe("createAbortableTaskRunner", () => {
     expect(onError).not.toHaveBeenCalled()
   })
 
-  it("只应提交最新任务的错误", async () => {
+  it('只应提交最新任务的错误', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -185,7 +185,7 @@ describe("createAbortableTaskRunner", () => {
         runCount += 1
 
         if (runCount === 2) {
-          throw "latest"
+          throw 'latest'
         }
 
         return new Promise<string>((_, reject) => {
@@ -199,21 +199,21 @@ describe("createAbortableTaskRunner", () => {
 
     const secondRun = runner.run()
 
-    rejectFirst(new Error("first"))
+    rejectFirst(new Error('first'))
     await Promise.all([firstRun, secondRun])
     await scheduler.whenIdle()
 
     expect(onError).toHaveBeenCalledTimes(1)
     expect(onError.mock.calls[0][0]).toBeInstanceOf(Error)
-    expect(onError.mock.calls[0][0].message).toBe("latest")
+    expect(onError.mock.calls[0][0].message).toBe('latest')
   })
 
-  it("dispose 后 run 不再执行任务", async () => {
+  it('dispose 后 run 不再执行任务', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
 
-    const run = vi.fn(() => "result")
+    const run = vi.fn(() => 'result')
 
     const onSuccess = vi.fn()
 
@@ -230,7 +230,8 @@ describe("createAbortableTaskRunner", () => {
     expect(run).not.toHaveBeenCalled()
     expect(onSuccess).not.toHaveBeenCalled()
   })
-  it("独立释放只取消当前 runner，父资源和其他任务继续工作", async () => {
+
+  it('独立释放只取消当前 runner，父资源和其他任务继续工作', async () => {
     // 两个 runner 借用同一资源，只有第一个存在永不完成的请求。
     const scope = createScope()
 
@@ -248,25 +249,25 @@ describe("createAbortableTaskRunner", () => {
       },
     })
 
-    const second = createAbortableTaskRunner({ scope, scheduler, run: () => "second" })
+    const second = createAbortableTaskRunner({ scope, scheduler, run: () => 'second' })
 
     void first.run()
     first.dispose()
     first.dispose()
     expect(signal?.aborted).toBe(true)
     expect(scope.disposed).toBe(false)
-    await expect(second.run()).resolves.toBe("second")
+    await expect(second.run()).resolves.toBe('second')
     await expect(scheduler.whenIdle(20)).resolves.toBe(true)
     scope.dispose()
     await expect(second.run()).resolves.toBeUndefined()
   })
 
-  it("onStart 同步释放父资源时不调用任务或提交回调", async () => {
+  it('onStart 同步释放父资源时不调用任务或提交回调', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
 
-    const run = vi.fn(() => "late")
+    const run = vi.fn(() => 'late')
 
     const onSuccess = vi.fn()
 
@@ -284,7 +285,7 @@ describe("createAbortableTaskRunner", () => {
     await expect(scheduler.whenIdle(20)).resolves.toBe(true)
   })
 
-  it("onStart 重入时只运行最新请求，旧登记不会覆盖新任务", async () => {
+  it('onStart 重入时只运行最新请求，旧登记不会覆盖新任务', async () => {
     const scope = createScope()
 
     const scheduler = createScheduler()
@@ -298,7 +299,7 @@ describe("createAbortableTaskRunner", () => {
     const runner = createAbortableTaskRunner({
       scope,
       scheduler,
-      run: () => "latest",
+      run: () => 'latest',
       onSuccess,
       onStart: () => {
         if (!restarted) {
@@ -309,12 +310,13 @@ describe("createAbortableTaskRunner", () => {
     })
 
     await expect(runner.run()).resolves.toBeUndefined()
-    await expect(latest).resolves.toBe("latest")
+    await expect(latest).resolves.toBe('latest')
     expect(onSuccess).toHaveBeenCalledTimes(1)
     await expect(scheduler.whenIdle(20)).resolves.toBe(true)
     scope.dispose()
   })
-  it("替换任务不会让既有完成等待在新任务结束前提前兑现", async () => {
+
+  it('替换任务不会让既有完成等待在新任务结束前提前兑现', async () => {
     // 第一轮永不完成，第二轮由用例控制完成时间。
     const scope = createScope()
 
@@ -339,6 +341,7 @@ describe("createAbortableTaskRunner", () => {
     })
 
     void runner.run()
+
     // 等待在替换前已经登记，不能被旧任务的逻辑取消误唤醒。
     const settled = vi.fn()
 
@@ -348,7 +351,7 @@ describe("createAbortableTaskRunner", () => {
 
     await Promise.resolve()
     expect(settled).not.toHaveBeenCalled()
-    finish("latest")
+    finish('latest')
     await latest
     await waiting
     expect(settled).toHaveBeenCalledWith(true)

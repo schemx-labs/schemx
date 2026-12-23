@@ -3,20 +3,20 @@
 
  * @module core/runtime/compiler/createSchemaCompiler
  */
+import { defaultSchemxConfig } from '../../config'
+import { isDependencySchema, isDynamicSchema, isGroupSchema } from '../../utils'
+import { getDynamicRow } from '../dynamic'
 
-import { isDependencySchema, isDynamicSchema, isGroupSchema } from "../../utils"
-import { getDynamicRow } from "../dynamic/rowContext"
-
-import { compileFieldSchema, createNodeKey } from "./helper"
+import { compileFieldSchema, createNodeKey } from './helper'
 
 import type {
   SchemaCompiler,
   SchemaCompilerConfig,
   SchemaCompileResult,
   SchemaCompilerOptions,
-} from "./types"
-import type { SchemxField, Values } from "../../types"
-import type { DynamicRowState } from "../node"
+} from './types'
+import type { SchemxField, Values } from '../../types'
+import type { DynamicRowState } from '../node'
 
 /**
  * 按原始 Schema 引用和最终 key 缓存纯编译结果。
@@ -73,37 +73,46 @@ export function createSchemaCompiler<TValues extends Values = Values>(
     }
 
     // 编译后的 Schema 继续使用已有的结构类型，不添加第二份类型标记。
-    let compiledSchema: SchemaCompileResult<TValues>["schema"]
+    let compiledSchema: SchemaCompileResult<TValues>['schema']
 
     // 仅 Dependency 的行上下文需要在 Schema 之外单独传递。
     let dynamicRow: DynamicRowState | undefined
+
+    const { schemaConfig } = formConfig
 
     if (isDynamicSchema<TValues>(schema)) {
       compiledSchema = {
         ...schema,
         key,
-        visible: schema.visible ?? formConfig.schemaConfig.visible,
-        readonly: schema.readonly ?? formConfig.schemaConfig.readonly,
-        disabled: schema.disabled ?? formConfig.schemaConfig.disabled,
+        visible: schema.visible ?? schemaConfig?.visible ?? defaultSchemxConfig.visible,
+        readonly:
+          schema.readonly ?? schemaConfig?.readonly ?? defaultSchemxConfig.readonly,
+        disabled:
+          schema.disabled ?? schemaConfig?.disabled ?? defaultSchemxConfig.disabled,
       }
     } else if (isGroupSchema<TValues>(schema)) {
       compiledSchema = {
         ...schema,
         key,
         children: [],
-        visible: schema.visible ?? formConfig.schemaConfig.visible,
-        readonly: schema.readonly ?? formConfig.schemaConfig.readonly,
-        disabled: schema.disabled ?? formConfig.schemaConfig.disabled,
+        visible: schema.visible ?? schemaConfig?.visible ?? defaultSchemxConfig.visible,
+        readonly:
+          schema.readonly ?? schemaConfig?.readonly ?? defaultSchemxConfig.readonly,
+        disabled:
+          schema.disabled ?? schemaConfig?.disabled ?? defaultSchemxConfig.disabled,
       }
     } else if (isDependencySchema<TValues>(schema)) {
       // 只读取展开阶段关联的类型化行快照，不向业务 Schema 添加内部属性。
       dynamicRow = getDynamicRow(schema)
+
       compiledSchema = {
         ...schema,
         key,
-        visible: schema.visible ?? formConfig.schemaConfig.visible,
-        readonly: schema.readonly ?? formConfig.schemaConfig.readonly,
-        disabled: schema.disabled ?? formConfig.schemaConfig.disabled,
+        visible: schema.visible ?? schemaConfig?.visible ?? defaultSchemxConfig.visible,
+        readonly:
+          schema.readonly ?? schemaConfig?.readonly ?? defaultSchemxConfig.readonly,
+        disabled:
+          schema.disabled ?? schemaConfig?.disabled ?? defaultSchemxConfig.disabled,
       }
     } else {
       // 展开和补充 dependencies 不改变 componentType 与 Renderer Props 的对应关系。
@@ -113,7 +122,7 @@ export function createSchemaCompiler<TValues extends Values = Values>(
         }),
         key,
         dependencies: schema.dependencies,
-      } as SchemaCompileResult<TValues>["schema"]
+      } as SchemaCompileResult<TValues>['schema']
     }
 
     // 协调令牌只标识此编译结果，类型与 key 直接从 Schema 读取。

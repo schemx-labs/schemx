@@ -1,12 +1,12 @@
 // 公共终端总契约，不持有实现状态。
-import type { TerminalCommands } from "./commands.ts"
-import type { TerminalMessages } from "./messages.ts"
-import type { TerminalPrompts } from "./prompts/createPrompts.ts"
-import type { TerminalScopes } from "./scopes.ts"
-import type { TerminalSession } from "./session.ts"
-import type { TerminalTasks } from "./tasks.ts"
-import type { TerminalTheme } from "./theme.ts"
-import type { Readable, Writable } from "node:stream"
+import type { TerminalCommands } from './commands.ts'
+import type { TerminalMessages } from './messages.ts'
+import type { TerminalPrompts } from './prompts/createPrompts.ts'
+import type { TerminalScopes } from './scopes.ts'
+import type { TerminalSession } from './session.ts'
+import type { TerminalTasks } from './tasks.ts'
+import type { TerminalTheme } from './theme.ts'
+import type { Readable, Writable } from 'node:stream'
 
 /**
  * 工厂环境与资源配置。

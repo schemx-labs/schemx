@@ -12,11 +12,11 @@ export type {
   SchemxFieldRulesMap,
   SchemxSchemaConfig,
   SchemxSchemaConfigDefinition,
-} from "./form"
+} from './form'
 
-export type { FieldValue, NamePath, Values } from "../../shared/path/types"
+export type { FieldValue, NamePath, Values } from '../../shared/path'
 
-export type { SchemxInstance, SchemxFormApi, SchemxInstanceDefinition } from "./instance"
+export type { SchemxInstance, SchemxFormApi, SchemxInstanceDefinition } from './instance'
 
 export type {
   RequiredOptions,
@@ -26,10 +26,11 @@ export type {
   PresetRuleName,
   FieldRule,
   FieldRules,
+  ValidationAdapterObjectRule,
   DeclaredPresetRuleName,
-} from "./rule"
+} from './rule'
 
-export type { SchemxRendererKey, SchemxRendererDefinition } from "../../shared/registry"
+export type { SchemxRendererKey, SchemxRendererDefinition } from '../../shared/registry'
 
 export type {
   SchemxCoreBaseComponentProps,
@@ -38,7 +39,7 @@ export type {
   SchemxComponentProps,
   SchemxFormItemProps,
   SchemxRendererPropsMap,
-} from "./componentProps"
+} from './componentProps'
 
 export type {
   SchemxFieldDefinition,
@@ -46,17 +47,18 @@ export type {
   SchemxBaseField,
   SchemxExactBaseField,
   SchemxBaseFieldByName,
-} from "./field"
+} from './field'
 
-export type { SchemxField } from "./schema"
+export type { SchemxField } from './schema'
 
-export type { SchemxGroupFieldDefinition, SchemxGroupField } from "./group"
+export type { SchemxGroupFieldDefinition, SchemxGroupField } from './group'
 
-export type { SchemxDependencyRendererContext, SchemxDependencyField } from "./dependency"
+export type { SchemxDependencyRendererContext, SchemxDependencyField } from './dependency'
 
 export type {
   FieldArrayItemValue,
   FieldArrayChange,
+  FieldArrayRange,
   FieldArrayPath,
   SchemxDynamicDefinition,
   SchemxDynamicField,
@@ -66,23 +68,23 @@ export type {
   SchemxDynamicItemSchema,
   SchemxDynamicItemDependency,
   SchemxDynamicItemDependencyRendererContext,
-} from "./dynamic"
+} from './dynamic'
 
 export type {
   DisposeBag,
   DisposeCallback,
   DisposePhase,
   DisposeSubscription,
-} from "./dispose"
+} from './dispose'
 
 export type {
   DeepNamePath,
   PathValueByArray,
   PathValueByString,
   PathValue,
-} from "../../shared/path/namePathType"
+} from '../../shared/path'
 
-export type { DeepReadonly, CSSProperties } from "../../shared/types"
+export type { DeepReadonly, CSSProperties } from '../../shared/types'
 
 export type {
   SchemxConditionFn,
@@ -94,10 +96,10 @@ export type {
   SchemxFieldDependenciesConditionKey,
   SchemxFieldDependenciesStaticProps,
   SchemxGroupDependencies,
-} from "./dependencies"
+} from './dependencies'
 
-export type { StandardSchemaV1 } from "./standardSchema"
+export type { StandardSchemaV1 } from './standardSchema'
 
-export type { AsyncValidatorRule, AsyncValidatorDescriptor } from "./asyncValidator"
+export type { AsyncValidatorRule, AsyncValidatorDescriptor } from './asyncValidator'
 
-export type { ValidationAdapterV1 } from "./validationAdapter"
+export type { ValidationAdapterV1 } from './validationAdapter'

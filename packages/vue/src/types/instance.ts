@@ -1,5 +1,5 @@
-import type { ScrollToFieldOptions } from "./index"
-import type { SchemxInstance as CoreInstance, NamePath, Values } from "@schemx/core"
+import type { ScrollToFieldOptions } from './index'
+import type { SchemxInstance as CoreInstance, NamePath, Values } from '@schemx/core'
 
 /**
  * 在 Core 原生实例上组合 Vue 能力，不修改 Core 的声明合并入口。

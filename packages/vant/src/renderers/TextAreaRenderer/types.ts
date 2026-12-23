@@ -4,7 +4,7 @@
  * @module renderers/TextAreaRenderer/types
  */
 
-import type { InputValue, SchemxInputProps } from "../../components/Input/types"
+import type { InputValue, SchemxInputProps } from '../../components/Input/types'
 
 export type TextAreaValue = InputValue
 
@@ -34,7 +34,7 @@ export interface TextAreaAutosize {
  */
 export interface TextAreaRendererProps extends Omit<
   SchemxInputProps,
-  "value" | "type" | "onChange"
+  'value' | 'type' | 'onChange'
 > {
   /** 当前值 */
   value?: TextAreaValue
@@ -61,7 +61,7 @@ export interface TextAreaRendererProps extends Omit<
   /** 是否禁用 */
   disabled?: boolean
   /** 文本对齐方式 */
-  align?: "left" | "center" | "right"
+  align?: 'left' | 'center' | 'right'
   /** 是否显示字数统计 */
   showWordLimit?: boolean
 }

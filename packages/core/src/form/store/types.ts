@@ -7,7 +7,7 @@
  * @module core/store/types
  */
 
-import type { ReadonlyState } from "../../shared/reactivity"
+import type { ReadonlyState } from '../../shared/reactivity'
 import type {
   FieldArrayChange,
   FieldArrayPath,
@@ -16,8 +16,8 @@ import type {
   SetValueAction,
   SetValuesAction,
   Values,
-} from "../types"
-import type { ValidationRuleIssue } from "../validator"
+} from '../types'
+import type { ValidationRuleIssue } from '../validator'
 
 /**
  * 与字段路径记录共用身份的原生只读状态。

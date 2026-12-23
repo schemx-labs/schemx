@@ -1,4 +1,8 @@
-export { createColumnDictionaryChannel } from "./createChannel"
+export { createColumnDictionaryChannel } from './createChannel'
+
+export { createColumnDictionaryChannels } from './channels'
+
+export { isTableDictionaryOption } from './options'
 
 export type {
   ColumnDictionaryChannel,
@@ -7,4 +11,4 @@ export type {
   TableDictionaryInput,
   TableDictionaryOption,
   TableDictionaryResult,
-} from "./types"
+} from './types'

@@ -1,6 +1,6 @@
-import type { RegistryOptions } from "../../shared/registry"
-import type { RendererRegistry } from "../registry/rendererRegistry"
-import type { SchemxInstance, SchemxRendererKey, Values } from "../types"
+import type { RegistryOptions } from '../../shared/registry'
+import type { RendererRegistry } from '../registry'
+import type { SchemxInstance, SchemxRendererKey, Values } from '../types'
 
 /**
  * Renderer 注册表的公开操作。
@@ -8,7 +8,7 @@ import type { SchemxInstance, SchemxRendererKey, Values } from "../types"
  */
 export type FormRendererApi<TValues extends Values> = Pick<
   SchemxInstance<TValues>,
-  "getRenderer" | "getRendererEntry" | "registerRenderer" | "hasRenderer"
+  'getRenderer' | 'getRendererEntry' | 'registerRenderer' | 'hasRenderer'
 >
 
 /**
@@ -23,10 +23,10 @@ export function createFormRenderer<TValues extends Values>(
   // 共享 Registry 擦除了表单值与 Renderer 键的泛型；仅在此恢复公开读取契约。
   const getRendererEntry = rendererRegistry.resolveEntry.bind(
     rendererRegistry
-  ) as SchemxInstance<TValues>["getRendererEntry"]
+  ) as SchemxInstance<TValues>['getRendererEntry']
 
   // unknown 已包含描述符，注册操作统一委托 Registry。
-  const registerRenderer: SchemxInstance<TValues>["registerRenderer"] = (
+  const registerRenderer: SchemxInstance<TValues>['registerRenderer'] = (
     type: SchemxRendererKey<TValues>,
     renderer: unknown,
     registryOptions?: RegistryOptions

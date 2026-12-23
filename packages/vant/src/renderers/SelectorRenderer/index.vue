@@ -9,6 +9,7 @@
         {{ getReadonlyDisplayValue(fieldValue, props.readonlyPlaceholder) }}
       </span>
     </template>
+
     <Selector
       v-bind="selectorProps"
       :options="options"
@@ -32,20 +33,20 @@
    *
    * @module renderers/SelectorRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import Selector from "./Selector.vue"
+  import Selector from './Selector.vue'
 
-  import type { SelectorOption, SelectorRendererProps, SelectValue } from "./types"
+  import type { SelectorOption, SelectorRendererProps, SelectValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "SelectorRendererComponent",
+    name: 'SelectorRendererComponent',
     inheritAttrs: false,
   })
 
@@ -53,25 +54,25 @@
     value: undefined,
     onChange: () => {},
     options: () => [],
-    className: "",
+    className: '',
     fieldNames: () => ({}),
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs() as Record<string, any>
 
-  const selectorValue = defineModel<SelectValue>("value")
+  const selectorValue = defineModel<SelectValue>('value')
 
-  const labelName = computed(() => props.fieldNames?.label || "label")
+  const labelName = computed(() => props.fieldNames?.label || 'label')
 
-  const valueName = computed(() => props.fieldNames?.value || "value")
+  const valueName = computed(() => props.fieldNames?.value || 'value')
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(attrs, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(attrs, 'align', 'right')
   )
 
   const fieldValue = computed(() => {
@@ -113,6 +114,7 @@
 
   const handleChange = (value: SelectValue): void => {
     if (props.readonly || props.disabled) return
+
     selectorValue.value = value
     props.onChange?.(value)
   }

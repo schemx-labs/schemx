@@ -9,6 +9,7 @@
         {{ getReadonlyDisplayValue(displayValue, props.readonlyPlaceholder) }}
       </span>
     </template>
+
     <Slider
       v-bind="sliderProps"
       :model-value="sliderValue"
@@ -25,20 +26,20 @@
    *
    * @module renderers/SliderRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Slider } from "vant"
+  import { Slider } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getReadonlyDisplayValue } from "../../utils"
+  import { getReadonlyDisplayValue } from '../../utils'
 
-  import type { SliderRendererProps, SliderValue } from "./types"
+  import type { SliderRendererProps, SliderValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "SliderRendererComponent",
+    name: 'SliderRendererComponent',
     inheritAttrs: false,
   })
 
@@ -48,20 +49,20 @@
     max: 100,
     step: 1,
     range: false,
-    className: "",
+    className: '',
     onChange: () => {},
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs()
 
-  const sliderValue = defineModel<SliderValue>("value")
+  const sliderValue = defineModel<SliderValue>('value')
 
   const displayValue = computed(() => {
     return Array.isArray(sliderValue.value)
-      ? sliderValue.value.join(" - ")
+      ? sliderValue.value.join(' - ')
       : sliderValue.value
   })
 
@@ -98,6 +99,7 @@
    */
   const handleChange = (value: SliderValue): void => {
     if (props.readonly || props.disabled) return
+
     sliderValue.value = value
     props.onChange?.(value)
   }

@@ -3,7 +3,7 @@
  *
  * @module renderers/SelectorRenderer
  */
-import SelectorRendererComponent from "./index.vue"
+import SelectorRendererComponent from './index.vue'
 
 export default SelectorRendererComponent
 export type {
@@ -11,4 +11,4 @@ export type {
   SelectorProps,
   SelectorRendererProps,
   SelectValue,
-} from "./types"
+} from './types'

@@ -7,22 +7,14 @@
  */
 
 // 有意保留声明合并能力，以支持 Schema 专属的扩展接口。
-
-import type {
-  DefinedFieldValue,
-  FieldRules,
-  FieldValue,
-  NamePath,
-  RequiredConfig,
-  SchemxComponentProps,
-  SchemxFieldDependencies,
-  SchemxInstance,
-  SchemxRendererDefinition,
-  SchemxRendererKey,
-  ValidationTrigger,
-  Values,
-} from "./index"
-import type { FieldDictionaryConfig } from "../dictionary/fieldConfig"
+import type { SchemxComponentProps } from './componentProps'
+import type { SchemxFieldDependencies } from './dependencies'
+import type { ValidationTrigger } from './form'
+import type { SchemxInstance } from './instance'
+import type { DefinedFieldValue, FieldRules, RequiredConfig } from './rule'
+import type { FieldValue, NamePath, Values } from '../../shared/path'
+import type { SchemxRendererDefinition, SchemxRendererKey } from '../../shared/registry'
+import type { FieldDictionaryConfig } from '../dictionary'
 
 /**
  * 自定义 Schema 基础字段扩展接口

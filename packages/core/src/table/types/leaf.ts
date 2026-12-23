@@ -1,11 +1,14 @@
-import type { SchemxTableCellContext } from "./cell"
-import type { TableCellComponentProps } from "./componentProps"
-import type { SchemxTableGroupSchemaDefinition } from "./group"
-import type { SchemxTableRowId } from "./rowId"
-import type { SchemxTableSpecialSchemaDefinition } from "./special"
-import type { NamePath, Values } from "../../shared/path/types"
-import type { TableDictionaryInput } from "../dictionary"
-import type { SchemxTableRendererKey, TableRendererDictionaryTarget } from "../registry"
+import type { SchemxTableCellContext } from './cell'
+import type { TableCellComponentProps } from './componentProps'
+import type { SchemxTableGroupSchemaDefinition } from './group'
+import type { SchemxTableRowId } from './rowId'
+import type { SchemxTableSpecialSchemaDefinition } from './special'
+import type { NamePath, Values } from '../../shared/path'
+import type { TableDictionaryInput } from '../dictionary'
+import type {
+  SchemxTableRendererDefinition,
+  TableRendererDictionaryTarget,
+} from '../registry'
 
 /**
  * 列组件属性的声明合并扩展点。Core 将这些属性随列 Schema 交给适配层。
@@ -32,7 +35,7 @@ type TableCellFormatter<TRow extends Values> = (
  */
 type TableColumnBase<
   TRow extends Values,
-  TKey extends SchemxTableRendererKey | undefined = SchemxTableRendererKey | undefined,
+  TKey extends string | undefined = string | undefined,
 > = {
   /**
    * 表头文本。
@@ -88,15 +91,26 @@ type TableColumnBase<
       readonly componentType: TKey
     })
 
+type DeclaredTableRendererKeys<TRow extends Values> = Extract<
+  keyof SchemxTableRendererDefinition<TRow>,
+  string
+>
+
 /**
  * 数据列和特殊列共享的配置，根据组件键收窄 Props。
+ *
+ * `componentType` 可省略以交由适配层选择默认组件；声明扩展存在时只允许已声明的组件键，
+ * 省略声明扩展时允许任意字符串组件键。
+ *
  * @typeParam TRow - 组件 Props 和列回调关联的行数据类型。
  */
 export type TableColumnByComp<TRow extends Values> = (
   | TableColumnBase<TRow, undefined>
-  | {
-      [TKey in SchemxTableRendererKey]: TableColumnBase<TRow, TKey>
-    }[SchemxTableRendererKey]
+  | ([DeclaredTableRendererKeys<TRow>] extends [never]
+      ? TableColumnBase<TRow, string>
+      : {
+          [TKey in DeclaredTableRendererKeys<TRow>]: TableColumnBase<TRow, TKey>
+        }[DeclaredTableRendererKeys<TRow>])
 ) &
   SchemxTableSchemaDefinition<TRow>
 
@@ -126,7 +140,7 @@ export type SchemxTableBaseSchema<TRow extends Values = Values> =
       TKey in Exclude<
         | keyof SchemxTableGroupSchemaDefinition<TRow>
         | keyof SchemxTableSpecialSchemaDefinition<TRow>,
-        keyof TableColumnByComp<TRow> | "key" | "name" | "type"
+        keyof TableColumnByComp<TRow> | 'key' | 'name' | 'type'
       >
     ]?: never
   }

@@ -1,27 +1,27 @@
 // @vitest-environment happy-dom
 
-import { h } from "vue"
+import { h } from 'vue'
 
-import { mount } from "@vue/test-utils"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import Dynamic from ".."
+import Dynamic from '..'
 
-import type { SchemxViewDynamicSchema, SchemxViewSchema } from "@schemx/core"
+import type { SchemxViewDynamicSchema, SchemxViewSchema } from '@schemx/core'
 
-describe("Dynamic", () => {
-  it("按行将 children 委托给 SchemaList 渲染回调", () => {
-    const firstChildren = [createField("users.0.name")]
+describe('Dynamic', () => {
+  it('按行将 children 委托给 SchemaList 渲染回调', () => {
+    const firstChildren = [createField('users.0.name')]
 
-    const secondChildren = [createField("users.1.name")]
+    const secondChildren = [createField('users.1.name')]
 
     const schema = createSchema([
-      { nodeId: 2, key: "row-a", index: 0, children: firstChildren },
-      { nodeId: 3, key: "row-b", index: 1, children: secondChildren },
+      { nodeId: 2, key: 'row-a', index: 0, children: firstChildren },
+      { nodeId: 3, key: 'row-b', index: 1, children: secondChildren },
     ])
 
     const renderChildren = vi.fn((schemas: readonly SchemxViewSchema[]) =>
-      h("div", { "data-row-size": schemas.length })
+      h('div', { 'data-row-size': schemas.length })
     )
 
     const wrapper = mount(Dynamic, {
@@ -34,7 +34,7 @@ describe("Dynamic", () => {
     expect(wrapper.findAll("[data-row-size='1']")).toHaveLength(2)
   })
 
-  it("visible=false 时不调用子级渲染回调", () => {
+  it('visible=false 时不调用子级渲染回调', () => {
     const renderChildren = vi.fn(() => null)
 
     const wrapper = mount(Dynamic, {
@@ -45,7 +45,7 @@ describe("Dynamic", () => {
     })
 
     expect(renderChildren).not.toHaveBeenCalled()
-    expect(wrapper.html()).toBe("")
+    expect(wrapper.html()).toBe('')
   })
 })
 
@@ -54,7 +54,7 @@ function createField(name: string): SchemxViewSchema {
     key: name,
     name,
     label: name,
-    componentType: "input",
+    componentType: 'input',
     visible: true,
     readonly: false,
     disabled: false,
@@ -64,14 +64,14 @@ function createField(name: string): SchemxViewSchema {
 }
 
 function createSchema(
-  items: SchemxViewDynamicSchema["items"],
+  items: SchemxViewDynamicSchema['items'],
   overrides: Partial<SchemxViewDynamicSchema> = {}
 ): SchemxViewDynamicSchema {
   return {
-    key: "users",
-    name: "users",
-    label: "用户",
-    componentType: "dynamic",
+    key: 'users',
+    name: 'users',
+    label: '用户',
+    componentType: 'dynamic',
     visible: true,
     readonly: false,
     disabled: false,

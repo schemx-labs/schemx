@@ -4,17 +4,17 @@
  * @module core/adapter/formStateAdapter/types
  */
 
-import type { ReadonlyState } from "../../../shared/reactivity"
-import type { ResolvedFormConfig } from "../../config"
-import type { SchemxViewSchema } from "../../runtime/view"
-import type { StorePending } from "../../store"
+import type { ReadonlyState } from '../../../shared/reactivity'
+import type { SchemxFormConfig } from '../../config'
+import type { SchemxViewSchema } from '../../runtime/view'
+import type { StorePending } from '../../store'
 import type {
   DeepReadonly,
   FieldValue,
   NamePath,
   SchemxInstance,
   Values,
-} from "../../types"
+} from '../../types'
 
 /**
  * 可被 UI 框架消费的同步快照来源。
@@ -147,7 +147,7 @@ export interface FormStateAdapter<TValues extends Values> {
   /**
    * 当前生效的运行期配置。
    */
-  readonly config: SnapshotSource<ResolvedFormConfig<TValues>>
+  readonly config: SnapshotSource<SchemxFormConfig<TValues>>
   /**
    * 原始表单是否已销毁；不表示 adapter 是否已释放。
    */

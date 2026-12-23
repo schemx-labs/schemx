@@ -6,22 +6,22 @@
  * @module components/Field/slot
  */
 
-import { computed, h, markRaw, toRaw } from "vue"
-import type { Component, ShallowRef, Slots, VNodeChild } from "vue"
+import { computed, h, markRaw, toRaw } from 'vue'
+import type { Component, ShallowRef, Slots, VNodeChild } from 'vue'
 
-import classnames from "classnames"
+import classnames from 'classnames'
 
-import { extractChildSlots, normalizeNameKey, resolveSlot } from "../../utils"
-import Icon from "../Icon"
+import { extractChildSlots, normalizeNameKey, resolveSlot } from '../../utils'
+import Icon from '../Icon'
 
-import type { FormConfigContextValue } from "../../context"
-import type { FieldInstance } from "../../types"
+import type { FormConfigContextValue } from '../../context'
+import type { FieldInstance } from '../../types'
 import type {
   SchemxComponentProps,
   SchemxInstance,
   SchemxViewFieldSchema,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * Field 插槽渲染所需的状态与依赖。
@@ -93,19 +93,19 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
   const { schemaRef, field, form, formContext, componentProps, slots } = options
 
   const labelWidth = computed(() => {
-    if (schemaRef.value.labelPosition === "top") {
-      return "100%"
+    if (schemaRef.value.labelPosition === 'top') {
+      return '100%'
     }
 
     // 数值和纯数字字符串使用 px，保留带单位的 CSS 宽度。
-    const width = schemaRef.value.labelWidth ?? "auto"
+    const width = schemaRef.value.labelWidth ?? 'auto'
 
     return /^\d+(?:\.\d+)?$/.test(String(width)) ? `${width}px` : width
   })
 
   const labelAlign = computed(() => {
-    if (schemaRef.value.labelPosition === "top") {
-      return "left"
+    if (schemaRef.value.labelPosition === 'top') {
+      return 'left'
     }
 
     return schemaRef.value.labelAlign
@@ -175,12 +175,12 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
             </span>
           )}
           <span
-            class={classnames("schemx-field__label-text", {
-              "is-required": showRequiredMark,
+            class={classnames('schemx-field__label-text', {
+              'is-required': showRequiredMark,
             })}
           >
             {schemaRef.value.label}
-            {colon ? ":" : ""}
+            {colon ? ':' : ''}
           </span>
         </>
       )
@@ -193,7 +193,7 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
           width: labelWidth.value,
           textAlign: labelAlign.value,
           justifyContent: labelAlign.value,
-          marginLeft: labelAlign.value === "right" ? "auto" : "",
+          marginLeft: labelAlign.value === 'right' ? 'auto' : '',
         }}
       >
         {renderLabelContent()}
@@ -204,7 +204,7 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
   /**
    * 渲染字段主体前的 `{name}Before` 插槽。
    */
-  const renderBefore = (): VNodeChild => renderFieldSlot("Before")
+  const renderBefore = (): VNodeChild => renderFieldSlot('Before')
 
   /**
    * 渲染控件区域，优先使用 `{name}Content` 插槽。
@@ -262,7 +262,7 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
   /**
    * 渲染字段错误区域后的 `{name}After` 插槽。
    */
-  const renderAfter = (): VNodeChild => renderFieldSlot("After")
+  const renderAfter = (): VNodeChild => renderFieldSlot('After')
 
   /**
    * 渲染错误区域，优先使用 `{name}Error` 插槽。
@@ -279,8 +279,8 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
         class="schemx-field__error"
         style={{
           marginLeft:
-            schemaRef.value?.labelPosition === "top"
-              ? "8px"
+            schemaRef.value?.labelPosition === 'top'
+              ? '8px'
               : `calc(${labelWidth.value} + var(--schemx-field-gap))`,
         }}
       >

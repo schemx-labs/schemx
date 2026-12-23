@@ -1,15 +1,15 @@
-import { useVueFormRuntime } from "../bridge"
+import { useVueFormRuntime } from '../bridge'
 
 import {
   injectFormContextState,
   provideFormContextState,
   readFormContextInstance,
-} from "./index"
+} from './index'
 
-import type { FormConfigContextValue } from "./index"
-import type { VueFormRuntime } from "../bridge"
-import type { SchemxInstance as VueInstance } from "../types"
-import type { SchemxInstance, Values } from "@schemx/core"
+import type { FormConfigContextValue } from './index'
+import type { VueFormRuntime } from '../bridge'
+import type { SchemxInstance as VueInstance } from '../types'
+import type { SchemxInstance, Values } from '@schemx/core'
 
 /**
  * 提供实例的旧入口，保持仅注册实例的行为。
@@ -66,8 +66,8 @@ export function useFormConfigContext<
 
   if (config === undefined) {
     throw new Error(
-      "[schemx] useFormConfigContext() must be called inside a <SchemxForm> descendant. " +
-        "Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup()."
+      '[schemx] useFormConfigContext() must be called inside a <SchemxForm> descendant. ' +
+        'Ensure provideFormContext({ form, schemaConfig }) is called synchronously during setup().'
     )
   }
 

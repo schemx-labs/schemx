@@ -4,8 +4,8 @@
  * @remarks 断言构建后的 dist 产物保留了 externals，且不泄漏内部源码路径。
  * 原实现用 `rg --pcre2` 拼正则；这里直接读文件内容匹配，避免额外进程与 rg 依赖。
  */
-import { readFile } from "node:fs/promises"
-import path from "node:path"
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 
 /** 一条产物断言：必需与禁止的裸依赖。 */
 interface BundleRule {
@@ -20,52 +20,52 @@ interface BundleRule {
 /** 构建产物的 external 断言表。 */
 const BUNDLE_RULES: readonly BundleRule[] = [
   {
-    file: "packages/core/dist/index.mjs",
-    required: ["async-validator"],
-    forbidden: ["@schemx/validator"],
+    file: 'packages/core/dist/index.mjs',
+    required: ['async-validator'],
+    forbidden: ['@schemx/validator'],
   },
   {
-    file: "packages/core/dist/index.cjs",
-    required: ["async-validator"],
-    forbidden: ["@schemx/validator"],
+    file: 'packages/core/dist/index.cjs',
+    required: ['async-validator'],
+    forbidden: ['@schemx/validator'],
   },
   {
-    file: "packages/core/dist/index.mjs",
-    required: ["es-toolkit", "es-toolkit/compat", "@preact/signals-core"],
+    file: 'packages/core/dist/index.mjs',
+    required: ['es-toolkit', 'es-toolkit/compat', '@preact/signals-core'],
   },
   {
-    file: "packages/core/dist/index.cjs",
-    required: ["es-toolkit", "es-toolkit/compat", "@preact/signals-core"],
+    file: 'packages/core/dist/index.cjs',
+    required: ['es-toolkit', 'es-toolkit/compat', '@preact/signals-core'],
   },
   {
-    file: "packages/vue/dist/index.mjs",
-    required: ["@schemx/core", "classnames", "es-toolkit"],
-    forbidden: ["simple-async-context", "@preact/signals-core"],
+    file: 'packages/vue/dist/index.mjs',
+    required: ['@schemx/core', 'classnames', 'es-toolkit'],
+    forbidden: ['simple-async-context', '@preact/signals-core'],
   },
   {
-    file: "packages/vue/dist/index.cjs",
-    required: ["@schemx/core", "classnames", "es-toolkit"],
-    forbidden: ["simple-async-context", "@preact/signals-core"],
+    file: 'packages/vue/dist/index.cjs',
+    required: ['@schemx/core', 'classnames', 'es-toolkit'],
+    forbidden: ['simple-async-context', '@preact/signals-core'],
   },
   {
-    file: "packages/vant/dist/index.mjs",
-    required: ["@schemx/vue", "classnames", "dayjs", "es-toolkit"],
-    forbidden: ["simple-async-context", "@preact/signals-core"],
+    file: 'packages/vant/dist/index.mjs',
+    required: ['@schemx/vue', 'classnames', 'dayjs', 'es-toolkit'],
+    forbidden: ['simple-async-context', '@preact/signals-core'],
   },
   {
-    file: "packages/vant/dist/index.cjs",
-    required: ["@schemx/vue", "classnames", "dayjs", "es-toolkit"],
-    forbidden: ["simple-async-context", "@preact/signals-core"],
+    file: 'packages/vant/dist/index.cjs',
+    required: ['@schemx/vue', 'classnames', 'dayjs', 'es-toolkit'],
+    forbidden: ['simple-async-context', '@preact/signals-core'],
   },
   {
-    file: "packages/element-plus/dist/index.mjs",
-    required: ["@schemx/vue", "element-plus", "@element-plus/icons-vue", "dayjs"],
-    forbidden: ["vant", "simple-async-context", "@preact/signals-core"],
+    file: 'packages/element-plus/dist/index.mjs',
+    required: ['@schemx/vue', 'element-plus', '@element-plus/icons-vue', 'dayjs'],
+    forbidden: ['vant', 'simple-async-context', '@preact/signals-core'],
   },
   {
-    file: "packages/element-plus/dist/index.cjs",
-    required: ["@schemx/vue", "element-plus", "@element-plus/icons-vue", "dayjs"],
-    forbidden: ["vant", "simple-async-context", "@preact/signals-core"],
+    file: 'packages/element-plus/dist/index.cjs',
+    required: ['@schemx/vue', 'element-plus', '@element-plus/icons-vue', 'dayjs'],
+    forbidden: ['vant', 'simple-async-context', '@preact/signals-core'],
   },
 ]
 
@@ -82,48 +82,48 @@ interface DeclarationRule {
 /** 类型声明的 token 断言表。 */
 const DECLARATION_RULES: readonly DeclarationRule[] = [
   {
-    file: "packages/vue/dist/index.d.ts",
-    required: ["createFormComponent", "provideSchemxAppConfig"],
-    forbidden: ["../../core/src", "../../vue/src"],
+    file: 'packages/vue/dist/index.d.ts',
+    required: ['createFormComponent', 'provideSchemxAppConfig'],
+    forbidden: ['../../core/src', '../../vue/src'],
   },
   {
-    file: "packages/vant/dist/index.d.ts",
-    required: ["@schemx/vue"],
-    forbidden: ["../../vue/src", "../../core/src"],
+    file: 'packages/vant/dist/index.d.ts',
+    required: ['@schemx/vue'],
+    forbidden: ['../../vue/src', '../../core/src'],
   },
   {
-    file: "packages/vant/dist/types/schemx.d.ts",
-    required: ["@schemx/vue", "@schemx/core"],
-    forbidden: ["../../vue/src", "../../core/src"],
+    file: 'packages/vant/dist/types/schemx.d.ts',
+    required: ['@schemx/vue', '@schemx/core'],
+    forbidden: ['../../vue/src', '../../core/src'],
   },
   {
-    file: "packages/element-plus/dist/index.d.ts",
-    required: ["@schemx/vue"],
-    forbidden: ["../../vue/src", "../../core/src", "vant"],
+    file: 'packages/element-plus/dist/index.d.ts',
+    required: ['@schemx/vue'],
+    forbidden: ['../../vue/src', '../../core/src', 'vant'],
   },
   {
-    file: "packages/element-plus/dist/types/schemx.d.ts",
-    required: ["@schemx/vue", "@schemx/core", "element-plus"],
-    forbidden: ["../../vue/src", "../../core/src", "vant"],
+    file: 'packages/element-plus/dist/types/schemx.d.ts',
+    required: ['@schemx/vue', '@schemx/core', 'element-plus'],
+    forbidden: ['../../vue/src', '../../core/src', 'vant'],
   },
 ]
 
 /** 样式产物的 token 断言表。 */
 const ASSET_RULES: readonly DeclarationRule[] = [
   {
-    file: "packages/vue/dist/style.css",
-    required: [".schemx-row", ".schemx-field"],
-    forbidden: ["--van-", "--el-"],
+    file: 'packages/vue/dist/style.css',
+    required: ['.schemx-row', '.schemx-field'],
+    forbidden: ['--van-', '--el-'],
   },
   {
-    file: "packages/vant/dist/style.css",
-    required: ["--van-primary-color", ".schemx-field-wrapper--first"],
-    forbidden: ["--el-"],
+    file: 'packages/vant/dist/style.css',
+    required: ['--van-primary-color', '.schemx-field-wrapper--first'],
+    forbidden: ['--el-'],
   },
   {
-    file: "packages/element-plus/dist/style.css",
-    required: ["--el-color-primary", ".schemx-group-wrapper"],
-    forbidden: ["--van-"],
+    file: 'packages/element-plus/dist/style.css',
+    required: ['--el-color-primary', '.schemx-group-wrapper'],
+    forbidden: ['--van-'],
   },
 ]
 
@@ -189,7 +189,7 @@ async function readArtifact(
   failures: string[]
 ): Promise<string | undefined> {
   try {
-    return await readFile(path.join(root, relativePath), "utf8")
+    return await readFile(path.join(root, relativePath), 'utf8')
   } catch {
     failures.push(`${relativePath}: 文件不存在`)
 
@@ -216,6 +216,7 @@ async function collectArtifactSpecifiers(
   }
 
   visited.add(file)
+
   const source = await readArtifact(root, file, failures)
 
   if (source === undefined) {
@@ -227,7 +228,7 @@ async function collectArtifactSpecifiers(
   const found = new Set(imports)
 
   for (const specifier of imports) {
-    if (!specifier.startsWith(".") || !/\.(?:mjs|cjs|js)$/.test(specifier)) {
+    if (!specifier.startsWith('.') || !/\.(?:mjs|cjs|js)$/.test(specifier)) {
       continue
     }
 
@@ -260,9 +261,10 @@ export async function checkBundleBoundaries(
   for (const rule of BUNDLE_RULES) {
     if (
       directories &&
-      !directories.some((directory) => rule.file.startsWith(directory + "/"))
+      !directories.some((directory) => rule.file.startsWith(directory + '/'))
     )
       continue
+
     const specifiers = await collectArtifactSpecifiers(root, rule.file, failures)
 
     if (specifiers === undefined) {
@@ -285,9 +287,10 @@ export async function checkBundleBoundaries(
   for (const rule of [...DECLARATION_RULES, ...ASSET_RULES]) {
     if (
       directories &&
-      !directories.some((directory) => rule.file.startsWith(directory + "/"))
+      !directories.some((directory) => rule.file.startsWith(directory + '/'))
     )
       continue
+
     const source = await readArtifact(root, rule.file, failures)
 
     if (source === undefined) {

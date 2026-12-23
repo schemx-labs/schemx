@@ -1,5 +1,5 @@
-import type { Values } from "../../shared/path/types"
-import type { SchemxViewTableColumn, SchemxViewTableColumnNode } from "../types/view"
+import type { Values } from '../../shared/path'
+import type { SchemxViewTableColumn, SchemxViewTableColumnNode } from '../types'
 
 /**
  * 按显示顺序读取列树中的叶子，返回树中原有的叶子对象。
@@ -20,7 +20,7 @@ export function getLeafColumns<TRow extends Values>(
    */
   const collect = (nodes: readonly SchemxViewTableColumnNode<TRow>[]): void => {
     for (const node of nodes) {
-      if (node.kind === "group") {
+      if (node.kind === 'group') {
         collect(node.children)
       } else {
         leaves.push(node)

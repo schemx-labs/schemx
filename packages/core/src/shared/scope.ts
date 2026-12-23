@@ -264,5 +264,5 @@ const runCleanup = (cleanup: Cleanup): void => {
  * ```
  */
 export function reportCleanupError(error: unknown): void {
-  console.error("[schemx] Scope cleanup 执行错误", error)
+  console.error('[schemx] Scope cleanup 执行错误', error)
 }

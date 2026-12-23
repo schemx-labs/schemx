@@ -3,29 +3,29 @@
  * @module core/runtime/createSchemaRuntime
  */
 
-import { createScheduler } from "../../shared/scheduler"
-import { createScope } from "../../shared/scope"
+import { createScope } from '../../shared'
+import { createScheduler } from '../../shared/scheduler'
 
-import { createSchemaCompiler } from "./compiler"
-import { createRuntimeFieldAccess } from "./field/access"
-import { createNodeManager } from "./node"
-import { createRuntimeNodeFactory } from "./node/factory"
-import { createReconciler } from "./reconciler"
-import { subscribeViewSchemas as subscribeRootViewSchemas } from "./view/subscribeViewSchemas"
-import { attachRootViewSchemas } from "./view/viewProjection"
+import { createSchemaCompiler } from './compiler'
+import { createRuntimeFieldAccess } from './field'
+import { createNodeManager } from './node'
+import { createRuntimeNodeFactory } from './node'
+import { createReconciler } from './reconciler'
+import { subscribeViewSchemas as subscribeRootViewSchemas } from './view'
+import { attachRootViewSchemas } from './view'
 
-import type { FormRuntimeContext } from "./context"
-import type { ReadonlySignal } from "../../shared/reactivity"
-import type { ResolvedFormConfig } from "../config/createFormConfig"
-import type { SchemxInstance, Values } from "../types"
-import type { RuntimeFieldAccess } from "./field/access"
-import type { NodeLifecycleHooks } from "./node/snapshot"
-import type { Reconciler } from "./reconciler"
+import type { FormRuntimeContext } from './context'
+import type { ReadonlySignal } from '../../shared/reactivity'
+import type { SchemxFormConfig } from '../config'
+import type { SchemxInstance, Values } from '../types'
+import type { RuntimeFieldAccess } from './field'
+import type { NodeLifecycleHooks } from './node'
+import type { Reconciler } from './reconciler'
 
 /** runtime 装配时固定的配置和生命周期钩子。 */
 interface SchemaRuntimeOptions<TValues extends Values> {
   /** 当前表单已解析的初始配置。 */
-  readonly config: ResolvedFormConfig<TValues>
+  readonly config: SchemxFormConfig<TValues>
   /** 节点提交阶段通知的业务钩子。 */
   readonly lifecycleHooks?: NodeLifecycleHooks<TValues>
 }
@@ -33,25 +33,25 @@ interface SchemaRuntimeOptions<TValues extends Values> {
 /** 连接业务端口后可执行的根 Schema 操作。 */
 export interface SchemaRuntimeTree<TValues extends Values> extends Pick<
   SchemxInstance<TValues>,
-  "getViewSchemas" | "subscribeViewSchemas"
+  'getViewSchemas' | 'subscribeViewSchemas'
 > {
   /** 提交一版完整根 Schema。 */
-  readonly reconcile: Reconciler<TValues>["reconcile"]
+  readonly reconcile: Reconciler<TValues>['reconcile']
   /**
    * 应用候选配置并刷新已挂载节点；失败时恢复编译配置。
    * @param next - 尚未发布的配置。
    * @param previous - 上一次成功发布的配置。
    */
   readonly refreshConfig: (
-    next: ResolvedFormConfig<TValues>,
-    previous: ResolvedFormConfig<TValues>
+    next: SchemxFormConfig<TValues>,
+    previous: SchemxFormConfig<TValues>
   ) => void
 }
 
 /** 表单提供给 runtime 的业务端口。 */
 type SchemaRuntimePorts<TValues extends Values> = Omit<
   FormRuntimeContext<TValues>,
-  "debug" | "nodeManager" | "scheduler"
+  'debug' | 'nodeManager' | 'scheduler'
 >
 
 /** 表单装配期间持有的 runtime 能力。 */
@@ -61,7 +61,7 @@ interface SchemaRuntime<TValues extends Values> {
   /** 供规则、校验与字典使用的字段查询接口。 */
   readonly fields: RuntimeFieldAccess<TValues>
   /** 与公开表单实例共享的依赖等待入口。 */
-  readonly waitForDependencies: SchemxInstance<TValues>["waitForDependencies"]
+  readonly waitForDependencies: SchemxInstance<TValues>['waitForDependencies']
   /**
    * 连接表单业务端口，准备根视图和节点协调。
    * @param ports - 已完成装配的表单服务。
@@ -90,6 +90,8 @@ export function createSchemaRuntime<TValues extends Values>(
 
   // 诊断配置在表单创建时固定。
   const { config, lifecycleHooks } = options
+
+  const debug = config.debug ?? false
 
   try {
     // 校验与依赖 effect 共用同一调度器。
@@ -123,7 +125,7 @@ export function createSchemaRuntime<TValues extends Values>(
     }
 
     // timeout 为等待有效调度工作的最长时间，销毁后直接完成。
-    const waitForDependencies: SchemxInstance<TValues>["waitForDependencies"] = (
+    const waitForDependencies: SchemxInstance<TValues>['waitForDependencies'] = (
       timeout
     ) => (root.disposed.value ? Promise.resolve(true) : scheduler.whenIdle(timeout))
 
@@ -138,12 +140,12 @@ export function createSchemaRuntime<TValues extends Values>(
       scope.add(compiler.invalidateConfigCache)
 
       // 节点和动态行共享表单自己的身份序列。
-      const nodeFactory = createRuntimeNodeFactory<TValues>(config.debug)
+      const nodeFactory = createRuntimeNodeFactory<TValues>(debug)
 
       const reconciler = createReconciler({
         compiler,
         nodeFactory,
-        context: { ...ports, debug: config.debug, nodeManager, scheduler },
+        context: { ...ports, debug, nodeManager, scheduler },
         lifecycleHooks,
       })
 
@@ -151,25 +153,27 @@ export function createSchemaRuntime<TValues extends Values>(
       attachRootViewSchemas(root)
 
       // next 为候选配置，previous 为失败时恢复的编译配置。
-      const refreshConfig: SchemaRuntimeTree<TValues>["refreshConfig"] = (
+      const refreshConfig: SchemaRuntimeTree<TValues>['refreshConfig'] = (
         next,
         previous
       ) => {
         compiler.setConfig(next)
+
         try {
           reconciler.refresh()
         } catch (error) {
           compiler.setConfig(previous)
+
           throw error
         }
       }
 
       // 读取已解析的根视图；运行时销毁后返回空列表。
-      const getViewSchemas: SchemaRuntimeTree<TValues>["getViewSchemas"] = () =>
+      const getViewSchemas: SchemaRuntimeTree<TValues>['getViewSchemas'] = () =>
         root.disposed.value ? [] : (root.viewSchemas?.value ?? [])
 
       // callback 接收已提交的最新视图，订阅跟随根节点作用域释放。
-      const subscribeViewSchemas: SchemaRuntimeTree<TValues>["subscribeViewSchemas"] = (
+      const subscribeViewSchemas: SchemaRuntimeTree<TValues>['subscribeViewSchemas'] = (
         callback
       ) => {
         if (root.disposed.value) {
@@ -197,6 +201,7 @@ export function createSchemaRuntime<TValues extends Values>(
     }
   } catch (error) {
     scope.dispose()
+
     throw error
   }
 }

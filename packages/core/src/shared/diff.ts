@@ -11,7 +11,7 @@
  * @module core/utils/diff
  */
 
-import { isEqual } from "es-toolkit/compat"
+import { isEqual } from 'es-toolkit/compat'
 
 /**
  * 对比两个对象的顶层属性，仅返回变化的属性新值。

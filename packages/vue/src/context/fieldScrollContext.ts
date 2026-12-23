@@ -4,8 +4,8 @@
  * @module context/fieldScrollContext
  */
 
-import { inject, provide } from "vue"
-import type { InjectionKey } from "vue"
+import { inject, provide } from 'vue'
+import type { InjectionKey } from 'vue'
 
 /**
  * 管理单个 Schemx 表单中的字段元素与 Group 控制器。
@@ -94,12 +94,12 @@ export interface GroupScrollController {
 
 // 让同一表单下的 Field 与 Group 共享字段滚动注册表。
 const FIELD_SCROLL_REGISTRY_KEY: InjectionKey<FieldScrollRegistry> = Symbol(
-  "schemx:field-scroll-registry"
+  'schemx:field-scroll-registry'
 )
 
 // 让嵌套 Group 继承祖先的 Schema key 路径。
 const GROUP_SCROLL_PATH_KEY: InjectionKey<readonly string[]> = Symbol(
-  "schemx:group-scroll-path"
+  'schemx:group-scroll-path'
 )
 
 /**

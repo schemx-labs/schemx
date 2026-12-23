@@ -3,20 +3,20 @@
  *
  * @remarks 只读取 Git 与包级说明文件，并将 Markdown 写入调用方指定文件。
  */
-import { accessSync, constants, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import path from "node:path"
+import { accessSync, constants, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 
-import { failure } from "../core/errors.ts"
-import { run } from "../core/exec.ts"
+import { failure } from '../core/errors.ts'
+import { run } from '../core/exec.ts'
 
 /** 提交主题到发布说明分类的匹配规则。 */
 const CATEGORIES: readonly (readonly [string, RegExp])[] = [
-  ["Features", /^feat(\(|:|!)/],
-  ["Fixes", /^fix(\(|:|!)/],
-  ["Performance", /^perf(\(|:|!)/],
-  ["Refactors", /^refactor(\(|:|!)/],
-  ["Documentation", /^docs(\(|:|!)/],
-  ["Tooling", /^(chore|build|ci|test)(\(|:|!)/],
+  ['Features', /^feat(\(|:|!)/],
+  ['Fixes', /^fix(\(|:|!)/],
+  ['Performance', /^perf(\(|:|!)/],
+  ['Refactors', /^refactor(\(|:|!)/],
+  ['Documentation', /^docs(\(|:|!)/],
+  ['Tooling', /^(chore|build|ci|test)(\(|:|!)/],
 ]
 
 /** 与任一分类都不匹配的前缀。 */
@@ -57,21 +57,21 @@ export async function previousTag(
   currentTag: string,
   targetRef: string
 ): Promise<string> {
-  const result = await run("git", ["tag", "--sort=-creatordate", "--merged", targetRef], {
+  const result = await run('git', ['tag', '--sort=-creatordate', '--merged', targetRef], {
     capture: true,
   })
 
   if (result.code !== 0) {
-    return ""
+    return ''
   }
 
-  for (const tag of result.stdout.split("\n")) {
-    if (tag !== "" && tag !== currentTag && tag.startsWith(`${packageName}@`)) {
+  for (const tag of result.stdout.split('\n')) {
+    if (tag !== '' && tag !== currentTag && tag.startsWith(`${packageName}@`)) {
       return tag
     }
   }
 
-  return ""
+  return ''
 }
 
 /**
@@ -82,7 +82,7 @@ export async function previousTag(
  */
 function summarizeCommits(subjects: readonly string[]): string {
   if (subjects.length === 0) {
-    return "\n- 本次发布没有检测到新的 Git commit。\n"
+    return '\n- 本次发布没有检测到新的 Git commit。\n'
   }
 
   const sections: string[] = []
@@ -92,7 +92,7 @@ function summarizeCommits(subjects: readonly string[]): string {
 
     if (matched.length > 0) {
       sections.push(
-        `\n### ${title}\n\n${matched.map((line) => `- ${line}`).join("\n")}\n`
+        `\n### ${title}\n\n${matched.map((line) => `- ${line}`).join('\n')}\n`
       )
     }
   }
@@ -100,10 +100,10 @@ function summarizeCommits(subjects: readonly string[]): string {
   const unmatched = subjects.filter((subject) => !CATEGORIZED.test(subject))
 
   if (unmatched.length > 0) {
-    sections.push(`\n### Other\n\n${unmatched.map((line) => `- ${line}`).join("\n")}\n`)
+    sections.push(`\n### Other\n\n${unmatched.map((line) => `- ${line}`).join('\n')}\n`)
   }
 
-  return sections.join("")
+  return sections.join('')
 }
 
 /**
@@ -113,7 +113,7 @@ function summarizeCommits(subjects: readonly string[]): string {
  * @returns 主题列表。
  */
 async function commitSubjects(commitRange: string): Promise<readonly string[]> {
-  const result = await run("git", ["log", "--no-merges", "--format=%s", commitRange], {
+  const result = await run('git', ['log', '--no-merges', '--format=%s', commitRange], {
     capture: true,
   })
 
@@ -121,7 +121,7 @@ async function commitSubjects(commitRange: string): Promise<readonly string[]> {
     return []
   }
 
-  return result.stdout.split("\n").filter((line) => line !== "")
+  return result.stdout.split('\n').filter((line) => line !== '')
 }
 
 /**
@@ -155,29 +155,29 @@ export async function writeReleaseNotes(input: NotesInput): Promise<void> {
 
   const previous = await previousTag(packageName, tagName, targetRef)
 
-  const commitRange = previous === "" ? targetRef : `${previous}..${targetRef}`
+  const commitRange = previous === '' ? targetRef : `${previous}..${targetRef}`
 
   const header = [
     `## ${tagName}`,
-    "",
+    '',
     `- \`${packageName}@${version}\``,
-    "",
-    "### 变更摘要",
-  ].join("\n")
+    '',
+    '### 变更摘要',
+  ].join('\n')
 
   // 展示的对比范围必须与实际用于生成摘要的区间一致。
   const scope =
-    previous === ""
-      ? "\n这是当前仓库可追踪到的首个 release tag。\n"
+    previous === ''
+      ? '\n这是当前仓库可追踪到的首个 release tag。\n'
       : `\n对比范围：\`${commitRange}\`\n`
 
   let content = `${header}\n${scope}`
 
   const notesFile =
-    env.SCHEMX_RELEASE_NOTES_FILE || path.join(root, relativeDir, "release-notes.md")
+    env.SCHEMX_RELEASE_NOTES_FILE || path.join(root, relativeDir, 'release-notes.md')
 
   if (existsReadable(notesFile)) {
-    content += `\n### 发布说明\n\n${readFileSync(notesFile, "utf8")}\n`
+    content += `\n### 发布说明\n\n${readFileSync(notesFile, 'utf8')}\n`
     writeFileSync(outputFile, content)
 
     return
@@ -191,17 +191,17 @@ export async function writeReleaseNotes(input: NotesInput): Promise<void> {
 
   if (generator) {
     const generated = await run(generator, [
-      "--repository",
+      '--repository',
       root,
-      "--package",
+      '--package',
       input.target,
-      "--version",
+      '--version',
       version,
-      "--tag",
+      '--tag',
       tagName,
-      "--previous-tag",
+      '--previous-tag',
       previous,
-      "--commit-range",
+      '--commit-range',
       commitRange,
     ])
 
@@ -211,7 +211,7 @@ export async function writeReleaseNotes(input: NotesInput): Promise<void> {
       )
     }
 
-    if (generated.stdout.trim() === "") {
+    if (generated.stdout.trim() === '') {
       throw failure(`Release notes 生成器未返回内容：${generator}`)
     }
 

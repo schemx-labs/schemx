@@ -6,19 +6,19 @@
  * @module layout/defaultRow
  */
 
-import { defineComponent, h } from "vue"
+import { defineComponent, h } from 'vue'
 
-import { Row as VanRow } from "vant"
+import { Row as VanRow } from 'vant'
 
-import { normalizeSchemxGutter } from "@schemx/vue"
+import { normalizeSchemxGutter } from '@schemx/vue'
 
-import type { SchemxGutter } from "@schemx/vue"
+import type { SchemxGutter } from '@schemx/vue'
 
 /**
  * Vant Row 包装器：将四边 gutter 转为子项内边距和行负边距，并保留 Vant 的 Row 行为。
  */
 export const VantRow = defineComponent({
-  name: "SchemxVantRow",
+  name: 'SchemxVantRow',
   inheritAttrs: false,
   /**
    * 将 Vue Row 配置适配为 Vant Row Props 和 Schemx gutter 样式。
@@ -50,19 +50,19 @@ export const VantRow = defineComponent({
 
       const halfLeft = left / 2
 
-      if (align === "middle") {
-        rowAttrs.align = "center"
+      if (align === 'middle') {
+        rowAttrs.align = 'center'
       }
 
       const style = [
         attrsStyle,
         {
-          "--schemx-gutter-top": `${halfTop}px`,
-          "--schemx-gutter-right": `${halfRight}px`,
-          "--schemx-gutter-bottom": `${halfBottom}px`,
-          "--schemx-gutter-left": `${halfLeft}px`,
+          '--schemx-gutter-top': `${halfTop}px`,
+          '--schemx-gutter-right': `${halfRight}px`,
+          '--schemx-gutter-bottom': `${halfBottom}px`,
+          '--schemx-gutter-left': `${halfLeft}px`,
           margin: `-${halfTop}px -${halfRight}px -${halfBottom}px -${halfLeft}px`,
-          ...(justify === "space-evenly" ? { justifyContent: "space-evenly" } : {}),
+          ...(justify === 'space-evenly' ? { justifyContent: 'space-evenly' } : {}),
         },
       ]
 

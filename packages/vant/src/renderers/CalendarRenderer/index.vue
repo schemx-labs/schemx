@@ -39,59 +39,59 @@
    *
    * @module renderers/CalendarRenderer
    */
-  import { computed, ref, useAttrs } from "vue"
+  import { computed, ref, useAttrs } from 'vue'
 
-  import { Calendar, Cell } from "vant"
-  import type { FieldTextAlign } from "vant"
+  import { Calendar, Cell } from 'vant'
+  import type { FieldTextAlign } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
-  import classNames from "classnames"
-  import dayjs from "dayjs"
+  import { Wrapper } from '@schemx/vue'
+  import classNames from 'classnames'
+  import dayjs from 'dayjs'
 
   import {
     getFieldProps,
     getReadonlyDisplayValue,
     isEmptyDisplayValue,
-  } from "../../utils"
+  } from '../../utils'
 
-  import type { CalendarRendererProps, CalendarValue } from "./types"
+  import type { CalendarRendererProps, CalendarValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "CalendarRendererComponent",
+    name: 'CalendarRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<CalendarRendererProps>(), {
-    value: "",
+    value: '',
     onConfirm: () => {},
-    className: "",
-    placeholder: "",
+    className: '',
+    placeholder: '',
     onChange: () => {},
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
-    type: "single",
-    format: "YYYY-MM-DD",
-    separator: " - ",
+    type: 'single',
+    format: 'YYYY-MM-DD',
+    separator: ' - ',
     safeAreaInsetBottom: true,
   })
 
   const attrs = useAttrs()
 
-  const calendarValue = defineModel<CalendarValue>("value")
+  const calendarValue = defineModel<CalendarValue>('value')
 
   const showCalendar = ref(false)
 
   const minSelectableDate = new Date(1970, 0, 1)
 
-  const maxSelectableDate = dayjs().add(10, "year").toDate()
+  const maxSelectableDate = dayjs().add(10, 'year').toDate()
 
-  const placeholder = computed(() => props?.placeholder || "请选择")
+  const placeholder = computed(() => props?.placeholder || '请选择')
 
   const align = computed(
-    () => getFieldProps(props, "contentAlign", "right") as FieldTextAlign
+    () => getFieldProps(props, 'contentAlign', 'right') as FieldTextAlign
   )
 
   const title = computed(() => props.title || placeholder.value)
@@ -143,11 +143,11 @@
     return {
       ...attrsRest,
       ...rest,
-      class: classNames("schemx-calendar-popup-renderer", props.popupClassName),
+      class: classNames('schemx-calendar-popup-renderer', props.popupClassName),
       minDate,
       maxDate,
       safeAreaInsetBottom: true,
-      teleport: "body",
+      teleport: 'body',
       title: title.value,
     }
   })
@@ -164,7 +164,7 @@
    * 支持 String, Array, Date 三种类型。
    */
   const getValue = (value: CalendarValue | null | undefined): string | string[] => {
-    if (!value) return ""
+    if (!value) return ''
 
     if (Array.isArray(value)) {
       return value.map((i) => dayjs(i).format(props.format))
@@ -186,6 +186,7 @@
 
   const handleClick = (): void => {
     if (isReadonly.value || props.disabled) return
+
     showCalendar.value = true
   }
 

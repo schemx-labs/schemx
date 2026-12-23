@@ -5,18 +5,12 @@
  *
  * @module types/dynamic
  */
-
-import type {
-  FieldValue,
-  NamePath,
-  SchemxDependencyField,
-  SchemxDependencyRendererContext,
-  SchemxDynamicDependencies,
-  SchemxExactBaseField,
-  SchemxFormApi,
-  SchemxGroupField,
-  Values,
-} from "./index"
+import type { SchemxDynamicDependencies } from './dependencies'
+import type { SchemxDependencyField, SchemxDependencyRendererContext } from './dependency'
+import type { SchemxExactBaseField } from './field'
+import type { SchemxGroupField } from './group'
+import type { SchemxFormApi } from './instance'
+import type { FieldValue, NamePath, Values } from '../../shared/path'
 
 /**
  * 从数组字段值中提取单行类型。
@@ -30,7 +24,7 @@ export type FieldArrayItemValue<TValue> = TValue extends null | undefined
     : never
 
 // 将对象属性追加到当前字段路径。
-type JoinFieldArrayPath<TPrefix extends string, TKey extends string> = TPrefix extends ""
+type JoinFieldArrayPath<TPrefix extends string, TKey extends string> = TPrefix extends ''
   ? TKey
   : `${TPrefix}.${TKey}`
 
@@ -40,7 +34,7 @@ type HasArrayMember<TValue> =
 
 // 只接受长度可变的数组，排除 tuple 和固定长度数组。
 type IsDynamicArray<TValue> = [NonNullable<TValue>] extends [readonly unknown[]]
-  ? number extends NonNullable<TValue>["length"]
+  ? number extends NonNullable<TValue>['length']
     ? true
     : false
   : false
@@ -52,9 +46,9 @@ type IsDynamicArray<TValue> = [NonNullable<TValue>] extends [readonly unknown[]]
  */
 type FieldArrayPathInner<
   TValue,
-  TPrefix extends string = "",
+  TPrefix extends string = '',
   TDepth extends unknown[] = [],
-> = TDepth["length"] extends 5
+> = TDepth['length'] extends 5
   ? never
   : HasArrayMember<TValue> extends true
     ? IsDynamicArray<TValue> extends true
@@ -164,7 +158,7 @@ export type SchemxDynamicItemSchema<
 export type SchemxDynamicItemGroup<
   TItem extends Values,
   TValues extends Values = TItem,
-> = Omit<SchemxGroupField<TItem>, "children"> & {
+> = Omit<SchemxGroupField<TItem>, 'children'> & {
   /**
    * 当前 Group 的数组项子模板。
    */
@@ -216,7 +210,7 @@ export type SchemxDynamicItemDependency<
   TItem extends Values,
   TValues extends Values = TItem,
   TNames extends readonly NamePath<TValues>[] = readonly NamePath<TValues>[],
-> = Omit<SchemxDependencyField<TValues, TNames>, "renderer"> & {
+> = Omit<SchemxDependencyField<TValues, TNames>, 'renderer'> & {
   renderer: (
     values: TValues,
     form: SchemxFormApi<TValues>,

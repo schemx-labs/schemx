@@ -8,16 +8,16 @@ import {
   select as clackSelect,
   text as clackText,
   isCancel,
-} from "@clack/prompts"
+} from '@clack/prompts'
 
-import { UI_PROMPT_APPEARANCE, UI_PROMPT_TEXT } from "../config.ts"
+import { UI_PROMPT_APPEARANCE, UI_PROMPT_TEXT } from '../config.ts'
 
-import { createPromptOutput } from "./output.ts"
+import { createPromptOutput } from './output.ts'
 
-import type { Renderer, TerminalOutput } from "../renderer.ts"
-import type { Formatter } from "../theme.ts"
-import type { Option } from "@clack/prompts"
-import type { Readable } from "node:stream"
+import type { Renderer, TerminalOutput } from '../renderer.ts'
+import type { Formatter } from '../theme.ts'
+import type { Option } from '@clack/prompts'
+import type { Readable } from 'node:stream'
 
 /**
  * 始终要求展示标签，不向外暴露交互库类型。
@@ -237,6 +237,7 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   // 拒绝非交互或重入场景，并在绘制前对齐主线。
   const begin = (): void => {
     environment.check()
+
     if (!environment.interactive) {
       throw new Error(UI_PROMPT_TEXT.UNSUPPORTED)
     }
@@ -251,14 +252,15 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   }
 
   // 单选保留候选项原值，适配库取消哨兵为统一 AbortError。
-  const select: TerminalPrompts["select"] = async <TValue>(
+  const select: TerminalPrompts['select'] = async <TValue>(
     options: SelectOptions<TValue>
   ): Promise<TValue> => {
     begin()
+
     try {
       // 先等待可能存在的信号清理，再检查控件返回的取消哨兵。
       const result = await clackSelect<TValue>({
-        message: environment.format(options.title, "heading"),
+        message: environment.format(options.title, 'heading'),
         options: toOptions(options.options),
         input: environment.input,
         output: promptOutput.stream,
@@ -267,8 +269,9 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
       })
 
       await waitForSignalExit()
+
       if (isCancel(result)) {
-        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, "AbortError")
+        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, 'AbortError')
       }
 
       return result
@@ -278,14 +281,15 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   }
 
   // 多选要求至少一项，返回值不转换成展示标签。
-  const multiselect: TerminalPrompts["multiselect"] = async <TValue>(
+  const multiselect: TerminalPrompts['multiselect'] = async <TValue>(
     options: SelectOptions<TValue>
   ): Promise<TValue[]> => {
     begin()
+
     try {
       // 先等待可能存在的信号清理，再检查控件返回的取消哨兵。
       const result = await clackMultiselect<TValue>({
-        message: environment.format(options.title, "heading"),
+        message: environment.format(options.title, 'heading'),
         options: toOptions(options.options),
         input: environment.input,
         output: promptOutput.stream,
@@ -295,8 +299,9 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
       })
 
       await waitForSignalExit()
+
       if (isCancel(result)) {
-        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, "AbortError")
+        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, 'AbortError')
       }
 
       return result
@@ -306,10 +311,11 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   }
 
   // 将公开分组转换为 Clack 输入，不将其类型暴露给消费端。
-  const groupMultiselect: TerminalPrompts["groupMultiselect"] = async <TValue>(
+  const groupMultiselect: TerminalPrompts['groupMultiselect'] = async <TValue>(
     options: GroupMultiselectOptions<TValue>
   ): Promise<TValue[]> => {
     begin()
+
     try {
       // 按显示名称建立控件分组，名称需由消费端保持唯一。
       const groups: Record<string, Option<TValue>[]> = {}
@@ -321,7 +327,7 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
 
       // 先等待可能存在的信号清理，再检查控件返回的取消哨兵。
       const result = await clackGroupMultiselect<TValue>({
-        message: environment.format(options.title, "heading"),
+        message: environment.format(options.title, 'heading'),
         options: groups,
         input: environment.input,
         output: promptOutput.stream,
@@ -331,8 +337,9 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
       })
 
       await waitForSignalExit()
+
       if (isCancel(result)) {
-        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, "AbortError")
+        throw new DOMException(UI_PROMPT_TEXT.SELECTION_CANCELLED, 'AbortError')
       }
 
       return result
@@ -342,14 +349,15 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   }
 
   // 文本输入仍由控件管理编辑和重绘，本层只统一取消契约。
-  const input: TerminalPrompts["input"] = async (
+  const input: TerminalPrompts['input'] = async (
     options: InputOptions
   ): Promise<string> => {
     begin()
+
     try {
       // 先等待可能存在的信号清理，再检查控件返回的取消哨兵。
       const result = await clackText({
-        message: environment.format(options.title, "heading"),
+        message: environment.format(options.title, 'heading'),
         ...(options.placeholder === undefined
           ? {}
           : { placeholder: options.placeholder }),
@@ -360,8 +368,9 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
       })
 
       await waitForSignalExit()
+
       if (isCancel(result)) {
-        throw new DOMException(UI_PROMPT_TEXT.INPUT_CANCELLED, "AbortError")
+        throw new DOMException(UI_PROMPT_TEXT.INPUT_CANCELLED, 'AbortError')
       }
 
       return result
@@ -371,19 +380,21 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
   }
 
   // 仅非交互且显式 assumeYes 时自动放行，交互时仍显示问题。
-  const confirm: TerminalPrompts["confirm"] = async (
+  const confirm: TerminalPrompts['confirm'] = async (
     options: ConfirmOptions
   ): Promise<boolean> => {
     environment.check()
+
     if (!environment.interactive && options.assumeYes === true) {
       return true
     }
 
     begin()
+
     try {
       // 先等待可能存在的信号清理，再检查控件返回的取消哨兵。
       const result = await clackConfirm({
-        message: environment.format(options.title, "heading"),
+        message: environment.format(options.title, 'heading'),
         input: environment.input,
         output: promptOutput.stream,
         signal: environment.signal,
@@ -391,8 +402,9 @@ export function createPrompts(environment: PromptEnvironment): Prompts {
       })
 
       await waitForSignalExit()
+
       if (isCancel(result)) {
-        throw new DOMException(UI_PROMPT_TEXT.CONFIRMATION_CANCELLED, "AbortError")
+        throw new DOMException(UI_PROMPT_TEXT.CONFIRMATION_CANCELLED, 'AbortError')
       }
 
       return result

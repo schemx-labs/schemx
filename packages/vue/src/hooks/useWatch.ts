@@ -36,11 +36,11 @@
  * ```
  */
 
-import { getCurrentScope, onScopeDispose } from "vue"
+import { getCurrentScope, onScopeDispose } from 'vue'
 
-import { createWatch } from "@schemx/core"
+import { createWatch } from '@schemx/core'
 
-import { readFormContextInstance } from "../context"
+import { readFormContextInstance } from '../context'
 
 import type {
   CreateWatchOptions,
@@ -49,7 +49,7 @@ import type {
   WatchAllCallback,
   WatchFieldCallback,
   WatchFieldsCallback,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * 监听所有字段变化
@@ -128,18 +128,18 @@ export function useWatch<TValues extends Values>(
   const scope = getCurrentScope()
 
   if (!scope?.active) {
-    throw new Error("[schemx] useWatch() requires an active Vue scope.")
+    throw new Error('[schemx] useWatch() requires an active Vue scope.')
   }
 
   const form = readFormContextInstance<TValues>()
 
   let dispose: () => void
 
-  if (typeof nameOrNamesOrCallback === "function") {
+  if (typeof nameOrNamesOrCallback === 'function') {
     dispose = createWatch(
       form,
       nameOrNamesOrCallback,
-      typeof callbackOrOptions === "function" ? undefined : callbackOrOptions
+      typeof callbackOrOptions === 'function' ? undefined : callbackOrOptions
     )
   } else if (Array.isArray(nameOrNamesOrCallback)) {
     // 重载约定路径数组与多字段回调成对传入。

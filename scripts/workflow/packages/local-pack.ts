@@ -6,25 +6,25 @@
  * 这里统一为一条路径：解析目标 → 按 package.json 推导依赖闭包 → 统一 dev 版本 →
  * 逐个 build + pack → 恢复版本 → 返回结构化产物。
  */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
-import path from "node:path"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 import {
   type Catalog,
   orderByDependencies,
   type WorkspacePackage,
-} from "../core/catalog.ts"
-import { failure, usageError } from "../core/errors.ts"
+} from '../core/catalog.ts'
+import { failure, usageError } from '../core/errors.ts'
 import {
   type PackageManifest,
   readManifestSafe,
   writeManifest,
-} from "../core/package-json.ts"
-import { formatWorkflowText, runWorkflowCommand } from "../presentation.ts"
-import { commandExitCode } from "../presentation.ts"
+} from '../core/package-json.ts'
+import { formatWorkflowText, runWorkflowCommand } from '../presentation.ts'
+import { commandExitCode } from '../presentation.ts'
 
-import type { ParentId, Terminal } from "../ui/index.ts"
+import type { ParentId, Terminal } from '../ui/index.ts'
 
 /** 一次本地打包的产物。 */
 export interface PackResult {
@@ -63,7 +63,7 @@ interface PackableTarget {
 
 /** 当前时间的紧凑时间戳，用于 dev 版本号。 */
 function timestamp(): string {
-  return new Date().toISOString().replace(/\D/g, "").slice(0, 14)
+  return new Date().toISOString().replace(/\D/g, '').slice(0, 14)
 }
 
 /**
@@ -73,7 +73,7 @@ function timestamp(): string {
  * @returns 是否可打包。
  */
 function isPackable(item: WorkspacePackage): boolean {
-  return item.scope === "packages" || item.manifest.scripts?.["pack:local"] !== undefined
+  return item.scope === 'packages' || item.manifest.scripts?.['pack:local'] !== undefined
 }
 
 /**
@@ -89,7 +89,7 @@ function resolveRequested(
   requested: string
 ): readonly PackableTarget[] {
   const eligible = catalog
-    .discover(["packages", "plugins"])
+    .discover(['packages', 'plugins'])
     .filter(isPackable)
     .map((item) => ({
       relativeDir: item.relativeDir,
@@ -98,13 +98,13 @@ function resolveRequested(
       manifestPath: item.manifestPath,
     }))
 
-  if (requested === "" || requested === "all") {
+  if (requested === '' || requested === 'all') {
     return eligible
   }
 
   const selected: PackableTarget[] = []
 
-  for (const identifier of requested.split(",").filter((item) => item !== "")) {
+  for (const identifier of requested.split(',').filter((item) => item !== '')) {
     const matched = eligible.filter(
       (item) =>
         item.relativeDir === identifier ||
@@ -120,7 +120,7 @@ function resolveRequested(
   }
 
   if (selected.length === 0) {
-    throw usageError("没有匹配到可打包的目标。")
+    throw usageError('没有匹配到可打包的目标。')
   }
 
   return selected
@@ -136,7 +136,7 @@ function internalDependencies(manifest: PackageManifest): readonly string[] {
   const specifiers = { ...manifest.dependencies, ...manifest.optionalDependencies }
 
   return Object.keys(specifiers).filter((name) =>
-    String(specifiers[name]).startsWith("workspace:")
+    String(specifiers[name]).startsWith('workspace:')
   )
 }
 
@@ -196,13 +196,13 @@ function expandClosure(
  * @throws {WorkflowError} 输出中缺少 filename 时抛出。
  */
 function tarballName(raw: string, packageName: string): string {
-  const parsed: unknown = raw.trim() === "" ? undefined : JSON.parse(raw)
+  const parsed: unknown = raw.trim() === '' ? undefined : JSON.parse(raw)
 
   const first = Array.isArray(parsed) ? parsed[0] : parsed
 
   const filename = (first as { filename?: unknown } | undefined)?.filename
 
-  if (typeof filename !== "string" || filename === "") {
+  if (typeof filename !== 'string' || filename === '') {
     throw failure(`${packageName} 的 pnpm pack 结果中缺少 filename`)
   }
 
@@ -218,10 +218,10 @@ function tarballName(raw: string, packageName: string): string {
  * @throws {WorkflowError} 输出中没有哨兵行时抛出。
  */
 function pluginTarball(output: string, packageName: string): string {
-  const prefix = "__SCHEMX_LOCAL_TARBALL__="
+  const prefix = '__SCHEMX_LOCAL_TARBALL__='
 
   const sentinel = output
-    .split("\n")
+    .split('\n')
     .filter((line) => line.startsWith(prefix))
     .at(-1)
 
@@ -240,6 +240,7 @@ function pluginTarball(output: string, packageName: string): string {
  */
 class VersionBackup {
   readonly #directory: string
+
   readonly #entries: readonly { readonly key: string; readonly manifestPath: string }[]
 
   /**
@@ -249,7 +250,8 @@ class VersionBackup {
     entries: readonly { readonly key: string; readonly manifestPath: string }[]
   ) {
     this.#directory =
-      entries.length === 0 ? "" : mkdtempSync(path.join(tmpdir(), "schemx-pack-backup-"))
+      entries.length === 0 ? '' : mkdtempSync(path.join(tmpdir(), 'schemx-pack-backup-'))
+
     this.#entries = entries.map((entry) => {
       // 所有 manifest 都叫 package.json，必须用包标识做文件名，否则备份互相覆盖。
       cpSync(entry.manifestPath, path.join(this.#directory, `${entry.key}.json`))
@@ -262,7 +264,7 @@ class VersionBackup {
    * 恢复全部被改写的 package.json 并删除备份。
    */
   restore(): void {
-    if (this.#directory === "") {
+    if (this.#directory === '') {
       return
     }
 
@@ -297,8 +299,8 @@ async function packWorkspace(
     parentId: options.parentId,
     title: `构建 ${item.name}`,
     target: item.name,
-    command: "pnpm",
-    args: ["--filter", item.name, "run", "build"],
+    command: 'pnpm',
+    args: ['--filter', item.name, 'run', 'build'],
     cwd: root,
   })
 
@@ -310,10 +312,10 @@ async function packWorkspace(
     parentId: options.parentId,
     title: `打包 ${item.name}`,
     target: item.name,
-    command: "pnpm",
-    args: ["--filter", item.name, "pack", "--pack-destination", outputDir, "--json"],
+    command: 'pnpm',
+    args: ['--filter', item.name, 'pack', '--pack-destination', outputDir, '--json'],
     cwd: root,
-    outputMode: "tee",
+    outputMode: 'tee',
   })
 
   if (commandExitCode(result) !== 0) {
@@ -340,10 +342,10 @@ async function packPlugin(options: PackOptions, item: WorkspacePackage): Promise
     parentId: options.parentId,
     title: `打包 ${item.name}`,
     target: item.name,
-    command: "pnpm",
-    args: ["--filter", item.name, "run", "pack:local"],
+    command: 'pnpm',
+    args: ['--filter', item.name, 'run', 'pack:local'],
     cwd: root,
-    outputMode: "tee",
+    outputMode: 'tee',
   })
 
   if (commandExitCode(result) !== 0) {
@@ -368,11 +370,12 @@ export async function packLocal(options: PackOptions): Promise<PackResult> {
   const requested = resolveRequested(catalog, options.targets)
 
   mkdirSync(outputDir, { recursive: true })
+
   const tarballs: string[] = []
 
-  const discovered = catalog.discover(["packages", "plugins"])
+  const discovered = catalog.discover(['packages', 'plugins'])
 
-  const plugins = requested.filter((item) => item.relativeDir.startsWith("plugins/"))
+  const plugins = requested.filter((item) => item.relativeDir.startsWith('plugins/'))
 
   for (const item of plugins) {
     const entry = catalog.find(item.relativeDir, discovered)
@@ -386,7 +389,7 @@ export async function packLocal(options: PackOptions): Promise<PackResult> {
 
   const selectedDirectories = new Set(
     requested
-      .filter((item) => !item.relativeDir.startsWith("plugins/"))
+      .filter((item) => !item.relativeDir.startsWith('plugins/'))
       .map((item) => item.directory)
   )
 
@@ -394,7 +397,7 @@ export async function packLocal(options: PackOptions): Promise<PackResult> {
     return { directory: outputDir, tarballs }
   }
 
-  const candidates = catalog.discover(["packages"])
+  const candidates = catalog.discover(['packages'])
 
   const closure = expandClosure(candidates, selectedDirectories)
 
@@ -437,12 +440,12 @@ export async function packLocal(options: PackOptions): Promise<PackResult> {
  */
 export function renderPackResult(terminal: Terminal, result: PackResult): void {
   terminal.summary({
-    title: "全部 tarball 安装命令",
-    tone: "success",
+    title: '全部 tarball 安装命令',
+    tone: 'success',
     content: formatWorkflowText({
       terminal: terminal,
       content: `已生成 ${result.tarballs.length} 个 tarball。\n产物目录：${result.directory}`,
     }),
-    code: ["pnpm i", ...result.tarballs.map((item) => JSON.stringify(item))].join(" "),
+    code: ['pnpm i', ...result.tarballs.map((item) => JSON.stringify(item))].join(' '),
   })
 }

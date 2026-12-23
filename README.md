@@ -59,13 +59,13 @@ See the documentation for each package for complete examples, style import instr
 Core validation uses the `required` field, a named rule Registry, and a flat result discriminated by the `valid` field:
 
 ```ts
-import { createForm, createPresetRuleRegistry } from "@schemx/core"
+import { createSchemx, createPresetRuleRegistry } from "@schemx/core"
 import { z } from "zod"
 
 const registry = createPresetRuleRegistry()
 registry.register("email", z.string().email("Invalid email format"))
 
-const form = createForm<{ email: string }>({
+const form = createSchemx().createForm<{ email: string }>({
   initialValues: { email: "" },
   schemas: [
     {

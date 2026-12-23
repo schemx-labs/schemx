@@ -7,35 +7,35 @@
  * @module core/validator/asyncValidator.adapter
  */
 
-import * as AsyncValidatorModule from "async-validator"
+import * as AsyncValidatorModule from 'async-validator'
 
-import type { AsyncValidatorDescriptor, NamePath, Values } from "../types"
+import type { AsyncValidatorDescriptor, NamePath, Values } from '../types'
 import type {
   ValidationAdapter,
   ValidationRule,
   ValidationRuleContext,
   ValidationRuleIssue,
   ValidationRuleResult,
-} from "./index"
-import type { Rule, RuleItem } from "async-validator"
+} from './types'
+import type { Rule, RuleItem } from 'async-validator'
 
 // 规则对象至少包含一个 async-validator 支持的配置字段。
 const asyncValidatorDescriptorKeys: ReadonlySet<string> = new Set([
-  "type",
-  "required",
-  "pattern",
-  "min",
-  "max",
-  "len",
-  "enum",
-  "whitespace",
-  "fields",
-  "options",
-  "defaultField",
-  "transform",
-  "message",
-  "asyncValidator",
-  "validator",
+  'type',
+  'required',
+  'pattern',
+  'min',
+  'max',
+  'len',
+  'enum',
+  'whitespace',
+  'fields',
+  'options',
+  'defaultField',
+  'transform',
+  'message',
+  'asyncValidator',
+  'validator',
 ])
 
 // async-validator publishes CommonJS with an `__esModule` default export; resolve the
@@ -43,7 +43,7 @@ const asyncValidatorDescriptorKeys: ReadonlySet<string> = new Set([
 const asyncValidatorDefault = AsyncValidatorModule.default as unknown
 
 const AsyncValidatorSchema = (
-  typeof asyncValidatorDefault === "function"
+  typeof asyncValidatorDefault === 'function'
     ? asyncValidatorDefault
     : (asyncValidatorDefault as { readonly default?: unknown }).default
 ) as typeof AsyncValidatorModule.default
@@ -54,7 +54,7 @@ const AsyncValidatorSchema = (
  * @returns 可识别 async-validator descriptor 的内部适配器。
  */
 export function createAsyncValidatorAdapter(): ValidationAdapter<AsyncValidatorDescriptor> {
-  const resolve: ValidationAdapter<AsyncValidatorDescriptor>["resolve"] = <
+  const resolve: ValidationAdapter<AsyncValidatorDescriptor>['resolve'] = <
     TValue,
     TValues extends Values,
     TName extends NamePath<TValues>,
@@ -62,13 +62,13 @@ export function createAsyncValidatorAdapter(): ValidationAdapter<AsyncValidatorD
     input: unknown
   ) => {
     if (!isAsyncValidatorDescriptor(input)) {
-      throw new TypeError("async-validator 规则输入必须为包含有效规则字段的对象")
+      throw new TypeError('async-validator 规则输入必须为包含有效规则字段的对象')
     }
 
     return [createAsyncValidatorValidationRule<TValue, TValues, TName>(input)]
   }
 
-  return { id: "async-validator", isRule: isAsyncValidatorDescriptor, resolve }
+  return { id: 'async-validator', isRule: isAsyncValidatorDescriptor, resolve }
 }
 
 /**
@@ -131,7 +131,7 @@ async function validateDescriptor(
  * @returns 值是否可由内置适配器处理。
  */
 function isAsyncValidatorDescriptor(value: unknown): value is AsyncValidatorDescriptor {
-  if (value === null || typeof value !== "object") return false
+  if (value === null || typeof value !== 'object') return false
 
   if (Array.isArray(value)) return value.every(isAsyncValidatorRuleItem)
 
@@ -145,10 +145,10 @@ function isAsyncValidatorDescriptor(value: unknown): value is AsyncValidatorDesc
  * @returns 值是否为单条规则对象。
  */
 function isAsyncValidatorRuleItem(value: unknown): value is RuleItem {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return false
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
 
   // Standard Schema 由 Core 的专用适配器处理，避免两个协议同时命中。
-  if ("~standard" in value) return false
+  if ('~standard' in value) return false
 
   return Object.keys(value).some((key) => asyncValidatorDescriptorKeys.has(key))
 }
@@ -163,7 +163,7 @@ function toValidationResult(error: unknown): ValidationRuleResult {
   const errors = getValidationErrors(error)
 
   const issues = errors.map<ValidationRuleIssue>((item) => ({
-    message: item.message ?? "校验失败",
+    message: item.message ?? '校验失败',
     ...(item.field ? { code: item.field } : {}),
     cause: item,
   }))
@@ -182,7 +182,7 @@ function toValidationResult(error: unknown): ValidationRuleResult {
  * @returns 经过基本结构过滤的错误列表。
  */
 function getValidationErrors(error: unknown): readonly AsyncValidatorError[] {
-  if (typeof error !== "object" || error === null || !("errors" in error)) return []
+  if (typeof error !== 'object' || error === null || !('errors' in error)) return []
 
   const errors = (error as { errors?: unknown }).errors
 
@@ -196,7 +196,7 @@ function getValidationErrors(error: unknown): readonly AsyncValidatorError[] {
  * @returns 值是否为非空对象。
  */
 function isAsyncValidatorError(value: unknown): value is AsyncValidatorError {
-  return typeof value === "object" && value !== null
+  return typeof value === 'object' && value !== null
 }
 
 /**

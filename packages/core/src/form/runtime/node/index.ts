@@ -15,7 +15,7 @@ export {
   isDependencyNode,
   updateFieldDiagnostics,
   isParentNode,
-} from "./helper"
+} from './helper'
 
 export type {
   FieldDependencyOverrideKey,
@@ -40,18 +40,29 @@ export type {
   NodeType,
   SchemaNode,
   StatefulPresentationNode,
-} from "./types"
+} from './types'
 
-export { createNodeManager } from "./nodeManager"
-export type { NodeManager, NodePathUpdate } from "./nodeManager"
+export { createNodeManager } from './nodeManager'
 
-export type { NodeId } from "./types"
-export type { NodeSnapshot, NodeUpdateSnapshot, NodeLifecycleHooks } from "./snapshot"
-export { createNodeSnapshot, captureNodeUpdate } from "./snapshot"
+export type { NodeManager, NodePathUpdate } from './nodeManager'
+
+export { createRuntimeNodeFactory } from './factory'
+
+export type {
+  CreateDynamicRowOptions,
+  RuntimeNodeFactory,
+  SchemaNodeFactoryOptions,
+} from './factory'
+
+export type { NodeId } from './types'
+
+export type { NodeSnapshot, NodeUpdateSnapshot, NodeLifecycleHooks } from './snapshot'
+
+export { createNodeSnapshot, captureNodeUpdate } from './snapshot'
 
 export {
   disposeNodeResources,
   mountNodeResources,
   unmountNodeResources,
   updateNodeResources,
-} from "./resources"
+} from './resources'

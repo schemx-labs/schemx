@@ -4,5 +4,5 @@
  * @module renderers/TextRenderer
  */
 
-export { default } from "./index.vue"
-export type { TextRendererProps, TextValue } from "./types"
+export { default } from './index.vue'
+export type { TextRendererProps, TextValue } from './types'

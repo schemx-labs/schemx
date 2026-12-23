@@ -4,13 +4,13 @@
  * @module core/runtime/dynamic/createNode
  */
 
-import { createComputed, createSignal } from "../../../shared/reactivity"
-import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from "../compiler/helper"
-import { isSchemaNode } from "../node/helper"
+import { createComputed, createSignal } from '../../../shared/reactivity'
+import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from '../compiler/helper'
+import { isSchemaNode } from '../node/helper'
 
-import type { SchemxDynamicField, Values } from "../../types"
-import type { DynamicNode, PresentationDependencyOverrides } from "../node"
-import type { SchemaNodeFactoryOptions } from "../node/factory"
+import type { SchemxDynamicField, Values } from '../../types'
+import type { DynamicNode, PresentationDependencyOverrides } from '../node'
+import type { SchemaNodeFactoryOptions } from '../node'
 
 /**
  * 创建尚未挂载的 Dynamic Node。
@@ -41,10 +41,10 @@ export function createDynamicNode<TValues extends Values>(
   )
 
   // 先建立节点身份与可变结构，派生状态只读取已经创建的节点。
-  const node: Omit<DynamicNode<TValues>, "presentationState"> = {
+  const node: Omit<DynamicNode<TValues>, 'presentationState'> = {
     id,
     key,
-    type: "dynamic",
+    type: 'dynamic',
     parent: null,
     scope,
     disposed: createSignal(false),

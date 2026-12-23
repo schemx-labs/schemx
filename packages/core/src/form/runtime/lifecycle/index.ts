@@ -3,5 +3,6 @@
  * @module core/runtime/lifecycle
  */
 
-export { createLifecycle } from "./createLifecycle"
-export type { Lifecycle, LifecycleHooks } from "./types"
+export { createLifecycle } from './createLifecycle'
+
+export type { Lifecycle, LifecycleHooks } from './types'

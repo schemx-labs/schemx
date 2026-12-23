@@ -1,25 +1,26 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSignalEffect } from "../../../../shared/reactivity"
-import { createScheduler } from "../../../../shared/scheduler"
-import { createScope } from "../../../../shared/scope"
-import { createFormConfig } from "../../../config/createFormConfig"
-import { createSchemas } from "../../../createFormSchemas"
-import { createStore } from "../../../store"
-import { createValidator } from "../../../validator"
-import { createSchemaCompiler } from "../../compiler"
-import { createNodeManager, isFieldNode } from "../../node"
-import { readNodePath } from "../../node/__tests__/nodeTestUtils"
-import { createRuntimeNodeFactory } from "../../node/factory"
-import { createReconciler } from "../../reconciler"
+import { createSchemas } from '../../..'
+import { createScope } from '../../../../shared'
+import { createSignalEffect } from '../../../../shared/reactivity'
+import { createScheduler } from '../../../../shared/scheduler'
+import { createFormConfig } from '../../../config'
+import { createPresetRuleRegistry } from '../../../registry'
+import { createStore } from '../../../store'
+import { createValidator } from '../../../validator'
+import { createSchemaCompiler } from '../../compiler'
+import { createNodeManager, isFieldNode } from '../../node'
+import { createRuntimeNodeFactory } from '../../node'
+import { readNodePath } from '../../node/__tests__/nodeTestUtils'
+import { createReconciler } from '../../reconciler'
 
-import type { Store } from "../../../store/types"
-import type { SchemxInstance } from "../../../types"
-import type { SchemxField, SchemxFieldRulesMap, SchemxFormApi } from "../../../types"
-import type { ValidationRuleResult } from "../../../validator/types"
-import type { FormRuntimeContext } from "../../context"
-import type { NodeManager } from "../../node"
-import type { NodeId } from "../../node/types"
+import type { FormRuntimeContext } from '../..'
+import type { Store } from '../../../store'
+import type { SchemxInstance } from '../../../types'
+import type { SchemxField, SchemxFieldRulesMap, SchemxFormApi } from '../../../types'
+import type { ValidationRuleResult } from '../../../validator'
+import type { NodeManager } from '../../node'
+import type { NodeId } from '../../node'
 
 /**
  * 生命周期测试可覆盖的业务规则配置。
@@ -50,7 +51,7 @@ function setup(fields: SchemxField[], options: LifecycleOptions = {}) {
   const schemas = createSchemas(fields)
 
   // 生命周期更新通过配置模型提交生效配置。
-  const configuration = createFormConfig({ config: { schemaConfig: {} } })
+  const configuration = createFormConfig({ schemaConfig: {} })
 
   // 每个夹具拥有自己的资源清理清单。
   const scope = createScope()
@@ -65,7 +66,7 @@ function setup(fields: SchemxField[], options: LifecycleOptions = {}) {
   // 与路径状态共享规则配置的真实校验器。
   const validation = createValidator({
     fieldStore: store,
-    presetRuleRegistry: configuration.getConfig().presetRuleRegistry,
+    presetRuleRegistry: createPresetRuleRegistry(),
   })
 
   scope.add(validation.destroy.bind(validation))
@@ -110,15 +111,18 @@ function setup(fields: SchemxField[], options: LifecycleOptions = {}) {
   })
 
   scope.add(reconciler.clear)
+
   scope.add(
     schemas.subscribe((next) => {
       // next 是用例发布的完整 Schema 列表。
       reconciler.reconcile(next)
     })
   )
+
   scope.add(() => {
     root.disposed.value = true
   })
+
   cleanups.push(scope.dispose)
 
   return {
@@ -155,12 +159,12 @@ function fieldId(nodeManager: NodeManager, path: string): NodeId {
  * @param path - 当前字段地址。
  */
 function edit(store: Store, path: string): void {
-  store.setFieldValue(path, "edited")
+  store.setFieldValue(path, 'edited')
   store.setFieldTouched(path, true)
 }
 
-describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
-  it("Schema 默认值按路径写入，配置刷新保留当前值和初始值基线", async () => {
+describe('Runtime 的 NodeId 身份与 NamePath 字段生命周期', () => {
+  it('Schema 默认值按路径写入，配置刷新保留当前值和初始值基线', async () => {
     // 用例直接持有需要验证和清理的运行模块。
     const {
       store,
@@ -172,155 +176,167 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
       schemas,
     } = setup([
       {
-        key: "name",
-        name: "name",
-        label: "姓名",
-        componentType: "input",
-        initialValue: "Alice",
+        key: 'name',
+        name: 'name',
+        label: '姓名',
+        componentType: 'input',
+        initialValue: 'Alice',
       },
     ])
 
     reconciler.reconcile(schemas.peek())
 
     // 默认配置刷新复用节点，不重写路径数据。
-    const nodeId = fieldId(nodeManager, "name")
+    const nodeId = fieldId(nodeManager, 'name')
 
-    edit(store, "name")
-    configuration.setConfig({ schemaConfig: { labelWidth: "120px" } }, (next) => {
+    edit(store, 'name')
+
+    configuration.setConfig({ schemaConfig: { labelWidth: '120px' } }, (next) => {
       compiler.setConfig(next)
       reconciler.refresh()
     })
+
     await scheduler.whenIdle()
-    expect(fieldId(nodeManager, "name")).toBe(nodeId)
-    expect(store.getFieldValue("name")).toBe("edited")
-    expect(store.getInitialValue("name")).toBe("Alice")
-    store.resetField("name")
-    expect(store.getFieldValue("name")).toBe("Alice")
+    expect(fieldId(nodeManager, 'name')).toBe(nodeId)
+    expect(store.getFieldValue('name')).toBe('edited')
+    expect(store.getInitialValue('name')).toBe('Alice')
+    store.resetField('name')
+    expect(store.getFieldValue('name')).toBe('Alice')
   })
 
-  it("已有路径数据优先于 Schema 默认值，不依赖具体分配的 ID", () => {
+  it('已有路径数据优先于 Schema 默认值，不依赖具体分配的 ID', () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, nodeManager, reconciler, schemas } = setup([
-      { name: "name", label: "姓名", componentType: "input", initialValue: "Schema" },
+      { name: 'name', label: '姓名', componentType: 'input', initialValue: 'Schema' },
     ])
 
-    store.setInitialValue("name", "Form")
-    store.setFieldValue("name", "Form")
+    store.setInitialValue('name', 'Form')
+    store.setFieldValue('name', 'Form')
     reconciler.reconcile(schemas.peek())
-    expect(store.getFieldValue("name")).toBe("Form")
-    expect(store.getInitialValue("name")).toBe("Form")
-    expect(readNodePath(nodeManager, fieldId(nodeManager, "name"))).toBe("name")
+    expect(store.getFieldValue('name')).toBe('Form')
+    expect(store.getInitialValue('name')).toBe('Form')
+    expect(readNodePath(nodeManager, fieldId(nodeManager, 'name'))).toBe('name')
   })
 
-  it("函数默认值作为普通值保存，不作为 Store updater 执行", () => {
-    const initialValue = vi.fn(() => "value")
+  it('函数默认值作为普通值保存，不作为 Store updater 执行', () => {
+    const initialValue = vi.fn(() => 'value')
 
     // 用例直接持有需要验证和清理的运行模块。
     const { store, reconciler, schemas } = setup([
-      { name: "callback", label: "回调", componentType: "input", initialValue },
+      { name: 'callback', label: '回调', componentType: 'input', initialValue },
     ])
 
     reconciler.reconcile(schemas.peek())
     expect(initialValue).not.toHaveBeenCalled()
-    expect(store.getFieldValue("callback")).toBe(initialValue)
-    expect(store.getInitialValue("callback")).toBe(initialValue)
+    expect(store.getFieldValue('callback')).toBe(initialValue)
+    expect(store.getInitialValue('callback')).toBe(initialValue)
   })
 
   it.each([true, false])(
-    "稳定 key 改名保留 NodeId，读取目标路径并遵循旧 preserve=%s",
+    '稳定 key 改名保留 NodeId，读取目标路径并遵循旧 preserve=%s',
     async (preserve) => {
       // preserve 为旧 Schema 的值保留策略，新 Schema 不覆盖该策略。
       const { store, schemas, validation, nodeManager, scheduler, reconciler } = setup([
-        { key: "stable", name: "name", label: "姓名", componentType: "input", preserve },
+        { key: 'stable', name: 'name', label: '姓名', componentType: 'input', preserve },
       ])
 
-      store.setInitialValues({ name: "Alice", nickname: "Target" })
-      store.setFieldsValue({ name: "Alice", nickname: "Target" })
+      store.setInitialValues({ name: 'Alice', nickname: 'Target' })
+      store.setFieldsValue({ name: 'Alice', nickname: 'Target' })
       reconciler.reconcile(schemas.peek())
       await scheduler.whenIdle()
 
       // 节点身份和旧路径的校验配置分别验证。
-      const nodeId = fieldId(nodeManager, "name")
+      const nodeId = fieldId(nodeManager, 'name')
 
-      const removeField = vi.spyOn(validation, "removeField")
+      const removeField = vi.spyOn(validation, 'removeField')
 
-      edit(store, "name")
-      store.setFieldPending("name", true)
+      edit(store, 'name')
+      store.setFieldPending('name', true)
+
       schemas.update(() => [
-        { key: "stable", name: "nickname", label: "昵称", componentType: "input" },
+        { key: 'stable', name: 'nickname', label: '昵称', componentType: 'input' },
       ])
+
       await scheduler.whenIdle()
-      expect(nodeManager.getNodeIds("name")).toEqual([])
-      expect(fieldId(nodeManager, "nickname")).toBe(nodeId)
-      expect(readNodePath(nodeManager, nodeId)).toBe("nickname")
+      expect(nodeManager.getNodeIds('name')).toEqual([])
+      expect(fieldId(nodeManager, 'nickname')).toBe(nodeId)
+      expect(readNodePath(nodeManager, nodeId)).toBe('nickname')
+
       expect(nodeManager.get(nodeId)).toMatchObject({
-        type: "field",
-        resolvedSchema: { value: { label: "昵称" } },
+        type: 'field',
+        resolvedSchema: { value: { label: '昵称' } },
       })
+
       expect(store.getFieldsValue()).toEqual(
-        preserve ? { name: "edited", nickname: "Target" } : { nickname: "Target" }
+        preserve ? { name: 'edited', nickname: 'Target' } : { nickname: 'Target' }
       )
-      expect(store.getInitialValue("name")).toBe("Alice")
-      expect(store.isFieldTouched("name")).toBe(preserve)
-      expect(store.isFieldPending("name")).toBe(preserve)
-      expect(store.isFieldTouched("nickname")).toBe(false)
-      expect(removeField).toHaveBeenCalledWith("name")
+
+      expect(store.getInitialValue('name')).toBe('Alice')
+      expect(store.isFieldTouched('name')).toBe(preserve)
+      expect(store.isFieldPending('name')).toBe(preserve)
+      expect(store.isFieldTouched('nickname')).toBe(false)
+      expect(removeField).toHaveBeenCalledWith('name')
     }
   )
 
-  it("公开兜底规则随当前路径选择，规则工厂仍接收 NamePath 元数据", async () => {
+  it('公开兜底规则随当前路径选择，规则工厂仍接收 NamePath 元数据', async () => {
     const original = vi.fn(() => ({
       validate: () => ({
         valid: false as const,
-        issues: [{ message: "原规则" }] as const,
+        issues: [{ message: '原规则' }] as const,
       }),
     }))
 
     const renamed = vi.fn(() => ({
       validate: () => ({
         valid: false as const,
-        issues: [{ message: "新规则" }] as const,
+        issues: [{ message: '新规则' }] as const,
       }),
     }))
 
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, validation, nodeManager, scheduler, reconciler } = setup(
-      [{ key: "stable", name: "name", label: "姓名", componentType: "input" }],
+      [{ key: 'stable', name: 'name', label: '姓名', componentType: 'input' }],
       { fieldRules: { name: original, nickname: renamed } }
     )
 
     reconciler.reconcile(schemas.peek())
     await scheduler.whenIdle()
 
-    const nodeId = fieldId(nodeManager, "name")
+    const nodeId = fieldId(nodeManager, 'name')
 
-    await validation.validateField("name", store.getFieldsSnapshot())
+    await validation.validateField('name', store.getFieldsSnapshot())
+
     expect(original).toHaveBeenCalledWith({
-      name: "name",
-      label: "姓名",
-      placeholder: "请输入姓名",
+      name: 'name',
+      label: '姓名',
+      placeholder: '请输入姓名',
       required: false,
     })
+
     schemas.update(() => [
-      { key: "stable", name: "nickname", label: "昵称", componentType: "input" },
+      { key: 'stable', name: 'nickname', label: '昵称', componentType: 'input' },
     ])
+
     await scheduler.whenIdle()
-    expect(fieldId(nodeManager, "nickname")).toBe(nodeId)
+    expect(fieldId(nodeManager, 'nickname')).toBe(nodeId)
+
     await expect(
-      validation.validateField("nickname", store.getFieldsSnapshot())
+      validation.validateField('nickname', store.getFieldsSnapshot())
     ).resolves.toMatchObject({
-      errors: [{ name: "nickname", issues: [{ message: "新规则" }] }],
+      errors: [{ name: 'nickname', issues: [{ message: '新规则' }] }],
     })
+
     expect(renamed).toHaveBeenCalledWith({
-      name: "nickname",
-      label: "昵称",
-      placeholder: "请输入昵称",
+      name: 'nickname',
+      label: '昵称',
+      placeholder: '请输入昵称',
       required: false,
     })
   })
 
-  it.each(["rename", "remove"] as const)(
-    "%s 时取消旧异步校验，晚到结果不写回",
+  it.each(['rename', 'remove'] as const)(
+    '%s 时取消旧异步校验，晚到结果不写回',
     async (action) => {
       // action 决定改名或卸载；用例显式控制旧规则完成时间。
       let finish: (result: ValidationRuleResult) => void = () => {}
@@ -333,10 +349,10 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
       // 用例直接持有需要验证和清理的运行模块。
       const { store, schemas, validation, scheduler, reconciler } = setup([
         {
-          key: "stable",
-          name: "name",
-          label: "姓名",
-          componentType: "input",
+          key: 'stable',
+          name: 'name',
+          label: '姓名',
+          componentType: 'input',
           rules: { validate: () => pending },
         },
       ])
@@ -344,24 +360,25 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
       reconciler.reconcile(schemas.peek())
       await scheduler.whenIdle()
 
-      const result = validation.validateField("name", store.getFieldsSnapshot())
+      const result = validation.validateField('name', store.getFieldsSnapshot())
 
       // fields 为当前 Schema，保留 key 的改名应复用节点身份。
       schemas.update((fields) =>
-        action === "remove" ? [] : fields.map((field) => ({ ...field, name: "nickname" }))
+        action === 'remove' ? [] : fields.map((field) => ({ ...field, name: 'nickname' }))
       )
+
       await expect(result).resolves.toMatchObject({ cancelled: true })
-      finish({ valid: false, issues: [{ message: "旧错误" }] })
+      finish({ valid: false, issues: [{ message: '旧错误' }] })
       await scheduler.whenIdle()
-      expect(store.getFieldErrors("name")).toEqual([])
-      expect(store.getFieldErrors("nickname")).toEqual([])
+      expect(store.getFieldErrors('name')).toEqual([])
+      expect(store.getFieldErrors('nickname')).toEqual([])
     }
   )
 
-  it("隐藏只暂停校验，恢复显示后同路径的手动规则仍生效", async () => {
+  it('隐藏只暂停校验，恢复显示后同路径的手动规则仍生效', async () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, validation, scheduler, reconciler } = setup([
-      { key: "stable", name: "name", label: "姓名", componentType: "input" },
+      { key: 'stable', name: 'name', label: '姓名', componentType: 'input' },
     ])
 
     reconciler.reconcile(schemas.peek())
@@ -369,33 +386,34 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
 
     const validate = vi.fn(() => ({
       valid: false as const,
-      issues: [{ message: "手动规则" }] as const,
+      issues: [{ message: '手动规则' }] as const,
     }))
 
-    validation.setManualFieldRules("name", { validate })
+    validation.setManualFieldRules('name', { validate })
     // fields 为当前 Schema；仅修改可见性，不改变路径和身份。
     schemas.update((fields) => fields.map((field) => ({ ...field, visible: false })))
     await scheduler.whenIdle()
-    await validation.validateField("name", store.getFieldsSnapshot())
+    await validation.validateField('name', store.getFieldsSnapshot())
     expect(validate).not.toHaveBeenCalled()
     schemas.update((fields) => fields.map((field) => ({ ...field, visible: true })))
     await scheduler.whenIdle()
+
     await expect(
-      validation.validateField("name", store.getFieldsSnapshot())
+      validation.validateField('name', store.getFieldsSnapshot())
     ).resolves.toMatchObject({
-      errors: [{ name: "name", issues: [{ message: "手动规则" }] }],
+      errors: [{ name: 'name', issues: [{ message: '手动规则' }] }],
     })
   })
 
-  it("preserve:false 卸载时删除当前值和状态，保留初始值并注销节点路径", async () => {
+  it('preserve:false 卸载时删除当前值和状态，保留初始值并注销节点路径', async () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, nodeManager, scheduler, reconciler } = setup([
       {
-        name: "name",
-        label: "姓名",
-        componentType: "input",
+        name: 'name',
+        label: '姓名',
+        componentType: 'input',
         preserve: false,
-        initialValue: "Alice",
+        initialValue: 'Alice',
         required: true,
       },
     ])
@@ -403,51 +421,52 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
     reconciler.reconcile(schemas.peek())
     await scheduler.whenIdle()
 
-    const nodeId = fieldId(nodeManager, "name")
+    const nodeId = fieldId(nodeManager, 'name')
 
-    edit(store, "name")
+    edit(store, 'name')
     schemas.update(() => [])
-    expect(store.getFieldValue("name")).toBeUndefined()
-    expect(store.getInitialValue("name")).toBe("Alice")
-    expect(store.isFieldTouched("name")).toBe(false)
+    expect(store.getFieldValue('name')).toBeUndefined()
+    expect(store.getInitialValue('name')).toBe('Alice')
+    expect(store.isFieldTouched('name')).toBe(false)
     expect(readNodePath(nodeManager, nodeId)).toBeUndefined()
-    expect(nodeManager.getNodeIds("name")).toEqual([])
-    store.resetField("name")
-    expect(store.getFieldValue("name")).toBe("Alice")
+    expect(nodeManager.getNodeIds('name')).toEqual([])
+    store.resetField('name')
+    expect(store.getFieldValue('name')).toBe('Alice')
   })
 
-  it("默认保留路径数据，重新挂载分配新 ID，不复制或丢失数据", async () => {
+  it('默认保留路径数据，重新挂载分配新 ID，不复制或丢失数据', async () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, validation, nodeManager, scheduler, reconciler } = setup([
-      { name: "name", label: "姓名", componentType: "input", initialValue: "Alice" },
+      { name: 'name', label: '姓名', componentType: 'input', initialValue: 'Alice' },
     ])
 
-    const removeField = vi.spyOn(validation, "removeField")
+    const removeField = vi.spyOn(validation, 'removeField')
 
     reconciler.reconcile(schemas.peek())
 
-    const previousId = fieldId(nodeManager, "name")
+    const previousId = fieldId(nodeManager, 'name')
 
-    edit(store, "name")
+    edit(store, 'name')
     schemas.update(() => [])
-    expect(removeField).toHaveBeenCalledWith("name")
-    expect(nodeManager.getNodeIds("name")).toEqual([])
+    expect(removeField).toHaveBeenCalledWith('name')
+    expect(nodeManager.getNodeIds('name')).toEqual([])
     expect(readNodePath(nodeManager, previousId)).toBeUndefined()
-    expect(store.getFieldValue("name")).toBe("edited")
+    expect(store.getFieldValue('name')).toBe('edited')
+
     schemas.update(() => [
-      { name: "name", label: "姓名", componentType: "input", initialValue: "新的默认值" },
+      { name: 'name', label: '姓名', componentType: 'input', initialValue: '新的默认值' },
     ])
 
-    const nextId = fieldId(nodeManager, "name")
+    const nextId = fieldId(nodeManager, 'name')
 
     expect(nextId).not.toBe(previousId)
-    expect(store.getFieldValue("name")).toBe("edited")
-    expect(store.getInitialValue("name")).toBe("Alice")
-    expect(store.isFieldTouched("name")).toBe(true)
+    expect(store.getFieldValue('name')).toBe('edited')
+    expect(store.getInitialValue('name')).toBe('Alice')
+    expect(store.isFieldTouched('name')).toBe(true)
     await scheduler.whenIdle()
   })
 
-  it("同路径替换旧节点，不删除新节点的值、注册和校验配置", async () => {
+  it('同路径替换旧节点，不删除新节点的值、注册和校验配置', async () => {
     // 旧规则在新节点接管同一路径后才返回失败结果。
     let finish: (result: ValidationRuleResult) => void = () => {}
 
@@ -459,10 +478,10 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, validation, nodeManager, scheduler, reconciler } = setup([
       {
-        key: "old",
-        name: "name",
-        label: "旧姓名",
-        componentType: "input",
+        key: 'old',
+        name: 'name',
+        label: '旧姓名',
+        componentType: 'input',
         preserve: false,
         rules: { validate: () => pending },
       },
@@ -471,97 +490,100 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
     reconciler.reconcile(schemas.peek())
     await scheduler.whenIdle()
 
-    const previousId = fieldId(nodeManager, "name")
+    const previousId = fieldId(nodeManager, 'name')
 
-    const removeField = vi.spyOn(validation, "removeField")
+    const removeField = vi.spyOn(validation, 'removeField')
 
-    edit(store, "name")
+    edit(store, 'name')
 
-    const oldResult = validation.validateField("name", store.getFieldsSnapshot())
+    const oldResult = validation.validateField('name', store.getFieldsSnapshot())
 
     schemas.update(() => [
       {
-        key: "new",
-        name: "name",
-        label: "新姓名",
-        componentType: "input",
+        key: 'new',
+        name: 'name',
+        label: '新姓名',
+        componentType: 'input',
         rules: {
-          validate: () => ({ valid: false, issues: [{ message: "新规则" }] }),
+          validate: () => ({ valid: false, issues: [{ message: '新规则' }] }),
         },
       },
     ])
+
     await scheduler.whenIdle()
     await expect(oldResult).resolves.toMatchObject({ cancelled: true })
-    expect(fieldId(nodeManager, "name")).not.toBe(previousId)
+    expect(fieldId(nodeManager, 'name')).not.toBe(previousId)
     expect(readNodePath(nodeManager, previousId)).toBeUndefined()
-    expect(store.getFieldsSnapshot()).toEqual({ name: "edited" })
+    expect(store.getFieldsSnapshot()).toEqual({ name: 'edited' })
     expect(removeField).not.toHaveBeenCalled()
+
     await expect(
-      validation.validateField("name", store.getFieldsSnapshot())
+      validation.validateField('name', store.getFieldsSnapshot())
     ).resolves.toMatchObject({
-      errors: [{ name: "name", issues: [{ message: "新规则" }] }],
+      errors: [{ name: 'name', issues: [{ message: '新规则' }] }],
     })
-    finish({ valid: false, issues: [{ message: "旧错误" }] })
+
+    finish({ valid: false, issues: [{ message: '旧错误' }] })
     await scheduler.whenIdle()
-    expect(store.getFieldErrors("name")[0]?.message).toBe("新规则")
+    expect(store.getFieldErrors('name')[0]?.message).toBe('新规则')
   })
 
-  it.each(["remove", "rename"] as const)(
-    "前一 Group 的字段 %s 后，后一 Group 接管旧路径时保留已有值",
+  it.each(['remove', 'rename'] as const)(
+    '前一 Group 的字段 %s 后，后一 Group 接管旧路径时保留已有值',
     (action) => {
       // action 覆盖卸载清理和改名清理，两者都必须等待兄弟 Group 完成协调。
       const { store, schemas, nodeManager, reconciler } = setup([
         {
-          key: "left",
-          label: "左组",
+          key: 'left',
+          label: '左组',
           children: [
             {
-              key: "old",
-              name: "name",
-              label: "姓名",
-              componentType: "input",
+              key: 'old',
+              name: 'name',
+              label: '姓名',
+              componentType: 'input',
               preserve: false,
             },
           ],
         },
-        { key: "right", label: "右组", children: [] },
+        { key: 'right', label: '右组', children: [] },
       ])
 
-      store.setInitialValue("name", "initial")
+      store.setInitialValue('name', 'initial')
       reconciler.reconcile(schemas.peek())
-      edit(store, "name")
+      edit(store, 'name')
 
       // 原节点身份只在改名时保留，新 Group 中的字段应创建独立身份。
-      const previousId = fieldId(nodeManager, "name")
+      const previousId = fieldId(nodeManager, 'name')
 
       // fields 替换整棵根 Schema，确保两个 Group 属于同一次提交。
       schemas.update(() => [
         {
-          key: "left",
-          label: "左组",
+          key: 'left',
+          label: '左组',
           children:
-            action === "rename"
+            action === 'rename'
               ? [
                   {
-                    key: "old",
-                    name: "nickname",
-                    label: "昵称",
-                    componentType: "input",
+                    key: 'old',
+                    name: 'nickname',
+                    label: '昵称',
+                    componentType: 'input',
                     preserve: false,
                   },
                 ]
               : [],
         },
         {
-          key: "right",
-          label: "右组",
+          key: 'right',
+          label: '右组',
           children: [
             {
-              key: "new",
-              name: "name",
-              label: "姓名",
-              componentType: "input",
-              initialValue: "fallback",
+              key: 'new',
+              name: 'name',
+              label: '姓名',
+              componentType: 'input',
+              initialValue: 'fallback',
               preserve: false,
             },
           ],
@@ -569,101 +591,105 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
       ])
 
       expect(readNodePath(nodeManager, previousId)).toBe(
-        action === "rename" ? "nickname" : undefined
+        action === 'rename' ? 'nickname' : undefined
       )
-      expect(fieldId(nodeManager, "name")).not.toBe(previousId)
-      expect(store.getFieldValue("name")).toBe("edited")
-      expect(store.isFieldTouched("name")).toBe(true)
-      expect(store.getInitialValue("name")).toBe("initial")
+
+      expect(fieldId(nodeManager, 'name')).not.toBe(previousId)
+      expect(store.getFieldValue('name')).toBe('edited')
+      expect(store.isFieldTouched('name')).toBe(true)
+      expect(store.getInitialValue('name')).toBe('initial')
 
       schemas.update(() => [])
-      expect(store.getFieldValue("name")).toBeUndefined()
-      expect(store.isFieldTouched("name")).toBe(false)
-      expect(store.getInitialValue("name")).toBe("initial")
+      expect(store.getFieldValue('name')).toBeUndefined()
+      expect(store.isFieldTouched('name')).toBe(false)
+      expect(store.getInitialValue('name')).toBe('initial')
     }
   )
 
-  it("两个字段交换路径时保留各自身份，不按 preserve 误删值或新规则", async () => {
+  it('两个字段交换路径时保留各自身份，不按 preserve 误删值或新规则', async () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { store, schemas, validation, nodeManager, scheduler, reconciler } = setup([
       {
-        key: "first",
-        name: "name",
-        label: "姓名",
-        componentType: "input",
+        key: 'first',
+        name: 'name',
+        label: '姓名',
+        componentType: 'input',
         preserve: false,
         required: true,
       },
       {
-        key: "second",
-        name: "nickname",
-        label: "昵称",
-        componentType: "input",
+        key: 'second',
+        name: 'nickname',
+        label: '昵称',
+        componentType: 'input',
         preserve: false,
       },
     ])
 
-    store.setFieldsValue({ name: "", nickname: "Alias" })
+    store.setFieldsValue({ name: '', nickname: 'Alias' })
     reconciler.reconcile(schemas.peek())
     await scheduler.whenIdle()
 
-    const firstId = fieldId(nodeManager, "name")
+    const firstId = fieldId(nodeManager, 'name')
 
-    const secondId = fieldId(nodeManager, "nickname")
+    const secondId = fieldId(nodeManager, 'nickname')
 
     schemas.update(() => [
       {
-        key: "first",
-        name: "nickname",
-        label: "姓名",
-        componentType: "input",
+        key: 'first',
+        name: 'nickname',
+        label: '姓名',
+        componentType: 'input',
         preserve: false,
         required: true,
       },
       {
-        key: "second",
-        name: "name",
-        label: "昵称",
-        componentType: "input",
+        key: 'second',
+        name: 'name',
+        label: '昵称',
+        componentType: 'input',
         preserve: false,
       },
     ])
+
     await scheduler.whenIdle()
-    expect(fieldId(nodeManager, "name")).toBe(secondId)
-    expect(fieldId(nodeManager, "nickname")).toBe(firstId)
-    expect(store.getFieldsValue()).toEqual({ name: "", nickname: "Alias" })
-    store.setFieldValue("nickname", "")
+    expect(fieldId(nodeManager, 'name')).toBe(secondId)
+    expect(fieldId(nodeManager, 'nickname')).toBe(firstId)
+    expect(store.getFieldsValue()).toEqual({ name: '', nickname: 'Alias' })
+    store.setFieldValue('nickname', '')
+
     await expect(
-      validation.validateField("nickname", store.getFieldsSnapshot())
-    ).resolves.toMatchObject({ valid: false, errors: [{ name: "nickname" }] })
+      validation.validateField('nickname', store.getFieldsSnapshot())
+    ).resolves.toMatchObject({ valid: false, errors: [{ name: 'nickname' }] })
+
     await expect(
-      validation.validateField("name", store.getFieldsSnapshot())
+      validation.validateField('name', store.getFieldsSnapshot())
     ).resolves.toMatchObject({ valid: true })
   })
 
-  it("路径订阅和旧路径取消回调都只观察到与节点索引一致的地址", () => {
+  it('路径订阅和旧路径取消回调都只观察到与节点索引一致的地址', () => {
     // 用例直接持有需要验证和清理的运行模块。
     const { schemas, nodeManager, reconciler } = setup([
-      { key: "stable", name: "name", label: "姓名", componentType: "input" },
+      { key: 'stable', name: 'name', label: '姓名', componentType: 'input' },
     ])
 
     reconciler.reconcile(schemas.peek())
 
-    const nodeId = fieldId(nodeManager, "name")
+    const nodeId = fieldId(nodeManager, 'name')
 
     // 中止旧路径的同步回调也必须读取新地址及其索引。
     const node = nodeManager.get(nodeId)
 
     const cancelled = vi.fn(() => [
       readNodePath(nodeManager, nodeId),
-      nodeManager.getNodeIds("nickname"),
+      nodeManager.getNodeIds('nickname'),
     ])
 
     if (!isFieldNode(node)) {
-      throw new Error("Expected field node")
+      throw new Error('Expected field node')
     }
 
-    node.pathController.signal.addEventListener("abort", cancelled)
+    node.pathController.signal.addEventListener('abort', cancelled)
 
     // 每次路径变更同时按新地址查询身份，不能观察到旧索引。
     const paths: unknown[] = []
@@ -676,14 +702,16 @@ describe("Runtime 的 NodeId 身份与 NamePath 字段生命周期", () => {
 
     try {
       schemas.update(() => [
-        { key: "stable", name: "nickname", label: "昵称", componentType: "input" },
+        { key: 'stable', name: 'nickname', label: '昵称', componentType: 'input' },
       ])
+
       expect(paths).toEqual([
-        ["name", [nodeId]],
-        ["nickname", [nodeId]],
+        ['name', [nodeId]],
+        ['nickname', [nodeId]],
       ])
+
       expect(cancelled).toHaveBeenCalledTimes(1)
-      expect(cancelled.mock.results[0]?.value).toEqual(["nickname", [nodeId]])
+      expect(cancelled.mock.results[0]?.value).toEqual(['nickname', [nodeId]])
     } finally {
       dispose()
     }

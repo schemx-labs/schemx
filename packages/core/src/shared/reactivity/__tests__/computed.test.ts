@@ -7,20 +7,20 @@
  * @module core/reactivity/__tests__/computed.test
  */
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
-import { createComputed, createSignal } from ".."
+import { createComputed, createSignal } from '..'
 
 // createComputed 核心功能：只读、依赖追踪、懒计算、链式、复杂类型
-describe("createComputed", () => {
-  it("应该返回只读 signal", () => {
+describe('createComputed', () => {
+  it('应该返回只读 signal', () => {
     const c = createComputed(() => 42)
 
     expect(c.value).toBe(42)
     // ComputedSignal 是 ReadonlySignal，不可写入
   })
 
-  it("应该自动追踪依赖 signal", () => {
+  it('应该自动追踪依赖 signal', () => {
     const a = createSignal(1)
 
     const b = createSignal(2)
@@ -36,7 +36,7 @@ describe("createComputed", () => {
     expect(sum.value).toBe(15)
   })
 
-  it("应该懒计算：依赖未变化时不重新求值", () => {
+  it('应该懒计算：依赖未变化时不重新求值', () => {
     let computeCount = 0
 
     const a = createSignal(1)
@@ -61,7 +61,7 @@ describe("createComputed", () => {
     expect(computeCount).toBe(2)
   })
 
-  it("应该支持链式 computed", () => {
+  it('应该支持链式 computed', () => {
     const a = createSignal(1)
 
     const double = createComputed(() => a.value * 2)
@@ -74,10 +74,10 @@ describe("createComputed", () => {
     expect(quadruple.value).toBe(12)
   })
 
-  it("应该支持复杂对象类型", () => {
-    const first = createSignal("Hello")
+  it('应该支持复杂对象类型', () => {
+    const first = createSignal('Hello')
 
-    const last = createSignal("World")
+    const last = createSignal('World')
 
     const full = createComputed(() => ({
       first: first.value,
@@ -86,20 +86,21 @@ describe("createComputed", () => {
     }))
 
     expect(full.value).toEqual({
-      first: "Hello",
-      last: "World",
-      full: "Hello World",
+      first: 'Hello',
+      last: 'World',
+      full: 'Hello World',
     })
 
-    first.value = "Hi"
+    first.value = 'Hi'
+
     expect(full.value).toEqual({
-      first: "Hi",
-      last: "World",
-      full: "Hi World",
+      first: 'Hi',
+      last: 'World',
+      full: 'Hi World',
     })
   })
 
-  it("应该支持数组类型", () => {
+  it('应该支持数组类型', () => {
     const items = createSignal([1, 2, 3])
 
     const count = createComputed(() => items.value.length)

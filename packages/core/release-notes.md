@@ -72,8 +72,8 @@ Core 不再因 `readonly: true` 强制把 `contentAlign` 改为 `"right"`、`lab
 
 ## 其他架构调整
 
-- 删除 `createFormWithConfig`，显式继承配置改用 `createSchemx(config).createForm(options)`。
-- 删除 `mergeSchemxConfig` 和 `mergeAndResolveSchemxConfig`，分别改用 `mergeConfig` 和 `resolveSchemxConfig(mergeConfig(...configs))`。
+- Core 根入口的 `createForm` 与 `createFormWithConfig` 迁移到 `createSchemx(config).createForm(options)`。表单和表格的实例创建入口均由工厂提供。
+- 多层配置改为直接传给 `createSchemx(high, low)`，独立合并和解析函数从 Core 根入口移除。
 - 根入口不再公开 `normalizeSchemxConfig`、`defaultSchemxConfigKeys`、`excludeSchemxConfigKeys`、`SchemxConfigKey` 和 `ExcludeSchemxConfigKeys`；标准化与默认键列表保留为内部实现，未使用的排除键列表及类型删除。
 
 - 保留独立的 `lifecycle` 模块处理通知和异常隔离，Reconciler 负责阶段编排及按需捕获快照。生命周期统一使用 `NodeSnapshot`：将 `node.name.value` 改为 `snapshot.name`，将 `node.compiledSchema.peek()` 改为 `snapshot.compiledSchema`。`updated` 接收新旧普通快照，不再暴露内部节点或 Scope；通知顺序及异常隔离保持原语义。

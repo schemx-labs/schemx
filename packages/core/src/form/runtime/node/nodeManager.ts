@@ -6,11 +6,11 @@
  * @module core/runtime/node/nodeManager
  */
 
-import { createFieldKey } from "../../../shared/path"
-import { batchUpdates, createSignal } from "../../../shared/reactivity"
-import { createScope } from "../../../shared/scope"
+import { createScope } from '../../../shared'
+import { createFieldKey } from '../../../shared/path'
+import { batchUpdates, createSignal } from '../../../shared/reactivity'
 
-import { isDynamicNode, isFieldNode, isParentNode, isRootNode } from "./helper"
+import { isDynamicNode, isFieldNode, isParentNode, isRootNode } from './helper'
 
 import type {
   ContainerNode,
@@ -20,8 +20,8 @@ import type {
   ParentNode,
   RootNode,
   SchemaNode,
-} from "./types"
-import type { NamePath, Values } from "../../types"
+} from './types'
+import type { NamePath, Values } from '../../types'
 
 /**
  * 已挂载字段、数组根或数组行的目标路径。
@@ -235,8 +235,8 @@ export function createNodeManager<
   // root 始终作为唯一保留的透明节点存在于索引中。
   const root: RootNode<TValues> = {
     id: 0,
-    key: "schemx:root",
-    type: "root",
+    key: 'schemx:root',
+    type: 'root',
     parent: null,
     scope: createScope(),
     disposed: createSignal(false),
@@ -289,7 +289,7 @@ export function createNodeManager<
    */
   function assertManagerAvailable(): void {
     if (disposed) {
-      throw new Error("[schemx] NodeManager has already been disposed.")
+      throw new Error('[schemx] NodeManager has already been disposed.')
     }
   }
 
@@ -321,7 +321,7 @@ export function createNodeManager<
     const node = requireNode(id)
 
     if (isRootNode(node)) {
-      throw new Error("[schemx] RootNode cannot be used as a schema node")
+      throw new Error('[schemx] RootNode cannot be used as a schema node')
     }
 
     return node
@@ -485,6 +485,7 @@ export function createNodeManager<
 
     for (const current of subtree) {
       nodes.set(current.id, current)
+
       if (isFieldNode(current)) {
         registerPath(current.id, current.name.peek())
       } else if (isDynamicNode(current)) {
@@ -548,6 +549,7 @@ export function createNodeManager<
     const ids = pathNodes.get(key)
 
     ids?.delete(nodeId)
+
     if (ids?.size === 0) {
       pathNodes.delete(key)
     }
@@ -566,6 +568,7 @@ export function createNodeManager<
     }
 
     removePath(nodeId)
+
     // 路径写法不同但指向同一地址时共用此键。
     const key = createFieldKey(path)
 
@@ -592,6 +595,7 @@ export function createNodeManager<
    */
   const setArrayRows = (arrayId: NodeId, rows: readonly DynamicRowState[]): void => {
     assertManagerAvailable()
+
     // 只允许已经插入树的 Dynamic 拥有行身份。
     const node = requireNode(arrayId)
 
@@ -640,6 +644,7 @@ export function createNodeManager<
    */
   const updatePaths = (updates: readonly NodePathUpdate<TValues>[]): void => {
     assertManagerAvailable()
+
     // 先完成整批身份校验，失败时不修改 Signal 或索引。
     const ids = new Set<NodeId>()
 
@@ -661,6 +666,7 @@ export function createNodeManager<
         }
 
         registerPath(nodeId, path)
+
         // 有树节点的身份直接同步节点路径，其余身份按数组行处理。
         const node = nodes.get(nodeId)
 

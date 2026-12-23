@@ -1,15 +1,15 @@
-import { defineComponent } from "vue"
+import { defineComponent } from 'vue'
 
 import type {
   ConfigProviderProps,
-  SchemxConfig,
   SchemxField,
+  SchemxFormConfig,
   SchemxFormProps,
   SchemxIconComponent,
   SchemxIconProps,
   SchemxIconValue,
   SchemxInstallOptions,
-} from "../../index"
+} from '../../index'
 
 interface FormValues {
   name: string
@@ -21,7 +21,7 @@ const iconComponent: SchemxIconComponent = TestIcon
 
 const iconValue: SchemxIconValue = TestIcon
 
-const iconName: SchemxIconValue = "info"
+const iconName: SchemxIconValue = 'info'
 
 const iconProps: SchemxIconProps = {
   icon: iconName,
@@ -29,9 +29,9 @@ const iconProps: SchemxIconProps = {
 }
 
 const field: SchemxField<FormValues> = {
-  name: "name",
-  label: "姓名",
-  componentType: "input",
+  name: 'name',
+  label: '姓名',
+  componentType: 'input',
   labelIcon: TestIcon,
 }
 
@@ -42,7 +42,7 @@ const formProps: SchemxFormProps<FormValues> = {
 
 const providerProps: ConfigProviderProps<FormValues> = { iconComponent }
 
-const config: SchemxConfig = { iconComponent }
+const config: SchemxFormConfig = { iconComponent }
 
 const installOptions: SchemxInstallOptions = { iconComponent }
 

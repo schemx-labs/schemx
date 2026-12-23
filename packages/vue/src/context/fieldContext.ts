@@ -4,13 +4,13 @@
  * @module context/fieldContext
  */
 
-import { inject, type InjectionKey, provide } from "vue"
+import { inject, type InjectionKey, provide } from 'vue'
 
-import type { FieldInstance } from "../types"
-import type { NamePath, Values } from "@schemx/core"
+import type { FieldInstance } from '../types'
+import type { NamePath, Values } from '@schemx/core'
 
 // 注入容器擦除业务泛型，字段对象按原样传递。
-const SCHEMX_FIELD_CONTEXT_KEY: InjectionKey<object> = Symbol("schemx:field")
+const SCHEMX_FIELD_CONTEXT_KEY: InjectionKey<object> = Symbol('schemx:field')
 
 /**
  * 向后代组件提供当前路径字段实例。
@@ -36,8 +36,8 @@ export function useFieldContext(): FieldInstance<Values> {
 
   if (!field) {
     throw new Error(
-      "[schemx] useFieldContext() must be called inside a component tree where " +
-        "createFieldContext(field) has been called."
+      '[schemx] useFieldContext() must be called inside a component tree where ' +
+        'createFieldContext(field) has been called.'
     )
   }
 

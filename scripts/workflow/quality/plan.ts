@@ -1,10 +1,10 @@
 /**
  * 将检查范围编译为可去重、可阻断的任务图。
  */
-import { isPublishable } from "../core/package-json.ts"
-import { ESLINT_IGNORED_FILE_PATTERN, LINT_FILE_PATTERN } from "../target-selection.ts"
+import { isPublishable } from '../core/package-json.ts'
+import { ESLINT_IGNORED_FILE_PATTERN, LINT_FILE_PATTERN } from '../target-selection.ts'
 
-import type { QualityScope } from "./scope.ts"
+import type { QualityScope } from './scope.ts'
 
 /**
  * 单个任务的执行输入。
@@ -33,7 +33,7 @@ export interface QualityTask {
   /**
    * 内置检查类型。
    */
-  readonly check?: "config" | "artifacts"
+  readonly check?: 'config' | 'artifacts'
   /**
    * 缺失脚本等配置错误。
    */
@@ -61,12 +61,12 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
   )
 
   // 共享工具插件的构建前置。
-  const pluginId = buildIds.get("vite-plugin-workspace-source")
+  const pluginId = buildIds.get('vite-plugin-workspace-source')
 
   // 必须提供完整质量脚本的发布包目录。
   const required = new Set(
     scope.checked
-      .filter((item) => item.scope === "packages" && isPublishable(item.manifest))
+      .filter((item) => item.scope === 'packages' && isPublishable(item.manifest))
       .map((item) => item.relativeDir)
   )
 
@@ -74,11 +74,11 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
   for (const item of scope.checked) {
     // 该类包必须提供的脚本集合。
     const names =
-      item.scope === "examples"
-        ? ["type-check", "build"]
-        : ["lint", "format:check", "type-check", "test", "build"]
+      item.scope === 'examples'
+        ? ['type-check', 'build']
+        : ['lint', 'format:check', 'type-check', 'test', 'build']
 
-    if (!required.has(item.relativeDir) && item.scope !== "examples") {
+    if (!required.has(item.relativeDir) && item.scope !== 'examples') {
       continue
     }
 
@@ -89,9 +89,9 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       tasks.push({
         id: `${item.relativeDir}:configuration`,
         directory: item.relativeDir,
-        title: "检查任务配置",
+        title: '检查任务配置',
         needs: [],
-        error: `缺少必须脚本：${missing.join(", ")}`,
+        error: `缺少必须脚本：${missing.join(', ')}`,
       })
     }
   }
@@ -100,7 +100,7 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
   const builds: QualityTask[] = []
 
   for (const item of scope.builds) {
-    const script = item.manifest.scripts?.["build:only"] ? "build:only" : "build"
+    const script = item.manifest.scripts?.['build:only'] ? 'build:only' : 'build'
 
     if (!item.manifest.scripts?.[script]) {
       continue
@@ -111,16 +111,16 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       (name) => buildIds.get(name) ?? []
     )
 
-    if (pluginId && item.name !== "vite-plugin-workspace-source") {
+    if (pluginId && item.name !== 'vite-plugin-workspace-source') {
       needs.push(pluginId)
     }
 
     builds.push({
       id: `${item.relativeDir}:build`,
       directory: item.relativeDir,
-      title: "build",
+      title: 'build',
       needs,
-      args: ["--dir", item.relativeDir, "run", script],
+      args: ['--dir', item.relativeDir, 'run', script],
     })
   }
 
@@ -137,6 +137,7 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       : []
 
     if (pluginId) lintNeeds.push(pluginId)
+
     // 需要 ESLint 检查的实际源码文件。
     const lint = item.files.filter(
       (file) => LINT_FILE_PATTERN.test(file) && !ESLINT_IGNORED_FILE_PATTERN.test(file)
@@ -151,9 +152,9 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       tasks.push({
         id: `${item.relativeDir}:lint`,
         directory: item.relativeDir,
-        title: "lint",
+        title: 'lint',
         needs: [...new Set(lintNeeds)],
-        args: ["exec", "eslint", "--", ...lint],
+        args: ['exec', 'eslint', '--', ...lint],
       })
     }
 
@@ -161,9 +162,9 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       tasks.push({
         id: `${item.relativeDir}:format`,
         directory: item.relativeDir,
-        title: "format:check",
+        title: 'format:check',
         needs: [],
-        args: ["exec", "prettier", "--check", "--", ...format],
+        args: ['exec', 'prettier', '--check', '--', ...format],
       })
     }
   }
@@ -171,15 +172,15 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
   // 没有 package.json 的普通目录也明确报告其测试能力，scripts 有专用自检。
   for (const source of scope.sources) {
     if (
-      source.relativeDir !== "scripts" &&
+      source.relativeDir !== 'scripts' &&
       !scope.checked.some((item) => item.relativeDir === source.relativeDir)
     ) {
       tasks.push({
         id: `${source.relativeDir}:test`,
         directory: source.relativeDir,
-        title: "test",
+        title: 'test',
         needs: [],
-        skip: "未配置 test",
+        skip: '未配置 test',
       })
     }
   }
@@ -194,15 +195,15 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       needs.push(pluginId)
     }
 
-    if (item.name === "vite-plugin-workspace-source" && pluginId) {
+    if (item.name === 'vite-plugin-workspace-source' && pluginId) {
       needs.push(pluginId)
     }
 
-    for (const kind of ["type-check", "test"] as const) {
+    for (const kind of ['type-check', 'test'] as const) {
       let script: string = kind
 
-      if (kind === "test" && item.manifest.scripts?.["test:only"]) {
-        script = "test:only"
+      if (kind === 'test' && item.manifest.scripts?.['test:only']) {
+        script = 'test:only'
       }
 
       const task = {
@@ -213,26 +214,27 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
       }
 
       if (item.manifest.scripts?.[script]) {
-        tasks.push({ ...task, args: ["--dir", item.relativeDir, "run", script] })
+        tasks.push({ ...task, args: ['--dir', item.relativeDir, 'run', script] })
       } else {
         tasks.push({ ...task, skip: `未配置 ${kind}` })
       }
     }
 
-    if (item.scope === "packages" && isPublishable(item.manifest)) {
+    if (item.scope === 'packages' && isPublishable(item.manifest)) {
       tasks.push({
         id: `${item.relativeDir}:config`,
         directory: item.relativeDir,
-        title: "检查包配置",
+        title: '检查包配置',
         needs: [],
-        check: "config",
+        check: 'config',
       })
+
       tasks.push({
         id: `${item.relativeDir}:artifacts`,
         directory: item.relativeDir,
-        title: "检查发布产物",
+        title: '检查发布产物',
         needs: buildIds.get(item.name) ? [String(buildIds.get(item.name))] : [],
-        check: "artifacts",
+        check: 'artifacts',
       })
     }
   }
@@ -242,23 +244,24 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
     const needs = pluginId ? [pluginId] : []
 
     tasks.push({
-      id: "scripts:type-check",
-      directory: "scripts",
-      title: "检查项目脚本类型",
+      id: 'scripts:type-check',
+      directory: 'scripts',
+      title: '检查项目脚本类型',
       needs,
-      args: ["exec", "tsc", "-p", "scripts/tsconfig.json", "--noEmit"],
+      args: ['exec', 'tsc', '-p', 'scripts/tsconfig.json', '--noEmit'],
     })
+
     tasks.push({
-      id: "scripts:test",
-      directory: "scripts",
-      title: "运行项目脚本测试",
+      id: 'scripts:test',
+      directory: 'scripts',
+      title: '运行项目脚本测试',
       needs,
-      args: ["exec", "vp", "test", "run", "scripts"],
+      args: ['exec', 'vp', 'test', 'run', 'scripts'],
     })
   }
 
   // 任务顺序优先静态/测试，再构建；执行器遇到构建前置时递归准备。
-  const artifacts = tasks.filter((task) => task.check === "artifacts")
+  const artifacts = tasks.filter((task) => task.check === 'artifacts')
 
   // 缺失必须脚本的目录配置任务。
   const configurationIds = new Set(
@@ -266,7 +269,7 @@ export function createQualityPlan(scope: QualityScope): readonly QualityTask[] {
   )
 
   return [
-    ...tasks.filter((task) => task.check !== "artifacts"),
+    ...tasks.filter((task) => task.check !== 'artifacts'),
     ...builds,
     ...artifacts,
   ].map((task) => {

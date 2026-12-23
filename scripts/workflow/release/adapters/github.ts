@@ -1,15 +1,15 @@
 /**
  * GitHub Release 适配器。发布说明来源由调用方决定，不读取或修改发布计划。
  */
-import { failure } from "../../core/errors.ts"
-import { run, runOrThrow } from "../../core/exec.ts"
+import { failure } from '../../core/errors.ts'
+import { run, runOrThrow } from '../../core/exec.ts'
 
 /** 从 remote URL 中提取 owner/repo 的四种前缀形式。 */
 const URL_PREFIXES: readonly string[] = [
-  "git@github.com:",
-  "ssh://git@github.com/",
-  "https://github.com/",
-  "http://github.com/",
+  'git@github.com:',
+  'ssh://git@github.com/',
+  'https://github.com/',
+  'http://github.com/',
 ]
 
 /**
@@ -20,28 +20,29 @@ const URL_PREFIXES: readonly string[] = [
  * @throws {WorkflowError} 无法解析时抛出。
  */
 export async function repository(env: NodeJS.ProcessEnv): Promise<string> {
-  let value = env.GITHUB_REPOSITORY ?? ""
+  let value = env.GITHUB_REPOSITORY ?? ''
 
-  if (value === "") {
-    const result = await run("git", ["config", "--get", "remote.origin.url"], {
+  if (value === '') {
+    const result = await run('git', ['config', '--get', 'remote.origin.url'], {
       capture: true,
     })
 
-    value = result.code === 0 ? result.stdout.trim() : ""
+    value = result.code === 0 ? result.stdout.trim() : ''
   }
 
   for (const prefix of URL_PREFIXES) {
     if (value.startsWith(prefix)) {
       value = value.slice(prefix.length)
+
       break
     }
   }
 
-  value = value.replace(/\.git$/, "")
+  value = value.replace(/\.git$/, '')
 
   if (!/^[^/]+\/[^/]+$/.test(value)) {
     throw failure(
-      "无法从 origin remote 解析 GitHub 仓库，请设置 GITHUB_REPOSITORY=owner/repo。"
+      '无法从 origin remote 解析 GitHub 仓库，请设置 GITHUB_REPOSITORY=owner/repo。'
     )
   }
 
@@ -67,22 +68,22 @@ export async function createRelease(
   const repo = await repository(env)
 
   const args = [
-    "release",
-    "create",
+    'release',
+    'create',
     tagName,
-    "--repo",
+    '--repo',
     repo,
-    "--title",
+    '--title',
     tagName,
-    "--notes-file",
+    '--notes-file',
     notesFile,
   ]
 
   if (prerelease) {
-    args.push("--prerelease")
+    args.push('--prerelease')
   }
 
-  await runOrThrow("gh", args, {}, execute)
+  await runOrThrow('gh', args, {}, execute)
 }
 
 /**
@@ -98,7 +99,7 @@ export async function assertReleaseAvailable(
 ): Promise<string | undefined> {
   const repo = await repository(env)
 
-  const result = await run("gh", ["release", "view", tagName, "--repo", repo], {
+  const result = await run('gh', ['release', 'view', tagName, '--repo', repo], {
     capture: true,
   })
 
@@ -108,7 +109,7 @@ export async function assertReleaseAvailable(
 
   const output = `${result.stdout}${result.stderr}`
 
-  if (output.includes("release not found") || output.includes("HTTP 404")) {
+  if (output.includes('release not found') || output.includes('HTTP 404')) {
     return undefined
   }
 
@@ -121,7 +122,7 @@ export async function assertReleaseAvailable(
  * @returns 无错误信息；未认证时返回原因。
  */
 export async function assertAuthenticated(): Promise<string | undefined> {
-  const result = await run("gh", ["auth", "status"], { capture: true })
+  const result = await run('gh', ['auth', 'status'], { capture: true })
 
-  return result.code === 0 ? undefined : "GitHub CLI 未认证；请执行 gh auth login。"
+  return result.code === 0 ? undefined : 'GitHub CLI 未认证；请执行 gh auth login。'
 }

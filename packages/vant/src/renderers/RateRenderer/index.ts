@@ -4,5 +4,5 @@
  * @module renderers/RateRenderer
  */
 
-export { default } from "./index.vue"
-export type { RateRendererProps, RateValue } from "./types"
+export { default } from './index.vue'
+export type { RateRendererProps, RateValue } from './types'

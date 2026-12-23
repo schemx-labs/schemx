@@ -7,8 +7,9 @@
  */
 
 // 有意保留声明合并能力，以支持 Group 专属的扩展接口。
-
-import type { SchemxField, SchemxGroupDependencies, Values } from "./index"
+import type { SchemxGroupDependencies } from './dependencies'
+import type { SchemxField } from './schema'
+import type { Values } from '../../shared/path'
 
 /**
  * 自定义 Group Schema 基础字段扩展接口

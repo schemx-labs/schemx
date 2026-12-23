@@ -7,22 +7,18 @@
  *
  * @module core/runtime/field/dependenciesEffect
  */
+import { createDependencySchedulerEffect } from '../dependencies'
+import { areDependencyOverridesEqual, resolveDependencyOverrides } from '../dependencies'
+import { updateFieldDiagnostics } from '../node/helper'
 
-import { createDependencySchedulerEffect } from "../dependencies/createDependencySchedulerEffect"
-import {
-  areDependencyOverridesEqual,
-  resolveDependencyOverrides,
-} from "../dependencies/resolveDependencyOverrides"
-import { updateFieldDiagnostics } from "../node/helper"
-
-import type { Scope } from "../../../shared/scope"
-import type { Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
+import type { FormRuntimeContext } from '..'
+import type { Scope } from '../../../shared'
+import type { Values } from '../../types'
 import type {
   FieldDependencyOverrideKey,
   FieldDependencyOverrides,
   FieldNode,
-} from "../node"
+} from '../node'
 
 /**
  * 可通过 dependencies 动态配置的字段属性 key 列表。
@@ -31,15 +27,15 @@ import type {
  * 覆盖静态 schema 中对应的值。
  */
 export const FIELD_DEPENDENCY_OVERRIDE_KEYS = [
-  "componentProps",
-  "dict",
-  "placeholder",
-  "required",
-  "readonly",
-  "readonlyPlaceholder",
-  "disabled",
-  "visible",
-  "rules",
+  'componentProps',
+  'dict',
+  'placeholder',
+  'required',
+  'readonly',
+  'readonlyPlaceholder',
+  'disabled',
+  'visible',
+  'rules',
 ] as const
 
 /**
@@ -52,7 +48,7 @@ function getFieldDependencyOverrideKeys(dependencies: object): readonly string[]
   const keys = new Set<string>(FIELD_DEPENDENCY_OVERRIDE_KEYS)
 
   for (const key of Object.keys(dependencies)) {
-    if (key !== "triggerFields" && key !== "trigger") {
+    if (key !== 'triggerFields' && key !== 'trigger') {
       keys.add(key)
     }
   }
@@ -155,7 +151,7 @@ export function createFieldDependenciesEffect<TValues extends Values = Values>(
       }
 
       updateFieldDiagnostics(node, {
-        lastUpdatedBy: "dependencies",
+        lastUpdatedBy: 'dependencies',
         triggerFields,
         overriddenKeys: Object.keys(dependencyOverrides) as FieldDependencyOverrideKey[],
         error: null,

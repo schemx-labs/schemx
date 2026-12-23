@@ -3,16 +3,16 @@
  * @module core/runtime/node/factory
  */
 
-import { isDependencySchema, isDynamicSchema, isGroupSchema } from "../../utils"
-import { createDependencyNode } from "../dependencies/createNode"
-import { createDynamicNode } from "../dynamic/createNode"
-import { createFieldNode } from "../field/createNode"
-import { createGroupNode } from "../group/createNode"
+import { isDependencySchema, isDynamicSchema, isGroupSchema } from '../../utils'
+import { createDependencyNode } from '../dependencies'
+import { createDynamicNode } from '../dynamic'
+import { createFieldNode } from '../field'
+import { createGroupNode } from '../group'
 
-import type { DynamicRowState, NodeId, SchemaNode } from "./types"
-import type { Scope } from "../../../shared/scope"
-import type { Values } from "../../types"
-import type { SchemaCompileResult } from "../compiler/types"
+import type { DynamicRowState, NodeId, SchemaNode } from './types'
+import type { Scope } from '../../../shared'
+import type { Values } from '../../types'
+import type { SchemaCompileResult } from '../compiler'
 
 /**
  * 数组行工厂接收的位置与 Store key；身份由节点工厂分配。
@@ -136,6 +136,7 @@ export function createRuntimeNodeFactory<TValues extends Values = Values>(
       return createFieldNode<TValues>({ ...nodeOptions, schema })
     } catch (error) {
       scope.dispose()
+
       throw error
     }
   }

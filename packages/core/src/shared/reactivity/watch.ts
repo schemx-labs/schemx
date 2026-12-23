@@ -1,9 +1,8 @@
-import { createDebouncedFn } from "./createDebouncedFn"
+import { createDebouncedFn } from './createDebouncedFn'
+import { createSignalEffect, runSignalUntracked } from './effect'
 
-import { createSignalEffect, runSignalUntracked } from "./index"
-
-import type { DebouncedFnOptions } from "./createDebouncedFn"
-import type { SignalEffectDispose } from "./index"
+import type { DebouncedFnOptions } from './createDebouncedFn'
+import type { SignalEffectDispose } from './effect'
 
 /**
  * Signal watch 配置。
@@ -227,7 +226,7 @@ export function createDebouncedSignalWatch<TValue>(
 ): DebouncedSignalWatchControls {
   const {
     wait = 16,
-    edges = ["trailing"],
+    edges = ['trailing'],
     immediate = false,
     once = false,
     equals,

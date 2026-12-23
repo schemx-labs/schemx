@@ -1,14 +1,14 @@
 /**
  * 发布计划创建。预发布序号在写入计划前从 registry 查询并固定下来。
  */
-import { type Context } from "../core/context.ts"
-import { failure, usageError } from "../core/errors.ts"
-import { formatWorkflowText } from "../presentation.ts"
+import { type Context } from '../core/context.ts'
+import { failure, usageError } from '../core/errors.ts'
+import { formatWorkflowText } from '../presentation.ts'
 
-import * as git from "./adapters/git.ts"
-import { nextPrereleaseSequence } from "./adapters/npm.ts"
-import { type PlanDraft, type PlanPackage, writePlan } from "./plan.ts"
-import { resolveTargets } from "./targets.ts"
+import * as git from './adapters/git.ts'
+import { nextPrereleaseSequence } from './adapters/npm.ts'
+import { type PlanDraft, type PlanPackage, writePlan } from './plan.ts'
+import { resolveTargets } from './targets.ts'
 import {
   baseline as computeBaseline,
   distTag,
@@ -18,7 +18,7 @@ import {
   needsSequence,
   releaseVersion,
   type VersionContext,
-} from "./versions.ts"
+} from './versions.ts'
 
 /** 创建计划时可注入的外部输入。 */
 export interface PlanContext extends VersionContext {
@@ -43,12 +43,12 @@ function assertCombination(channel: string, target: string, versionAction: strin
     throw usageError(`无效版本动作：${versionAction}`)
   }
 
-  if (channel !== "latest" && versionAction === "current") {
-    throw usageError("预发布通道必须选择 patch、minor、major 或精确 x.y.z 版本基线。")
+  if (channel !== 'latest' && versionAction === 'current') {
+    throw usageError('预发布通道必须选择 patch、minor、major 或精确 x.y.z 版本基线。')
   }
 
-  if (target.trim() === "") {
-    throw usageError("发布目标不能为空。")
+  if (target.trim() === '') {
+    throw usageError('发布目标不能为空。')
   }
 }
 
@@ -74,7 +74,7 @@ async function resolveSequence(
 
   if (injected !== undefined) {
     if (!/^\d+$/.test(injected)) {
-      throw usageError("SCHEMX_RELEASE_PRERELEASE_SEQUENCE 必须是非负整数。")
+      throw usageError('SCHEMX_RELEASE_PRERELEASE_SEQUENCE 必须是非负整数。')
     }
 
     return Number(injected)
@@ -119,11 +119,11 @@ export async function createPlan(
 
   if (targets.length === 0) {
     // 原实现在这里把空记录数组展开给序列化器，在 bash 3.2 + set -u 下会直接致命退出。
-    throw usageError("没有匹配到可发布的目标包。")
+    throw usageError('没有匹配到可发布的目标包。')
   }
 
   if (isStable(versionAction) && targets.length !== 1) {
-    throw usageError("精确版本仅允许单包目标。")
+    throw usageError('精确版本仅允许单包目标。')
   }
 
   const sourceSha = planContext.sha ?? env.SCHEMX_RELEASE_SHA ?? (await git.currentSha())
@@ -184,5 +184,6 @@ export async function createPlan(
     }),
     parentId: context.parentId,
   })
+
   writePlan(planFile, draft)
 }

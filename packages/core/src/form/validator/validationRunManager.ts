@@ -5,8 +5,7 @@
  *
  * @module core/validator/validationRunManager
  */
-
-import type { ValidationRuleResult } from "./index"
+import type { ValidationRuleResult } from './types'
 
 /**
  * 单次字段或全表校验的运行句柄。
@@ -107,6 +106,7 @@ export function createValidationRunManager(): ValidationRunManager {
     }
 
     cancelField(key)
+
     const run = createValidationRun({
       parentSignal,
       isCurrent: (current) => fields.get(key) === current,
@@ -150,6 +150,7 @@ export function createValidationRunManager(): ValidationRunManager {
     const runs = Array.from(fields.values())
 
     form?.cancel()
+
     for (const run of runs) {
       run.cancel()
     }
@@ -180,7 +181,7 @@ function createValidationRun(options: CreateValidationRunOptions): ValidationRun
 
   // 收尾可重复调用；身份回调负责保护新运行。
   const finish = (): void => {
-    options.parentSignal?.removeEventListener("abort", cancel)
+    options.parentSignal?.removeEventListener('abort', cancel)
     options.onFinish(run)
   }
 
@@ -198,7 +199,8 @@ function createValidationRun(options: CreateValidationRunOptions): ValidationRun
     finish,
   }
 
-  options.parentSignal?.addEventListener("abort", cancel, { once: true })
+  options.parentSignal?.addEventListener('abort', cancel, { once: true })
+
   if (options.parentSignal?.aborted) {
     cancel()
   }
@@ -219,19 +221,19 @@ function waitForRuleResult(
   return new Promise((resolve, reject) => {
     // 中止后立即释放监听，晚到完成仍由下面的处理器接收。
     const onAbort = (): void => {
-      signal.removeEventListener("abort", onAbort)
+      signal.removeEventListener('abort', onAbort)
       resolve(undefined)
     }
 
-    signal.addEventListener("abort", onAbort, { once: true })
+    signal.addEventListener('abort', onAbort, { once: true })
 
     void Promise.resolve(result).then(
       (value) => {
-        signal.removeEventListener("abort", onAbort)
+        signal.removeEventListener('abort', onAbort)
         resolve(value)
       },
       (error: unknown) => {
-        signal.removeEventListener("abort", onAbort)
+        signal.removeEventListener('abort', onAbort)
         reject(error)
       }
     )

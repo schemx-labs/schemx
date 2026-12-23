@@ -8,8 +8,7 @@
  */
 
 // 有意保留声明合并能力，以支持渲染器专属的扩展接口。
-
-import type { Values } from "../path/types"
+import type { Values } from '../path'
 
 /**
  * 渲染器 Props 映射扩展接口。

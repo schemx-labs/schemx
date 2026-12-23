@@ -3,14 +3,14 @@
  * @module hooks/useField
  */
 
-import { computed, unref } from "vue"
+import { computed, unref } from 'vue'
 
-import { useVueFormRuntime } from "../bridge"
-import { readFormContextInstance } from "../context"
+import { useVueFormRuntime } from '../bridge'
+import { readFormContextInstance } from '../context'
 
-import type { VueFormRuntime } from "../bridge"
-import type { FieldInstance, FieldPathSource } from "../types"
-import type { DeepReadonly, FieldValue, NamePath, Values } from "@schemx/core"
+import type { VueFormRuntime } from '../bridge'
+import type { FieldInstance, FieldPathSource } from '../types'
+import type { DeepReadonly, FieldValue, NamePath, Values } from '@schemx/core'
 
 /**
  * 组合路径字段工具；每次调用读取当前路径，不保存运行时节点身份。
@@ -32,13 +32,13 @@ export function createFieldHook<
   const form = runtime.instance
 
   // 消费端拥有路径来源，Schema 改名不隐式改变固定路径。
-  const getName = (): TName => (typeof name === "function" ? name() : unref(name))
+  const getName = (): TName => (typeof name === 'function' ? name() : unref(name))
 
   /**
    * 读取当前路径的值，通过 Instance 建立 Vue 与 Core 依赖。
    * @example const value = field.getValue()
    */
-  const getValue: FieldInstance<TValues, TName>["getValue"] = () =>
+  const getValue: FieldInstance<TValues, TName>['getValue'] = () =>
     form.getFieldValue(getName()) as DeepReadonly<FieldValue<TValues, TName>> | undefined
 
   /**
@@ -46,7 +46,7 @@ export function createFieldHook<
    * @param next - 当前路径的新字段值。
    * @example field.setValue("Ada")
    */
-  const setValue: FieldInstance<TValues, TName>["setValue"] = (next) => {
+  const setValue: FieldInstance<TValues, TName>['setValue'] = (next) => {
     form.setFieldValue(getName(), () => next)
   }
 
@@ -54,7 +54,7 @@ export function createFieldHook<
    * Vue 只读对象整体赋值时恢复 Core 的字段值类型。
    * @param next - 从 value Ref 赋入的新值。
    */
-  const writeValue = (next: FieldInstance<TValues, TName>["value"]["value"]): void => {
+  const writeValue = (next: FieldInstance<TValues, TName>['value']['value']): void => {
     setValue(next as FieldValue<TValues, TName> | undefined)
   }
 
@@ -118,7 +118,7 @@ export function createFieldHook<
    * @param rules - 覆盖原声明的字段规则。
    * @example field.setRules({ required: true })
    */
-  const setRules: FieldInstance<TValues, TName>["setRules"] = (rules) =>
+  const setRules: FieldInstance<TValues, TName>['setRules'] = (rules) =>
     form.setFieldRules(getName(), rules)
 
   /**
@@ -165,7 +165,7 @@ export function createFieldHook<
    * 校验调用时的路径，由 Core 管理该次校验的取消。
    * @example await field.validate()
    */
-  const validate: FieldInstance<TValues, TName>["validate"] = () =>
+  const validate: FieldInstance<TValues, TName>['validate'] = () =>
     form.validateField(getName())
 
   /**
@@ -173,14 +173,14 @@ export function createFieldHook<
    * @param next - 用户提交的字段值。
    * @example await field.change("Ada")
    */
-  const change: FieldInstance<TValues, TName>["change"] = (next) =>
+  const change: FieldInstance<TValues, TName>['change'] = (next) =>
     form.changeField(getName(), next)
 
   /**
    * 向当前路径提交失焦。
    * @example await field.blur()
    */
-  const blur: FieldInstance<TValues, TName>["blur"] = () => form.blurField(getName())
+  const blur: FieldInstance<TValues, TName>['blur'] = () => form.blurField(getName())
 
   // Core effect 生命周期继续归 Form 所有。
   const effect = form.effect
@@ -223,7 +223,7 @@ export function createFieldHook<
       pending,
       getValue,
     },
-    "name",
+    'name',
     { enumerable: true, get: getName }
   ) as FieldInstance<TValues, TName>
 }

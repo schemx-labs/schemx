@@ -4,5 +4,5 @@
  * @module renderers/DateRenderer
  */
 
-export { default } from "./index.vue"
-export type { DateRendererProps, DateValue } from "./types"
+export { default } from './index.vue'
+export type { DateRendererProps, DateValue } from './types'

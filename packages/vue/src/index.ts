@@ -3,20 +3,20 @@
  *
  * @module @schemx/vue
  */
-import "./styles/index.css"
+import './styles/index.css'
 
 // 载入 Core Schema 与配置的 Vue 声明合并，使适配包消费根入口时获得完整类型。
-import "./types"
+import './types'
 
 /**
  * 默认导出
  */
-export { default, default as schemxForm } from "./form"
+export { default, default as schemxForm } from './form'
 
-export type { SchemxFormPlugin, SchemxInstallOptions } from "./form"
-export { createFormComponent, createSearchComponent } from "./adapter"
-export { default as SchemxSearch, default as schemxSearch } from "./search"
-export type { SchemxSearchPlugin } from "./adapter"
+export type { SchemxFormPlugin, SchemxInstallOptions } from './form'
+export { createFormComponent, createSearchComponent } from './adapter'
+export { default as SchemxSearch, default as schemxSearch } from './search'
+export type { SchemxSearchPlugin } from './adapter'
 
 /**
  * 全局兼容 Registry 与布局工具。
@@ -26,7 +26,7 @@ export {
   normalizeSchemxGutter,
   type SchemxNormalizedGutter,
   presetRuleRegistry,
-} from "./utils"
+} from './utils'
 
 /**
  * Hooks
@@ -42,8 +42,8 @@ export {
   useStableRef,
   useViewSchemas,
   useFormSelector,
-} from "./hooks"
-export type { UseFormOptions, VueSchemxInstance, UseFormSelectorOptions } from "./hooks"
+} from './hooks'
+export type { UseFormOptions, VueSchemxInstance, UseFormSelectorOptions } from './hooks'
 
 /**
  * 字典兼容层
@@ -58,7 +58,7 @@ export {
   type UseDictOptionsReturn,
   type SchemxWithDictionary,
   type RemoteOptionsInjectedProps,
-} from "./compat"
+} from './compat'
 
 /**
  * Context
@@ -78,74 +78,74 @@ export {
   useConfigProviderContextRef,
   useSchemxConfigContextRef,
   provideSchemxAppConfig,
-} from "./context"
+} from './context'
 export type {
   FormConfigContextValue,
   FormContextValue,
   SchemxConfigContextValue,
   SchemxConfigProviderOptions,
-} from "./context"
+} from './context'
 
 /**
  * 组件
  */
-export { default as Field, type SchemxFieldProps } from "./components/Field"
-export { default as Group, type SchemxGroupProps } from "./components/Group"
-export { default as Col } from "./components/Col"
-export { default as Row } from "./components/Row"
-export { default as Button } from "./components/Button"
-export { default as Icon } from "./components/Icon"
-export { default as Wrapper } from "./components/Wrapper"
+export { default as Field, type SchemxFieldProps } from './components/Field'
+export { default as Group, type SchemxGroupProps } from './components/Group'
+export { default as Col } from './components/Col'
+export { default as Row } from './components/Row'
+export { default as Button } from './components/Button'
+export { default as Icon } from './components/Icon'
+export { default as Wrapper } from './components/Wrapper'
 export {
   default as ConfigProvider,
   type ConfigProviderProps,
-} from "./components/ConfigProvider"
+} from './components/ConfigProvider'
 
 /**
  * schemx/core 公共 API 与类型导出
  */
 /* eslint-disable import/export -- Vue 的 SchemxInstance 和 createSchemx 需要覆盖同名 Core 导出。 */
-export * from "@schemx/core"
+export * from '@schemx/core'
 
 // 显式导出包含 Vue 默认配置的工厂，覆盖 Core 同名导出。
 export {
   createSchemx,
+  createStandaloneForm as createForm,
   type CreateVueSchemxFactoryOptions,
   type VueSchemxFactoryApi,
   type VueSchemxFactoryConfig,
   type VueSchemxFactoryCreator,
   type VueSchemxTableFactoryOptions,
-} from "./createSchemx"
-export { normalizeLegacyVueFactoryOptions } from "./compat/deprecated.factoryOptions"
+} from './createSchemx'
 
 // 显式导出 Vue 布局兼容别名与扩展后的实例类型。
-export type { SchemxLayout, SchemxInstance } from "./types"
+export type { SchemxLayout, SchemxInstance } from './types'
 
 /**
  * Types
  */
-export * from "./types"
+export * from './types'
 /* eslint-enable import/export */
 
-export { defaultConfig } from "./config"
+export { defaultConfig } from './config'
 
-export { SchemxTable, createTable } from "./table"
-export { createTableComponent } from "./components/Table"
-export type { SchemxTableDisplayOptions } from "./config/tableDisplayOptions"
-export type { SchemxTableLayoutProps } from "./components/Table/TableLayout"
+export { SchemxTable, createTable } from './table'
+export { createTableComponent } from './components/Table'
+export type { SchemxTableDisplayOptions } from './config/tableDisplayOptions'
+export type { SchemxTableLayoutProps } from './components/Table/TableLayout'
 export type {
   SchemxTableColumnComponents,
   SchemxTableColumnLayoutProps,
-} from "./components/Table/Column"
+} from './components/Table/Column'
 export {
   createTableAdapter,
   type SchemxTableAdapter,
   type SchemxTableAdapterComponents,
   type SchemxTableAdapterOptions,
-} from "./components/Table/adapter"
+} from './components/Table/adapter'
 export type {
   SchemxTableCellSlot,
   SchemxTableComponent,
   SchemxTableLayoutContext,
   SchemxTableProps,
-} from "./components/Table"
+} from './components/Table'

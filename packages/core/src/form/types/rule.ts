@@ -3,16 +3,11 @@
  *
  * @module types/rule
  */
-
-import type {
-  AsyncValidatorRule,
-  FieldValue,
-  NamePath,
-  StandardSchemaV1,
-  ValidationAdapterV1,
-  Values,
-} from "./index"
-import type { ValidationRule } from "../validator"
+import type { AsyncValidatorRule } from './asyncValidator'
+import type { StandardSchemaV1 } from './standardSchema'
+import type { ValidationAdapterV1 } from './validationAdapter'
+import type { FieldValue, NamePath, Values } from '../../shared/path'
+import type { ValidationRule } from '../validator'
 
 /**
  * 必填校验的可选配置。

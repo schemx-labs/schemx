@@ -1,8 +1,8 @@
-import { loadWorkspaceSourceContext, resolveSourceEntries } from "./config.js"
-import { writeWorkspaceSourcePaths } from "./sync.js"
+import { loadWorkspaceSourceContext, resolveSourceEntries } from './config.js'
+import { writeWorkspaceSourcePaths } from './sync.js'
 
-import type { WorkspaceSourceOptions } from "./types.js"
-import type { Alias, ConfigEnv, Plugin, ResolvedConfig, UserConfig } from "vite"
+import type { WorkspaceSourceOptions } from './types.js'
+import type { Alias, ConfigEnv, Plugin, ResolvedConfig, UserConfig } from 'vite'
 
 /**
  * Share workspace source mappings with Vite while keeping library builds external.
@@ -29,30 +29,30 @@ export function workspaceSource(options: WorkspaceSourceOptions): Plugin {
 
     workspaceConfigPath = context.configPath
 
-    if (env.command === "build" && context.project.kind === "library") {
+    if (env.command === 'build' && context.project.kind === 'library') {
       return undefined
     }
 
-    if (env.command === "serve") {
+    if (env.command === 'serve') {
       writeWorkspaceSourcePaths(context)
     }
 
     const alias: Alias[] = Object.entries(resolveSourceEntries(context))
       .sort(([left], [right]) => {
         return (
-          Number(left.includes("*")) - Number(right.includes("*")) ||
+          Number(left.includes('*')) - Number(right.includes('*')) ||
           right.length - left.length
         )
       })
       .map(([specifier, source]) => {
         const pattern = specifier
-          .split("*")
-          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-          .join("(.*)")
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('(.*)')
 
         return {
           find: new RegExp(`^${pattern}$`),
-          replacement: source.replace("*", "$1"),
+          replacement: source.replace('*', '$1'),
         }
       })
 
@@ -72,5 +72,5 @@ export function workspaceSource(options: WorkspaceSourceOptions): Plugin {
     }
   }
 
-  return { name: "workspace-source", config, configResolved }
+  return { name: 'workspace-source', config, configResolved }
 }

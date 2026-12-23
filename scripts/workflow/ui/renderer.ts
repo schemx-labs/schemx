@@ -1,5 +1,5 @@
 // 单个终端实例的追加式输出、间隔与原生日志边界。
-import { stripVTControlCharacters } from "node:util"
+import { stripVTControlCharacters } from 'node:util'
 
 import {
   UI_LAYOUT,
@@ -7,11 +7,11 @@ import {
   UI_PROMPT_APPEARANCE,
   UI_RAIL,
   UI_TASK_TEXT,
-} from "./config.ts"
-import { visibleWidth, wrapText } from "./text-layout.ts"
+} from './config.ts'
+import { visibleWidth, wrapText } from './text-layout.ts'
 
-import type { Formatter } from "./theme.ts"
-import type { Writable } from "node:stream"
+import type { Formatter } from './theme.ts'
+import type { Writable } from 'node:stream'
 
 /**
  * 描述输出流可选的终端能力；普通 Writable 也可以作为输出资源。
@@ -82,7 +82,7 @@ export interface Renderer {
    * @param content - 子进程的原始日志。
    * @param stream - 原始输出通道。
    */
-  writeNative(this: void, content: string, stream: "stdout" | "stderr"): void
+  writeNative(this: void, content: string, stream: 'stdout' | 'stderr'): void
   /**
    * 设置当前活动任务的文字，undefined 表示没有等待中的任务。
    * @param content - 已经格式化的任务标题。
@@ -144,7 +144,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   let trailingLines = 0
 
   // 动画能力只取决于输出终端，不要求 stdin 同时支持交互。
-  const animated = output.isTTY === true && env.CI !== "true" && env.TERM !== "dumb"
+  const animated = output.isTTY === true && env.CI !== 'true' && env.TERM !== 'dumb'
 
   // 只保存展示内容，任务状态仍由 scope-state 持有。
   let loading: string | undefined
@@ -204,14 +204,14 @@ export function createRenderer(options: RendererOptions): Renderer {
       return
     }
 
-    const columns = output.columns ?? Number.parseInt(env.COLUMNS ?? "", 10)
+    const columns = output.columns ?? Number.parseInt(env.COLUMNS ?? '', 10)
 
     const width =
       Number.isFinite(columns) && columns > 0 ? columns : UI_LAYOUT.FALLBACK_COLUMNS
 
     const currentFrame = UI_LOADING.FRAMES[frame] ?? UI_LOADING.FRAMES[0]
 
-    const gap = " ".repeat(GUIDE_COLUMNS - visibleWidth(UI_RAIL.LINE))
+    const gap = ' '.repeat(GUIDE_COLUMNS - visibleWidth(UI_RAIL.LINE))
 
     const prefix = `${UI_RAIL.LINE}${gap}${currentFrame} `
 
@@ -226,11 +226,12 @@ export function createRenderer(options: RendererOptions): Renderer {
       wrapText(
         stripVTControlCharacters(loading),
         Math.max(1, width - prefixColumns - 1)
-      )[0] ?? ""
+      )[0] ?? ''
 
     output.write(
-      `${loadingVisible ? "" : `${escape}[?25l`}\r${escape}[2K${format(UI_RAIL.LINE, "rail")}${gap}${format(currentFrame, "accent")} ${title}`
+      `${loadingVisible ? '' : `${escape}[?25l`}\r${escape}[2K${format(UI_RAIL.LINE, 'rail')}${gap}${format(currentFrame, 'accent')} ${title}`
     )
+
     loadingVisible = true
     frame = (frame + 1) % UI_LOADING.FRAMES.length
   }
@@ -254,11 +255,12 @@ export function createRenderer(options: RendererOptions): Renderer {
       frameTimer = setInterval(drawLoading, UI_LOADING.INTERVAL_MS)
       frameTimer.unref()
     }, UI_LOADING.DELAY_MS)
+
     delayTimer.unref()
   }
 
   // 内容变化表示当前活动任务发生切换，不维护另一套任务记录。
-  const setLoading: Renderer["setLoading"] = (content) => {
+  const setLoading: Renderer['setLoading'] = (content) => {
     if (loading === content) {
       return
     }
@@ -270,8 +272,8 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   // 恢复函数可以被取消清理和业务 finally 重复调用。
-  const pauseLoading: Renderer["pauseLoading"] = () => {
-    const token = Symbol("loading-pause")
+  const pauseLoading: Renderer['pauseLoading'] = () => {
+    const token = Symbol('loading-pause')
 
     pauses.add(token)
     stopLoading()
@@ -292,10 +294,10 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   // 日志保留各自的通道和字节，半行期间暂停重绘。
-  const writeNative: Renderer["writeNative"] = (content, stream) => {
+  const writeNative: Renderer['writeNative'] = (content, stream) => {
     clearLoading()
     process[stream].write(content)
-    partialNative = !content.endsWith("\n")
+    partialNative = !content.endsWith('\n')
 
     if (partialNative) {
       stopLoading()
@@ -305,9 +307,9 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   // 命令关闭后允许外层任务继续展示，原生日志边界仍由 write 处理。
-  const endNative: Renderer["endNative"] = (inherited = false) => {
+  const endNative: Renderer['endNative'] = (inherited = false) => {
     if (animated && loading && native && (inherited || partialNative)) {
-      output.write("\n")
+      output.write('\n')
       native = false
     }
 
@@ -316,12 +318,12 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   // 与 Renderer.space 的契约一致，只记录最大留白需求。
-  const space: Renderer["space"] = (lines) => {
+  const space: Renderer['space'] = (lines) => {
     pending = Math.max(pending, lines)
   }
 
   // 与 Renderer.connect 的契约一致，复用控件已经绘制的尾部。
-  const connect: Renderer["connect"] = (trailing = 0) => {
+  const connect: Renderer['connect'] = (trailing = 0) => {
     connected = true
     hasOutput = true
     trailingLines = trailing
@@ -330,6 +332,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   // 丢弃工作流待写留白，日志区域以真实空行隔开。
   const beginNative = (): void => {
     clearLoading()
+
     if (native) {
       return
     }
@@ -337,8 +340,9 @@ export function createRenderer(options: RendererOptions): Renderer {
     pending = 0
     connected = false
     trailingLines = 0
+
     if (hasOutput) {
-      output.write("\n")
+      output.write('\n')
     }
 
     native = true
@@ -347,8 +351,9 @@ export function createRenderer(options: RendererOptions): Renderer {
   // Clack 自带一行导轨，因此这里只补剩余间隔。
   const beginPrompt = (): void => {
     clearLoading()
+
     if (native) {
-      output.write("\n")
+      output.write('\n')
       native = false
       partialNative = false
     }
@@ -360,7 +365,7 @@ export function createRenderer(options: RendererOptions): Renderer {
         index < pending;
         index += 1
       ) {
-        output.write(`${format(UI_RAIL.LINE, "rail")}\n`)
+        output.write(`${format(UI_RAIL.LINE, 'rail')}\n`)
       }
     }
 
@@ -368,10 +373,11 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   // 统一前缀宽度和续行标记，深层逻辑分组不增加视觉缩进。
-  const write: Renderer["write"] = ({ content, detail = false, edge = UI_RAIL.LINE }) => {
+  const write: Renderer['write'] = ({ content, detail = false, edge = UI_RAIL.LINE }) => {
     clearLoading()
+
     if (native) {
-      output.write("\n")
+      output.write('\n')
       native = false
       partialNative = false
     }
@@ -379,21 +385,22 @@ export function createRenderer(options: RendererOptions): Renderer {
     if (hasOutput) {
       // 已有空主线行抵扣待插入的间隔。
       for (let index = trailingLines; index < pending; index += 1) {
-        output.write(`${format(UI_RAIL.LINE, "rail")}\n`)
+        output.write(`${format(UI_RAIL.LINE, 'rail')}\n`)
       }
     }
 
     pending = 0
     trailingLines = 0
+
     // TTY 的实时列数优先于环境变量。
-    const columns = output.columns ?? Number.parseInt(env.COLUMNS ?? "", 10)
+    const columns = output.columns ?? Number.parseInt(env.COLUMNS ?? '', 10)
 
     // 非法环境值退回默认宽度，不把 NaN 传给换行器。
     const width =
       Number.isFinite(columns) && columns > 0 ? columns : UI_LAYOUT.FALLBACK_COLUMNS
 
     // 正文缩进由配置提供，导轨列宽由实际字形决定。
-    const indent = detail ? " ".repeat(UI_LAYOUT.BODY_INDENT_COLUMNS) : ""
+    const indent = detail ? ' '.repeat(UI_LAYOUT.BODY_INDENT_COLUMNS) : ''
 
     const prefixColumns = Math.max(GUIDE_COLUMNS, visibleWidth(edge) + 1)
 
@@ -405,13 +412,14 @@ export function createRenderer(options: RendererOptions): Renderer {
       const marker = index === 0 ? edge : UI_RAIL.LINE
 
       // 不同宽度的连接符使用不同间隔，正文始终从同一列开始。
-      const gap = " ".repeat(prefixColumns - visibleWidth(marker))
+      const gap = ' '.repeat(prefixColumns - visibleWidth(marker))
 
-      trailingLines = part === "" ? trailingLines + 1 : 0
+      trailingLines = part === '' ? trailingLines + 1 : 0
+
       output.write(
-        part === ""
-          ? `${format(marker, "rail")}\n`
-          : `${format(marker, "rail")}${gap}${indent}${part}\n`
+        part === ''
+          ? `${format(marker, 'rail')}\n`
+          : `${format(marker, 'rail')}${gap}${indent}${part}\n`
       )
     }
 
@@ -446,7 +454,7 @@ export function createRenderer(options: RendererOptions): Renderer {
           resolve()
         }
 
-        output.write("", onWritten)
+        output.write('', onWritten)
       }
     )
   }
@@ -483,7 +491,7 @@ export function createRenderer(options: RendererOptions): Renderer {
     dispose,
   }
 
-  Object.defineProperty(renderer, "connected", { get: getConnected })
+  Object.defineProperty(renderer, 'connected', { get: getConnected })
 
   return renderer
 }

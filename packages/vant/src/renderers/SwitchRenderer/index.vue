@@ -8,6 +8,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(fieldValue, props.readonlyPlaceholder) }}
     </template>
+
     <Switch
       v-bind="switchProps"
       size="22px"
@@ -28,46 +29,46 @@
    *
    * @module renderers/SwitchRenderer
    */
-  import { computed, ref, useAttrs } from "vue"
+  import { computed, ref, useAttrs } from 'vue'
 
-  import { Switch } from "vant"
+  import { Switch } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import type { SwitchRendererProps, SwitchValue } from "./types"
+  import type { SwitchRendererProps, SwitchValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "SwitchRendererComponent",
+    name: 'SwitchRendererComponent',
     inheritAttrs: false,
   })
 
   const props = withDefaults(defineProps<SwitchRendererProps>(), {
     value: false,
     onChange: () => {},
-    className: "",
+    className: '',
     activeText: undefined,
     activeValue: true,
     inactiveValue: false,
     inactiveText: undefined,
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs()
 
-  const switchValue = defineModel<SwitchValue>("value")
+  const switchValue = defineModel<SwitchValue>('value')
 
   const switchLoading = ref(false)
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(attrs as Record<string, any>, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(attrs as Record<string, any>, 'align', 'right')
   )
 
   const fieldValue = computed(() => {

@@ -1,8 +1,8 @@
-import type { ReadonlyState } from "../../../shared/reactivity"
-import type { ResolvedFormConfig } from "../../config"
-import type { SchemxViewSchema } from "../../runtime/view"
-import type { FieldState, StorePending } from "../../store"
-import type { NamePath, SchemxInstance, Values } from "../../types"
+import type { ReadonlyState } from '../../../shared/reactivity'
+import type { SchemxFormConfig } from '../../config'
+import type { SchemxViewSchema } from '../../runtime/view'
+import type { FieldState, StorePending } from '../../store'
+import type { NamePath, SchemxInstance, Values } from '../../types'
 
 /**
  * Form 原生只读状态的统一入口；不管理框架容器、共享订阅或 owner。
@@ -32,7 +32,7 @@ export interface FormAdapter<TValues extends Values> {
   /**
    * 配置模型持有的原生生效配置。
    */
-  readonly config: ReadonlyState<ResolvedFormConfig<TValues>>
+  readonly config: ReadonlyState<SchemxFormConfig<TValues>>
   /**
    * Form 原生提交状态的只读视图。
    */

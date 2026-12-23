@@ -6,17 +6,17 @@
  * @module core/runtime/compiler/types
  */
 
-import type { ResolvedFormConfig } from "../../config/createFormConfig"
-import type { NamePath, SchemxField, Values } from "../../types"
-import type { DynamicRowState } from "../node"
+import type { SchemxFormConfig } from '../../config'
+import type { NamePath, SchemxField, Values } from '../../types'
+import type { DynamicRowState } from '../node'
 
 /**
  * Compiler 直接消费的表单配置快照，不解析上层配置。
  * @typeParam TValues - 当前表单值类型。
  */
 export type SchemaCompilerConfig<TValues extends Values> = Pick<
-  ResolvedFormConfig<TValues>,
-  "schemaConfig" | "rendererProps"
+  SchemxFormConfig<TValues>,
+  'schemaConfig' | 'rendererProps'
 >
 
 /**
@@ -117,13 +117,13 @@ class CompileErrorImpl extends Error {
    */
   constructor(message: string, schema?: unknown) {
     super(message)
-    this.name = "CompileError"
+    this.name = 'CompileError'
 
-    if (schema && typeof schema === "object" && "name" in schema) {
+    if (schema && typeof schema === 'object' && 'name' in schema) {
       this.schemaName = schema.name as NamePath
     }
 
-    if (schema && typeof schema === "object" && "key" in schema && schema.key) {
+    if (schema && typeof schema === 'object' && 'key' in schema && schema.key) {
       this.schemaKey = schema.key as string
     }
   }

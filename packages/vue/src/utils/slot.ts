@@ -21,7 +21,7 @@ const isCamelCase = (str: string): boolean => /[A-Z]/.test(str)
  * @param str - 待检测的字符串
  * @returns 是否包含连字符
  */
-const isKebabCase = (str: string): boolean => str.includes("-")
+const isKebabCase = (str: string): boolean => str.includes('-')
 
 /**
  * 将驼峰命名转换为连字符命名（kebab-case）。
@@ -30,7 +30,7 @@ const isKebabCase = (str: string): boolean => str.includes("-")
  * @returns 转换后的 kebab-case 字符串
  */
 const camelToKebab = (str: string): string => {
-  return str.replace(/([A-Z])/g, "-$1").toLowerCase()
+  return str.replace(/([A-Z])/g, '-$1').toLowerCase()
 }
 
 /**
@@ -131,9 +131,9 @@ export const extractChildSlots = (
 ): Record<string, any> => {
   const result: Record<string, any> = {}
 
-  const camelPrefix = normalizeToCamel(String(fieldName)) + ":"
+  const camelPrefix = normalizeToCamel(String(fieldName)) + ':'
 
-  const kebabPrefix = normalizeToKebab(String(fieldName)) + ":"
+  const kebabPrefix = normalizeToKebab(String(fieldName)) + ':'
 
   for (const [key, value] of Object.entries(allSlots)) {
     if (key.startsWith(camelPrefix)) {

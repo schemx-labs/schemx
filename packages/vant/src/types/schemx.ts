@@ -4,7 +4,7 @@
  * 将 Vant 渲染器的 componentType 和 componentProps 注册到 schemx 类型系统，
  * 使 schemas 配置获得完整的类型提示。
  */
-import type { ButtonProps } from "vant"
+import type { ButtonProps } from 'vant'
 
 import type {
   CalendarRendererProps,
@@ -25,10 +25,10 @@ import type {
   TextAreaRendererProps,
   TextRendererProps,
   UploadRendererProps,
-} from "../renderers"
-import type { Values } from "@schemx/core"
+} from '../renderers'
+import type { Values } from '@schemx/core'
 
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface SchemxRendererDefinition<TValues extends Values> {
     input: InputRendererProps
@@ -53,7 +53,7 @@ declare module "@schemx/core" {
   }
 }
 
-declare module "@schemx/vue" {
+declare module '@schemx/vue' {
   interface SchemxButtonDefinition extends Partial<ButtonProps> {}
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

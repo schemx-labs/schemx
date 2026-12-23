@@ -1,12 +1,12 @@
-import { defineComponent, h } from "vue"
+import { defineComponent, h } from 'vue'
 
-import { Button as VanButton } from "vant"
+import { Button as VanButton } from 'vant'
 
 /**
  * 使用 Vant 自身的外观类型和尺寸，并保留 Schemx 前后缀插槽。
  */
 export const VantButton = defineComponent({
-  name: "SchemxVantButton",
+  name: 'SchemxVantButton',
   inheritAttrs: false,
 
   /**

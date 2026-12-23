@@ -4,13 +4,13 @@
  * @module core/runtime/group/createNode
  */
 
-import { createComputed, createSignal } from "../../../shared/reactivity"
-import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from "../compiler/helper"
-import { isSchemaNode } from "../node/helper"
+import { createComputed, createSignal } from '../../../shared/reactivity'
+import { DEFAULT_PRESENTATION_STATE, resolvePresentationState } from '../compiler'
+import { isSchemaNode } from '../node/helper'
 
-import type { SchemxGroupField, Values } from "../../types"
-import type { GroupNode, PresentationDependencyOverrides } from "../node"
-import type { SchemaNodeFactoryOptions } from "../node/factory"
+import type { SchemxGroupField, Values } from '../../types'
+import type { GroupNode, PresentationDependencyOverrides } from '../node'
+import type { SchemaNodeFactoryOptions } from '../node'
 
 /**
  * 创建尚未挂载的 Group Node。
@@ -41,10 +41,10 @@ export function createGroupNode<TValues extends Values>(
   )
 
   // 先建立节点身份与可变结构，派生状态只读取已经创建的节点。
-  const node: Omit<GroupNode<TValues>, "presentationState"> = {
+  const node: Omit<GroupNode<TValues>, 'presentationState'> = {
     id,
     key,
-    type: "group",
+    type: 'group',
     parent: null,
     scope,
     disposed: createSignal(false),

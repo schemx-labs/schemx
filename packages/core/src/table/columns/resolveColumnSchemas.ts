@@ -1,13 +1,13 @@
-import { resolveDictionaryTarget } from "../../shared/dictionary/target"
+import { resolveDictionaryTarget } from '../../shared/dictionary'
 
-import { isSchemaGroup } from "./schemaGuards"
+import { isSchemaGroup } from './schemaGuards'
 
-import type { Values } from "../../shared/path/types"
-import type { SchemxTableGroupSchema } from "../types/group"
-import type { SchemxTableBaseSchema } from "../types/leaf"
-import type { SchemxTableRowId } from "../types/rowId"
-import type { SchemxTableSchema } from "../types/schema"
-import type { SchemxTableSpecialSchema } from "../types/special"
+import type { Values } from '../../shared/path'
+import type { SchemxTableGroupSchema } from '../types'
+import type { SchemxTableBaseSchema } from '../types'
+import type { SchemxTableRowId } from '../types'
+import type { SchemxTableSchema } from '../types'
+import type { SchemxTableSpecialSchema } from '../types'
 
 /**
  * 已解析的叶子列。
@@ -106,11 +106,11 @@ export function resolveColumnSchemas<TRow extends Values>(
     // 整棵树都按解析后的标识检查冲突。
     const key = isGroup ? schema.key : (schema.key ?? schema.name)
 
-    if (typeof key !== "string") {
+    if (typeof key !== 'string') {
       throw new TypeError(
         isGroup
-          ? "[schemx] A table column group requires a key."
-          : "[schemx] A table column requires a name or key."
+          ? '[schemx] A table column group requires a key.'
+          : '[schemx] A table column requires a name or key.'
       )
     }
 
@@ -135,7 +135,7 @@ export function resolveColumnSchemas<TRow extends Values>(
     // 在协调字典通道前验证显式目标，避免提交无效列树。
     if (
       schema.dict &&
-      typeof schema.dict !== "function" &&
+      typeof schema.dict !== 'function' &&
       schema.dict.targetKey !== undefined
     ) {
       const targetKey = resolveDictionaryTarget(schema.dict.targetKey)

@@ -1,6 +1,6 @@
-import { createSignal } from "./reactivity"
+import { createSignal } from './reactivity'
 
-import type { ReadonlySignal } from "./reactivity"
+import type { ReadonlySignal } from './reactivity'
 
 /**
  * 接收数据源发布的下一版 Schema 列表。
@@ -78,7 +78,7 @@ export function createSchemaSource<TSchema>(
    * 根据当前列表发布下一版。
    * @param updater - 接收当前列表并返回下一版列表的函数。
    */
-  const update: SchemaSource<TSchema>["update"] = (updater) => {
+  const update: SchemaSource<TSchema>['update'] = (updater) => {
     set(updater(peek()))
   }
 
@@ -86,7 +86,7 @@ export function createSchemaSource<TSchema>(
    * 跳过 signal 的首次同步通知，只把后续值交给订阅者。
    * @param listener - 接收数据源后续变化的回调。
    */
-  const subscribe: SchemaSource<TSchema>["subscribe"] = (listener) => {
+  const subscribe: SchemaSource<TSchema>['subscribe'] = (listener) => {
     // 每次订阅单独跳过首次通知。
     let initialNotify = true
 
@@ -105,7 +105,7 @@ export function createSchemaSource<TSchema>(
   // 保留 value 的响应式 getter 及其可枚举性。
   const source = Object.defineProperty(
     { signal, peek, set, update, subscribe },
-    "value",
+    'value',
     {
       configurable: true,
       enumerable: true,
@@ -133,9 +133,9 @@ export function isSchemaSource<TSchema>(
   const source = input as Partial<SchemaSource<TSchema>>
 
   return (
-    typeof source.peek === "function" &&
-    typeof source.set === "function" &&
-    typeof source.update === "function" &&
-    typeof source.subscribe === "function"
+    typeof source.peek === 'function' &&
+    typeof source.set === 'function' &&
+    typeof source.update === 'function' &&
+    typeof source.subscribe === 'function'
   )
 }

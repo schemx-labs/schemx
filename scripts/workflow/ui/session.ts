@@ -6,7 +6,7 @@ export interface TerminalSignal {
   /**
    * 触发取消和清理的系统信号。
    */
-  readonly signal: "SIGINT" | "SIGTERM"
+  readonly signal: 'SIGINT' | 'SIGTERM'
   /**
    * 退出约定：SIGINT 为 130，SIGTERM 为 143。
    */
@@ -166,15 +166,16 @@ export function createSession(): Session {
   // 释放后不再允许输出、订阅或执行。
   const check = (): void => {
     if (disposed) {
-      throw new Error("终端实例已释放。")
+      throw new Error('终端实例已释放。')
     }
   }
 
   // 输出清理信息仍可用，但取消后禁止创建新操作。
   const checkExecution = (): void => {
     check()
+
     if (cancelled) {
-      throw new DOMException("操作已取消。", "AbortError")
+      throw new DOMException('操作已取消。', 'AbortError')
     }
   }
 
@@ -194,9 +195,10 @@ export function createSession(): Session {
   const getSignalExit = (): Promise<never> | undefined => signalExit
 
   // 公开信号订阅不管理进程级监听所有权。
-  const onSignal: TerminalSession["onSignal"] = ({ listener }) => {
+  const onSignal: TerminalSession['onSignal'] = ({ listener }) => {
     check()
     listeners.add(listener)
+
     // Set.delete 使注销幂等且只影响当前函数。
     const unsubscribe = (): void => {
       listeners.delete(listener)
@@ -214,7 +216,7 @@ export function createSession(): Session {
   }
 
   // 单个监听异常不会阻止其他外部资源收尾。
-  const cleanSignal: Session["cleanSignal"] = async ({ event, reportError }) => {
+  const cleanSignal: Session['cleanSignal'] = async ({ event, reportError }) => {
     // 本轮固定快照，不受回调内取消订阅影响。
     const cleanups = [...listeners]
 
@@ -251,7 +253,7 @@ export function createSession(): Session {
   }
 
   // 信号清理期间仅记录请求，后续清理仍可使用消息和控件资源。
-  const dispose: Session["dispose"] = (options) => {
+  const dispose: Session['dispose'] = (options) => {
     if (handlingSignal && !finalizing) {
       pendingDisposal = options
 

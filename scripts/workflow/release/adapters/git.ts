@@ -1,7 +1,7 @@
 /**
  * Git 发布适配器。Tag 名称由冻结计划提供，方法不推导包或版本。
  */
-import { run, runOrThrow } from "../../core/exec.ts"
+import { run, runOrThrow } from '../../core/exec.ts'
 
 /**
  * 将文件加入暂存区并创建发布提交。
@@ -15,8 +15,8 @@ export async function commitReleaseVersion(
   files: readonly string[],
   execute: typeof run = run
 ): Promise<void> {
-  await runOrThrow("git", ["add", "--", ...files], {}, execute)
-  await runOrThrow("git", ["commit", "-m", message], {}, execute)
+  await runOrThrow('git', ['add', '--', ...files], {}, execute)
+  await runOrThrow('git', ['commit', '-m', message], {}, execute)
 }
 
 /**
@@ -32,8 +32,8 @@ export async function createReleaseTag(
   execute: typeof run = run
 ): Promise<void> {
   await runOrThrow(
-    "git",
-    ["tag", "-a", tagName, target, "-m", `release: ${tagName}`],
+    'git',
+    ['tag', '-a', tagName, target, '-m', `release: ${tagName}`],
     {},
     execute
   )
@@ -48,10 +48,10 @@ export async function createReleaseTag(
 export async function assertReleaseTagAvailable(
   tagName: string
 ): Promise<string | undefined> {
-  const local = await run("git", [
-    "rev-parse",
-    "--verify",
-    "--quiet",
+  const local = await run('git', [
+    'rev-parse',
+    '--verify',
+    '--quiet',
     `refs/tags/${tagName}`,
   ])
 
@@ -59,11 +59,11 @@ export async function assertReleaseTagAvailable(
     return `Git Tag 已存在：${tagName}`
   }
 
-  const remote = await run("git", [
-    "ls-remote",
-    "--exit-code",
-    "--tags",
-    "origin",
+  const remote = await run('git', [
+    'ls-remote',
+    '--exit-code',
+    '--tags',
+    'origin',
     `refs/tags/${tagName}`,
   ])
 
@@ -86,11 +86,11 @@ export async function assertReleaseTagAvailable(
  * @returns 是否存在改动。
  */
 export async function isPathDirty(target: string): Promise<boolean> {
-  const result = await run("git", ["status", "--porcelain", "--", target], {
+  const result = await run('git', ['status', '--porcelain', '--', target], {
     capture: true,
   })
 
-  return result.stdout.trim() !== ""
+  return result.stdout.trim() !== ''
 }
 
 /**
@@ -98,7 +98,7 @@ export async function isPathDirty(target: string): Promise<boolean> {
  * @param execute - 可注入的命令执行器。
  */
 export async function pushReleaseCommit(execute: typeof run = run): Promise<void> {
-  await runOrThrow("git", ["push", "origin", "HEAD"], {}, execute)
+  await runOrThrow('git', ['push', 'origin', 'HEAD'], {}, execute)
 }
 
 /**
@@ -111,7 +111,7 @@ export async function pushReleaseTag(
   tagName: string,
   execute: typeof run = run
 ): Promise<void> {
-  await runOrThrow("git", ["push", "origin", tagName], {}, execute)
+  await runOrThrow('git', ['push', 'origin', tagName], {}, execute)
 }
 
 /**
@@ -120,9 +120,9 @@ export async function pushReleaseTag(
  * @returns 短 SHA；不在 Git 仓库中时返回 `local`。
  */
 export async function currentSha(): Promise<string> {
-  const result = await run("git", ["rev-parse", "--short", "HEAD"], { capture: true })
+  const result = await run('git', ['rev-parse', '--short', 'HEAD'], { capture: true })
 
-  return result.code === 0 ? result.stdout.trim() : "local"
+  return result.code === 0 ? result.stdout.trim() : 'local'
 }
 
 /**
@@ -131,7 +131,7 @@ export async function currentSha(): Promise<string> {
  * @returns porcelain 输出。
  */
 export async function statusPorcelain(): Promise<string> {
-  const result = await run("git", ["status", "--porcelain"], { capture: true })
+  const result = await run('git', ['status', '--porcelain'], { capture: true })
 
   return result.stdout.trim()
 }
@@ -142,7 +142,7 @@ export async function statusPorcelain(): Promise<string> {
  * @returns 分支名；游离 HEAD 时返回 `HEAD detached`。
  */
 export async function currentBranch(): Promise<string> {
-  const result = await run("git", ["branch", "--show-current"], { capture: true })
+  const result = await run('git', ['branch', '--show-current'], { capture: true })
 
-  return result.stdout.trim() || "HEAD detached"
+  return result.stdout.trim() || 'HEAD detached'
 }

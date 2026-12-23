@@ -1,21 +1,22 @@
-import type { SchemxConfig } from "../config"
-import type { SchemxInstance, Values } from "../types"
+import type { SchemxFormConfig } from '../config'
+import type { SchemxInstance, Values } from '../types'
 
-const creationConfigKey = Symbol("schemx:creation-config")
+const creationConfigKey = Symbol('schemx:creation-config')
 
 /**
- * 创建时的共享配置及显式继承层；不随 Runtime 更新。
+ * 创建时的固定配置记录；不随 Runtime 配置更新而改变。
+ *
  * @typeParam TValues - 表单值类型。
  */
 export interface FormCreationSnapshot<TValues extends Values = Values> {
   /**
    * 最终共享创建配置，包含实际 Registry 和 Core Schema 默认值。
    */
-  readonly config: Readonly<SchemxConfig<TValues>>
+  readonly config: Readonly<SchemxFormConfig<TValues>>
   /**
-   * 捕获的显式继承配置；旧模块级创建路径不提供此字段。
+   * 运行期 `setConfig` 撤销消费覆盖时的回退基线；与初始生效配置 `config` 相同。
    */
-  readonly defaults?: Readonly<SchemxConfig<TValues>>
+  readonly defaults?: Readonly<SchemxFormConfig<TValues>>
 }
 
 /**
@@ -33,6 +34,7 @@ export function setFormCreationConfig<TValues extends Values>(
   Object.defineProperty(form, creationConfigKey, {
     value: Object.freeze(snapshot),
     enumerable: true,
+    configurable: true,
   })
 }
 

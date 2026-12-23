@@ -4,5 +4,5 @@
  * @module renderers/CalendarRenderer
  */
 
-export { default } from "./index.vue"
-export type { CalendarRendererProps, CalendarValue } from "./types"
+export { default } from './index.vue'
+export type { CalendarRendererProps, CalendarValue } from './types'

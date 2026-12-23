@@ -4,21 +4,21 @@
  * @module types
  */
 
-import "./index"
+import './index'
 
-export type { SchemxVueTypeAugmentations } from "./definition"
+export type { SchemxVueTypeAugmentations } from './definition'
 
-export * from "./form"
+export * from './form'
 
-export * from "./search"
+export * from './search'
 
-export type { SchemxInstance } from "./instance"
+export type { SchemxInstance } from './instance'
 
-export * from "./field"
+export * from './field'
 
-export * from "./layout"
+export * from './layout'
 
-export * from "./icon"
+export * from './icon'
 
 export type {
   SchemxButtonComponent,
@@ -26,4 +26,4 @@ export type {
   SchemxButtonOptions,
   SchemxButtonProps,
   SchemxButtonSize,
-} from "../components/Button"
+} from '../components/Button'

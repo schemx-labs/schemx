@@ -1,7 +1,7 @@
 /**
  * @module renderers/SelectPickerRenderer
  */
-import SelectPickerRendererComponent from "./index.vue"
+import SelectPickerRendererComponent from './index.vue'
 
 export default SelectPickerRendererComponent
 
@@ -10,4 +10,4 @@ export type {
   SelectPickerOption,
   SelectPickerRendererProps,
   SelectPickerValue,
-} from "./types"
+} from './types'

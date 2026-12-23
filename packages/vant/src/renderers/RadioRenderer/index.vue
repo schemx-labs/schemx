@@ -8,6 +8,7 @@
     <template #readonly>
       {{ getReadonlyDisplayValue(fieldValue, props.readonlyPlaceholder) }}
     </template>
+
     <RadioGroup
       v-bind="radioProps"
       :model-value="radioValue"
@@ -34,20 +35,20 @@
    *
    * @module renderers/RadioRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Radio, RadioGroup } from "vant"
+  import { Radio, RadioGroup } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import type { RadioRendererProps, RadioValue } from "./types"
+  import type { RadioRendererProps, RadioValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "RadioRendererComponent",
+    name: 'RadioRendererComponent',
     inheritAttrs: false,
   })
 
@@ -55,27 +56,27 @@
     value: undefined,
     onChange: () => {},
     options: () => [],
-    className: "",
+    className: '',
     fieldNames: () => ({}),
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs() as Record<string, any>
 
-  const radioValue = defineModel<RadioValue>("value")
+  const radioValue = defineModel<RadioValue>('value')
 
-  const labelName = computed(() => props.fieldNames?.label || "label")
+  const labelName = computed(() => props.fieldNames?.label || 'label')
 
-  const valueName = computed(() => props.fieldNames?.value || "value")
+  const valueName = computed(() => props.fieldNames?.value || 'value')
 
-  const disabledName = computed(() => props.fieldNames?.disabled || "disabled")
+  const disabledName = computed(() => props.fieldNames?.disabled || 'disabled')
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(attrs, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(attrs, 'align', 'right')
   )
 
   const fieldValue = computed(() => {
@@ -110,9 +111,9 @@
     } = attrs
 
     const style = {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "8px 12px",
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '8px 12px',
       justifyContent: contentAlign.value,
       ...attrsStyle,
     }

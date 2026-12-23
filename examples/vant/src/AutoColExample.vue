@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { ref } from 'vue'
 
-  import SchemxForm from "@schemx/vant"
+  import SchemxForm from '@schemx/vant'
 
-  import type { SchemxField, SchemxInstance } from "@schemx/vant"
+  import type { SchemxField, SchemxInstance } from '@schemx/vant'
 
   /**
    * 自动列示例中的控件值。
@@ -40,32 +40,32 @@
   // 普通列、自动列和显式控件宽度混合排列。
   const schemas: SchemxField<AutoValues>[] = [
     {
-      name: "keyword",
-      label: "关键词",
-      componentType: "input",
-      col: "auto",
+      name: 'keyword',
+      label: '关键词',
+      componentType: 'input',
+      col: 'auto',
       required: {
-        message: "请输入关键词，这是一段用于检查自动列错误区域换行的较长校验提示",
+        message: '请输入关键词，这是一段用于检查自动列错误区域换行的较长校验提示',
       },
     },
     {
-      name: "status",
-      label: "状态",
-      componentType: "selectPicker",
-      col: "auto",
+      name: 'status',
+      label: '状态',
+      componentType: 'selectPicker',
+      col: 'auto',
       componentProps: {
-        style: { width: "180px" },
-        options: [{ label: "进行中", value: "active" }],
+        style: { width: '180px' },
+        options: [{ label: '进行中', value: 'active' }],
       },
     },
-    { name: "date", label: "日期", componentType: "date", col: "auto" },
-    { name: "enabled", label: "启用", componentType: "switch", col: "auto" },
+    { name: 'date', label: '日期', componentType: 'date', col: 'auto' },
+    { name: 'enabled', label: '启用', componentType: 'switch', col: 'auto' },
     {
-      name: "note",
-      label: "备注",
-      componentType: "input",
+      name: 'note',
+      label: '备注',
+      componentType: 'input',
       col: { span: 12 },
-      required: { message: "请输入备注，这是一段用于检查错误区域换行的较长校验提示" },
+      required: { message: '请输入备注，这是一段用于检查错误区域换行的较长校验提示' },
     },
   ]
 </script>
@@ -74,12 +74,15 @@
   <section class="auto-col-example">
     <h2>自动列与栅格混排</h2>
     <p>auto 只解除列的栅格宽度约束；控件宽度由 Renderer 自身决定，备注占 12 栅格。</p>
+
     <div class="auto-col-tools">
       <button type="button" @click="narrow = !narrow">
-        {{ narrow ? "恢复宽容器" : "切换窄容器" }}
+        {{ narrow ? '恢复宽容器' : '切换窄容器' }}
       </button>
+
       <button type="button" @click="form?.validate()">检查错误换行</button>
     </div>
+
     <div :style="{ width: narrow ? '320px' : '100%', maxWidth: '100%' }">
       <SchemxForm
         ref="form"

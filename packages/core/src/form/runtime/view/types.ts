@@ -13,8 +13,8 @@ import type {
   SchemxDynamicField,
   SchemxGroupField,
   Values,
-} from "../../types"
-import type { FieldDependencyOverrideKey, NodeId } from "../node"
+} from '../../types'
+import type { FieldDependencyOverrideKey, NodeId } from '../node'
 
 /**
  * 对联合类型逐项执行 Omit。
@@ -55,7 +55,7 @@ export interface SchemxViewDebugMeta {
   /**
    * 最近一次动态覆盖的来源标识
    */
-  readonly lastUpdatedBy?: "static-schema" | "dependencies" | "reset" | "dispose"
+  readonly lastUpdatedBy?: 'static-schema' | 'dependencies' | 'reset' | 'dispose'
   /**
    * 最近一次动态覆盖涉及的字段属性 key 列表
    */
@@ -74,7 +74,7 @@ export interface SchemxViewDebugMeta {
  */
 export type SchemxViewFieldSchema<TValues extends Values = Values> = DistributiveOmit<
   SchemxBaseField<TValues>,
-  "key" | "dependencies" | "dict"
+  'key' | 'dependencies' | 'dict'
 > & {
   /**
    * 运行时节点 key，形如 "field:name"
@@ -107,7 +107,7 @@ export type SchemxViewFieldSchema<TValues extends Values = Values> = Distributiv
  */
 export type SchemxViewGroupSchema<TValues extends Values = Values> = DistributiveOmit<
   SchemxGroupField<TValues>,
-  "key" | "children" | "dependencies"
+  'key' | 'children' | 'dependencies'
 > & {
   /**
    * 运行时节点 key，形如 "group:0"
@@ -161,7 +161,7 @@ export interface SchemxViewDynamicItem<TValues extends Values = Values> {
  */
 export type SchemxViewDynamicSchema<TValues extends Values = Values> = Omit<
   SchemxDynamicField<TValues>,
-  "item" | "dependencies"
+  'item' | 'dependencies'
 > & {
   /**
    * Dynamic 节点的稳定运行时 key。

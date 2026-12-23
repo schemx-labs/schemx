@@ -8,12 +8,13 @@ export {
   createDependencySchedulerEffect,
   type CreateDependencySchedulerEffectOptions,
   type DependencySchedulerEffect,
-} from "./createDependencySchedulerEffect"
+} from './createDependencySchedulerEffect'
 
 export {
   type DependencyResolverConfig,
+  areDependencyOverridesEqual,
   resolveDependencyOverrides,
-} from "./resolveDependencyOverrides"
+} from './resolveDependencyOverrides'
 
 export {
   createDependencyRendererEffect,
@@ -21,12 +22,12 @@ export {
   hasDependencyRendererEffect,
   type CreateDependencyRendererEffectOptions,
   type DependencyRendererEffect,
-} from "./rendererEffect"
+} from './rendererEffect'
 
 export {
   mountDependencyResources,
   unmountDependencyResources,
   updateDependencyResources,
-} from "./resources"
+} from './resources'
 
-export { createDependencyNode } from "./createNode"
+export { createDependencyNode } from './createNode'

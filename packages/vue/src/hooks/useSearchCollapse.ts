@@ -1,8 +1,8 @@
-import { computed, nextTick, ref, watch } from "vue"
-import type { ComputedRef, Ref } from "vue"
+import { computed, nextTick, ref, watch } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
-import type { SchemxSearchCollapseActionConfig, SchemxSearchProps } from "../types"
-import type { Values } from "@schemx/core"
+import type { SchemxSearchCollapseActionConfig, SchemxSearchProps } from '../types'
+import type { Values } from '@schemx/core'
 
 /**
  * 搜索折叠状态所需的响应式配置与布局输入。
@@ -12,7 +12,7 @@ interface UseSearchCollapseOptions<TValues extends Values> {
   /**
    * 获取当前折叠开关或配置，后续替换和对象原地修改均可响应。
    */
-  getCollapse: () => SchemxSearchProps<TValues>["collapse"]
+  getCollapse: () => SchemxSearchProps<TValues>['collapse']
   /**
    * DOM 实测是否存在第一行之后的内容。
    */
@@ -65,7 +65,7 @@ export function useSearchCollapse<TValues extends Values>(
     // 每次计算读取最新配置，避免捕获旧对象。
     const collapse = options.getCollapse()
 
-    return typeof collapse === "object" ? collapse : {}
+    return typeof collapse === 'object' ? collapse : {}
   })
 
   // 非受控状态只读取一次初始值。
@@ -130,7 +130,7 @@ export function useSearchCollapse<TValues extends Values>(
         internalCollapsed.value = previous
       }
     },
-    { flush: "sync" }
+    { flush: 'sync' }
   )
 
   return {

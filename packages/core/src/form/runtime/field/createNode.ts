@@ -4,19 +4,19 @@
  * @module core/runtime/field/createNode
  */
 
-import { createComputed, createSignal } from "../../../shared/reactivity"
+import { createComputed, createSignal } from '../../../shared/reactivity'
 import {
   createInitialDiagnostics,
   DEFAULT_PRESENTATION_STATE,
   isValidationStateEqual,
   resolveComponentProps,
   resolvePresentationState,
-} from "../compiler/helper"
-import { isSchemaNode } from "../node/helper"
+} from '../compiler'
+import { isSchemaNode } from '../node/helper'
 
-import type { SchemxBaseField, Values } from "../../types"
-import type { FieldDependencyOverrides, FieldNode, FieldValidationState } from "../node"
-import type { SchemaNodeFactoryOptions } from "../node/factory"
+import type { SchemxBaseField, Values } from '../../types'
+import type { FieldDependencyOverrides, FieldNode, FieldValidationState } from '../node'
+import type { SchemaNodeFactoryOptions } from '../node'
 
 /**
  * 创建尚未挂载的 Field Node。
@@ -58,10 +58,10 @@ export function createFieldNode<TValues extends Values>(
   })
 
   // 先建立节点身份与可变结构，派生状态只读取已经创建的节点。
-  const node: Omit<FieldNode<TValues>, "resolvedSchema" | "validationState"> = {
+  const node: Omit<FieldNode<TValues>, 'resolvedSchema' | 'validationState'> = {
     id,
     key,
-    type: "field",
+    type: 'field',
     parent: null,
     scope,
     disposed: createSignal(false),
@@ -103,7 +103,7 @@ export function createFieldNode<TValues extends Values>(
       visible: presentationState.visible,
       disabled: presentationState.disabled,
       readonly: presentationState.readonly,
-      label: compiledSchemaValue.label || "",
+      label: compiledSchemaValue.label || '',
       required:
         dependencyOverridesValue.required ?? compiledSchemaValue.required ?? false,
       rules: dependencyOverridesValue.rules ?? compiledSchemaValue.rules ?? [],
@@ -133,15 +133,15 @@ export function createFieldNode<TValues extends Values>(
       compiledSchemaValue.readonlyPlaceholder
 
     const placeholder =
-      dependencyOverridesValue.placeholder ?? compiledSchemaValue.placeholder ?? ""
+      dependencyOverridesValue.placeholder ?? compiledSchemaValue.placeholder ?? ''
 
     // 必填标记是框架扩展元数据；未提供布尔值时跟随有效必填状态。
     const requiredMarkOverride =
-      Reflect.get(dependencyOverridesValue, "showRequiredMark") ??
-      Reflect.get(compiledSchemaValue, "showRequiredMark")
+      Reflect.get(dependencyOverridesValue, 'showRequiredMark') ??
+      Reflect.get(compiledSchemaValue, 'showRequiredMark')
 
     const showRequiredMark =
-      typeof requiredMarkOverride === "boolean"
+      typeof requiredMarkOverride === 'boolean'
         ? requiredMarkOverride
         : Boolean(validationStateValue.required)
 
@@ -169,7 +169,7 @@ export function createFieldNode<TValues extends Values>(
         compiledStateProps: {
           disabled: compiledSchemaValue.disabled ?? false,
           readonly: compiledSchemaValue.readonly ?? false,
-          placeholder: compiledSchemaValue.placeholder ?? "",
+          placeholder: compiledSchemaValue.placeholder ?? '',
           readonlyPlaceholder: compiledSchemaValue.readonlyPlaceholder,
         },
       }),

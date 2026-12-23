@@ -4,5 +4,5 @@
  * @module renderers/TextAreaRenderer
  */
 
-export { default } from "./index.vue"
-export type { TextAreaAutosize, TextAreaRendererProps, TextAreaValue } from "./types"
+export { default } from './index.vue'
+export type { TextAreaAutosize, TextAreaRendererProps, TextAreaValue } from './types'

@@ -1,10 +1,10 @@
-import type { App } from "vue"
+import type { App } from 'vue'
 
-import Field from "../components/Field"
-import { provideSchemxAppConfig } from "../context"
+import Field from '../components/Field'
+import { provideSchemxAppConfig } from '../context'
 
-import type { SchemxInstallOptions } from "./install"
-import type SchemxSearch from "../searchRuntime.js"
+import type { SchemxInstallOptions } from './install'
+import type SchemxSearch from '../searchRuntime.js'
 
 /**
  * 可安装且保留业务值泛型的搜索组件。
@@ -38,7 +38,7 @@ export function withSearchInstall(component: typeof SchemxSearch): SchemxSearchP
       provideSchemxAppConfig(app, { form: options })
     }
 
-    app.component("SchemxSearch", component)
+    app.component('SchemxSearch', component)
   }
 
   return Object.assign(component, { install, Field })

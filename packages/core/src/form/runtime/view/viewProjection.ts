@@ -7,17 +7,17 @@
  * @module core/runtime/view/viewProjection
  */
 
-import { createComputed } from "../../../shared/reactivity"
-import { isDependencyNode, isDynamicNode, isFieldNode, isGroupNode } from "../node/helper"
+import { createComputed } from '../../../shared/reactivity'
+import { isDependencyNode, isDynamicNode, isFieldNode, isGroupNode } from '../node/helper'
 
-import type { ContainerNode, RootNode, SchemaNode } from "../node"
+import type { ContainerNode, RootNode, SchemaNode } from '../node'
 import type {
   SchemxViewDynamicSchema,
   SchemxViewFieldSchema,
   SchemxViewGroupSchema,
   SchemxViewSchema,
-} from "./types"
-import type { Values } from "../../types"
+} from './types'
+import type { Values } from '../../types'
 
 /**
  * 为 root 创建并注册 ViewSchema computed。
@@ -95,7 +95,7 @@ export function attachNodeViewSchemas<TValues extends Values = Values>(
             ? {
                 debug: {
                   runtimeNodeId: node.id,
-                  runtimeNodeType: "field",
+                  runtimeNodeType: 'field',
                   hasRuntimeState: true,
                   hasDependencyEffect: compiledSchema.dependencies != null,
                   ...dependencyDiagnostics,
@@ -131,7 +131,7 @@ export function attachNodeViewSchemas<TValues extends Values = Values>(
             ? {
                 debug: {
                   runtimeNodeId: node.id,
-                  runtimeNodeType: "group",
+                  runtimeNodeType: 'group',
                   hasRuntimeState: true,
                   hasDependencyEffect: compiledSchema.dependencies != null,
                 },
@@ -170,7 +170,7 @@ export function attachNodeViewSchemas<TValues extends Values = Values>(
 
         const rowKeyStart = childKeyPrefix.length
 
-        const rowKeyEnd = child.key.indexOf("/", rowKeyStart)
+        const rowKeyEnd = child.key.indexOf('/', rowKeyStart)
 
         if (rowKeyEnd < 0) {
           continue
@@ -209,7 +209,7 @@ export function attachNodeViewSchemas<TValues extends Values = Values>(
             ? {
                 debug: {
                   runtimeNodeId: node.id,
-                  runtimeNodeType: "dynamic",
+                  runtimeNodeType: 'dynamic',
                   hasRuntimeState: true,
                   hasDependencyEffect: compiledSchema.dependencies != null,
                 },
@@ -231,7 +231,7 @@ export function attachNodeViewSchemas<TValues extends Values = Values>(
     return
   }
 
-  throw new Error("[schemx] Unsupported schema runtime node.")
+  throw new Error('[schemx] Unsupported schema runtime node.')
 }
 
 /**

@@ -4,15 +4,15 @@
  * @module renderers/UploadRenderer/types
  */
 
-import type { ImagePreviewOptions, UploaderFileListItem, UploaderProps } from "vant"
+import type { ImagePreviewOptions, UploaderFileListItem, UploaderProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 /** UploadRenderer 对外读写的文件列表值。 */
 export type UploadValue = UploadFile[]
 
 /** 上传文件列表展示方式 */
-export type UploadListType = "card" | "list"
+export type UploadListType = 'card' | 'list'
 
 /**
  * 上传文件对象
@@ -31,7 +31,7 @@ export interface UploadFile {
   /** 是否图片 */
   isImage?: boolean
   /** 上传状态 */
-  status?: UploaderFileListItem["status"]
+  status?: UploaderFileListItem['status']
   /** 状态描述信息 */
   message?: string
   /** 文件唯一标识 */
@@ -70,23 +70,23 @@ export interface UploadDisplayFile {
 export interface UploadRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<UploaderProps, "modelValue" | "onUpdate:modelValue" | "imageFit">> {
+    Partial<Omit<UploaderProps, 'modelValue' | 'onUpdate:modelValue' | 'imageFit'>> {
   /** 已上传的文件列表 */
   value?: UploadValue
   /** 文件列表变化回调 */
   onChange?: (files: UploadFile[]) => void
   /** 接受的文件类型 */
-  accept?: UploaderProps["accept"]
+  accept?: UploaderProps['accept']
   /** 自定义 CSS 类名 */
   className?: string
   /** 是否显示上传按钮 */
-  showUpload?: UploaderProps["showUpload"]
+  showUpload?: UploaderProps['showUpload']
   /** 图片缩略图填充方式 */
-  imageFit?: UploaderProps["imageFit"]
+  imageFit?: UploaderProps['imageFit']
   /** 是否允许点击图片打开全屏预览 */
-  previewFullImage?: UploaderProps["previewFullImage"]
+  previewFullImage?: UploaderProps['previewFullImage']
   /** 图片预览配置 */
   previewOptions?: Partial<ImagePreviewOptions>
   /** 文件列表展示方式 */
@@ -94,13 +94,13 @@ export interface UploadRendererProps
   /** 是否禁用上传 */
   disableUpload?: boolean
   /** 是否可删除 */
-  deletable?: UploaderProps["deletable"]
+  deletable?: UploaderProps['deletable']
   /** 是否只读 */
-  readonly?: UploaderProps["readonly"]
+  readonly?: UploaderProps['readonly']
   /** 只读时的占位文本 */
   readonlyPlaceholder?: string
   /** 是否禁用 */
-  disabled?: UploaderProps["disabled"]
+  disabled?: UploaderProps['disabled']
   /** 自定义上传函数 */
   uploader?: (file: File) => Promise<any>
   /** HTTP 响应字段映射 */

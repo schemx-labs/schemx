@@ -1,12 +1,12 @@
 /**
  * normal/post 两阶段 keyed 任务队列及统一异步完成边界。
  */
-import type { Scope } from "../scope"
+import type { Scope } from '..'
 
 /**
  * 依赖计算先于校验注册；每次取任务都重新检查 normal 队列。
  */
-export type SchedulerTaskPriority = "normal" | "post"
+export type SchedulerTaskPriority = 'normal' | 'post'
 
 /**
  * 调度器的时间片和诊断配置。
@@ -132,7 +132,7 @@ interface IdleWaiter {
 /**
  * 每个任务边界都按此顺序选取工作。
  */
-const PRIORITY_ORDER: readonly SchedulerTaskPriority[] = ["normal", "post"]
+const PRIORITY_ORDER: readonly SchedulerTaskPriority[] = ['normal', 'post']
 
 /**
  * 创建具有任务去重、时间片和异步完成等待的调度器。
@@ -316,12 +316,13 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler {
             console.error(`[schemx] 调度任务 "${task.id}" 执行错误`, error)
           }
         } catch (handlerError) {
-          console.error("[schemx] 调度任务错误处理器执行错误", handlerError)
+          console.error('[schemx] 调度任务错误处理器执行错误', handlerError)
         }
       }
 
       if (getCurrentTime() - sliceStartedAt >= timeSliceMs && hasQueuedTasks()) {
         await yieldToHost()
+
         if (collectDiagnostics) {
           yieldedCount += 1
         }
@@ -346,10 +347,12 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler {
     }
 
     flushing = true
+
     currentFlush = flushOnce().finally(() => {
       flushing = false
       currentFlush = undefined
       notifyIdle()
+
       if (hasQueuedTasks() && !disposed) {
         scheduleFlush()
       }
@@ -367,6 +370,7 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler {
     }
 
     flushScheduled = true
+
     queueMicrotask(() => {
       flushScheduled = false
       void flush()
@@ -419,11 +423,13 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler {
    */
   const dispose = (): void => {
     disposed = true
+
     for (const queue of queues.values()) {
       queue.clear()
     }
 
     pendingTasks.clear()
+
     for (const waiter of [...idleWaiters]) {
       settleWaiter(waiter, false)
     }
@@ -435,8 +441,8 @@ export function createScheduler(options: SchedulerOptions = {}): Scheduler {
    */
   const getDiagnostics = (): SchedulerDiagnostics => ({
     queued: {
-      normal: queues.get("normal")?.size ?? 0,
-      post: queues.get("post")?.size ?? 0,
+      normal: queues.get('normal')?.size ?? 0,
+      post: queues.get('post')?.size ?? 0,
     },
     yieldedCount: collectDiagnostics ? yieldedCount : 0,
     maxTaskDurationMs: collectDiagnostics ? maxTaskDurationMs : 0,
@@ -459,7 +465,7 @@ function getCurrentTime(): number {
 export function yieldToHost(): Promise<void> {
   // resolve 在一个新的宿主事件循环阶段执行。
   return new Promise((resolve) => {
-    if (typeof MessageChannel === "undefined") {
+    if (typeof MessageChannel === 'undefined') {
       globalThis.setTimeout(resolve, 0)
 
       return

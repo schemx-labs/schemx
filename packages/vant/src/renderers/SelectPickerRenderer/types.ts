@@ -4,14 +4,14 @@
  * @module renderers/SelectPickerRenderer/types
  */
 
-import type { FieldProps, PopupProps, RadioProps } from "vant"
+import type { FieldProps, PopupProps, RadioProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type SelectPickerPrimitiveValue = RadioProps["name"]
+export type SelectPickerPrimitiveValue = RadioProps['name']
 export type SelectPickerValue = SelectPickerPrimitiveValue | SelectPickerPrimitiveValue[]
 
-export type SelectPickerType = "radio" | "checkbox"
+export type SelectPickerType = 'radio' | 'checkbox'
 
 export type SelectPickerFieldNames = {
   label?: string
@@ -42,7 +42,7 @@ export interface SelectPickerConfirmEventParams {
  */
 export interface SelectPickerRendererProps extends Omit<
   SchemxBaseComponentProps,
-  "onChange" | "onBlur" | "value" | "onUpdate:value"
+  'onChange' | 'onBlur' | 'value' | 'onUpdate:value'
 > {
   /** 当前值 */
   value?: SelectPickerValue
@@ -73,7 +73,7 @@ export interface SelectPickerRendererProps extends Omit<
   /** 弹窗标题 */
   title?: string
   /** 内容区域对齐方式 */
-  contentAlign?: FieldProps["inputAlign"]
+  contentAlign?: FieldProps['inputAlign']
   /** Popup 组件 Props 与事件透传 */
-  popupProps?: Partial<Omit<PopupProps, "show">>
+  popupProps?: Partial<Omit<PopupProps, 'show'>>
 }

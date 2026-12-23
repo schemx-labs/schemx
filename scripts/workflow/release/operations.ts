@@ -1,29 +1,29 @@
 /**
  * 发布验证、发布与标记编排。
  */
-import path from "node:path"
+import path from 'node:path'
 
-import { type Context } from "../core/context.ts"
-import { workspaceDependencyNames } from "../core/package-json.ts"
+import { type Context } from '../core/context.ts'
+import { workspaceDependencyNames } from '../core/package-json.ts'
 import {
   formatWorkflowText,
   runWorkflowCommand,
   runWorkflowTask,
-} from "../presentation.ts"
-import { requireWorkflowSuccess, workflowRunner } from "../presentation.ts"
-import { createQualityPlan } from "../quality/plan.ts"
-import { runQualityPlan } from "../quality/run.ts"
-import { resolveQualityScope } from "../quality/scope.ts"
+} from '../presentation.ts'
+import { requireWorkflowSuccess, workflowRunner } from '../presentation.ts'
+import { createQualityPlan } from '../quality/plan.ts'
+import { runQualityPlan } from '../quality/run.ts'
+import { resolveQualityScope } from '../quality/scope.ts'
 
-import * as git from "./adapters/git.ts"
-import * as github from "./adapters/github.ts"
-import { publishPackage, writePackageVersion } from "./adapters/npm.ts"
-import { writeReleaseNotes } from "./notes.ts"
-import { type ReleasePlan } from "./plan.ts"
-import * as preflight from "./preflight.ts"
-import { hasStep, markStep } from "./state.ts"
+import * as git from './adapters/git.ts'
+import * as github from './adapters/github.ts'
+import { publishPackage, writePackageVersion } from './adapters/npm.ts'
+import { writeReleaseNotes } from './notes.ts'
+import { type ReleasePlan } from './plan.ts'
+import * as preflight from './preflight.ts'
+import { hasStep, markStep } from './state.ts'
 
-import type { Terminal } from "../ui/index.ts"
+import type { Terminal } from '../ui/index.ts'
 
 /**
  * 在任务中执行一次前置校验，并把失败原因作为错误输出。
@@ -78,28 +78,28 @@ export async function verifyPlan(
 
   // 已发布包只补齐后续标记，不再查询 npm 或重新验证本地产物。
   const pendingPackages = plan.packages.filter(
-    (item) => !hasStep(planFile, item.package, "published")
+    (item) => !hasStep(planFile, item.package, 'published')
   )
 
   const groupId1 = terminal.startGroup({
-    title: "发布前检查",
+    title: '发布前检查',
     description: formatWorkflowText({
       terminal,
       content:
-        "验证工作区、发布凭据与 registry；所有检查均在冻结计划之后执行，续跑时跳过已完成的包。",
+        '验证工作区、发布凭据与 registry；所有检查均在冻结计划之后执行，续跑时跳过已完成的包。',
     }),
     parentId: context.parentId,
   })
 
   const gating: readonly (readonly [string, () => Promise<string | undefined>])[] = [
-    ["验证工作区状态", () => preflight.assertCleanWorktree()],
-    ...(plan.channel === "latest"
-      ? ([["验证正式发布分支", () => preflight.assertMainBranch()]] as const)
+    ['验证工作区状态', () => preflight.assertCleanWorktree()],
+    ...(plan.channel === 'latest'
+      ? ([['验证正式发布分支', () => preflight.assertMainBranch()]] as const)
       : []),
     ...(pendingPackages.length > 0
       ? ([
-          ["验证 npm registry", () => preflight.assertRegistry(env)],
-          ["验证 npm 发布凭据", () => preflight.assertNpmAuth(env)],
+          ['验证 npm registry', () => preflight.assertRegistry(env)],
+          ['验证 npm 发布凭据', () => preflight.assertNpmAuth(env)],
         ] as const)
       : []),
   ]
@@ -119,11 +119,11 @@ export async function verifyPlan(
 
   if (
     plan.createGithubRelease &&
-    plan.packages.some((item) => !hasStep(planFile, item.package, "released"))
+    plan.packages.some((item) => !hasStep(planFile, item.package, 'released'))
   ) {
     const authCode = await runCheck(
       { ...context, parentId: groupId1 },
-      "验证 GitHub 凭据",
+      '验证 GitHub 凭据',
       undefined,
       () => preflight.assertGithubAuth()
     )
@@ -134,7 +134,7 @@ export async function verifyPlan(
   }
 
   for (const item of plan.packages) {
-    if (plan.createTag && !hasStep(planFile, item.package, "tagged")) {
+    if (plan.createTag && !hasStep(planFile, item.package, 'tagged')) {
       const code = await runCheck(
         { ...context, parentId: groupId1 },
         `验证 ${item.tag} Git Tag 可用`,
@@ -147,7 +147,7 @@ export async function verifyPlan(
       }
     }
 
-    if (plan.createGithubRelease && !hasStep(planFile, item.package, "released")) {
+    if (plan.createGithubRelease && !hasStep(planFile, item.package, 'released')) {
       const code = await runCheck(
         { ...context, parentId: groupId1 },
         `验证 ${item.tag} GitHub Release 可用`,
@@ -225,14 +225,14 @@ export async function verifyPlan(
 
   terminal.endGroup({
     groupId: groupId1,
-    outcome: "success",
-    message: "发布前检查完成。",
+    outcome: 'success',
+    message: '发布前检查完成。',
   })
 
   if (pendingPackages.length === 0) {
     terminal.status({
-      tone: "info",
-      message: "全部包已发布，跳过质量与产物检查。",
+      tone: 'info',
+      message: '全部包已发布，跳过质量与产物检查。',
       parentId: context.parentId,
     })
 
@@ -242,7 +242,7 @@ export async function verifyPlan(
   const scope = await resolveQualityScope(
     catalog,
     context.root,
-    pendingPackages.map((item) => item.name).join(",")
+    pendingPackages.map((item) => item.name).join(',')
   )
 
   const result = await runQualityPlan(context, createQualityPlan(scope), { keepGoing })
@@ -267,27 +267,29 @@ export function reportInterruption(
   pending: string
 ): void {
   terminal.summary({
-    title: "发布中断",
-    tone: "error",
+    title: '发布中断',
+    tone: 'error',
     content: formatWorkflowText({
       terminal: terminal,
-      content: `已发布：${published}\n失败：${failed}\n未执行：${pending || "无"}`,
+      content: `已发布：${published}\n失败：${failed}\n未执行：${pending || '无'}`,
     }),
   })
-  if (published !== "" && published !== "无") {
+
+  if (published !== '' && published !== '无') {
     terminal.status({
-      tone: "error",
-      message: "已成功发布的包无法撤回；其版本已记录在发布进度文件中。",
+      tone: 'error',
+      message: '已成功发布的包无法撤回；其版本已记录在发布进度文件中。',
     })
   }
 
   terminal.status({
-    tone: "warning",
+    tone: 'warning',
     message: `修复失败原因后续跑：node scripts/workflow.ts release execute ${planFile}`,
   })
+
   terminal.status({
-    tone: "warning",
-    message: "续跑会读取已有进度，按冻结计划继续未完成的步骤。",
+    tone: 'warning',
+    message: '续跑会读取已有进度，按冻结计划继续未完成的步骤。',
   })
 }
 
@@ -315,7 +317,7 @@ export async function publishPackages(
 
     if (!target) {
       terminal.status({
-        tone: "error",
+        tone: 'error',
         message: `无法解析发布包：${item.package}`,
         parentId: context.parentId,
       })
@@ -326,9 +328,9 @@ export async function publishPackages(
     const directory = path.join(root, target.relativeDir)
 
     // 正式版已发布包仍需保留版本改动用于提交，预发布则跳过已完成包。
-    const alreadyPublished = hasStep(planFile, item.package, "published")
+    const alreadyPublished = hasStep(planFile, item.package, 'published')
 
-    if (writeVersion && (!alreadyPublished || plan.channel === "latest")) {
+    if (writeVersion && (!alreadyPublished || plan.channel === 'latest')) {
       const code = await runWorkflowTask({
         terminal: terminal,
         title: `写入 ${item.name}@${item.version}`,
@@ -340,7 +342,7 @@ export async function publishPackages(
               item.version,
               workflowRunner({ terminal })
             ),
-            message: "写入版本失败。",
+            message: '写入版本失败。',
           })
         },
         parentId: context.parentId,
@@ -353,11 +355,13 @@ export async function publishPackages(
 
     if (alreadyPublished) {
       published.push(`${item.name}@${item.version}`)
+
       terminal.status({
-        tone: "info",
+        tone: 'info',
         message: `跳过已发布的 ${item.name}@${item.version}。`,
         parentId: context.parentId,
       })
+
       continue
     }
 
@@ -373,15 +377,16 @@ export async function publishPackages(
             plan.distTag,
             workflowRunner({ terminal })
           ),
-          message: "发布失败。",
+          message: '发布失败。',
         })
       },
       parentId: context.parentId,
     })
 
     if (code === 0) {
-      markStep(planFile, plan, item.package, "published")
+      markStep(planFile, plan, item.package, 'published')
       published.push(`${item.name}@${item.version}`)
+
       continue
     }
 
@@ -390,9 +395,9 @@ export async function publishPackages(
     reportInterruption(
       terminal,
       planFile,
-      published.length > 0 ? published.join("、") : "无",
+      published.length > 0 ? published.join('、') : '无',
       `${item.name}@${item.version}`,
-      remaining.map((entry) => `${entry.name}@${entry.version}`).join("、")
+      remaining.map((entry) => `${entry.name}@${entry.version}`).join('、')
     )
 
     return code
@@ -421,7 +426,7 @@ export async function commitPublishedVersions(
   const files: string[] = []
 
   for (const item of plan.packages) {
-    if (!hasStep(planFile, item.package, "published")) {
+    if (!hasStep(planFile, item.package, 'published')) {
       continue
     }
 
@@ -438,9 +443,9 @@ export async function commitPublishedVersions(
 
   const installCode = await runWorkflowCommand({
     terminal: terminal,
-    title: "同步 pnpm-lock.yaml",
-    command: "pnpm",
-    args: ["install", "--lockfile-only"],
+    title: '同步 pnpm-lock.yaml',
+    command: 'pnpm',
+    args: ['install', '--lockfile-only'],
     cwd: root,
     parentId: context.parentId,
   })
@@ -450,8 +455,8 @@ export async function commitPublishedVersions(
   }
 
   // 锁文件只有确实变化时才纳入提交，避免引入无关 diff。
-  if (await git.isPathDirty("pnpm-lock.yaml")) {
-    files.push("pnpm-lock.yaml")
+  if (await git.isPathDirty('pnpm-lock.yaml')) {
+    files.push('pnpm-lock.yaml')
   }
 
   return await runWorkflowTask({
@@ -481,17 +486,18 @@ export async function createMarkers(
   const { terminal, catalog, root, env } = context
 
   const published = plan.packages.filter((item) =>
-    hasStep(planFile, item.package, "published")
+    hasStep(planFile, item.package, 'published')
   )
 
   if (plan.createTag) {
     for (const item of published) {
-      if (hasStep(planFile, item.package, "tagged")) {
+      if (hasStep(planFile, item.package, 'tagged')) {
         terminal.status({
-          tone: "info",
+          tone: 'info',
           message: `跳过已推送的 ${item.tag}。`,
           parentId: context.parentId,
         })
+
         continue
       }
 
@@ -521,7 +527,7 @@ export async function createMarkers(
         return pushCode
       }
 
-      markStep(planFile, plan, item.package, "tagged")
+      markStep(planFile, plan, item.package, 'tagged')
     }
   }
 
@@ -530,12 +536,13 @@ export async function createMarkers(
   }
 
   for (const item of published) {
-    if (hasStep(planFile, item.package, "released")) {
+    if (hasStep(planFile, item.package, 'released')) {
       terminal.status({
-        tone: "info",
+        tone: 'info',
         message: `跳过已创建的 GitHub Release：${item.tag}。`,
         parentId: context.parentId,
       })
+
       continue
     }
 
@@ -543,7 +550,7 @@ export async function createMarkers(
 
     if (!target) {
       terminal.status({
-        tone: "error",
+        tone: 'error',
         message: `无法解析发布包：${item.package}`,
         parentId: context.parentId,
       })
@@ -551,7 +558,7 @@ export async function createMarkers(
       return 2
     }
 
-    const notesFile = path.join(root, ".release", "notes", `${item.tag}.md`)
+    const notesFile = path.join(root, '.release', 'notes', `${item.tag}.md`)
 
     const notesCode = await runWorkflowTask({
       terminal: terminal,
@@ -597,7 +604,7 @@ export async function createMarkers(
       return releaseCode
     }
 
-    markStep(planFile, plan, item.package, "released")
+    markStep(planFile, plan, item.package, 'released')
   }
 
   return 0

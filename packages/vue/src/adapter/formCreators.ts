@@ -1,16 +1,16 @@
-import type { Component } from "vue"
+import type { Component } from 'vue'
 
-import type { SchemxApi } from "@schemx/core"
+import type { SchemxApi } from '@schemx/core'
 
 // 可枚举的 Symbol 直接保存创建器，组件选项复制后继续保留绑定。
-const formCreatorKey = Symbol("schemx:form-creator")
+const formCreatorKey = Symbol('schemx:form-creator')
 
 // 当前入口所属的 UI 适配包，不通过上下文传递给嵌套表单。
-const formUiKey = Symbol("schemx:form-ui")
+const formUiKey = Symbol('schemx:form-ui')
 
 // 仅供组件创建和 setup 解析使用的内部元数据。
 type BoundFormComponent = Component & {
-  [formCreatorKey]?: SchemxApi["createForm"]
+  [formCreatorKey]?: SchemxApi['createForm']
   /**
    * 根节点采用的 UI 主题标识。
    */
@@ -26,7 +26,7 @@ type BoundFormComponent = Component & {
  */
 export function bindFormCreator(
   component: Component,
-  creator: SchemxApi["createForm"],
+  creator: SchemxApi['createForm'],
   ui?: string
 ): void {
   Object.assign(component, { [formCreatorKey]: creator, [formUiKey]: ui })
@@ -48,6 +48,6 @@ export function getFormUi(component: Component): string | undefined {
  */
 export function getFormCreator(
   component: Component
-): SchemxApi["createForm"] | undefined {
+): SchemxApi['createForm'] | undefined {
   return (component as BoundFormComponent)[formCreatorKey]
 }

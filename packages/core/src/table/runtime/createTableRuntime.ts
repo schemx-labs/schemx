@@ -1,35 +1,35 @@
-import { get } from "es-toolkit/compat"
+import { get } from 'es-toolkit/compat'
 
-import { isSchemaSource } from "../../shared/createSchemaSource"
+import { isSchemaSource } from '../../shared'
+import { createScope } from '../../shared'
 import {
   createComputed,
   createReactiveScope,
   createSignal,
   runSignalUntracked,
-} from "../../shared/reactivity"
-import { createScope } from "../../shared/scope"
-import { resolveColumnSchemas } from "../columns/resolveColumnSchemas"
-import { createColumnDictionaryChannels } from "../dictionary/channels"
+} from '../../shared/reactivity'
+import { resolveColumnSchemas } from '../columns'
+import { createColumnDictionaryChannels } from '../dictionary'
 
-import { createColumnViewProjector } from "./view/createColumnViewProjector"
+import { createColumnViewProjector } from './view'
 
-import type { Values } from "../../shared/path/types"
-import type { TableDictionaryApi } from "../api/dictionary"
-import type { ResolvedColumns } from "../columns/resolveColumnSchemas"
-import type { TableConfig } from "../config/createTableConfig"
-import type { SchemxTableSchemas } from "../createTableSchemas"
-import type { ColumnDictionaryChannel } from "../dictionary/types"
-import type { TableRendererApi } from "../registry"
-import type { CreateTableOptions, SchemxTableInstance } from "../types/instance"
-import type { SchemxTableSchema } from "../types/schema"
-import type { SchemxTableView } from "../types/view"
+import type { SchemxTableSchemas } from '..'
+import type { Values } from '../../shared/path'
+import type { TableDictionaryApi } from '../api'
+import type { ResolvedColumns } from '../columns'
+import type { TableConfig } from '../config'
+import type { ColumnDictionaryChannel } from '../dictionary'
+import type { TableRendererApi } from '../registry'
+import type { CreateTableOptions, SchemxTableInstance } from '../types'
+import type { SchemxTableSchema } from '../types'
+import type { SchemxTableView } from '../types'
 
 /**
  * 接收表格视图的订阅回调。
  * @typeParam TRow - 行数据类型。
  */
 type TableViewListener<TRow extends Values> = Parameters<
-  SchemxTableInstance<TRow>["subscribeView"]
+  SchemxTableInstance<TRow>['subscribeView']
 >[0]
 
 /**
@@ -38,7 +38,7 @@ type TableViewListener<TRow extends Values> = Parameters<
  */
 interface CreateTableRuntimeOptions<TRow extends Values> extends Pick<
   CreateTableOptions<TRow>,
-  "rows" | "schemas"
+  'rows' | 'schemas'
 > {
   /**
    * 当前表格的生效配置。
@@ -80,7 +80,7 @@ interface TableRuntime<TRow extends Values> {
  * @param cause - 订阅回调抛出的异常或 Promise 拒绝原因。
  */
 function reportViewSubscriberError(cause: unknown): void {
-  console.error("[schemx] Table view subscriber failed.", cause)
+  console.error('[schemx] Table view subscriber failed.', cause)
 }
 
 /**
@@ -112,6 +112,7 @@ export function createTableRuntime<TRow extends Values>(
   let stopSchemas: (() => void) | undefined
 
   scope.add(dictionary.dispose)
+
   scope.add(() => {
     // 先清空数据源引用，再执行取消回调。
     const stop = stopSchemas
@@ -120,6 +121,7 @@ export function createTableRuntime<TRow extends Values>(
     schemaSource = undefined
     stop?.()
   })
+
   scope.add(viewScope.dispose)
 
   // 复制行列表边界，保留调用方的行对象。
@@ -208,7 +210,7 @@ export function createTableRuntime<TRow extends Values>(
 
     return rows.peek().find((row) => {
       // row 是当前候选行，字段值保持原始类型以便比较。
-      const value: unknown = typeof rowId === "function" ? rowId(row) : get(row, rowId)
+      const value: unknown = typeof rowId === 'function' ? rowId(row) : get(row, rowId)
 
       return value === id
     })
@@ -256,18 +258,21 @@ export function createTableRuntime<TRow extends Values>(
 
     if (isSchemaSource(input)) {
       schemaSource = input
+
       // schemas 是数据源发布的完整候选。首次同步通知由下面的 peek 统一读取。
       stopSchemas = input.subscribe((schemas) => {
         if (stopSchemas) {
           commitSchemas(schemas)
         }
       })
+
       commitSchemas(input.peek())
     } else {
       commitSchemas(input)
     }
   } catch (error) {
     scope.dispose()
+
     throw error
   }
 

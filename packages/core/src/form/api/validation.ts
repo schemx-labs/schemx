@@ -7,36 +7,37 @@
  * @module core/form/validation
  */
 
-import { batchUpdates } from "../../shared/reactivity"
-import { isFieldInteractive, shouldValidateOn, withLock } from "../utils"
+import { batchUpdates } from '../../shared/reactivity'
+import { createPresetRuleRegistry } from '../registry'
+import { isFieldInteractive, shouldValidateOn, withLock } from '../utils'
 import {
   createValidationCancelled,
   createValidationFailure,
   createValidator,
-} from "../validator"
+} from '../validator'
 
-import { createFormRules } from "./rules"
+import { createFormRules } from './rules'
 
-import type { FormRulesApi } from "./rules"
-import type { ReadonlySignal } from "../../shared/reactivity"
-import type { FormCallbackOptions } from "../config"
-import type { FormConfigModel } from "../config/createFormConfig"
-import type { RuntimeFieldAccess, RuntimeValidationPort } from "../runtime"
-import type { Store, StorePending } from "../store"
+import type { FormRulesApi } from './rules'
+import type { ReadonlySignal } from '../../shared/reactivity'
+import type { FormCallbackOptions } from '../config'
+import type { FormConfigModel } from '../config'
+import type { RuntimeFieldAccess, RuntimeValidationPort } from '../runtime'
+import type { Store, StorePending } from '../store'
 import type {
   FieldValue,
   NamePath,
   SchemxFormApi,
   SchemxInstance,
   Values,
-} from "../types"
+} from '../types'
 import type {
   CreateValidatorOptions,
   FieldValidationError,
   ValidationFailure,
   ValidationResult,
   ValidationRuleIssue,
-} from "../validator"
+} from '../validator'
 
 /**
  * 校验流程使用的稳定依赖。
@@ -54,7 +55,7 @@ export interface CreateFormValidationOptions<TValues extends Values> {
   /**
    * 将规则执行异常转换为字段错误消息。
    */
-  readonly onRuleError?: CreateValidatorOptions<TValues>["onRuleError"]
+  readonly onRuleError?: CreateValidatorOptions<TValues>['onRuleError']
   /**
    * Form 独占的提交状态。
    */
@@ -81,7 +82,7 @@ export interface CreateFormValidationOptions<TValues extends Values> {
    */
   readonly fields: Pick<
     RuntimeFieldAccess<TValues>,
-    "getFieldConfig" | "getFieldPathSignal"
+    'getFieldConfig' | 'getFieldPathSignal'
   >
   /**
    * 提供关键依赖空闲边界。
@@ -110,7 +111,7 @@ export interface FormValidationRun<TValues extends Values> {
  */
 export type FormCallbacks<TValues extends Values> = Pick<
   FormCallbackOptions<TValues>,
-  "onFinish" | "onFinishFailed" | "onReset" | "onLoadingChange"
+  'onFinish' | 'onFinishFailed' | 'onReset' | 'onLoadingChange'
 >
 
 /**
@@ -119,7 +120,7 @@ export type FormCallbacks<TValues extends Values> = Pick<
  */
 export type FormValidationApi<TValues extends Values> = Pick<
   SchemxInstance<TValues>,
-  "validateField" | "validate" | "submit" | "changeField" | "blurField" | "isLoading"
+  'validateField' | 'validate' | 'submit' | 'changeField' | 'blurField' | 'isLoading'
 >
 
 /**
@@ -189,10 +190,12 @@ export function createFormValidation<TValues extends Values>(
   // 创建选项固定；字段元数据在操作时继续读取配置模型。
   const config = configuration.getConfig()
 
+  const presetRuleRegistry = config.presetRuleRegistry ?? createPresetRuleRegistry()
+
   // 规则和公开校验都使用这一份原始资源。
   const validator = createValidator<TValues>({
     fieldStore: store,
-    presetRuleRegistry: config.presetRuleRegistry,
+    presetRuleRegistry,
     validatorAdapters: config.validatorAdapters,
     validationConcurrency: config.validationConcurrency,
     onRuleError,
@@ -207,7 +210,7 @@ export function createFormValidation<TValues extends Values>(
       validator,
       configuration,
       fields,
-      presetRuleRegistry: config.presetRuleRegistry,
+      presetRuleRegistry,
     })
 
     // 交互和显式校验读取同一份当前元数据。
@@ -238,7 +241,7 @@ export function createFormValidation<TValues extends Values>(
       // 无论竞争结果如何，结束时都解除本次等待的监听。
       const unsubscribe = store.subscribeResets(cancel)
 
-      signal?.addEventListener("abort", cancel, { once: true })
+      signal?.addEventListener('abort', cancel, { once: true })
 
       try {
         return await Promise.race([
@@ -247,7 +250,7 @@ export function createFormValidation<TValues extends Values>(
         ])
       } finally {
         unsubscribe()
-        signal?.removeEventListener("abort", cancel)
+        signal?.removeEventListener('abort', cancel)
       }
     }
 
@@ -274,13 +277,13 @@ export function createFormValidation<TValues extends Values>(
      */
     function validateField<TName extends NamePath<TValues>>(
       name: TName,
-      event: "change" | "blur",
+      event: 'change' | 'blur',
       signal?: AbortSignal
     ): Promise<ValidationResult<TValues, TName> | undefined>
     // 两种入口共用取消检查，异步等待后不再写入已失效的路径。
     async function validateField<TName extends NamePath<TValues>>(
       name: TName,
-      event?: "change" | "blur",
+      event?: 'change' | 'blur',
       signal?: AbortSignal
     ): Promise<ValidationResult<TValues, TName> | undefined> {
       signal ??= getFieldPathSignal(name)
@@ -339,7 +342,7 @@ export function createFormValidation<TValues extends Values>(
       pendingFields: readonly StorePending<TValues, NamePath<TValues>>[]
     ): ValidationResult<TValues> => {
       // 保留当前业务提示及日志行为。
-      const defaultMessage = `存在正在操作中的字段: ${pendingFields.map((item) => item.field).join(", ")}，请等待完成后再提交`
+      const defaultMessage = `存在正在操作中的字段: ${pendingFields.map((item) => item.field).join(', ')}，请等待完成后再提交`
 
       console.warn(`[schemx] ${defaultMessage}`)
 
@@ -350,19 +353,19 @@ export function createFormValidation<TValues extends Values>(
       const errors = pendingFields.map<FieldValidationError<NamePath<TValues>>>(
         ({ field, message }) => {
           // 至少保留一条提示，使字段错误始终满足非空约束。
-          const [first = "字段正在处理中，请稍后重试", ...rest] = message
+          const [first = '字段正在处理中，请稍后重试', ...rest] = message
 
           // 结构化问题保留 pending 来源，后续更新只替换同来源错误。
           const issues: [ValidationRuleIssue, ...ValidationRuleIssue[]] = [
-            { type: "external", message: first, code: "pending" },
+            { type: 'external', message: first, code: 'pending' },
             ...rest.map<ValidationRuleIssue>((item) => ({
-              type: "external",
+              type: 'external',
               message: item,
-              code: "pending",
+              code: 'pending',
             })),
           ]
 
-          return { scope: "field", name: field, issues }
+          return { scope: 'field', name: field, issues }
         }
       )
 
@@ -370,7 +373,7 @@ export function createFormValidation<TValues extends Values>(
         errors.map(({ name, issues }) => ({
           field: name,
           errors: [
-            ...store.getFieldErrors(name).filter((issue) => issue.code !== "pending"),
+            ...store.getFieldErrors(name).filter((issue) => issue.code !== 'pending'),
             ...issues,
           ],
         }))
@@ -432,10 +435,10 @@ export function createFormValidation<TValues extends Values>(
      * 读取 Form 的提交状态，不在 API 内创建第二份状态。
      * @example const loading = formApi.isLoading()
      */
-    const isLoading: SchemxFormApi<TValues>["isLoading"] = () => loading.value
+    const isLoading: SchemxFormApi<TValues>['isLoading'] = () => loading.value
 
     // 并发锁属于同一 Form 共享的消费端 API，与 submit 的锁分开。
-    const validate: SchemxFormApi<TValues>["validate"] = withLock(async () => {
+    const validate: SchemxFormApi<TValues>['validate'] = withLock(async () => {
       // 等待开始前采样重置版本，拒绝使用重置之前的结果。
       const resetRevision = store.getResetRevision()
 
@@ -449,7 +452,7 @@ export function createFormValidation<TValues extends Values>(
     })
 
     // submit 额外负责值版本检查、loading 与业务回调，不调用带锁的 validate。
-    const submit: SchemxInstance<TValues>["submit"] = withLock(async () => {
+    const submit: SchemxInstance<TValues>['submit'] = withLock(async () => {
       // 必须早于 onLoadingChange；回调本身也可能同步触发表单重置。
       const resetRevision = store.getResetRevision()
 
@@ -492,7 +495,7 @@ export function createFormValidation<TValues extends Values>(
      */
     async function interactField<TName extends NamePath<TValues>>(
       name: TName,
-      event: "change" | "blur",
+      event: 'change' | 'blur',
       value?: FieldValue<TValues, TName>,
       signal?: AbortSignal
     ): Promise<ValidationResult<TValues, TName> | undefined> {
@@ -511,7 +514,7 @@ export function createFormValidation<TValues extends Values>(
       const resetRevision = store.getResetRevision()
 
       batchUpdates(() => {
-        if (event === "change") {
+        if (event === 'change') {
           store.setFieldValue(name, () => value)
         }
 
@@ -522,7 +525,7 @@ export function createFormValidation<TValues extends Values>(
         return createValidationCancelled<TValues>(store.getFieldsSnapshot())
       }
 
-      if (event === "change") {
+      if (event === 'change') {
         context.onChange?.(value, getInstance())
       } else {
         context.onBlur?.(getInstance())
@@ -549,7 +552,7 @@ export function createFormValidation<TValues extends Values>(
       name: TName,
       value: FieldValue<TValues, TName> | undefined
     ): Promise<ValidationResult<TValues, TName> | undefined> {
-      return interactField(name, "change", value, getFieldPathSignal(name))
+      return interactField(name, 'change', value, getFieldPathSignal(name))
     }
 
     /**
@@ -560,7 +563,7 @@ export function createFormValidation<TValues extends Values>(
     function blurField<TName extends NamePath<TValues>>(
       name: TName
     ): Promise<ValidationResult<TValues, TName> | undefined> {
-      return interactField(name, "blur", undefined, getFieldPathSignal(name))
+      return interactField(name, 'blur', undefined, getFieldPathSignal(name))
     }
 
     // 表单 API 和实例复用相同方法及校验锁。
@@ -577,6 +580,7 @@ export function createFormValidation<TValues extends Values>(
   } catch (error) {
     // 尚未返回给 Form 的校验资源由本模块负责释放。
     dispose()
+
     throw error
   }
 }
@@ -595,12 +599,12 @@ function createDependencyTimeoutResult<
 >(values: TValues): ValidationFailure<TValues, TName> {
   return createValidationFailure<TValues, TName>(values, [
     {
-      scope: "form",
+      scope: 'form',
       issues: [
         {
-          type: "validation",
-          message: "表单依赖解析超时，请稍后重试",
-          code: "dependency_timeout",
+          type: 'validation',
+          message: '表单依赖解析超时，请稍后重试',
+          code: 'dependency_timeout',
         },
       ],
     },

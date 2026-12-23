@@ -3,19 +3,19 @@
  */
 
 /** 支持的发布通道。 */
-export const CHANNELS = ["dev", "alpha", "beta", "rc", "next", "latest"] as const
+export const CHANNELS = ['dev', 'alpha', 'beta', 'rc', 'next', 'latest'] as const
 
 /** 发布通道。 */
 export type Channel = (typeof CHANNELS)[number]
 
 /** 受支持的版本动作。 */
-export type VersionAction = "current" | "patch" | "minor" | "major"
+export type VersionAction = 'current' | 'patch' | 'minor' | 'major'
 
 /** 精确版本基线的匹配模式。 */
 const STABLE_VERSION = /^\d+\.\d+\.\d+$/
 
 /** 需要从 registry 查询序号的预发布通道。 */
-const SEQUENCE_CHANNELS: ReadonlySet<string> = new Set(["alpha", "beta", "rc", "next"])
+const SEQUENCE_CHANNELS: ReadonlySet<string> = new Set(['alpha', 'beta', 'rc', 'next'])
 
 /** 版本计算所需的外部输入。 */
 export interface VersionContext {
@@ -53,10 +53,10 @@ export function isChannel(channel: string): channel is Channel {
  */
 export function isAction(action: string): boolean {
   return (
-    action === "current" ||
-    action === "patch" ||
-    action === "minor" ||
-    action === "major" ||
+    action === 'current' ||
+    action === 'patch' ||
+    action === 'minor' ||
+    action === 'major' ||
     isStable(action)
   )
 }
@@ -80,7 +80,7 @@ export function needsSequence(channel: string): boolean {
  * @throws {Error} 当前版本为预发布且无法据此推导时抛出。
  */
 export function baseline(currentVersion: string, action: string): string {
-  if (action === "current") {
+  if (action === 'current') {
     if (!isStable(currentVersion)) {
       throw new Error(`当前版本 ${currentVersion} 不是正式版本，无法沿用。`)
     }
@@ -96,14 +96,14 @@ export function baseline(currentVersion: string, action: string): string {
     throw new Error(`当前版本 ${currentVersion} 不是正式版本，无法推导 ${action} 基线。`)
   }
 
-  const [major = "0", minor = "0", patch = "0"] = currentVersion.split(".")
+  const [major = '0', minor = '0', patch = '0'] = currentVersion.split('.')
 
   switch (action) {
-    case "patch":
+    case 'patch':
       return `${major}.${minor}.${Number(patch) + 1}`
-    case "minor":
+    case 'minor':
       return `${Number(major)}.${Number(minor) + 1}.0`
-    case "major":
+    case 'major':
       return `${Number(major) + 1}.0.0`
     default:
       throw new Error(`未知版本动作：${action}`)
@@ -131,28 +131,26 @@ export function releaseVersion(
   }
 
   switch (channel) {
-    case "latest":
+    case 'latest':
       return baselineVersion
-    case "dev": {
+    case 'dev': {
       const timestamp =
-        context.timestamp ?? new Date().toISOString().replace(/\D/g, "").slice(0, 14)
+        context.timestamp ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14)
 
-      const sha = context.sha ?? "local"
+      const sha = context.sha ?? 'local'
 
       return `${baselineVersion}-dev.${timestamp}.${sha}`
     }
-
-    case "alpha":
-    case "beta":
-    case "rc":
-    case "next": {
+    case 'alpha':
+    case 'beta':
+    case 'rc':
+    case 'next': {
       if (!Number.isInteger(sequence) || sequence < 0) {
         throw new Error(`预发布序号非法：${sequence}`)
       }
 
       return `${baselineVersion}-${channel}.${sequence}`
     }
-
     default:
       throw new Error(`未知发布通道：${channel}`)
   }

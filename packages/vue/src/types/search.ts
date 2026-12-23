@@ -1,5 +1,5 @@
-import type { SchemxActionButtonProps, SchemxFormProps } from "./form"
-import type { Values } from "@schemx/core"
+import type { SchemxActionButtonProps, SchemxFormProps } from './form'
+import type { Values } from '@schemx/core'
 
 /**
  * 搜索组件配置；操作区独立放在右侧，不使用 Form 的 actionCol。
@@ -9,7 +9,7 @@ import type { Values } from "@schemx/core"
  */
 export interface SchemxSearchProps<TValues extends Values = Values> extends Omit<
   SchemxFormProps<TValues>,
-  "actionCol"
+  'actionCol'
 > {
   /**
    * 折叠配置；默认启用，true 使用默认配置，false 展示全部条件并隐藏触发器。

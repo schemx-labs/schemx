@@ -5,7 +5,7 @@
 export const formComponentDefaults = {
   form: undefined,
   schemas: undefined,
-  class: "",
+  class: '',
   style: () => ({}),
   onFinish: undefined,
   onFinishFailed: undefined,

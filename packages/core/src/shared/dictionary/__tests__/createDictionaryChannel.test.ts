@@ -1,13 +1,13 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createScheduler } from "../../scheduler"
-import { createScope } from "../../scope"
-import { createDictionaryChannel } from "../createDictionaryChannel"
+import { createDictionaryChannel } from '..'
+import { createScope } from '../..'
+import { createScheduler } from '../../scheduler'
 
-import type { DictionaryResult } from "../types"
+import type { DictionaryResult } from '..'
 
-describe("createDictionaryChannel", () => {
-  it("替换时的 abort 监听器可合并到新请求，调度器继续等待", async () => {
+describe('createDictionaryChannel', () => {
+  it('替换时的 abort 监听器可合并到新请求，调度器继续等待', async () => {
     // 分别控制首轮与替换后的远端响应。
     const previous = Promise.withResolvers<string[]>()
 
@@ -21,7 +21,7 @@ describe("createDictionaryChannel", () => {
       .fn<(signal: AbortSignal) => Promise<string[]>>()
       .mockImplementationOnce((signal) => {
         signal.addEventListener(
-          "abort",
+          'abort',
           () => {
             joined = channel.refresh()
           },
@@ -57,7 +57,7 @@ describe("createDictionaryChannel", () => {
       expect(channel.load()).toBe(replacement)
       expect(replacement).not.toBe(first)
       expect(fetch).toHaveBeenCalledTimes(2)
-      await expect(first).resolves.toEqual({ ok: false, reason: "aborted" })
+      await expect(first).resolves.toEqual({ ok: false, reason: 'aborted' })
 
       // 确认等待者没有在替换过程中的同步间隙结束。
       let idleSettled = false
@@ -65,16 +65,17 @@ describe("createDictionaryChannel", () => {
       void idle.then(() => {
         idleSettled = true
       })
+
       await Promise.resolve()
 
       expect(idleSettled).toBe(false)
 
-      next.resolve(["new"])
-      expect(await replacement).toEqual({ ok: true, options: ["new"], version: 1 })
+      next.resolve(['new'])
+      expect(await replacement).toEqual({ ok: true, options: ['new'], version: 1 })
       expect(await idle).toBe(true)
 
-      previous.reject(new Error("late failure"))
-      expect(channel.options()).toEqual(["new"])
+      previous.reject(new Error('late failure'))
+      expect(channel.options()).toEqual(['new'])
     } finally {
       channel.dispose()
       scheduler.dispose()
@@ -83,8 +84,8 @@ describe("createDictionaryChannel", () => {
     }
   })
 
-  it.each(["replace", "dispose"] as const)(
-    "异步 formatter 在 %s 后完成时不能提交旧结果或触发旧回调",
+  it.each(['replace', 'dispose'] as const)(
+    '异步 formatter 在 %s 后完成时不能提交旧结果或触发旧回调',
     async (invalidate) => {
       // invalidate 指定触发旧请求失效的方式。
       // 分别等待旧 formatter 开始和控制它返回。
@@ -95,8 +96,8 @@ describe("createDictionaryChannel", () => {
       // 首轮与替换轮使用不同的远端选项。
       const fetch = vi
         .fn<() => string[]>()
-        .mockReturnValueOnce(["old"])
-        .mockReturnValue(["new"])
+        .mockReturnValueOnce(['old'])
+        .mockReturnValue(['new'])
 
       // response 是新一轮已完成的远端列表。
       const format = vi
@@ -126,21 +127,21 @@ describe("createDictionaryChannel", () => {
 
         await started.promise
 
-        if (invalidate === "replace") {
+        if (invalidate === 'replace') {
           await expect(channel.refresh({ replace: true })).resolves.toEqual({
             ok: true,
-            options: ["new"],
+            options: ['new'],
             version: 1,
           })
         } else {
           channel.dispose()
-          await expect(channel.load()).resolves.toEqual({ ok: false, reason: "disposed" })
+          await expect(channel.load()).resolves.toEqual({ ok: false, reason: 'disposed' })
         }
 
-        await expect(initial).resolves.toEqual({ ok: false, reason: "aborted" })
-        previous.resolve(["old"])
-        expect(channel.options()).toEqual(invalidate === "replace" ? ["new"] : [])
-        expect(onSuccess.mock.calls).toEqual(invalidate === "replace" ? [[["new"]]] : [])
+        await expect(initial).resolves.toEqual({ ok: false, reason: 'aborted' })
+        previous.resolve(['old'])
+        expect(channel.options()).toEqual(invalidate === 'replace' ? ['new'] : [])
+        expect(onSuccess.mock.calls).toEqual(invalidate === 'replace' ? [[['new']]] : [])
         expect(onError).not.toHaveBeenCalled()
       } finally {
         channel.dispose()
@@ -149,24 +150,25 @@ describe("createDictionaryChannel", () => {
     }
   )
 
-  it("同一轮的重试复用捕获的上下文，并在成功回调前提交状态", async () => {
+  it('同一轮的重试复用捕获的上下文，并在成功回调前提交状态', async () => {
     // 模拟调用方可变的查询条件。
-    let query = "original"
+    let query = 'original'
 
     // requestQuery 是 prepareRequest 捕获的本轮查询条件。
     const fetch = vi
       .fn<(requestQuery: string) => string[]>()
       .mockImplementationOnce(() => {
-        query = "later"
-        throw new Error("network")
+        query = 'later'
+
+        throw new Error('network')
       })
       .mockImplementation((requestQuery) => [requestQuery])
 
     // 回调可同步读取已经提交的选项和版本。
     const onSuccess = vi.fn(() => {
       expect(channel.snapshot()).toMatchObject({
-        options: ["original"],
-        status: "success",
+        options: ['original'],
+        status: 'success',
         loading: false,
         version: 1,
       })
@@ -196,11 +198,12 @@ describe("createDictionaryChannel", () => {
     try {
       expect(await channel.load()).toEqual({
         ok: true,
-        options: ["original"],
+        options: ['original'],
         version: 1,
       })
+
       expect(prepareRequest).toHaveBeenCalledTimes(1)
-      expect(fetch.mock.calls).toEqual([["original"], ["original"]])
+      expect(fetch.mock.calls).toEqual([['original'], ['original']])
       expect(onSuccess).toHaveBeenCalledTimes(1)
     } finally {
       channel.dispose()

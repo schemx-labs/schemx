@@ -6,9 +6,9 @@
  * @module utils/validation
  */
 
-import { defaultSchemxConfig } from "../config"
+import { defaultSchemxConfig } from '../config'
 
-import type { SchemxBaseField, ValidationTrigger } from "../types"
+import type { SchemxBaseField, ValidationTrigger } from '../types'
 
 /**
  * 校验触发时机配置。
@@ -20,7 +20,7 @@ export type TriggerConfig = ValidationTrigger | ValidationTrigger[]
 /**
  * 归一化后的校验触发类型。
  */
-export type NormalizedTrigger = "blur" | "change" | "submit"
+export type NormalizedTrigger = 'blur' | 'change' | 'submit'
 
 /**
  * 归一化触发类型字符串。
@@ -34,12 +34,12 @@ export type NormalizedTrigger = "blur" | "change" | "submit"
  */
 function normalizeTrigger(t: ValidationTrigger): NormalizedTrigger {
   const map: Record<ValidationTrigger, NormalizedTrigger> = {
-    onBlur: "blur",
-    onChange: "change",
-    onSubmit: "submit",
-    blur: "blur",
-    change: "change",
-    submit: "submit",
+    onBlur: 'blur',
+    onChange: 'change',
+    onSubmit: 'submit',
+    blur: 'blur',
+    change: 'change',
+    submit: 'submit',
   }
 
   return map[t] || defaultSchemxConfig.validationTrigger
@@ -68,6 +68,7 @@ export function shouldValidateOn(
   trigger?: TriggerConfig
 ): boolean {
   if (!trigger) return false
+
   const triggers = Array.isArray(trigger) ? trigger : [trigger]
 
   return triggers.some((t) => normalizeTrigger(t) === event)
@@ -76,7 +77,7 @@ export function shouldValidateOn(
 /**
  * 字段交互和校验共同使用的有效呈现状态。
  */
-type FieldInteractionState = Pick<SchemxBaseField, "visible" | "readonly" | "disabled">
+type FieldInteractionState = Pick<SchemxBaseField, 'visible' | 'readonly' | 'disabled'>
 
 /**
  * 判断字段是否允许交互和参与有效校验。

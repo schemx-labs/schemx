@@ -7,11 +7,11 @@
  * @module vue/bridge/formInstance
  */
 
-import { createVueScrollToFieldDispatcher } from "./index"
+import { createVueScrollToFieldDispatcher } from './index'
 
-import type { VueFormRuntime } from "./index"
-import type { SchemxInstance } from "../types"
-import type { SchemxInstance as CoreInstance, NamePath, Values } from "@schemx/core"
+import type { VueFormRuntime } from './index'
+import type { SchemxInstance } from '../types'
+import type { SchemxInstance as CoreInstance, NamePath, Values } from '@schemx/core'
 
 /**
  * 创建 Instance 所需的 Runtime 追踪能力。
@@ -19,7 +19,7 @@ import type { SchemxInstance as CoreInstance, NamePath, Values } from "@schemx/c
  */
 type VueFormInstanceDependencies<TValues extends Values> = Pick<
   VueFormRuntime<TValues>,
-  "trackField" | "trackFieldsValue" | "trackForm" | "destroy"
+  'trackField' | 'trackFieldsValue' | 'trackForm' | 'destroy'
 >
 
 /**
@@ -48,8 +48,8 @@ export function createVueFormInstance<TValues extends Values>(
    * 只追踪当前路径的值状态，避免依赖其他字段。
    * @param name - 本次查询的字段路径。
    */
-  const getFieldValue: SchemxInstance<TValues>["getFieldValue"] = (name) => {
-    dependencies.trackField(name, "value")
+  const getFieldValue: SchemxInstance<TValues>['getFieldValue'] = (name) => {
+    dependencies.trackField(name, 'value')
 
     return form.getFieldValue(name)
   }
@@ -58,8 +58,8 @@ export function createVueFormInstance<TValues extends Values>(
    * 将错误查询连接到对应字段的 Vue 状态。
    * @param name - 要读取错误消息的字段路径。
    */
-  const getFieldErrors: SchemxInstance<TValues>["getFieldErrors"] = (name) => {
-    dependencies.trackField(name, "errors")
+  const getFieldErrors: SchemxInstance<TValues>['getFieldErrors'] = (name) => {
+    dependencies.trackField(name, 'errors')
 
     return form.getFieldErrors(name)
   }
@@ -68,8 +68,8 @@ export function createVueFormInstance<TValues extends Values>(
    * 将触摸状态查询连接到对应字段的 Vue 状态。
    * @param name - 要读取触摸状态的字段路径。
    */
-  const isFieldTouched: SchemxInstance<TValues>["isFieldTouched"] = (name) => {
-    dependencies.trackField(name, "touched")
+  const isFieldTouched: SchemxInstance<TValues>['isFieldTouched'] = (name) => {
+    dependencies.trackField(name, 'touched')
 
     return form.isFieldTouched(name)
   }
@@ -78,8 +78,8 @@ export function createVueFormInstance<TValues extends Values>(
    * 将业务操作状态查询连接到对应字段的 Vue 状态。
    * @param name - 要读取 pending 状态的字段路径。
    */
-  const isFieldPending: SchemxInstance<TValues>["isFieldPending"] = (name) => {
-    dependencies.trackField(name, "pending")
+  const isFieldPending: SchemxInstance<TValues>['isFieldPending'] = (name) => {
+    dependencies.trackField(name, 'pending')
 
     return form.isFieldPending(name)
   }
@@ -92,31 +92,31 @@ export function createVueFormInstance<TValues extends Values>(
     dependencies.trackFieldsValue(names)
 
     return form.getFieldsValue(names)
-  }) as SchemxInstance<TValues>["getFieldsValue"]
+  }) as SchemxInstance<TValues>['getFieldsValue']
 
   // 聚合查询只追踪 touched 路径列表，不订阅字段值。
-  const getTouchedFields: SchemxInstance<TValues>["getTouchedFields"] = () => {
-    dependencies.trackForm("touchedFields")
+  const getTouchedFields: SchemxInstance<TValues>['getTouchedFields'] = () => {
+    dependencies.trackForm('touchedFields')
 
     return form.getTouchedFields()
   }
 
   // 聚合查询跟随 Core 的 pending 列表，保留其完整返回内容。
-  const getPendingFields: SchemxInstance<TValues>["getPendingFields"] = () => {
-    dependencies.trackForm("pendingFields")
+  const getPendingFields: SchemxInstance<TValues>['getPendingFields'] = () => {
+    dependencies.trackForm('pendingFields')
 
     return form.getPendingFields()
   }
 
   // 提交或加载状态变化时使依赖当前查询的 Vue effect 更新。
-  const isLoading: SchemxInstance<TValues>["isLoading"] = () => {
-    dependencies.trackForm("loading")
+  const isLoading: SchemxInstance<TValues>['isLoading'] = () => {
+    dependencies.trackForm('loading')
 
     return form.isLoading()
   }
 
   // 先停 Vue 订阅再销毁 Core，避免销毁通知重新进入 Vue 投影。
-  const destroy: SchemxInstance<TValues>["destroy"] = () => {
+  const destroy: SchemxInstance<TValues>['destroy'] = () => {
     if (destroyed) {
       return
     }

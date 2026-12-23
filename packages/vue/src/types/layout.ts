@@ -6,9 +6,9 @@
  * @module types/layout
  */
 
-import type { Component } from "vue"
+import type { Component } from 'vue'
 
-import type { SchemxConfig, Values } from "@schemx/core"
+import type { SchemxFormConfig, Values } from '@schemx/core'
 
 /**
  * Vue 框架层的 Col 配置扩展点。
@@ -47,10 +47,10 @@ export interface SchemxRowDefinition<TValues extends Values = Values> {
   gutter?: SchemxGutter
 
   /** Row 子项的水平排列方式。 */
-  justify?: "start" | "end" | "center" | "space-around" | "space-between" | "space-evenly"
+  justify?: 'start' | 'end' | 'center' | 'space-around' | 'space-between' | 'space-evenly'
 
   /** Row 子项的垂直排列方式。 */
-  align?: "top" | "middle" | "bottom"
+  align?: 'top' | 'middle' | 'bottom'
 }
 
 /**
@@ -58,7 +58,7 @@ export interface SchemxRowDefinition<TValues extends Values = Values> {
  * @typeParam TValues - 对象布局配置中回调关联的表单值类型。
  */
 export type SchemxColConfig<TValues extends Values = Values> =
-  "auto" | SchemxColDefinition<TValues>
+  'auto' | SchemxColDefinition<TValues>
 
 /** Vue Form、Group 和 Dynamic 使用的 Row 配置。 */
 export type SchemxRowConfig<TValues extends Values = Values> =
@@ -81,9 +81,9 @@ export type SchemxVueLayout = SchemxColDefinition
 /**
  * Vue 层旧版配置类型。
  *
- * @deprecated 请改用 {@link SchemxConfig}。
+ * @deprecated 请改用 {@link SchemxFormConfig}。
  */
-export type SchemxVueConfig<TValues extends Values = Values> = SchemxConfig<TValues>
+export type SchemxVueConfig<TValues extends Values = Values> = SchemxFormConfig<TValues>
 
 /**
  * UI 组件库 Col 组件的 Vue 组件类型。
@@ -108,7 +108,7 @@ export interface SchemxColProps {
   /**
    * 旧版 Col 实现覆写入口。
    *
-   * @deprecated 请在 Form 或 ConfigProvider 的 `colComponent` 中配置实现，见 {@link SchemxConfig}。
+   * @deprecated 请在 Form 或 ConfigProvider 的 `colComponent` 中配置实现，见 {@link SchemxFormConfig}。
    */
   component?: SchemxColComponent
   /**

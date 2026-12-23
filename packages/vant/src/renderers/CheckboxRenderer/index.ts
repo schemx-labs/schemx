@@ -3,7 +3,7 @@
  *
  * @module renderers/CheckboxRenderer
  */
-import CheckboxRendererComponent from "./index.vue"
+import CheckboxRendererComponent from './index.vue'
 
 export default CheckboxRendererComponent
-export type { CheckboxOption, CheckboxRendererProps, CheckboxValue } from "./types"
+export type { CheckboxOption, CheckboxRendererProps, CheckboxValue } from './types'

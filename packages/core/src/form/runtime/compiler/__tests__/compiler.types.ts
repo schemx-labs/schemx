@@ -1,13 +1,13 @@
-import { createSchemaCompiler } from ".."
-import { createFormConfig } from "../../../config/createFormConfig"
+import { createSchemaCompiler } from '..'
+import { createFormConfig } from '../../../config'
 import {
   isDependencySchema,
   isDynamicSchema,
   isFieldSchema,
   isGroupSchema,
-} from "../../../utils"
+} from '../../../utils'
 
-import type { SchemaCompileResult } from ".."
+import type { SchemaCompileResult } from '..'
 
 /**
  * 编译配置的路径和回调值使用同一份表单类型。
@@ -37,8 +37,8 @@ const compiler = createSchemaCompiler<FormValues>({
 createSchemaCompiler<FormValues>()
 
 const config: SchemaCompileResult<FormValues> = compiler.compile(
-  { name: "email", label: "邮箱", componentType: "input" },
-  "root",
+  { name: 'email', label: '邮箱', componentType: 'input' },
+  'root',
   0
 )
 
@@ -71,13 +71,18 @@ if (isDynamicSchema(schema)) {
 
 // @ts-expect-error Schema 的分类信息不在编译结果顶层重复声明。
 void config.type
+
 // @ts-expect-error 稳定 key 只保存在编译后的 Schema 中。
 void config.key
+
 // @ts-expect-error 纯编译配置不持有节点 ID。
 void config.id
+
 // @ts-expect-error 纯编译配置不持有 Scope。
 void config.scope
+
 // @ts-expect-error 编译令牌只读，消费者不能改写缓存。
-config.configToken = Symbol("changed")
+config.configToken = Symbol('changed')
+
 // @ts-expect-error 纯 Compiler 不承担节点创建。
 void compiler.createNode

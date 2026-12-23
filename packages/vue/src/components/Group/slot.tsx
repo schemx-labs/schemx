@@ -7,14 +7,14 @@
  * @module components/Group/slot
  */
 
-import type { Slots, VNodeChild } from "vue"
+import type { Slots, VNodeChild } from 'vue'
 
-import classnames from "classnames"
+import classnames from 'classnames'
 
-import { resolveSlot } from "../../utils"
+import { resolveSlot } from '../../utils'
 
-import type { SchemxGroupSlotProps } from "../../types"
-import type { SchemxViewGroupSchema, Values } from "@schemx/core"
+import type { SchemxGroupSlotProps } from '../../types'
+import type { SchemxViewGroupSchema, Values } from '@schemx/core'
 
 /**
  * Group 插槽渲染所需的状态与依赖。
@@ -119,8 +119,8 @@ export function createGroupSlotRenderers<TValues extends Values = Values>(
       <>
         {label}
         <span
-          class={classnames("schemx-group__arrow", {
-            "schemx-group__arrow--down": !collapsed,
+          class={classnames('schemx-group__arrow', {
+            'schemx-group__arrow--down': !collapsed,
           })}
         />
       </>

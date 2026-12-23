@@ -21,7 +21,7 @@ export class WorkflowError extends Error {
    */
   constructor(message: string, exitCode: number = USAGE_EXIT_CODE) {
     super(message)
-    this.name = "WorkflowError"
+    this.name = 'WorkflowError'
     this.exitCode = exitCode
   }
 }
@@ -52,6 +52,6 @@ export function failure(message: string): WorkflowError {
  * @param message - 错误说明。
  * @returns 携带退出码 130 的错误实例。
  */
-export function cancelled(message = "操作已取消。"): WorkflowError {
+export function cancelled(message = '操作已取消。'): WorkflowError {
   return new WorkflowError(message, CANCELLED_EXIT_CODE)
 }

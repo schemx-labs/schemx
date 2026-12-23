@@ -4,11 +4,11 @@
  * @module vue/__tests__/formLoadingBridge
  */
 
-import { effectScope, nextTick, watchEffect } from "vue"
+import { effectScope, nextTick, watchEffect } from 'vue'
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
-import { useForm } from "../hooks"
+import { useForm } from '../hooks'
 
 /**
  * 创建可由测试主动完成的 Promise。
@@ -33,8 +33,8 @@ function createDeferred(): {
   }
 }
 
-describe("Vue Form Runtime loading", () => {
-  it("programmatic submit 的 loading 可被 Vue effect 追踪", async () => {
+describe('Vue Form Runtime loading', () => {
+  it('programmatic submit 的 loading 可被 Vue effect 追踪', async () => {
     const deferred = createDeferred()
 
     const states: boolean[] = []
@@ -43,7 +43,7 @@ describe("Vue Form Runtime loading", () => {
 
     const form = scope.run(() => {
       const instance = useForm({
-        initialValues: { name: "Ada" },
+        initialValues: { name: 'Ada' },
         onFinish: () => deferred.promise,
       })
 
@@ -55,7 +55,7 @@ describe("Vue Form Runtime loading", () => {
     })
 
     if (!form) {
-      throw new Error("Failed to create Form in Vue effect scope.")
+      throw new Error('Failed to create Form in Vue effect scope.')
     }
 
     const submit = form.submit()

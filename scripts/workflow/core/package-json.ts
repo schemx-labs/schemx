@@ -1,8 +1,8 @@
 /**
  * package.json 读写。替代原先每次调用都 fork 一次 jq 的做法。
  */
-import { readFileSync, renameSync, writeFileSync } from "node:fs"
-import path from "node:path"
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 
 /** package.json 中本工作流关心的字段。 */
 export interface PackageManifest {
@@ -25,7 +25,7 @@ export interface PackageManifest {
  * @throws {Error} 文件缺失或 JSON 非法时抛出。
  */
 export function readManifest(manifestPath: string): PackageManifest {
-  const source = readFileSync(manifestPath, "utf8")
+  const source = readFileSync(manifestPath, 'utf8')
 
   return JSON.parse(source) as PackageManifest
 }
@@ -65,7 +65,7 @@ export function writeManifest(manifestPath: string, manifest: PackageManifest): 
  * @throws {Error} 文件缺失时抛出。
  */
 export function readText(filePath: string): string {
-  return readFileSync(filePath, "utf8")
+  return readFileSync(filePath, 'utf8')
 }
 
 /**
@@ -113,6 +113,6 @@ export function workspaceDependencyNames(manifest: PackageManifest): string[] {
   const specifiers = { ...manifest.dependencies, ...manifest.optionalDependencies }
 
   return Object.keys(specifiers)
-    .filter((name) => String(specifiers[name]).startsWith("workspace:"))
+    .filter((name) => String(specifiers[name]).startsWith('workspace:'))
     .sort()
 }

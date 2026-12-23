@@ -1,9 +1,9 @@
 /**
  * 发布产物与依赖安装检查。只运行 npm/pnpm 的 dry-run，不生成或发布实际 tarball。
  */
-import { mkdirSync } from "node:fs"
+import { mkdirSync } from 'node:fs'
 
-import { run, type RunResult } from "../../core/exec.ts"
+import { run, type RunResult } from '../../core/exec.ts'
 
 /**
  * 使用 pnpm 的实际发布文件规则检查一个包。
@@ -16,7 +16,7 @@ export async function assertPackageArtifacts(
   packageName: string,
   execute: typeof run = run
 ): Promise<RunResult> {
-  return await execute("pnpm", ["--filter", packageName, "pack", "--dry-run"])
+  return await execute('pnpm', ['--filter', packageName, 'pack', '--dry-run'])
 }
 
 /**
@@ -34,11 +34,11 @@ export async function packPackage(
 ): Promise<RunResult> {
   mkdirSync(destination, { recursive: true })
 
-  return await execute("pnpm", [
-    "--filter",
+  return await execute('pnpm', [
+    '--filter',
     packageName,
-    "pack",
-    "--pack-destination",
+    'pack',
+    '--pack-destination',
     destination,
   ])
 }
@@ -49,5 +49,5 @@ export async function packPackage(
  * @returns 执行结果。
  */
 export async function assertInstallation(): Promise<RunResult> {
-  return await run("pnpm", ["install", "--frozen-lockfile"])
+  return await run('pnpm', ['install', '--frozen-lockfile'])
 }

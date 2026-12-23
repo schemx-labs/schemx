@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
-import { createNodeManager } from ".."
+import { createNodeManager } from '..'
 
 import {
   createTestDependencyNode,
   createTestFieldNode,
   createTestRootNode,
-} from "./nodeTestUtils"
+} from './nodeTestUtils'
 
 const createFieldNodeOptions = (key: string) => ({
   key,
@@ -15,7 +15,7 @@ const createFieldNodeOptions = (key: string) => ({
   compiledSchema: {
     name: key,
     label: key,
-    componentType: "input",
+    componentType: 'input',
   },
 })
 
@@ -28,14 +28,14 @@ const createDependencyNodeOptions = (key: string) => ({
   },
 })
 
-describe("node child helpers", () => {
-  it("应该读写 root.childNodes", () => {
+describe('node child helpers', () => {
+  it('应该读写 root.childNodes', () => {
     const manager = createNodeManager()
 
     const root = manager.getRoot()
 
     const field = createTestFieldNode({
-      node: createFieldNodeOptions("name"),
+      node: createFieldNodeOptions('name'),
       parent: root,
     })
 
@@ -44,29 +44,29 @@ describe("node child helpers", () => {
     expect(root.childNodes.value).toEqual([field])
   })
 
-  it("SchemaNode 创建时直接持有已解析配置", () => {
+  it('SchemaNode 创建时直接持有已解析配置', () => {
     const root = createTestRootNode()
 
     const field = createTestFieldNode({
-      node: createFieldNodeOptions("name"),
+      node: createFieldNodeOptions('name'),
       parent: root,
     })
 
-    expect(field.name.value).toBe("name")
-    expect(field.compiledSchema.value.componentType).toBe("input")
+    expect(field.name.value).toBe('name')
+    expect(field.compiledSchema.value.componentType).toBe('input')
     expect(field.viewSchemas).toBeNull()
     expect(field.validationEffectScope).toBeNull()
   })
 
-  it("DependencyNode 创建时 dependency effect 为空", () => {
+  it('DependencyNode 创建时 dependency effect 为空', () => {
     const root = createTestRootNode()
 
     const dependency = createTestDependencyNode({
-      node: createDependencyNodeOptions("mode"),
+      node: createDependencyNodeOptions('mode'),
       parent: root,
     })
 
-    expect(dependency.compiledSchema.value.to).toEqual(["mode"])
+    expect(dependency.compiledSchema.value.to).toEqual(['mode'])
     expect(dependency.rendererEffect).toBeNull()
   })
 })

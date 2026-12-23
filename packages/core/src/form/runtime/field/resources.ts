@@ -6,16 +6,16 @@
  * @module core/runtime/field/resources
  */
 
-import { areNamePathListsEqual, createFieldKey } from "../../utils"
+import { areNamePathListsEqual, createFieldKey } from '../../utils'
 
-import { createFieldDependenciesEffect } from "./dependenciesEffect"
-import { mountFieldDictionary } from "./dictionary"
-import { createValidationEffect } from "./validationEffect"
+import { createFieldDependenciesEffect } from './dependenciesEffect'
+import { mountFieldDictionary } from './dictionary'
+import { createValidationEffect } from './validationEffect'
 
-import type { NamePath, SchemxFieldDependencies, Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
-import type { FieldNode } from "../node"
-import type { NodeUpdateSnapshot } from "../node/snapshot"
+import type { FormRuntimeContext } from '..'
+import type { NamePath, SchemxFieldDependencies, Values } from '../../types'
+import type { FieldNode } from '../node'
+import type { NodeUpdateSnapshot } from '../node'
 
 /**
  * 挂载字段运行时节点的资源。
@@ -59,7 +59,7 @@ export function mountFieldResources<TValues extends Values>(
  */
 export function updateFieldResources<TValues extends Values>(
   node: FieldNode<TValues>,
-  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: "field" }>,
+  previousNode: Extract<NodeUpdateSnapshot<TValues>, { type: 'field' }>,
   context: FormRuntimeContext<TValues>
 ): NamePath<TValues> | undefined {
   // 旧路径用于延迟值清理，不把其数据复制到目标路径。
@@ -242,7 +242,7 @@ function applyFieldInitialValue<TValues extends Values>(
 ): void {
   const compiledSchema = node.compiledSchema.peek()
 
-  if (!Object.hasOwn(compiledSchema, "initialValue")) {
+  if (!Object.hasOwn(compiledSchema, 'initialValue')) {
     return
   }
 

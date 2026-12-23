@@ -4,13 +4,13 @@
  * @module context/configProviderContext
  */
 
-import { computed, getCurrentInstance, inject, provide } from "vue"
-import type { App, ComputedRef, InjectionKey } from "vue"
+import { computed, getCurrentInstance, inject, provide } from 'vue'
+import type { App, ComputedRef, InjectionKey } from 'vue'
 
-import { mergeFormConfig } from "@schemx/core"
+import { mergeContextFormConfig } from '../config/mergeContextFormConfig'
 
-import type { SchemxTableDisplayOptions } from "../config/tableDisplayOptions"
-import type { SchemxConfig, SchemxFormConfig, Values } from "@schemx/core"
+import type { SchemxTableDisplayOptions } from '../config/tableDisplayOptions'
+import type { SchemxFormConfig, Values } from '@schemx/core'
 
 /**
  * App 和 ConfigProvider 共享的配置选项，兼容平铺 Form 默认值。
@@ -45,12 +45,39 @@ export interface SchemxConfigContextValue {
 
 // 保留原有 Form 上下文引用，并用独立的键注入 Table 配置。
 const FORM_CONFIG_KEY: InjectionKey<ComputedRef<SchemxFormConfig>> = Symbol(
-  "schemx:config-provider"
+  'schemx:config-provider'
 )
 
 const TABLE_CONFIG_KEY: InjectionKey<ComputedRef<SchemxTableDisplayOptions>> = Symbol(
-  "schemx:table-config-provider"
+  'schemx:table-config-provider'
 )
+
+/**
+ * 冻结合并快照的受管层级；Registry、组件及嵌套引用保持原样，不被递归冻结。
+ * @param config - 由合并过程新建的配置快照。
+ * @returns 同一快照，受管层级已冻结。
+ */
+function freezeManagedLevels<TConfig extends SchemxFormConfig>(config: TConfig): TConfig {
+  if (config.schemaConfig !== undefined) {
+    Object.freeze(config.schemaConfig)
+  }
+
+  if (config.rendererProps !== undefined) {
+    for (const props of Object.values(config.rendererProps)) {
+      if (props !== undefined) {
+        Object.freeze(props)
+      }
+    }
+
+    Object.freeze(config.rendererProps)
+  }
+
+  if (config.validatorAdapters !== undefined) {
+    Object.freeze(config.validatorAdapters)
+  }
+
+  return Object.freeze(config) as TConfig
+}
 
 /**
  * 合并 Table 展示默认值，仅复制支持的字段。
@@ -98,7 +125,9 @@ export function provideSchemxAppConfig(
     table !== undefined && form === undefined && Object.keys(flatForm).length === 0
 
   // 分别生成快照，完成合并后再安装，避免留下一半更新的配置。
-  const formDefaults = tableOnly ? undefined : mergeFormConfig(form ?? {}, flatForm)
+  const formDefaults = tableOnly
+    ? undefined
+    : freezeManagedLevels(mergeContextFormConfig([form ?? {}, flatForm]))
 
   const tableDefaults = table === undefined ? undefined : mergeTableDisplayOptions(table)
 
@@ -144,7 +173,9 @@ export function provideConfigProviderContext(
   const form = computed(() => {
     const { form, table: _table, ...flatForm } = config.value
 
-    return mergeFormConfig(form ?? {}, flatForm, parentForm?.value ?? {})
+    return freezeManagedLevels(
+      mergeContextFormConfig([form ?? {}, flatForm, parentForm?.value ?? {}])
+    )
   })
 
   const table = computed(() =>
@@ -161,7 +192,7 @@ export function provideConfigProviderContext(
  * @param config - 当前组件的响应式配置。
  * @example createConfigProviderContext(computed(() => ({ schemaConfig: {} })))
  */
-export function createConfigProviderContext(config: ComputedRef<SchemxConfig>): void {
+export function createConfigProviderContext(config: ComputedRef<SchemxFormConfig>): void {
   provideConfigProviderContext(config)
 }
 
@@ -179,7 +210,7 @@ export function createConfigProviderContext(config: ComputedRef<SchemxConfig>): 
  * }
  * ```
  */
-export function useConfigProviderContext(): SchemxConfig | undefined {
+export function useConfigProviderContext(): SchemxFormConfig | undefined {
   return useConfigProviderContextRef()?.value
 }
 
@@ -198,7 +229,7 @@ export function useConfigProviderContext(): SchemxConfig | undefined {
  * }
  * ```
  */
-export function useConfigProviderContextRef(): ComputedRef<SchemxConfig> | undefined {
+export function useConfigProviderContextRef(): ComputedRef<SchemxFormConfig> | undefined {
   return injectConfigContext(FORM_CONFIG_KEY)
 }
 

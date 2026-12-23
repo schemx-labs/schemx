@@ -4,24 +4,24 @@
  * @module hooks/useScrollToField
  */
 
-import { nextTick, onScopeDispose } from "vue"
-import type { ShallowRef } from "vue"
+import { nextTick, onScopeDispose } from 'vue'
+import type { ShallowRef } from 'vue'
 
-import { createFieldKey, isViewDynamicSchema, isViewGroupSchema } from "@schemx/core"
+import { createFieldKey, isViewDynamicSchema, isViewGroupSchema } from '@schemx/core'
 
-import { registerVueScrollToFieldHandler } from "../bridge"
-import { provideFieldScrollRegistry } from "../context"
+import { registerVueScrollToFieldHandler } from '../bridge'
+import { provideFieldScrollRegistry } from '../context'
 
-import { useScrollToFieldHighlight } from "./useScrollToFieldHighlight"
+import { useScrollToFieldHighlight } from './useScrollToFieldHighlight'
 
-import type { FieldScrollRegistry, GroupScrollController } from "../context"
-import type { SchemxInstance, ScrollToFieldOptions } from "../types"
+import type { FieldScrollRegistry, GroupScrollController } from '../context'
+import type { SchemxInstance, ScrollToFieldOptions } from '../types'
 import type {
   NamePath,
   SchemxViewGroupSchema,
   SchemxViewSchema,
   Values,
-} from "@schemx/core"
+} from '@schemx/core'
 
 /**
  * 初始化字段滚动能力所需的表单与响应式 ViewSchema。
@@ -217,12 +217,13 @@ export function useScrollToField<TValues extends Values>(
           const style = getComputedStyle(ancestor)
 
           if (
-            ancestor.hasAttribute("inert") ||
-            style.display === "none" ||
-            style.visibility === "hidden" ||
-            style.visibility === "collapse"
+            ancestor.hasAttribute('inert') ||
+            style.display === 'none' ||
+            style.visibility === 'hidden' ||
+            style.visibility === 'collapse'
           ) {
             isHidden = true
+
             break
           }
 
@@ -329,6 +330,7 @@ export function useScrollToField<TValues extends Values>(
   }
 
   onScopeDispose(registerVueScrollToFieldHandler(options.form, scrollToField))
+
   onScopeDispose(() => {
     revision += 1
   })

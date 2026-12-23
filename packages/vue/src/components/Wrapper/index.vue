@@ -5,7 +5,7 @@
    * Wrapper 只负责 renderer 的外层属性、状态样式和 readonly 内容切换。
    * 具体控件布局与交互由 default 插槽中的子 renderer 负责。
    */
-  import { computed, onMounted, ref, useAttrs, useSlots, watch } from "vue"
+  import { computed, onMounted, ref, useAttrs, useSlots, watch } from 'vue'
 
   interface Props {
     /**
@@ -19,7 +19,7 @@
   }
 
   defineOptions({
-    name: "SchemxWrapper",
+    name: 'SchemxWrapper',
     inheritAttrs: false,
   })
 
@@ -39,10 +39,10 @@
 
   // 根据状态合并 Wrapper 根节点 class。
   const rootClass = computed(() => [
-    "schemx-wrapper",
+    'schemx-wrapper',
     attrs.class,
-    props.readonly && "schemx-wrapper--readonly",
-    props.disabled && "schemx-wrapper--disabled",
+    props.readonly && 'schemx-wrapper--readonly',
+    props.disabled && 'schemx-wrapper--disabled',
   ])
 
   // 转发给根节点但排除已单独处理的 class。
@@ -63,7 +63,7 @@
     }
 
     warnedReadonlySlot.value = true
-    console.warn("[schemx] SchemxWrapper is readonly but no #readonly slot was provided.")
+    console.warn('[schemx] SchemxWrapper is readonly but no #readonly slot was provided.')
   }
 
   onMounted(() => warnIfReadonlySlotIsMissing(props.readonly))
@@ -75,6 +75,7 @@
     <template v-if="props.readonly">
       <slot name="readonly" :readonly="props.readonly" :disabled="props.disabled" />
     </template>
+
     <slot v-else :readonly="props.readonly" :disabled="props.disabled" />
   </div>
 </template>

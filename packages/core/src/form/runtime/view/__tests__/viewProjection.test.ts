@@ -6,29 +6,29 @@
  * @module core/runtime/view/__tests__/viewProjection.test
  */
 
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from 'vite-plus/test'
 
 import {
   attachNodeViewSchemas,
   attachRootViewSchemas,
   detachNodeViewSchemas,
   isSchemxViewFieldSchema,
-} from ".."
-import { createScope } from "../../../../shared/scope"
-import { createNodeManager } from "../../node"
+} from '..'
+import { createScope } from '../../../../shared'
+import { createNodeManager } from '../../node'
 import {
   createDependencyNode,
   createFieldNode,
   createGroupNode,
   createRootNode,
-} from "../../node/__tests__/nodeTestUtils"
-import { setFieldDependencyOverrides } from "../../node/__tests__/signalsTestUtils"
+} from '../../node/__tests__/nodeTestUtils'
+import { setFieldDependencyOverrides } from '../../node/__tests__/signalsTestUtils'
 
-import type { SchemxBaseField, SchemxDependencyField } from "../../../types"
+import type { SchemxBaseField, SchemxDependencyField } from '../../../types'
 
 // 验证 viewProjection 对各类 Node 的 ViewSchema 创建、更新与清理。
-describe("viewProjection", () => {
-  it("为 root 创建并注册 root viewSchemas", () => {
+describe('viewProjection', () => {
+  it('为 root 创建并注册 root viewSchemas', () => {
     const root = createRootNode({ scope: createScope() })
 
     attachRootViewSchemas(root)
@@ -36,7 +36,7 @@ describe("viewProjection", () => {
     expect(root.viewSchemas).not.toBeNull()
   })
 
-  it("为 field 创建并注册 field viewSchemas", () => {
+  it('为 field 创建并注册 field viewSchemas', () => {
     const nodeOptions = createFieldNodeOptions()
 
     const node = createFieldNode({
@@ -48,17 +48,19 @@ describe("viewProjection", () => {
     attachNodeViewSchemas(node)
 
     expect(node.viewSchemas?.value).toHaveLength(1)
+
     expect(node.viewSchemas?.value[0]).toMatchObject({
-      key: "field:name",
+      key: 'field:name',
       nodeId: 1,
     })
-    expect(node.viewSchemas?.value[0]).not.toHaveProperty("dependencies")
+
+    expect(node.viewSchemas?.value[0]).not.toHaveProperty('dependencies')
     // 投影保持纯数据，不再注入表单实例。
-    expect(node.viewSchemas?.value[0]).not.toHaveProperty("componentProps.formInstance")
+    expect(node.viewSchemas?.value[0]).not.toHaveProperty('componentProps.formInstance')
   })
 
-  it("field viewSchemas 跟随 resolvedSchema computed 更新", () => {
-    const nodeOptions = createFieldNodeOptions({ label: "姓名", visible: true })
+  it('field viewSchemas 跟随 resolvedSchema computed 更新', () => {
+    const nodeOptions = createFieldNodeOptions({ label: '姓名', visible: true })
 
     const node = createFieldNode({
       id: 1,
@@ -73,15 +75,15 @@ describe("viewProjection", () => {
     setFieldDependencyOverrides(
       node,
       { visible: false },
-      { source: "dependencies", triggerFields: ["name" as never] }
+      { source: 'dependencies', triggerFields: ['name' as never] }
     )
 
     expect(node.viewSchemas?.value[0]?.visible).toBe(false)
   })
 
-  it("field viewSchemas 复用已合并的 Props，不修改用户对象", () => {
+  it('field viewSchemas 复用已合并的 Props，不修改用户对象', () => {
     const componentProps = Object.assign(Object.create({ inherited: true }), {
-      "data-test": "field",
+      'data-test': 'field',
     })
 
     const nodeOptions = createFieldNodeOptions({
@@ -99,20 +101,20 @@ describe("viewProjection", () => {
     const viewSchema = node.viewSchemas?.value[0]
 
     if (!viewSchema || !isSchemxViewFieldSchema(viewSchema)) {
-      throw new Error("field ViewSchema 未创建")
+      throw new Error('field ViewSchema 未创建')
     }
 
     const viewProps = viewSchema.componentProps
 
     // 投影直接复用已合并的 Props，且不会把内部字段写回用户对象。
     expect(viewProps).toBe(componentProps)
-    expect(viewProps).toMatchObject({ "data-test": "field" })
-    expect(viewProps).not.toHaveProperty("formInstance")
-    expect(componentProps).toEqual({ "data-test": "field" })
+    expect(viewProps).toMatchObject({ 'data-test': 'field' })
+    expect(viewProps).not.toHaveProperty('formInstance')
+    expect(componentProps).toEqual({ 'data-test': 'field' })
     expect(node.viewSchemas?.value[0]).toBe(viewSchema)
   })
 
-  it("为 group 创建并注册 group viewSchemas", () => {
+  it('为 group 创建并注册 group viewSchemas', () => {
     const nodeOptions = createGroupNodeOptions()
 
     const node = createGroupNode({
@@ -124,14 +126,16 @@ describe("viewProjection", () => {
     attachNodeViewSchemas(node)
 
     expect(node.viewSchemas?.value).toHaveLength(1)
+
     expect(node.viewSchemas?.value[0]).toMatchObject({
-      key: "group:0",
+      key: 'group:0',
       nodeId: 1,
     })
+
     expect(node.viewSchemas?.value[0]?.debug).toBeUndefined()
   })
 
-  it("debug 模式为 group view 附加调试元数据", () => {
+  it('debug 模式为 group view 附加调试元数据', () => {
     const node = createGroupNode({
       id: 1,
       ...createGroupNodeOptions(),
@@ -144,12 +148,12 @@ describe("viewProjection", () => {
       nodeId: 1,
       debug: {
         runtimeNodeId: 1,
-        runtimeNodeType: "group",
+        runtimeNodeType: 'group',
       },
     })
   })
 
-  it("group 和 dependency viewSchemas 透明组合 children", () => {
+  it('group 和 dependency viewSchemas 透明组合 children', () => {
     const nodeManager = createNodeManager()
 
     const root = nodeManager.getRoot()
@@ -182,13 +186,14 @@ describe("viewProjection", () => {
     nodeManager.insert(dependency, group.id)
     nodeManager.insert(field, dependency.id)
 
-    expect(root.viewSchemas?.value.map((schema) => schema.key)).toEqual(["group:0"])
+    expect(root.viewSchemas?.value.map((schema) => schema.key)).toEqual(['group:0'])
+
     expect(group.viewSchemas?.value[0]).toMatchObject({
-      children: [{ key: "field:name" }],
+      children: [{ key: 'field:name' }],
     })
   })
 
-  it("清理节点 viewSchemas", () => {
+  it('清理节点 viewSchemas', () => {
     const node = createFieldNode({
       id: 1,
       ...createFieldNodeOptions(),
@@ -205,34 +210,34 @@ describe("viewProjection", () => {
 
 function createFieldNodeOptions(overrides: Partial<SchemxBaseField> = {}) {
   const compiledSchema = {
-    name: "name",
-    componentType: "input",
-    label: "姓名",
+    name: 'name',
+    componentType: 'input',
+    label: '姓名',
     visible: true,
     readonly: false,
     disabled: false,
     required: false,
-    placeholder: "请输入姓名",
+    placeholder: '请输入姓名',
     componentProps: {},
     rules: [],
-    validationTrigger: "onChange",
+    validationTrigger: 'onChange',
     ...overrides,
   } as SchemxBaseField
 
   return {
-    key: "field:name",
-    configToken: Symbol("field:name"),
-    name: "name",
+    key: 'field:name',
+    configToken: Symbol('field:name'),
+    name: 'name',
     compiledSchema,
   }
 }
 
 function createGroupNodeOptions() {
   return {
-    key: "group:0",
-    configToken: Symbol("group:0"),
+    key: 'group:0',
+    configToken: Symbol('group:0'),
     compiledSchema: {
-      label: "分组",
+      label: '分组',
       children: [],
       visible: true,
       readonly: false,
@@ -243,10 +248,10 @@ function createGroupNodeOptions() {
 
 function createDependencyNodeOptions() {
   return {
-    key: "dependency:0",
-    configToken: Symbol("dependency:0"),
+    key: 'dependency:0',
+    configToken: Symbol('dependency:0'),
     compiledSchema: {
-      to: ["type"],
+      to: ['type'],
       renderer: () => [],
     } as SchemxDependencyField,
   }

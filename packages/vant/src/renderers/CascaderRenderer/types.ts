@@ -9,11 +9,11 @@ import type {
   FieldProps,
   PopupProps,
   CascaderFieldNames as VantCascaderFieldNames,
-} from "vant"
+} from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type CascaderValue = Array<NonNullable<CascaderProps["modelValue"]>>
+export type CascaderValue = Array<NonNullable<CascaderProps['modelValue']>>
 
 /**
  * 级联选择器字段名配置
@@ -30,9 +30,9 @@ export type CascaderFieldNames = VantCascaderFieldNames
 export interface CascaderRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<CascaderProps, "modelValue" | "onUpdate:modelValue">> {
+    Partial<Omit<CascaderProps, 'modelValue' | 'onUpdate:modelValue'>> {
   /** 当前值 */
   value?: CascaderValue
   /** 确认回调，用户选择完成时触发 */
@@ -58,11 +58,11 @@ export interface CascaderRendererProps
   /** 是否禁用 */
   disabled?: boolean
   /** 选项数据 */
-  options?: CascaderProps["options"]
+  options?: CascaderProps['options']
   /**
    * 内容区域对齐方式
    */
-  contentAlign?: FieldProps["inputAlign"]
+  contentAlign?: FieldProps['inputAlign']
   /** 弹窗标题 */
   title?: string
   /**
@@ -84,7 +84,7 @@ export interface CascaderRendererProps
    * }}
    * ```
    */
-  popupProps?: Partial<Omit<PopupProps, "show">>
+  popupProps?: Partial<Omit<PopupProps, 'show'>>
   /** 弹窗 CSS 类名 */
   popupClassName?: string
 }

@@ -1,5 +1,5 @@
-import { computed, ref, watch } from "vue"
-import type { ComputedRef } from "vue"
+import { computed, ref, watch } from 'vue'
+import type { ComputedRef } from 'vue'
 
 interface UseGroupBodyTransitionOptions {
   collapsed: ComputedRef<boolean>
@@ -27,7 +27,7 @@ export function useGroupBodyTransition(
         childrenUnmounted.value = false
       }
     },
-    { flush: "sync" }
+    { flush: 'sync' }
   )
 
   const showChildren = computed(
@@ -38,7 +38,7 @@ export function useGroupBodyTransition(
     const body = element as HTMLElement
 
     body.style.setProperty(
-      "--schemx-group-start-height",
+      '--schemx-group-start-height',
       `${body.getBoundingClientRect().height}px`
     )
   }
@@ -46,14 +46,14 @@ export function useGroupBodyTransition(
   const enter = (element: Element): void => {
     const body = element as HTMLElement
 
-    body.style.setProperty("--schemx-group-target-height", `${body.scrollHeight}px`)
+    body.style.setProperty('--schemx-group-target-height', `${body.scrollHeight}px`)
   }
 
   const clearHeight = (element: Element): void => {
     const body = element as HTMLElement
 
-    body.style.removeProperty("--schemx-group-start-height")
-    body.style.removeProperty("--schemx-group-target-height")
+    body.style.removeProperty('--schemx-group-start-height')
+    body.style.removeProperty('--schemx-group-target-height')
   }
 
   const afterLeave = (element: Element): void => {

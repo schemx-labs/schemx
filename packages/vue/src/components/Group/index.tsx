@@ -13,21 +13,21 @@ import {
   Transition,
   vShow,
   withDirectives,
-} from "vue"
-import type { ClassValue, PropType, SlotsType, StyleValue, VNodeChild } from "vue"
+} from 'vue'
+import type { ClassValue, PropType, SlotsType, StyleValue, VNodeChild } from 'vue'
 
-import { isViewDynamicSchema, isViewGroupSchema } from "@schemx/core"
-import classnames from "classnames"
+import { isViewDynamicSchema, isViewGroupSchema } from '@schemx/core'
+import classnames from 'classnames'
 
-import { useGroupBodyTransition, useGroupCollapse } from "../../hooks"
-import { normalizeId } from "../../utils"
-import Col from "../Col"
-import Field from "../Field"
+import { useGroupBodyTransition, useGroupCollapse } from '../../hooks'
+import { normalizeId } from '../../utils'
+import Col from '../Col'
+import Field from '../Field'
 
-import { createGroupSlotRenderers } from "./index"
+import { createGroupSlotRenderers } from './index'
 
-import type { SchemxGroupSlots, SchemxRowConfig } from "../../types"
-import type { SchemxViewGroupSchema, SchemxViewSchema } from "@schemx/core"
+import type { SchemxGroupSlots, SchemxRowConfig } from '../../types'
+import type { SchemxViewGroupSchema, SchemxViewSchema } from '@schemx/core'
 
 /**
  * Group Props。
@@ -62,7 +62,7 @@ export interface SchemxGroupProps {
 }
 
 const Group = defineComponent({
-  name: "SchemxGroup",
+  name: 'SchemxGroup',
   inheritAttrs: false,
 
   props: {
@@ -86,7 +86,7 @@ const Group = defineComponent({
       default: undefined,
     },
     renderChildren: {
-      type: Function as PropType<SchemxGroupProps["renderChildren"]>,
+      type: Function as PropType<SchemxGroupProps['renderChildren']>,
       required: false,
       default: undefined,
     },
@@ -211,7 +211,7 @@ const Group = defineComponent({
         <div
           {...attrs}
           class={classnames(
-            "schemx-group-wrapper",
+            'schemx-group-wrapper',
             props.class,
             attrs.class,
             schema.class
@@ -221,26 +221,26 @@ const Group = defineComponent({
           style={[attrs.style, props.style, schema.style]}
         >
           <div
-            class={classnames("schemx-group", {
-              "schemx-group--collapsed": isCollapsed,
-              "is-readonly": schema.readonly,
-              "is-disabled": schema.disabled,
+            class={classnames('schemx-group', {
+              'schemx-group--collapsed': isCollapsed,
+              'is-readonly': schema.readonly,
+              'is-disabled': schema.disabled,
             })}
           >
             {hasHeader && (
               <div
                 id={headerId}
-                role={collapsible ? "button" : undefined}
+                role={collapsible ? 'button' : undefined}
                 tabindex={headerTabIndex}
                 aria-expanded={collapsible ? !isCollapsed : undefined}
                 aria-controls={collapsible ? bodyId : undefined}
                 aria-disabled={collapsible ? schema.disabled || undefined : undefined}
-                class={classnames("schemx-group__header", {
-                  "schemx-group__header--clickable": collapsible && !schema.disabled,
+                class={classnames('schemx-group__header', {
+                  'schemx-group__header--clickable': collapsible && !schema.disabled,
                 })}
                 onClick={toggle}
                 onKeydown={(e: KeyboardEvent) => {
-                  if (!schema.disabled && (e.key === "Enter" || e.key === " ")) {
+                  if (!schema.disabled && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault()
                     toggle()
                   }
@@ -274,4 +274,4 @@ const Group = defineComponent({
 
 export default Group
 
-export { createGroupSlotRenderers } from "./slot"
+export { createGroupSlotRenderers } from './slot'

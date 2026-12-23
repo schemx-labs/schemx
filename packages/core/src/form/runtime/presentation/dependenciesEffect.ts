@@ -4,16 +4,16 @@
  * @module core/runtime/presentation/dependenciesEffect
  */
 
-import { createDependencySchedulerEffect } from "../dependencies/createDependencySchedulerEffect"
+import { createDependencySchedulerEffect } from '../dependencies/createDependencySchedulerEffect'
 import {
   areDependencyOverridesEqual,
   resolveDependencyOverrides,
-} from "../dependencies/resolveDependencyOverrides"
+} from '../dependencies/resolveDependencyOverrides'
 
-import type { Scope } from "../../../shared/scope"
-import type { Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
-import type { PresentationDependencyOverrides, StatefulPresentationNode } from "../node"
+import type { FormRuntimeContext } from '..'
+import type { Scope } from '../../../shared'
+import type { Values } from '../../types'
+import type { PresentationDependencyOverrides, StatefulPresentationNode } from '../node'
 
 /**
  * 容器依赖配置支持的动态属性键。
@@ -21,9 +21,9 @@ import type { PresentationDependencyOverrides, StatefulPresentationNode } from "
  * 容器只覆盖呈现状态，不解析字段专属的 `componentProps`、`rules` 等属性。
  */
 export const PRESENTATION_DEPENDENCY_OVERRIDE_KEYS = [
-  "visible",
-  "readonly",
-  "disabled",
+  'visible',
+  'readonly',
+  'disabled',
 ] as const
 
 /**

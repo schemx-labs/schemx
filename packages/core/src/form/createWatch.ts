@@ -52,13 +52,13 @@
  * ```
  */
 
-import { isEqual } from "es-toolkit/compat"
+import { isEqual } from 'es-toolkit/compat'
 
-import { runSignalUntracked } from "../shared/reactivity"
+import { runSignalUntracked } from '../shared/reactivity'
 
-import { collectObjectPathsByLeaf, diff } from "./utils"
+import { collectObjectPathsByLeaf, diff } from './utils'
 
-import type { FieldValue, NamePath, SchemxInstance, Values } from "./types"
+import type { FieldValue, NamePath, SchemxInstance, Values } from './types'
 
 /**
  * 单字段订阅回调的载荷。
@@ -215,6 +215,7 @@ export const createWatchField = <
 
     if (isFirst) {
       isFirst = false
+
       if (options.immediate) {
         const latestSnapshot = form.getFieldsSnapshot()
 
@@ -367,6 +368,7 @@ export const createWatchAll = <
 
     if (isFirst) {
       isFirst = false
+
       if (options.immediate) {
         runSignalUntracked(() => {
           callback(latestSnapshot, {
@@ -425,6 +427,7 @@ export function createWatch<TValues extends Values = Values>(
   callback: WatchAllCallback<TValues>,
   options?: CreateWatchOptions
 ): CreateWatchReturn
+
 /**
  * @param form - 表单实例
  * @param name - 字段路径
@@ -448,6 +451,7 @@ export function createWatch<
   callback: WatchFieldCallback<TValues, TName>,
   options?: CreateWatchOptions
 ): CreateWatchReturn
+
 /**
  * @param form - 表单实例
  * @param names - 字段路径数组
@@ -471,6 +475,7 @@ export function createWatch<
   callback: WatchFieldsCallback<TValues>,
   options?: CreateWatchOptions
 ): CreateWatchReturn
+
 /**
  * createWatch 实现 — 根据第二个参数类型分发到对应的底层函数
  */
@@ -485,7 +490,7 @@ export function createWatch<
   maybeOptions?: CreateWatchOptions
 ): CreateWatchReturn {
   // 全局监听：createWatch(form, callback, options?)
-  if (typeof nameOrNamesOrCallback === "function") {
+  if (typeof nameOrNamesOrCallback === 'function') {
     return createWatchAll<TValues>(
       form,
       nameOrNamesOrCallback,
@@ -495,8 +500,8 @@ export function createWatch<
 
   // 单字段监听：createWatch(form, name, callback, options?)
   if (
-    typeof nameOrNamesOrCallback === "string" ||
-    typeof nameOrNamesOrCallback === "number"
+    typeof nameOrNamesOrCallback === 'string' ||
+    typeof nameOrNamesOrCallback === 'number'
   ) {
     return createWatchField<TValues, TName>(
       form,

@@ -6,14 +6,14 @@
  *
  * @module core/runtime/node/__tests__/nodeTestUtils
  */
-import { createSignal } from "../../../../shared/reactivity"
-import { createScope } from "../../../../shared/scope"
+import { createScope } from '../../../../shared'
+import { createSignal } from '../../../../shared/reactivity'
 
 import {
   createFieldRuntimeSignals,
   createInheritedPresentationState,
   createPresentationRuntimeSignals,
-} from "./signalsTestUtils"
+} from './signalsTestUtils'
 
 import type {
   CreateDependencyNodeOptions,
@@ -26,9 +26,9 @@ import type {
   NodeManager,
   ParentNode,
   RootNode,
-} from ".."
-import type { Scope } from "../../../../shared/scope"
-import type { NamePath, Values } from "../../../types"
+} from '..'
+import type { Scope } from '../../../../shared'
+import type { NamePath, Values } from '../../../types'
 
 /**
  * 仅供测试创建 RootNode。
@@ -39,8 +39,8 @@ import type { NamePath, Values } from "../../../types"
 export function createRootNode(options: { scope: Scope }): RootNode {
   return {
     id: 0,
-    key: "schemx:root",
-    type: "root",
+    key: 'schemx:root',
+    type: 'root',
     parent: null,
     scope: options.scope,
     disposed: createSignal(false),
@@ -71,7 +71,7 @@ export function createFieldNode<TValues extends Values = Values>(
   const node: FieldNode<TValues> = {
     id: options.id,
     key: options.key,
-    type: "field",
+    type: 'field',
     parent: null,
     scope: options.scope ?? createScope(),
     disposed: createSignal(false),
@@ -113,7 +113,7 @@ export function createGroupNode<TValues extends Values = Values>(
   const node: GroupNode<TValues> = {
     id: options.id,
     key: options.key,
-    type: "group",
+    type: 'group',
     parent: null,
     scope: options.scope ?? createScope(),
     disposed: createSignal(false),
@@ -153,7 +153,7 @@ export function createDependencyNode<TValues extends Values = Values>(
   const node: DependencyNode<TValues> = {
     id: options.id,
     key: options.key,
-    type: "dependency",
+    type: 'dependency',
     parent: null,
     scope: options.scope ?? createScope(),
     disposed: createSignal(false),
@@ -199,7 +199,7 @@ export function createTestRootNode(
  */
 export function createTestFieldNode(options: {
   id?: number
-  node: Omit<CreateFieldNodeOptions, "id" | "scope">
+  node: Omit<CreateFieldNodeOptions, 'id' | 'scope'>
   parent: ParentNode
   scope?: Scope
 }): FieldNode {
@@ -218,7 +218,7 @@ export function createTestFieldNode(options: {
  */
 export function createTestGroupNode(options: {
   id?: number
-  node: Omit<CreateGroupNodeOptions, "id" | "scope">
+  node: Omit<CreateGroupNodeOptions, 'id' | 'scope'>
   parent: ParentNode
   scope?: Scope
 }): GroupNode {
@@ -237,7 +237,7 @@ export function createTestGroupNode(options: {
  */
 export function createTestDependencyNode(options: {
   id?: number
-  node: Omit<CreateDependencyNodeOptions, "id" | "scope">
+  node: Omit<CreateDependencyNodeOptions, 'id' | 'scope'>
   parent: ParentNode
   scope?: Scope
 }): DependencyNode {
@@ -264,13 +264,15 @@ export function readNodePath<TValues extends Values>(
   const node = manager.get(id)
 
   if (node?.disposed.value) return undefined
-  if (node?.type === "field") return node.name.value
-  if (node?.type === "dynamic") {
+
+  if (node?.type === 'field') return node.name.value
+
+  if (node?.type === 'dynamic') {
     return node.compiledSchema.value.name as NamePath<TValues>
   }
 
   for (const current of manager.values()) {
-    if (current.type === "dynamic" && !current.disposed.value) {
+    if (current.type === 'dynamic' && !current.disposed.value) {
       // 行身份保存在所属容器的原生行列表中。
       const row = current.dynamicRows.value.find(
         // item 是当前容器中的候选行。

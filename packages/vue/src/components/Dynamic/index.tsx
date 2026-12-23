@@ -7,13 +7,13 @@
  * @module components/Dynamic
  */
 
-import { defineComponent, Fragment } from "vue"
-import type { PropType, VNodeChild } from "vue"
+import { defineComponent, Fragment } from 'vue'
+import type { PropType, VNodeChild } from 'vue'
 
-import Col from "../Col"
+import Col from '../Col'
 
-import type { SchemxRowConfig } from "../../types"
-import type { SchemxViewDynamicSchema, SchemxViewSchema } from "@schemx/core"
+import type { SchemxRowConfig } from '../../types'
+import type { SchemxViewDynamicSchema, SchemxViewSchema } from '@schemx/core'
 
 /**
  * Dynamic 组件属性。
@@ -40,7 +40,7 @@ export interface SchemxDynamicProps {
 }
 
 const Dynamic = defineComponent({
-  name: "SchemxDynamic",
+  name: 'SchemxDynamic',
   inheritAttrs: false,
 
   props: {
@@ -54,7 +54,7 @@ const Dynamic = defineComponent({
       default: undefined,
     },
     renderChildren: {
-      type: Function as PropType<SchemxDynamicProps["renderChildren"]>,
+      type: Function as PropType<SchemxDynamicProps['renderChildren']>,
       required: true,
     },
   },

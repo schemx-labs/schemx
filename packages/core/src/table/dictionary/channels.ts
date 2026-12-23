@@ -1,10 +1,10 @@
-import { batchUpdates } from "../../shared/reactivity"
+import { batchUpdates } from '../../shared/reactivity'
 
-import { createColumnDictionaryChannel } from "./createChannel"
+import { createColumnDictionaryChannel } from './createChannel'
 
-import type { ColumnDictionaryChannel, TableDictionaryInput } from "./types"
-import type { Values } from "../../shared/path/types"
-import type { ResolvedLeafColumn } from "../columns/resolveColumnSchemas"
+import type { ColumnDictionaryChannel, TableDictionaryInput } from './types'
+import type { Values } from '../../shared/path'
+import type { ResolvedLeafColumn } from '../columns'
 
 /**
  * 列的当前配置引用及其请求通道。
@@ -34,8 +34,8 @@ function canReuseChannel(
   }
 
   return (
-    typeof previous === "object" &&
-    typeof next === "object" &&
+    typeof previous === 'object' &&
+    typeof next === 'object' &&
     previous.targetKey !== next.targetKey &&
     previous.api === next.api &&
     previous.formatter === next.formatter &&
@@ -119,7 +119,7 @@ export function createColumnDictionaryChannels<
       // 为本配置版本创建通道，待列树提交后启动。
       const channel = createColumnDictionaryChannel(
         key,
-        typeof input === "function" ? { api: input } : input
+        typeof input === 'function' ? { api: input } : input
       )
 
       next.set(key, { input, channel })

@@ -4,21 +4,21 @@
  * @remarks 原实现每次访问包元数据都会重新 find + 逐包 jq 解析；这里把每个 scope
  * 的扫描结果缓存在实例上，拓扑排序与发布校验会反复读取同一份目录。
  */
-import { execFile } from "node:child_process"
-import { readdirSync, statSync } from "node:fs"
-import path from "node:path"
-import { setImmediate } from "node:timers/promises"
-import { promisify } from "node:util"
+import { execFile } from 'node:child_process'
+import { readdirSync, statSync } from 'node:fs'
+import path from 'node:path'
+import { setImmediate } from 'node:timers/promises'
+import { promisify } from 'node:util'
 
-import { WORKFLOW_SCOPE_LABEL } from "../display-config.ts"
+import { WORKFLOW_SCOPE_LABEL } from '../display-config.ts'
 
-import { isPublishable, type PackageManifest, readManifestSafe } from "./package-json.ts"
+import { isPublishable, type PackageManifest, readManifestSafe } from './package-json.ts'
 
 // Git 查询使用异步子进程，等待期间允许终端刷新。
 const executeFile = promisify(execFile)
 
 /** 项目内稳定的 scope 顺序。 */
-export const WORKSPACE_SCOPES = ["packages", "plugins", "examples", "scripts"] as const
+export const WORKSPACE_SCOPES = ['packages', 'plugins', 'examples', 'scripts'] as const
 
 /** workspace scope 名称。 */
 export type WorkspaceScope = (typeof WORKSPACE_SCOPES)[number]
@@ -70,6 +70,7 @@ export function scopeLabel(scope: string): string {
  */
 export class Catalog {
   readonly #root: string
+
   readonly #scopes = new Map<string, readonly WorkspacePackage[]>()
 
   /**
@@ -105,15 +106,15 @@ export class Catalog {
   async discoverSources(): Promise<readonly SourceDirectory[]> {
     // 使用 Git 的文件清单，避免遍历依赖、构建输出和被忽略的目录。
     const { stdout: output } = await executeFile(
-      "git",
-      ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-      { cwd: this.#root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
+      'git',
+      ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+      { cwd: this.#root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }
     )
 
     // 跳过隐藏目录和已从工作区删除的索引文件，保留根目录配置文件。
     const files: string[] = []
 
-    for (const [index, file] of [...new Set(output.split("\0"))].entries()) {
+    for (const [index, file] of [...new Set(output.split('\0'))].entries()) {
       // 大型仓库分批归组，避免文件状态查询连续占用事件循环。
       if (index % 64 === 0) {
         await setImmediate()
@@ -122,9 +123,9 @@ export class Catalog {
       if (
         file &&
         !file
-          .split("/")
+          .split('/')
           .slice(0, -1)
-          .some((directory) => directory.startsWith(".")) &&
+          .some((directory) => directory.startsWith('.')) &&
         statSync(path.join(this.#root, file), { throwIfNoEntry: false })?.isFile()
       ) {
         files.push(file)
@@ -135,7 +136,7 @@ export class Catalog {
 
     // 优先归入最近的包目录，保留 core、vue 等已有目标简称。
     const packages = files
-      .filter((file) => file.endsWith("/package.json"))
+      .filter((file) => file.endsWith('/package.json'))
       .map((file) => path.posix.dirname(file))
       .sort((left, right) => right.length - left.length)
 
@@ -147,26 +148,27 @@ export class Catalog {
         await setImmediate()
       }
 
-      let relativeDir = packages.find((directory) => file.startsWith(directory + "/"))
+      let relativeDir = packages.find((directory) => file.startsWith(directory + '/'))
 
       if (!relativeDir) {
-        relativeDir = file.includes("/") ? (file.split("/")[0] ?? ".") : "."
+        relativeDir = file.includes('/') ? (file.split('/')[0] ?? '.') : '.'
       }
 
       let item = directories.get(relativeDir)
 
       if (!item) {
         const manifest = readManifestSafe(
-          path.join(this.#root, relativeDir, "package.json")
+          path.join(this.#root, relativeDir, 'package.json')
         )
 
         item = {
-          scope: relativeDir.split("/")[0] ?? ".",
+          scope: relativeDir.split('/')[0] ?? '.',
           directory: path.posix.basename(relativeDir),
           relativeDir,
           name: manifest?.name ?? relativeDir,
           files: [],
         }
+
         directories.set(relativeDir, item)
       }
 
@@ -184,7 +186,7 @@ export class Catalog {
    * @returns 可发布包列表。
    */
   publishable(): readonly WorkspacePackage[] {
-    return this.discover(["packages", "plugins"]).filter((item) =>
+    return this.discover(['packages', 'plugins']).filter((item) =>
       isPublishable(item.manifest)
     )
   }
@@ -253,7 +255,7 @@ export class Catalog {
     }
 
     for (const directory of directories) {
-      const manifestPath = path.join(scopeDir, directory, "package.json")
+      const manifestPath = path.join(scopeDir, directory, 'package.json')
 
       const manifest = readManifestSafe(manifestPath)
 
@@ -304,6 +306,7 @@ export function orderByDependencies(
 
   while (progressed) {
     progressed = false
+
     const stillPending: WorkspacePackage[] = []
 
     for (const item of pending) {
@@ -313,6 +316,7 @@ export function orderByDependencies(
 
       if (blocked) {
         stillPending.push(item)
+
         continue
       }
 

@@ -1,9 +1,9 @@
-import type { TableDictionaryOption } from "./dictionary/types"
+import type { TableDictionaryOption } from './dictionary'
 
 /**
  * 字典值到展示标签的索引。
  */
-type CellLabels = ReadonlyMap<TableDictionaryOption["value"], string>
+type CellLabels = ReadonlyMap<TableDictionaryOption['value'], string>
 
 /**
  * 格式化单个值，保留没有匹配到字典标签的值。
@@ -12,13 +12,13 @@ type CellLabels = ReadonlyMap<TableDictionaryOption["value"], string>
  */
 function formatValue(value: unknown, labels: CellLabels): string {
   if (value === null || value === undefined) {
-    return ""
+    return ''
   }
 
   if (
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
   ) {
     return labels.get(value) ?? String(value)
   }
@@ -37,7 +37,7 @@ function formatValue(value: unknown, labels: CellLabels): string {
 export function getDefaultCellText(
   value: unknown,
   labels: CellLabels,
-  emptyValueText = ""
+  emptyValueText = ''
 ): string {
   if (value === null || value === undefined) {
     return emptyValueText
@@ -48,7 +48,7 @@ export function getDefaultCellText(
     const items: readonly unknown[] = value
 
     // item 是当前待格式化的数组项。
-    return items.map((item) => formatValue(item, labels)).join(",")
+    return items.map((item) => formatValue(item, labels)).join(',')
   }
 
   return formatValue(value, labels)

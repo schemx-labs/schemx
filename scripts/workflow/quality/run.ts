@@ -1,16 +1,16 @@
 /**
  * 普通检查与发布共用的质量任务执行器。
  */
-import { runWorkflowCommand, runWorkflowTask } from "../presentation.ts"
+import { runWorkflowCommand, runWorkflowTask } from '../presentation.ts'
 
 import {
   checkQualityArtifacts,
   checkQualityConfig,
   previewQualityPackage,
-} from "./artifacts.ts"
+} from './artifacts.ts'
 
-import type { QualityTask } from "./plan.ts"
-import type { Context } from "../core/context.ts"
+import type { QualityTask } from './plan.ts'
+import type { Context } from '../core/context.ts'
 
 /**
  * 一项任务的最终结果。
@@ -23,7 +23,7 @@ export interface QualityTaskResult {
   /**
    * 成功、失败、被前置阻断或未配置。
    */
-  readonly status: "passed" | "failed" | "blocked" | "skipped"
+  readonly status: 'passed' | 'failed' | 'blocked' | 'skipped'
   /**
    * 原始退出码。
    */
@@ -76,7 +76,7 @@ async function executeTask(context: Context, task: QualityTask): Promise<number>
       parentId,
       title: task.title,
       target: task.directory,
-      command: "pnpm",
+      command: 'pnpm',
       args: task.args,
       cwd: root,
       env,
@@ -93,11 +93,11 @@ async function executeTask(context: Context, task: QualityTask): Promise<number>
         throw new Error(task.error)
       }
 
-      if (task.check === "config") {
+      if (task.check === 'config') {
         await checkQualityConfig(root, task.directory)
       }
 
-      if (task.check === "artifacts") {
+      if (task.check === 'artifacts') {
         await checkQualityArtifacts(
           context,
           task.directory,
@@ -124,7 +124,7 @@ export async function runQualityPlan(
   const byId = new Map(plan.map((task) => [task.id, task]))
 
   if (byId.size !== plan.length) {
-    throw new Error("质量任务标识重复")
+    throw new Error('质量任务标识重复')
   }
 
   // 在启动任何命令前校验整张图，避免无关任务先执行后才发现配置环。
@@ -145,6 +145,7 @@ export async function runQualityPlan(
     }
 
     path.add(task.id)
+
     for (const id of task.needs) {
       const dependency = byId.get(id)
 
@@ -185,6 +186,7 @@ export async function runQualityPlan(
     }
 
     visiting.add(task.id)
+
     for (const id of task.needs) {
       // 当前需要准备的本地依赖。
       const dependency = byId.get(id)
@@ -197,22 +199,23 @@ export async function runQualityPlan(
     }
 
     visiting.delete(task.id)
+
     // 尚未成功的前置任务。
-    const failed = task.needs.filter((id) => results.get(id)?.status !== "passed")
+    const failed = task.needs.filter((id) => results.get(id)?.status !== 'passed')
 
     if (failed.length > 0 || code === 130 || (code !== 0 && !options.keepGoing)) {
       results.set(task.id, {
         id: task.id,
-        status: "blocked",
+        status: 'blocked',
         code: 1,
-        reason: failed.length > 0 ? `前置失败：${failed.join(", ")}` : "流程已停止",
+        reason: failed.length > 0 ? `前置失败：${failed.join(', ')}` : '流程已停止',
       })
 
       return
     }
 
     if (task.skip) {
-      results.set(task.id, { id: task.id, status: "skipped", code: 0, reason: task.skip })
+      results.set(task.id, { id: task.id, status: 'skipped', code: 0, reason: task.skip })
 
       return
     }
@@ -224,9 +227,10 @@ export async function runQualityPlan(
 
     results.set(task.id, {
       id: task.id,
-      status: taskCode === 0 ? "passed" : "failed",
+      status: taskCode === 0 ? 'passed' : 'failed',
       code: taskCode,
     })
+
     if (taskCode === 130) {
       code = 130
     } else {
@@ -242,14 +246,14 @@ export async function runQualityPlan(
   const tasks = [...results.values()]
 
   context.terminal.summary({
-    title: "质量检查结果",
-    tone: code === 0 ? "success" : "error",
+    title: '质量检查结果',
+    tone: code === 0 ? 'success' : 'error',
     parentId: context.parentId,
     content: tasks
       .map(
-        (task) => `${task.status} · ${task.id}${task.reason ? ` · ${task.reason}` : ""}`
+        (task) => `${task.status} · ${task.id}${task.reason ? ` · ${task.reason}` : ''}`
       )
-      .join("\n"),
+      .join('\n'),
   })
 
   return { code, tasks }

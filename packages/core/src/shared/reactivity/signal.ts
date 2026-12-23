@@ -16,9 +16,9 @@
  * @module core/reactivity/signal
  */
 
-import { signal } from "@preact/signals-core"
+import { signal } from '@preact/signals-core'
 
-import type { ReadonlySignal, Signal, SignalOptions } from "@preact/signals-core"
+import type { ReadonlySignal, Signal, SignalOptions } from '@preact/signals-core'
 
 /**
  * 创建 reactive signal。

@@ -1,5 +1,5 @@
-import { nextTick, onScopeDispose, watch } from "vue"
-import type { ComputedRef, Ref } from "vue"
+import { nextTick, onScopeDispose, watch } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
 /**
  * 搜索区高度过渡所需的 DOM 与实际折叠状态。
@@ -49,8 +49,8 @@ export function useSearchTransition(options: UseSearchTransitionOptions): void {
       activeAnimation = undefined
 
       if (
-        typeof element.animate !== "function" ||
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        typeof element.animate !== 'function' ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       ) {
         return
       }
@@ -72,20 +72,21 @@ export function useSearchTransition(options: UseSearchTransitionOptions): void {
       // 不设置 fill，让高度和 overflow 在动画结束后自动回到自然布局。
       const animation = element.animate(
         [
-          { height: `${startHeight}px`, overflow: "clip" },
-          { height: `${targetHeight}px`, overflow: "clip" },
+          { height: `${startHeight}px`, overflow: 'clip' },
+          { height: `${targetHeight}px`, overflow: 'clip' },
         ],
-        { duration: 250, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+        { duration: 250, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
       )
 
       activeAnimation = animation
+
       animation.onfinish = () => {
         if (activeAnimation === animation) {
           activeAnimation = undefined
         }
       }
     },
-    { flush: "pre" }
+    { flush: 'pre' }
   )
 
   onScopeDispose(() => {

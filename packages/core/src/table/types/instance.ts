@@ -1,10 +1,10 @@
-import type { SchemxTableSchema } from "./schema"
-import type { SchemxTableView } from "./view"
-import type { Values } from "../../shared/path/types"
-import type { TableDictionaryApi } from "../api/dictionary"
-import type { TableConfigOptions } from "../config/createTableConfig"
-import type { SchemxTableSchemasInput } from "../createTableSchemas"
-import type { TableRendererApi } from "../registry"
+import type { SchemxTableSchemasInput } from '..'
+import type { SchemxTableSchema } from './schema'
+import type { SchemxTableView } from './view'
+import type { Values } from '../../shared/path'
+import type { TableDictionaryApi } from '../api'
+import type { TableConfigOptions } from '../config'
+import type { TableRendererApi } from '../registry'
 
 /**
  * 创建表格实例时使用的初始输入。

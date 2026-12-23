@@ -3,7 +3,7 @@ import type {
   SchemxViewDynamicSchema,
   SchemxViewFieldSchema,
   SchemxViewGroupSchema,
-} from "../../index"
+} from '../..'
 
 interface TestCol {
   span?: number
@@ -17,7 +17,7 @@ interface TestRow {
   align?: string
 }
 
-declare module "../../index" {
+declare module '../../index' {
   interface SchemxFieldDefinition {
     col?: TestCol
     layout?: TestCol
@@ -44,38 +44,40 @@ interface FormValues {
 }
 
 const field: SchemxField<FormValues> = {
-  name: "users.0.name",
-  label: "姓名",
-  componentType: "input",
+  name: 'users.0.name',
+  label: '姓名',
+  componentType: 'input',
   col: { span: 12, offset: 0, block: true },
-  layoutFieldMeta: "field",
+  layoutFieldMeta: 'field',
 }
 
 const group: SchemxField<FormValues> = {
-  label: "用户",
+  label: '用户',
   row: {},
-  layoutGroupMeta: "group",
+  layoutGroupMeta: 'group',
   children: [field],
 }
 
 const dynamic: SchemxField<FormValues> = {
-  key: "users",
-  name: "users",
+  key: 'users',
+  name: 'users',
   row: {},
-  layoutDynamicMeta: "dynamic",
+  layoutDynamicMeta: 'dynamic',
   item: [
     {
-      name: "name",
-      label: "姓名",
-      componentType: "input",
+      name: 'name',
+      label: '姓名',
+      componentType: 'input',
       col: { span: 12 },
-      layoutFieldMeta: "dynamic-item",
+      layoutFieldMeta: 'dynamic-item',
     },
   ],
 }
 
 declare const fieldView: SchemxViewFieldSchema<FormValues>
+
 declare const groupView: SchemxViewGroupSchema<FormValues>
+
 declare const dynamicView: SchemxViewDynamicSchema<FormValues>
 
 const fieldColSpan: number | undefined = fieldView.col?.span
@@ -103,13 +105,23 @@ const invalidCol: TestCol = {
 const row: TestRow = {}
 
 void fieldColSpan
+
 void fieldMeta
+
 void groupRow
+
 void groupMeta
+
 void dynamicRow
+
 void dynamicMeta
+
 void invalidLayout
+
 void invalidCol
+
 void row
+
 void group
+
 void dynamic

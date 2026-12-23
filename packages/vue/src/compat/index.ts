@@ -14,6 +14,6 @@ export {
   type UseDictionaryReturn,
   type UseDictOptionsReturn,
   type SchemxWithDictionary,
-} from "./dictionary"
+} from './dictionary'
 
-export { WithRemoteOptions, type RemoteOptionsInjectedProps } from "./withRemoteOptions"
+export { WithRemoteOptions, type RemoteOptionsInjectedProps } from './withRemoteOptions'

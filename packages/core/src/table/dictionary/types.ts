@@ -1,4 +1,4 @@
-import type { DictionaryChannel, DictionaryResult } from "../../shared/dictionary/types"
+import type { DictionaryChannel, DictionaryResult } from '../../shared/dictionary'
 
 /**
  * 表格字典用于将单元格原始值映射为展示文本的选项。
@@ -173,7 +173,7 @@ export type TableDictionaryInput<TResponse = unknown, TTarget extends string = s
  */
 export type TableDictionaryResult =
   | DictionaryResult<TableDictionaryOption>
-  | { readonly ok: false; readonly reason: "unregistered" }
+  | { readonly ok: false; readonly reason: 'unregistered' }
 
 /**
  * 随列配置创建和释放的字典通道。

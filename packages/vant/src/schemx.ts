@@ -1,46 +1,39 @@
 import {
   createPresetRuleRegistry,
   createSchemx as createVueSchemx,
-  mergeConfig,
-  normalizeLegacyVueFactoryOptions,
   useForm as useVueForm,
-} from "@schemx/vue"
+} from '@schemx/vue'
 
-import { uiConfig } from "./config/defaultConfig"
-import { defaultRenderers } from "./renderers/defaultRenderers"
+import { uiConfig } from './config/defaultConfig'
+import { defaultRenderers } from './renderers/defaultRenderers'
 
-import type { Values } from "@schemx/core"
+import type { Values } from '@schemx/core'
 import type {
   CreateVueSchemxFactoryOptions,
   SchemxInstance,
   UseFormOptions,
   VueSchemxFactoryApi,
-} from "@schemx/vue"
+} from '@schemx/vue'
 
 /**
  * 创建带本包默认配置和 Renderer 的独立工厂。
  * @param config - 分域的 Form 和 Table 配置。
  * @example const { createForm, createTable } = createSchemx()
  */
-export const createSchemx: typeof createVueSchemx = function createSchemx(
+export function createSchemx(
   config: CreateVueSchemxFactoryOptions = {}
 ): VueSchemxFactoryApi {
-  // 只将 Form 配置合并进表单默认值。
-  const { form, table } = normalizeLegacyVueFactoryOptions(config)
-
-  const defaults = mergeConfig(form, uiConfig)
-
-  // 当前工厂承接本包默认值和调用方的分域覆盖。
-  const factory = createVueSchemx({
-    form: {
-      ...defaults,
-      presetRuleRegistry: defaults.presetRuleRegistry ?? createPresetRuleRegistry(),
-    },
-    table,
+  const factory = createVueSchemx(config, {
+    form: { ...uiConfig, presetRuleRegistry: createPresetRuleRegistry() },
   })
 
-  if (defaults.rendererRegistry === undefined) {
-    factory.getSchemxFormConfig().rendererRegistry.registerAll(defaultRenderers)
+  const { rendererRegistry } = factory.getSchemxFormConfig()
+
+  if (
+    rendererRegistry !== config.form?.rendererRegistry &&
+    rendererRegistry !== config.rendererRegistry
+  ) {
+    rendererRegistry.registerAll(defaultRenderers)
   }
 
   return factory

@@ -1,7 +1,7 @@
-import { createSchemaSource, isSchemaSource } from "../shared/createSchemaSource"
+import { createSchemaSource, isSchemaSource } from '../shared'
 
-import type { SchemxField, Values } from "./types"
-import type { SchemaSource, SchemaSourceListener } from "../shared/createSchemaSource"
+import type { SchemxField, Values } from './types'
+import type { SchemaSource, SchemaSourceListener } from '../shared'
 
 /**
  * 接收表单数据源发布的新字段列表。

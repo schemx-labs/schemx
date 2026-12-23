@@ -9,6 +9,7 @@
         {{ getReadonlyDisplayValue(fieldValue, props.readonlyPlaceholder) }}
       </span>
     </template>
+
     <CheckboxGroup
       v-bind="checkProps"
       :disabled="disabled"
@@ -36,20 +37,20 @@
    *
    * @module renderers/CheckboxRenderer
    */
-  import { computed, useAttrs } from "vue"
+  import { computed, useAttrs } from 'vue'
 
-  import { Checkbox, CheckboxGroup } from "vant"
+  import { Checkbox, CheckboxGroup } from 'vant'
 
-  import { Wrapper } from "@schemx/vue"
+  import { Wrapper } from '@schemx/vue'
 
-  import { getFieldProps, getReadonlyDisplayValue } from "../../utils"
+  import { getFieldProps, getReadonlyDisplayValue } from '../../utils'
 
-  import type { CheckboxRendererProps, CheckboxValue } from "./types"
+  import type { CheckboxRendererProps, CheckboxValue } from './types'
 
-  import "./index.scss"
+  import './index.scss'
 
   defineOptions({
-    name: "CheckboxRendererComponent",
+    name: 'CheckboxRendererComponent',
     inheritAttrs: false,
   })
 
@@ -58,26 +59,26 @@
     onChange: () => {},
     options: () => [],
     fieldNames: () => ({}),
-    className: "",
+    className: '',
     readonly: false,
-    readonlyPlaceholder: "-",
+    readonlyPlaceholder: '-',
     disabled: false,
   })
 
   const attrs = useAttrs() as Record<string, any>
 
-  const checkboxValue = defineModel<CheckboxValue>("value")
+  const checkboxValue = defineModel<CheckboxValue>('value')
 
-  const labelName = computed(() => props.fieldNames?.label || "label")
+  const labelName = computed(() => props.fieldNames?.label || 'label')
 
-  const valueName = computed(() => props.fieldNames?.value || "value")
+  const valueName = computed(() => props.fieldNames?.value || 'value')
 
-  const disabledName = computed(() => props.fieldNames?.disabled || "disabled")
+  const disabledName = computed(() => props.fieldNames?.disabled || 'disabled')
 
   const contentAlign = computed(
     () =>
-      getFieldProps(props?.formItemProps, "contentAlign", "right") ??
-      getFieldProps(attrs as Record<string, any>, "align", "right")
+      getFieldProps(props?.formItemProps, 'contentAlign', 'right') ??
+      getFieldProps(attrs as Record<string, any>, 'align', 'right')
   )
 
   const modelValue = computed(() => {
@@ -85,11 +86,11 @@
 
     if (!value) return []
 
-    return typeof value === "string" ? (value as string).split(",") : value
+    return typeof value === 'string' ? (value as string).split(',') : value
   })
 
   const fieldValue = computed(() => {
-    return modelValue.value?.map((v: any) => getOption(v, labelName.value)).join("、")
+    return modelValue.value?.map((v: any) => getOption(v, labelName.value)).join('、')
   })
 
   const checkProps = computed(() => {
@@ -120,9 +121,9 @@
     } = attrs
 
     const style = {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "8px 12px",
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '8px 12px',
       justifyContent: contentAlign.value,
       ...attrsStyle,
     }
@@ -132,6 +133,7 @@
 
   const handleChange = (value: CheckboxValue): void => {
     if (props.readonly || props.disabled) return
+
     checkboxValue.value = value
     props.onChange?.(value)
   }

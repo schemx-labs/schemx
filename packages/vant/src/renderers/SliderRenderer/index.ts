@@ -4,5 +4,5 @@
  * @module renderers/SliderRenderer
  */
 
-export { default } from "./index.vue"
-export type { SliderRendererProps, SliderValue } from "./types"
+export { default } from './index.vue'
+export type { SliderRendererProps, SliderValue } from './types'

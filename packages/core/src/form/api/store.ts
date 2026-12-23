@@ -1,6 +1,6 @@
-import type { Store } from "../store"
-import type { SchemxFormApi, Values } from "../types"
-import type { ValidationRuleIssue } from "../validator"
+import type { Store } from '../store'
+import type { SchemxFormApi, Values } from '../types'
+import type { ValidationRuleIssue } from '../validator'
 
 /**
  * Store 域允许公开的读写、错误和重置操作。
@@ -8,36 +8,36 @@ import type { ValidationRuleIssue } from "../validator"
  */
 export type FormStoreApi<TValues extends Values> = Pick<
   SchemxFormApi<TValues>,
-  | "setFieldValue"
-  | "setFieldsValue"
-  | "getFieldValue"
-  | "getFieldsValue"
-  | "getFieldSnapshot"
-  | "getFieldsSnapshot"
-  | "getInitialValue"
-  | "getInitialValues"
-  | "setInitialValue"
-  | "setInitialValues"
-  | "isFieldTouched"
-  | "isFieldsTouched"
-  | "setFieldTouched"
-  | "setFieldsTouched"
-  | "getTouchedFields"
-  | "setFieldPending"
-  | "setFieldsPending"
-  | "isFieldPending"
-  | "isFieldsPending"
-  | "getPendingFields"
-  | "clearFieldErrors"
-  | "clearFieldsErrors"
-  | "resetField"
-  | "resetFields"
-  | "getFieldErrors"
-  | "getFieldsErrors"
-  | "setFieldErrors"
-  | "setFieldsErrors"
-  | "clearErrors"
-  | "reset"
+  | 'setFieldValue'
+  | 'setFieldsValue'
+  | 'getFieldValue'
+  | 'getFieldsValue'
+  | 'getFieldSnapshot'
+  | 'getFieldsSnapshot'
+  | 'getInitialValue'
+  | 'getInitialValues'
+  | 'setInitialValue'
+  | 'setInitialValues'
+  | 'isFieldTouched'
+  | 'isFieldsTouched'
+  | 'setFieldTouched'
+  | 'setFieldsTouched'
+  | 'getTouchedFields'
+  | 'setFieldPending'
+  | 'setFieldsPending'
+  | 'isFieldPending'
+  | 'isFieldsPending'
+  | 'getPendingFields'
+  | 'clearFieldErrors'
+  | 'clearFieldsErrors'
+  | 'resetField'
+  | 'resetFields'
+  | 'getFieldErrors'
+  | 'getFieldsErrors'
+  | 'setFieldErrors'
+  | 'setFieldsErrors'
+  | 'clearErrors'
+  | 'reset'
 >
 
 /**
@@ -72,7 +72,7 @@ export interface FormStore<TValues extends Values> {
  */
 function toExternalIssues(messages: readonly string[]): readonly ValidationRuleIssue[] {
   // message 是消费端提供的一条错误提示。
-  return messages.map((message) => ({ type: "external", message, code: "external" }))
+  return messages.map((message) => ({ type: 'external', message, code: 'external' }))
 }
 
 /**
@@ -91,7 +91,7 @@ export function createFormStore<TValues extends Values>(
    * 完整重置时清理全部错误并通知业务回调。
    * @example formApi.reset()
    */
-  const reset: SchemxFormApi<TValues>["reset"] = () => {
+  const reset: SchemxFormApi<TValues>['reset'] = () => {
     store.reset()
     store.clearAllErrors()
     onReset?.()
@@ -102,7 +102,7 @@ export function createFormStore<TValues extends Values>(
    * @param name - 当前字段路径。
    * @example const errors = formApi.getFieldErrors("email")
    */
-  const getFieldErrors: SchemxFormApi<TValues>["getFieldErrors"] = (name) =>
+  const getFieldErrors: SchemxFormApi<TValues>['getFieldErrors'] = (name) =>
     // issue 是保留来源的原生问题。
     store.getFieldErrors(name).map((issue) => issue.message)
 
@@ -111,7 +111,7 @@ export function createFormStore<TValues extends Values>(
    * @param names - 要读取的字段路径；省略时读取全部错误。
    * @example const errors = formApi.getFieldsErrors()
    */
-  const getFieldsErrors: SchemxFormApi<TValues>["getFieldsErrors"] = (names) =>
+  const getFieldsErrors: SchemxFormApi<TValues>['getFieldsErrors'] = (names) =>
     // field/errors 是原生字段地址与问题，issue 只投影消息。
     store.getFieldsErrors(names).map(({ field, errors }) => ({
       name: field,
@@ -124,7 +124,7 @@ export function createFormStore<TValues extends Values>(
    * @param errors - 消费端错误消息。
    * @example formApi.setFieldErrors("email", ["格式错误"])
    */
-  const setFieldErrors: SchemxFormApi<TValues>["setFieldErrors"] = (name, errors) => {
+  const setFieldErrors: SchemxFormApi<TValues>['setFieldErrors'] = (name, errors) => {
     store.setFieldErrors(name, toExternalIssues(errors))
   }
 
@@ -133,7 +133,7 @@ export function createFormStore<TValues extends Values>(
    * @param fields - 字段路径与公开消息列表。
    * @example formApi.setFieldsErrors([{ name: "email", errors: ["格式错误"] }])
    */
-  const setFieldsErrors: SchemxFormApi<TValues>["setFieldsErrors"] = (fields) => {
+  const setFieldsErrors: SchemxFormApi<TValues>['setFieldsErrors'] = (fields) => {
     // name/errors 是公开协议中的字段地址与消息。
     store.setFieldsErrors(
       fields.map(({ name, errors }) => ({

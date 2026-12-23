@@ -1,8 +1,8 @@
-import type { Values } from "../../shared/path/types"
-import type { SchemxTableGroupSchema } from "../types/group"
-import type { SchemxTableBaseSchema } from "../types/leaf"
-import type { SchemxTableSchema } from "../types/schema"
-import type { SchemxTableSpecialSchema } from "../types/special"
+import type { Values } from '../../shared/path'
+import type { SchemxTableGroupSchema } from '../types'
+import type { SchemxTableBaseSchema } from '../types'
+import type { SchemxTableSchema } from '../types'
+import type { SchemxTableSpecialSchema } from '../types'
 
 /**
  * 判断表格 Schema 是否为绑定字段的基础列。

@@ -4,7 +4,9 @@
 
 ## 1. 模块级全局配置改为独立工厂
 
-根入口不再导出 `configureSchemx()` 和 `getGlobalSchemxConfig()`。直接调用 `createForm(options)` 只使用本次传入的配置和 Core 内置默认值，不再继承模块级全局状态。
+`createSchemx()` 是 Core 的配置入口。原先从 Core 根入口导入的 `createForm` 改用 `createSchemx().createForm`，表格使用工厂的 `createTable`。从根入口导入的 `configureSchemx` 和 `getGlobalSchemxConfig` 迁移到工厂配置和读取方法。
+
+原先的 `mergeConfig([high, low])` 或 `mergeFormConfig` 调用可改为 `createSchemx({ form: high }, { form: low })`。直接用返回的工厂创建实例，需要读取合并后的配置时调用 `getSchemxFormConfig()`。原先调用 `resolveSchemxConfig` 或 `resolveFormConfig` 补齐的字段默认值现在由工厂在创建 Form 时解析。
 
 旧写法：
 
@@ -36,7 +38,11 @@ nextForm.destroy()
 
 `api.configureSchemx()` 已弃用，仍接受平铺 Form 参数。每次调用替换整个业务覆盖层，省略的字段回退到创建基线，无参数时清空覆盖层。新代码通过 `createSchemx({ form, table })` 提供默认配置。用 `api.getSchemxConfig()` 读取 `{ form, table }`，也可以分别使用 `api.getSchemxFormConfig()` 和 `api.getSchemxTableConfig()`。
 
+`SchemxApi` 现在包含完整的工厂接口。手动实现或模拟该接口时，需要提供 `createTable()` 和上述三个配置读取方法。
+
 `getConfig()` 保留为 Form 配置读取的弃用别名，请改用 `getSchemxFormConfig()`。旧名称计划随平铺 Form 参数在下一个大版本移除。
+
+表单状态适配器的 `config` 快照统一使用 `SchemxFormConfig<TValues>`。原先导入 `ResolvedFormConfig` 的代码请改用 `SchemxFormConfig`，并按可选属性读取，例如 `config.schemaConfig?.readonly`。
 
 工厂顶层的 `rendererRegistry` 和 `presetRuleRegistry` 分别迁到 `factory.getSchemxFormConfig().rendererRegistry` 和 `factory.getSchemxFormConfig().presetRuleRegistry`。旧属性仍指向原注册表，计划在下一个大版本移除。共享的 Table 注册表可从 `factory.getSchemxTableConfig().rendererRegistry` 读取。
 
@@ -161,7 +167,7 @@ const city: SchemxField<AddressValues> = {
 ## 发布前检查
 
 - 将这批移除随 2.0 主版本发布；不要以当前 1.x 版本号发布。
-- 检查 `configureSchemx` 的调用对象：工厂实例上的同名方法保留，模块级导入需要迁移。
+- 将 Core 根入口的 `createForm` 与配置合并调用迁到 `createSchemx()` 工厂。
 - 检查 Core 的 `SchemxLayout` 导入和 `SchemxBaseComponentProps` 的泛型参数。
 - 检查框架适配层是否提供展示默认值、字段扩展、动态扩展和 Renderer 事件。
 - 使用框架与 UI 适配包的兼容版本，运行项目的类型检查、表单交互及校验测试。

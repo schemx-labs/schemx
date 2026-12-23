@@ -5,14 +5,13 @@
  *
  * @module core/runtime/view/helper
  */
-
 import type {
   SchemxViewDynamicSchema,
   SchemxViewFieldSchema,
   SchemxViewGroupSchema,
   SchemxViewSchema,
-} from "./index"
-import type { Values } from "../../types"
+} from './types'
+import type { Values } from '../../types'
 
 /**
  * 判断 ViewSchema 是否为含子节点的分组。
@@ -24,7 +23,7 @@ import type { Values } from "../../types"
 export function isViewGroupSchema<TValues extends Values = Values>(
   schema: SchemxViewSchema<TValues>
 ): schema is SchemxViewGroupSchema<TValues> {
-  return !isViewDynamicSchema(schema) && "children" in schema
+  return !isViewDynamicSchema(schema) && 'children' in schema
 }
 
 /**
@@ -37,7 +36,7 @@ export function isViewGroupSchema<TValues extends Values = Values>(
 export function isViewDynamicSchema<TValues extends Values = Values>(
   schema: SchemxViewSchema<TValues>
 ): schema is SchemxViewDynamicSchema<TValues> {
-  return "items" in schema
+  return 'items' in schema
 }
 
 /**

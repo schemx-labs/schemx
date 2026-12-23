@@ -7,17 +7,14 @@
  * @module core/runtime/field/validationEffect
  */
 
-import { createSignalEffect } from "../../../shared/reactivity"
+import { createSignalEffect } from '../../../shared/reactivity'
 
-import type { ComputedSignal } from "../../../shared/reactivity"
-import type { Scope } from "../../../shared/scope"
-import type { FieldRules, NamePath, SchemxBaseField, Values } from "../../types"
-import type {
-  PresetRuleEntry,
-  PresetRuleFactoryContext,
-} from "../../registry/presetRuleRegistry"
-import type { FormRuntimeContext } from "../context"
-import type { FieldValidationState, NodeId } from "../node"
+import type { FormRuntimeContext } from '..'
+import type { Scope } from '../../../shared'
+import type { ComputedSignal } from '../../../shared/reactivity'
+import type { PresetRuleEntry, PresetRuleFactoryContext } from '../../registry'
+import type { FieldRules, NamePath, SchemxBaseField, Values } from '../../types'
+import type { FieldValidationState, NodeId } from '../node'
 
 /**
  * 创建 ValidationEffect 的配置选项。
@@ -39,11 +36,11 @@ export interface CreateValidationEffectOptions<TValues extends Values = Values> 
   /**
    * 本次 effect 绑定的数据路径；改名时释放旧 effect 并重新创建。
    */
-  name: SchemxBaseField<TValues>["name"]
+  name: SchemxBaseField<TValues>['name']
   /**
    * 读取当前字段路径对应的表单级兜底规则。
    */
-  fallbackRules?: () => SchemxBaseField<TValues>["rules"] | PresetRuleEntry<unknown>
+  fallbackRules?: () => SchemxBaseField<TValues>['rules'] | PresetRuleEntry<unknown>
 
   /**
    * 字段有效状态 computed（Signal Graph 阶段）。
@@ -107,11 +104,11 @@ interface ValidationRegistrationSnapshot<TValues extends Values = Values> {
   /**
    * 字段是否必填。
    */
-  required: SchemxBaseField<TValues>["required"]
+  required: SchemxBaseField<TValues>['required']
   /**
    * 字段当前规则列表。
    */
-  rules: SchemxBaseField<TValues>["rules"] | PresetRuleEntry<unknown>
+  rules: SchemxBaseField<TValues>['rules'] | PresetRuleEntry<unknown>
 }
 
 /**
@@ -135,7 +132,7 @@ export function createValidationEffect<TValues extends Values = Values>(
 ): ValidationEffect {
   const { context, nodeId, name, validationState, scope } = options
 
-  const resolvePlaceholder = options.placeholder ?? (() => "")
+  const resolvePlaceholder = options.placeholder ?? (() => '')
 
   const taskScheduler = context.scheduler
 
@@ -159,7 +156,7 @@ export function createValidationEffect<TValues extends Values = Values>(
       const rawFallbackRules = options.fallbackRules?.()
 
       const fallbackRules =
-        typeof rawFallbackRules === "function"
+        typeof rawFallbackRules === 'function'
           ? (factoryContext: PresetRuleFactoryContext<PropertyKey>) =>
               rawFallbackRules({
                 ...factoryContext,
@@ -193,6 +190,7 @@ export function createValidationEffect<TValues extends Values = Values>(
       required,
       active: visible && !readonly && !disabled,
     })
+
     context.validator.setFieldRules(
       name,
       !required && !hasRules(rules)
@@ -213,7 +211,7 @@ export function createValidationEffect<TValues extends Values = Values>(
 
     taskScheduler.schedule({
       id: `validation:${nodeId}`,
-      priority: "post",
+      priority: 'post',
       scope,
       run: () => {
         if (scope.disposed || currentVersion !== registrationVersion) {
@@ -266,7 +264,7 @@ export function createValidationEffect<TValues extends Values = Values>(
  * @returns 存在至少一条可用规则时返回 `true`。
  */
 function hasRules<TValues extends Values>(
-  rules: SchemxBaseField<TValues>["rules"] | PresetRuleEntry<unknown>
+  rules: SchemxBaseField<TValues>['rules'] | PresetRuleEntry<unknown>
 ): boolean {
   return Array.isArray(rules) ? rules.length > 0 : Boolean(rules)
 }

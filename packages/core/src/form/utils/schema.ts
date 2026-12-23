@@ -5,8 +5,7 @@
  *
  * @module utils/schema
  */
-
-import { createFieldKey } from "./index"
+import { createFieldKey } from '../../shared/path'
 
 import type {
   SchemxBaseField,
@@ -15,12 +14,12 @@ import type {
   SchemxField,
   SchemxGroupField,
   Values,
-} from "../types"
+} from '../types'
 
 /**
  * Schema 的结构类型。
  */
-export type SchemaKind = "field" | "group" | "dependency" | "dynamic"
+export type SchemaKind = 'field' | 'group' | 'dependency' | 'dynamic'
 
 /**
  * 按结构属性识别 Schema 类型。
@@ -43,23 +42,23 @@ export function getSchemaKind<TValues extends Values = Values>(
   schema: SchemxField | SchemxField<TValues>
 ): SchemaKind {
   if (
-    typeof schema === "object" &&
-    typeof schema.key === "string" &&
-    Object.hasOwn(schema, "name") &&
-    Object.hasOwn(schema, "item")
+    typeof schema === 'object' &&
+    typeof schema.key === 'string' &&
+    Object.hasOwn(schema, 'name') &&
+    Object.hasOwn(schema, 'item')
   ) {
-    return "dynamic"
+    return 'dynamic'
   }
 
-  if (Object.hasOwn(schema, "children")) {
-    return "group"
+  if (Object.hasOwn(schema, 'children')) {
+    return 'group'
   }
 
-  if (Object.hasOwn(schema, "to") || Object.hasOwn(schema, "renderer")) {
-    return "dependency"
+  if (Object.hasOwn(schema, 'to') || Object.hasOwn(schema, 'renderer')) {
+    return 'dependency'
   }
 
-  return "field"
+  return 'field'
 }
 
 /**
@@ -82,12 +81,12 @@ export function isDynamicSchema<TValues extends Values = Values>(
   schema: SchemxField<TValues>
 ): schema is SchemxDynamicField<TValues> {
   return (
-    typeof schema === "object" &&
-    typeof schema.key === "string" &&
+    typeof schema === 'object' &&
+    typeof schema.key === 'string' &&
     schema.key.length > 0 &&
-    Object.hasOwn(schema, "name") &&
-    typeof (schema as { name?: unknown }).name === "string" &&
-    Object.hasOwn(schema, "item") &&
+    Object.hasOwn(schema, 'name') &&
+    typeof (schema as { name?: unknown }).name === 'string' &&
+    Object.hasOwn(schema, 'item') &&
     Array.isArray((schema as { item?: unknown }).item)
   )
 }
@@ -119,7 +118,7 @@ export function isDynamicSchema<TValues extends Values = Values>(
 export function isFieldSchema<TValues extends Values = Values>(
   schema: SchemxField<TValues>
 ): schema is SchemxField<TValues> & SchemxBaseField<TValues> {
-  return getSchemaKind(schema) === "field"
+  return getSchemaKind(schema) === 'field'
 }
 
 /**
@@ -149,7 +148,7 @@ export function isFieldSchema<TValues extends Values = Values>(
 export function isGroupSchema<TValues extends Values = Values>(
   schema: SchemxField<TValues>
 ): schema is SchemxGroupField<TValues> {
-  return getSchemaKind(schema) === "group"
+  return getSchemaKind(schema) === 'group'
 }
 
 /**
@@ -179,7 +178,7 @@ export function isGroupSchema<TValues extends Values = Values>(
 export function isDependencySchema<TValues extends Values = Values>(
   schema: SchemxField<TValues>
 ): schema is SchemxDependencyField<TValues> {
-  return getSchemaKind(schema) === "dependency"
+  return getSchemaKind(schema) === 'dependency'
 }
 
 /**
@@ -202,7 +201,7 @@ export function isDependencySchema<TValues extends Values = Values>(
 export function isValidSchema<TValues extends Values = Values>(schema: unknown): boolean {
   /** 记录结构错误并返回 false，保持标准化检查的无异常语义。 */
   const reportInvalid = (path: string, message: string): false => {
-    const separator = message.startsWith(".") ? "" : " "
+    const separator = message.startsWith('.') ? '' : ' '
 
     console.error(`[schemx] ${path}${separator}${message}`)
 
@@ -223,8 +222,8 @@ export function isValidSchema<TValues extends Values = Values>(schema: unknown):
     dynamicTemplate: boolean,
     path: string
   ): boolean => {
-    if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) {
-      return reportInvalid(path, "必须是对象")
+    if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      return reportInvalid(path, '必须是对象')
     }
 
     const field = candidate as SchemxField<TValues>
@@ -233,17 +232,17 @@ export function isValidSchema<TValues extends Values = Values>(schema: unknown):
 
     const kind = getSchemaKind(field)
 
-    if (kind === "field") {
-      if (typeof record.name !== "string" || record.name.length === 0) {
-        return reportInvalid(path, ".name 必须是非空字符串")
+    if (kind === 'field') {
+      if (typeof record.name !== 'string' || record.name.length === 0) {
+        return reportInvalid(path, '.name 必须是非空字符串')
       }
 
-      if (typeof record.label !== "string") {
-        return reportInvalid(path, ".label 必须是字符串")
+      if (typeof record.label !== 'string') {
+        return reportInvalid(path, '.label 必须是字符串')
       }
 
-      if (typeof record.componentType !== "string" || record.componentType.length === 0) {
-        return reportInvalid(path, ".componentType 必须是非空字符串")
+      if (typeof record.componentType !== 'string' || record.componentType.length === 0) {
+        return reportInvalid(path, '.componentType 必须是非空字符串')
       }
 
       const fieldKey = createFieldKey(record.name)
@@ -257,17 +256,17 @@ export function isValidSchema<TValues extends Values = Values>(schema: unknown):
       return true
     }
 
-    if (kind === "group") {
-      if (record.componentType === "group") {
+    if (kind === 'group') {
+      if (record.componentType === 'group') {
         return reportInvalid(path, '.componentType 不应为 "group"')
       }
 
-      if (typeof record.label !== "string") {
-        return reportInvalid(path, ".label 必须是字符串")
+      if (typeof record.label !== 'string') {
+        return reportInvalid(path, '.label 必须是字符串')
       }
 
       if (!Array.isArray(record.children)) {
-        return reportInvalid(path, ".children 必须是数组")
+        return reportInvalid(path, '.children 必须是数组')
       }
 
       return record.children.every((child, index) =>
@@ -275,24 +274,24 @@ export function isValidSchema<TValues extends Values = Values>(schema: unknown):
       )
     }
 
-    if (kind === "dynamic") {
+    if (kind === 'dynamic') {
       if (dynamicTemplate) {
         return reportInvalid(
           path,
-          "只能包含 Field、Group 或 Dependency Schema，不能包含 Dynamic Schema"
+          '只能包含 Field、Group 或 Dependency Schema，不能包含 Dynamic Schema'
         )
       }
 
-      if (typeof record.key !== "string" || record.key.length === 0) {
-        return reportInvalid(path, ".key 必须是非空字符串")
+      if (typeof record.key !== 'string' || record.key.length === 0) {
+        return reportInvalid(path, '.key 必须是非空字符串')
       }
 
-      if (typeof record.name !== "string" || record.name.length === 0) {
-        return reportInvalid(path, ".name 必须是非空字符串")
+      if (typeof record.name !== 'string' || record.name.length === 0) {
+        return reportInvalid(path, '.name 必须是非空字符串')
       }
 
       if (!Array.isArray(record.item)) {
-        return reportInvalid(path, ".item 必须是数组")
+        return reportInvalid(path, '.item 必须是数组')
       }
 
       const fieldKey = createFieldKey(record.name)
@@ -310,28 +309,28 @@ export function isValidSchema<TValues extends Values = Values>(schema: unknown):
       )
     }
 
-    if (kind === "dependency") {
-      if (record.componentType === "dependency") {
+    if (kind === 'dependency') {
+      if (record.componentType === 'dependency') {
         return reportInvalid(path, '.componentType 不应为 "dependency"')
       }
 
       if (
         !Array.isArray(record.to) ||
         record.to.length === 0 ||
-        !record.to.every((name) => typeof name === "string" && name.length > 0)
+        !record.to.every((name) => typeof name === 'string' && name.length > 0)
       ) {
-        return reportInvalid(path, ".to 必须是包含非空字符串的数组")
+        return reportInvalid(path, '.to 必须是包含非空字符串的数组')
       }
 
-      if (typeof record.renderer !== "function") {
-        return reportInvalid(path, ".renderer 必须是函数")
+      if (typeof record.renderer !== 'function') {
+        return reportInvalid(path, '.renderer 必须是函数')
       }
 
       return true
     }
 
-    return reportInvalid(path, "类型无法识别")
+    return reportInvalid(path, '类型无法识别')
   }
 
-  return isValid(schema, new Set(), false, "schema")
+  return isValid(schema, new Set(), false, 'schema')
 }

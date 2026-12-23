@@ -26,7 +26,7 @@ const form = createForm({ initialValues: { name: "" } })
 
 本包的 `createSchemx()` 在 Vue 工厂配置上增加本包的默认 Renderer。Form 和 Table 使用本包的默认工厂，自行创建的工厂拥有独立的 Registry。根入口同时透传 Vue 的组件接入函数和公共类型。已弃用的 `configureSchemx(options)` 仍接受平铺 Form 参数，每次调用替换业务覆盖层，无参数时恢复创建基线。变更仅影响后续创建的表单。`getSchemxConfig()` 读取本包默认工厂的分域配置，`getSchemxFormConfig()` 和 `getSchemxTableConfig()` 分别读取对应配置。可通过导出的 `rendererRegistry` 更新默认工厂的注册内容。
 
-UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。配置合并统一使用 `mergeConfig`。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
+UI 根入口不再透传 Core 的 `getGlobalSchemxConfig`，请使用本包 `getSchemxFormConfig()`。Vue 的 `SchemxLayout` 兼容别名仍保留，推荐使用 `SchemxColConfig`。Core 2.0 变更见 [迁移指南](../core/MIGRATION.md)。工厂配置统一由 `createSchemx()` 合并。已发布的旧 Context API 保留并标为弃用；推荐使用 `provideFormContext`、`useFormContextValue`、`createFieldContext`、`useFieldContext` 和 `useConfigProviderContextRef`。旧 Form 提供函数改用 `provideFormContext`，旧实例/配置读取函数改从 `useFormContextValue()` 读取，旧 Provider 提供函数改用 `ConfigProvider`。组件、`useForm` 及默认配置的调用方式保持不变。本包的 Form 通过 `@schemx/vue` 绑定创建器，不向嵌套普通 Form 传播工厂。
 
 工厂默认值、App、`ConfigProvider` 和表单局部选项均支持 `debug`、`schedulerOptions`、`validationConcurrency`。局部选项优先，显式 `debug: false` 可关闭继承值；调度对象整体替换，并保存独立快照。这些选项只在创建时生效，更新配置不会重配已有表单。共享配置过滤实例数据、生命周期及业务回调，单次创建选项不受影响。
 

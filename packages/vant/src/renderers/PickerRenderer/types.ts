@@ -10,11 +10,11 @@ import type {
   PickerProps,
   PopupProps,
   PickerFieldNames as VantPickerFieldNames,
-} from "vant"
+} from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type PickerValue = PickerProps["modelValue"][number] | PickerProps["modelValue"]
+export type PickerValue = PickerProps['modelValue'][number] | PickerProps['modelValue']
 
 /**
  * 选择渲染器字段名配置
@@ -31,9 +31,9 @@ export type PickerFieldNames = VantPickerFieldNames
 export interface PickerRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
-    Partial<Omit<PickerProps, "modelValue" | "onUpdate:modelValue">> {
+    Partial<Omit<PickerProps, 'modelValue' | 'onUpdate:modelValue'>> {
   /** 当前值 */
   value?: PickerValue
   /** 确认回调，用户点击确定按钮时触发 */
@@ -61,15 +61,15 @@ export interface PickerRendererProps
   /** 选项数据 */
   options?: PickerOption[]
   /** Picker 原生列数据 */
-  columns?: PickerProps["columns"]
+  columns?: PickerProps['columns']
   /** Picker 原生字段名配置 */
-  columnsFieldNames?: PickerProps["columnsFieldNames"]
+  columnsFieldNames?: PickerProps['columnsFieldNames']
   /** 字段名配置 */
   fieldNames?: PickerFieldNames
   /**
    * 内容区域对齐方式
    */
-  contentAlign?: FieldProps["inputAlign"]
+  contentAlign?: FieldProps['inputAlign']
   /**
    * Popup 组件 Props 与事件透传
    *
@@ -89,7 +89,7 @@ export interface PickerRendererProps
    * }}
    * ```
    */
-  popupProps?: Partial<Omit<PopupProps, "show">>
+  popupProps?: Partial<Omit<PopupProps, 'show'>>
   /** 弹窗 CSS 类名 */
   popupClassName?: string
 }

@@ -4,7 +4,7 @@
  * @module utils/layout
  */
 
-import type { SchemxGutter } from "../types"
+import type { SchemxGutter } from '../types'
 
 /** 归一化后的上、右、下、左间距。 */
 export type SchemxNormalizedGutter = readonly [number, number, number, number]
@@ -28,7 +28,7 @@ export function normalizeSchemxGutter(
     return [0, 0, 0, 0]
   }
 
-  if (typeof gutter === "number") {
+  if (typeof gutter === 'number') {
     return [gutter, gutter, gutter, gutter]
   }
 

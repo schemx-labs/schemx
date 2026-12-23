@@ -7,16 +7,15 @@
  *
  * @module hooks/useForm
  */
-import { getCurrentScope, onScopeDispose } from "vue"
+import { getCurrentScope, onScopeDispose } from 'vue'
 
-import { mergeConfig } from "@schemx/core"
+import { useVueFormRuntime } from '../bridge'
+import { createLegacyForm } from '../config'
+import { mergeContextFormConfig } from '../config/mergeContextFormConfig'
+import { useConfigProviderContextRef } from '../context'
 
-import { useVueFormRuntime } from "../bridge"
-import { createLegacyForm } from "../config"
-import { useConfigProviderContextRef } from "../context"
-
-import type { SchemxInstance } from "../types"
-import type { CreateFormOptions, SchemxApi, SchemxConfig, Values } from "@schemx/core"
+import type { SchemxInstance } from '../types'
+import type { CreateFormOptions, SchemxApi, SchemxFormConfig, Values } from '@schemx/core'
 
 /**
  * Vue 表单创建选项，支持嵌套 Schema 默认值及 Core 实例级配置。
@@ -70,19 +69,19 @@ export type UseFormOptions<TValues extends Values = Values> = CreateFormOptions<
  */
 export function useForm<TValues extends Values = Values>(
   options: UseFormOptions<TValues> = {},
-  creator?: SchemxApi["createForm"]
+  creator?: SchemxApi['createForm']
 ): SchemxInstance<TValues> {
   const scope = getCurrentScope()
 
   if (!scope?.active) {
-    throw new Error("[schemx] useForm() requires an active Vue scope.")
+    throw new Error('[schemx] useForm() requires an active Vue scope.')
   }
 
   // 创建器负责继承默认值；Vue 只将局部上下文作为本次选项传入。
-  const configuredOptions = mergeConfig<TValues>(
+  const configuredOptions = mergeContextFormConfig<TValues>([
     options,
-    (useConfigProviderContextRef()?.value as SchemxConfig<TValues> | undefined) ?? {}
-  )
+    (useConfigProviderContextRef()?.value as SchemxFormConfig<TValues> | undefined) ?? {},
+  ])
 
   // 合并结果与实例选项统一通过第一个参数下传。
   const instance = (creator ?? createLegacyForm)<TValues>({
@@ -93,7 +92,7 @@ export function useForm<TValues extends Values = Values>(
   if (!scope.active) {
     instance.destroy()
 
-    throw new Error("[schemx] useForm() scope was stopped during form creation.")
+    throw new Error('[schemx] useForm() scope was stopped during form creation.')
   }
 
   const form = useVueFormRuntime(instance).instance

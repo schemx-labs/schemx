@@ -6,7 +6,7 @@
  *
  * @module core/store/store
  */
-import { cloneDeep } from "es-toolkit"
+import { cloneDeep } from 'es-toolkit'
 
 import {
   batchUpdates,
@@ -14,7 +14,7 @@ import {
   createSignal,
   runSignalUntracked,
   type Signal,
-} from "../../shared/reactivity"
+} from '../../shared/reactivity'
 import {
   areOverlappingFieldPaths,
   createFieldKey,
@@ -22,10 +22,11 @@ import {
   isDescendantFieldPath,
   normalizeNamePath,
   setByPath,
-} from "../utils"
+} from '../utils'
 
-import { createFieldSignalMap, type FieldSignalMap } from "./index"
+import { createFieldSignalMap } from './fieldSignalMap'
 
+import type { FieldSignalMap } from './fieldSignalMap'
 import type {
   FieldArrayChange,
   FieldArrayPath,
@@ -34,7 +35,7 @@ import type {
   SetValueAction,
   SetValuesAction,
   Values,
-} from "../types"
+} from '../types'
 import type {
   ArrayStructureHandle,
   Store,
@@ -42,9 +43,9 @@ import type {
   StoreOptions,
   StorePending,
   StoreState,
-} from "./index"
-import type { FieldKey } from "../utils"
-import type { ValidationRuleIssue } from "../validator"
+} from './types'
+import type { FieldKey } from '../utils'
+import type { ValidationRuleIssue } from '../validator'
 
 // 保存动态数组的稳定行 key 和同步结构监听，不保存数组值。
 interface ArrayState<TValues extends Values> {
@@ -71,7 +72,7 @@ function resolveSetValueAction<TValues extends Values, TName extends NamePath<TV
   action: SetValueAction<TValues, TName>,
   previousValue: FieldValue<TValues, TName> | undefined
 ): FieldValue<TValues, TName> | undefined {
-  if (typeof action !== "function") {
+  if (typeof action !== 'function') {
     return action
   }
 
@@ -94,7 +95,7 @@ function resolveSetValuesAction<TValues extends Values>(
   action: SetValuesAction<TValues>,
   previousValues: TValues
 ): Partial<TValues> {
-  if (typeof action !== "function") {
+  if (typeof action !== 'function') {
     return action
   }
 
@@ -104,7 +105,7 @@ function resolveSetValuesAction<TValues extends Values>(
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object") return false
+  if (value === null || typeof value !== 'object') return false
 
   const prototype = Object.getPrototypeOf(value)
 
@@ -115,19 +116,25 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
   // 管理唯一值树、字段级 revision 和 touched/pending 状态。
   private readonly fieldStates: FieldSignalMap<TValues>
+
   // 按规范化数组路径缓存数组结构状态。
   private readonly arrays = new Map<FieldKey, ArrayState<TValues>>()
 
   // 任意初始值变更都会递增的初始值版本。
   private readonly initialFormRevision = createSignal(0)
+
   // 每次当前值写入或显式重置都会递增，即使新旧值相等。
   private mutationRevision = 0
+
   private resetRevision = 0
+
   private readonly resetListeners = new Set<() => void>()
+
   // 稳定快照由原生 computed 缓存，复用值树的失效机制。
   private readonly snapshot = createComputed(() =>
     cloneDeep(this.fieldStates.values.value)
   )
+
   // 公共状态直接来自唯一路径容器。
   readonly state: StoreState<TValues>
 
@@ -143,6 +150,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
         this.initialFormRevision.value = this.initialFormRevision.peek() + 1
       },
     })
+
     this.state = this.fieldStates.state
   }
 
@@ -205,6 +213,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     action: SetValueAction<TValues, TName>
   ): void {
     this.mutationRevision += 1
+
     batchUpdates(() => {
       const previousValue = this.fieldStates.peekFieldValue(path)
 
@@ -232,6 +241,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    */
   removeFieldValue<TName extends NamePath<TValues>>(path: TName): void {
     this.mutationRevision += 1
+
     batchUpdates(() => {
       const arrayState = this.arrays.get(createFieldKey(path))
 
@@ -255,9 +265,10 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    */
   setFieldsValue(action: SetValuesAction<TValues>): void {
     this.mutationRevision += 1
+
     const values = resolveSetValuesAction(
       action,
-      this.fieldStates.peekFieldValue("" as NamePath<TValues>) as TValues
+      this.fieldStates.peekFieldValue('' as NamePath<TValues>) as TValues
     )
 
     const paths = this.getBatchWritePaths(values)
@@ -310,6 +321,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 当前值的独立副本。
    */
   getFieldsValue(): TValues
+
   /**
    * 读取指定路径的当前值，并仅建立这些路径的响应式依赖。
    *
@@ -317,6 +329,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 指定路径组成的独立部分值。
    */
   getFieldsValue<TName extends NamePath<TValues>>(paths: TName[]): Partial<TValues>
+
   // 根据是否提供路径列表分派全量或局部当前值读取。
   getFieldsValue<TName extends NamePath<TValues>>(
     paths?: TName[]
@@ -334,6 +347,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 当前值的无依赖独立快照。
    */
   getFieldsSnapshot(): TValues
+
   /**
    * 读取指定路径的无依赖当前值快照。
    *
@@ -341,6 +355,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 指定路径组成的独立部分快照。
    */
   getFieldsSnapshot<TName extends NamePath<TValues>>(paths: TName[]): Partial<TValues>
+
   // 根据是否提供路径列表分派全量或局部快照读取。
   getFieldsSnapshot<TName extends NamePath<TValues>>(
     paths?: TName[]
@@ -377,7 +392,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
   setInitialValues(action: SetValuesAction<TValues>): void {
     const values = resolveSetValuesAction(
       action,
-      this.fieldStates.peekFieldInitialValue("" as NamePath<TValues>) as TValues
+      this.fieldStates.peekFieldInitialValue('' as NamePath<TValues>) as TValues
     )
 
     const paths = this.getBatchWritePaths(values)
@@ -409,6 +424,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 初始值的独立副本或指定路径部分副本。
    */
   getInitialValues(): Partial<TValues>
+
   /**
    * 读取指定路径的初始值部分对象。
    *
@@ -416,13 +432,14 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 指定路径组成的独立部分初始值。
    */
   getInitialValues<TName extends NamePath<TValues>>(paths: TName[]): Partial<TValues>
+
   // 根据是否提供路径列表分派全量或局部初始值读取。
   getInitialValues<TName extends NamePath<TValues>>(paths?: TName[]): Partial<TValues> {
     if (paths === undefined) {
       void this.initialFormRevision.value
 
       return cloneDeep(
-        this.fieldStates.peekFieldInitialValue("" as NamePath<TValues>)
+        this.fieldStates.peekFieldInitialValue('' as NamePath<TValues>)
       ) as Partial<TValues>
     }
 
@@ -480,6 +497,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 无参数时表示存在未 touched 字段；传入路径时表示所有路径均 touched。
    */
   isFieldsTouched(): boolean
+
   /**
    * 判断指定字段是否全部 touched。
    *
@@ -487,6 +505,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 所有指定路径均 touched 时返回 `true`。
    */
   isFieldsTouched<TName extends NamePath<TValues>>(paths: TName[]): boolean
+
   // 根据是否提供路径列表分派 touched 状态判断。
   isFieldsTouched<TName extends NamePath<TValues>>(paths?: TName[]): boolean {
     if (paths !== undefined) {
@@ -520,6 +539,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
   ): void {
     batchUpdates(() => {
       this.fieldStates.setFieldPending(path, pending, message)
+
       if (!pending) this.fieldStates.clearFieldPendingErrors(path)
     })
   }
@@ -559,6 +579,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 无参数时表示存在未 pending 字段；传入路径时表示所有路径均 pending。
    */
   isFieldsPending(): boolean
+
   /**
    * 判断指定字段是否全部 pending。
    *
@@ -566,6 +587,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
    * @returns 所有指定路径均 pending 时返回 `true`。
    */
   isFieldsPending<TName extends NamePath<TValues>>(paths: TName[]): boolean
+
   // 根据是否提供路径列表分派 pending 状态判断。
   isFieldsPending<TName extends NamePath<TValues>>(paths?: TName[]): boolean {
     if (paths !== undefined) {
@@ -676,6 +698,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     this.mutationRevision += 1
     this.resetRevision += 1
     this.notifyResetListeners()
+
     batchUpdates(() => {
       const arrayState = this.arrays.get(createFieldKey(path))
 
@@ -689,6 +712,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
 
       this.fieldStates.setFieldValue(path, this.fieldStates.peekFieldInitialValue(path))
       this.fieldStates.clearFieldTransientState(path)
+
       for (const state of this.fieldStates.getFieldStates()) {
         if (
           createFieldKey(state.path) === createFieldKey(path) ||
@@ -711,6 +735,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     this.mutationRevision += 1
     this.resetRevision += 1
     this.notifyResetListeners()
+
     batchUpdates(() => {
       for (const path of paths) {
         this.resetField(path)
@@ -730,10 +755,11 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     this.mutationRevision += 1
     this.resetRevision += 1
     this.notifyResetListeners()
+
     const nextInitialValues =
       values === undefined
         ? (cloneDeep(
-            this.fieldStates.peekFieldInitialValue("" as NamePath<TValues>)
+            this.fieldStates.peekFieldInitialValue('' as NamePath<TValues>)
           ) as Partial<TValues>)
         : cloneDeep(values)
 
@@ -750,12 +776,12 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
       }
 
       if (values !== undefined) {
-        this.fieldStates.setFieldInitialValue("" as NamePath<TValues>, nextInitialValues)
+        this.fieldStates.setFieldInitialValue('' as NamePath<TValues>, nextInitialValues)
       }
 
-      this.fieldStates.setFieldValue("" as NamePath<TValues>, nextValues)
+      this.fieldStates.setFieldValue('' as NamePath<TValues>, nextValues)
 
-      this.fieldStates.clearFieldTransientState("" as NamePath<TValues>)
+      this.fieldStates.clearFieldTransientState('' as NamePath<TValues>)
 
       for (const arrayState of this.arrays.values()) {
         const previousLength =
@@ -794,10 +820,12 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
 
   subscribeResets(listener: () => void): () => void {
     this.resetListeners.add(listener)
+
     let active = true
 
     return () => {
       if (!active) return
+
       active = false
       this.resetListeners.delete(listener)
     }
@@ -810,6 +838,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
     this.fieldStates.destroy()
 
     for (const state of this.arrays.values()) state.listeners.clear()
+
     this.arrays.clear()
   }
 
@@ -918,12 +947,13 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
      * @param object - 当前层待写入的对象。
      * @param prefix - 当前对象的字段路径前缀。
      */
-    const collectPaths = (object: object, prefix = ""): void => {
+    const collectPaths = (object: object, prefix = ''): void => {
       for (const [key, value] of Object.entries(object)) {
         const path = (prefix ? `${prefix}.${key}` : key) as NamePath<TValues>
 
         if (isPlainObject(value)) {
           collectPaths(value, String(path))
+
           continue
         }
 
@@ -1208,7 +1238,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
   private createKeyChangeRanges(
     previousKeys: readonly string[],
     nextKeys: readonly string[]
-  ): FieldArrayChange["ranges"] {
+  ): FieldArrayChange['ranges'] {
     const ranges: { start: number; end: number }[] = []
 
     let rangeStart: number | undefined
@@ -1270,7 +1300,7 @@ class StoreImpl<TValues extends Values = Values> implements Store<TValues> {
   private createRootChangeRange(
     previousLength: number,
     nextLength: number
-  ): FieldArrayChange["ranges"] {
+  ): FieldArrayChange['ranges'] {
     const end = Math.max(previousLength, nextLength) - 1
 
     return end < 0 ? [] : [{ start: 0, end }]

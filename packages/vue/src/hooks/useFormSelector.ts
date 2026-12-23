@@ -4,12 +4,12 @@
  * @module hooks/useFormSelector
  */
 
-import { readonly, shallowRef, watch } from "vue"
-import type { ShallowRef } from "vue"
+import { readonly, shallowRef, watch } from 'vue'
+import type { ShallowRef } from 'vue'
 
-import { useVueFormRuntime } from "../bridge"
+import { useVueFormRuntime } from '../bridge'
 
-import type { DeepReadonly, SchemxInstance, Values } from "@schemx/core"
+import type { DeepReadonly, SchemxInstance, Values } from '@schemx/core'
 
 /**
  * `useFormSelector` 的选中结果比较配置。
@@ -24,7 +24,7 @@ export interface UseFormSelectorOptions<TSelected> {
   /**
    * Vue watcher 的刷新时机；默认 `sync` 以保持现有表单同步语义。
    */
-  flush?: "sync" | "pre" | "post"
+  flush?: 'sync' | 'pre' | 'post'
 }
 
 /**
@@ -75,7 +75,7 @@ export function useFormSelector<TValues extends Values = Values, TSelected = unk
         selected.value = next
       }
     },
-    { flush: options.flush ?? "sync" }
+    { flush: options.flush ?? 'sync' }
   )
 
   return readonly(selected) as Readonly<ShallowRef<TSelected>>

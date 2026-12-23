@@ -4,7 +4,7 @@
  * @module utils/helpers
  */
 
-import { isViewGroupSchema, SchemxViewSchema } from "@schemx/core"
+import { isViewGroupSchema, SchemxViewSchema } from '@schemx/core'
 
 /**
  * 判断当前项是否为顶层可见普通字段所在区段的第一个或最后一个。
@@ -72,7 +72,7 @@ export function getSectionPosition<TItem extends SchemxViewSchema>(
  */
 export function normalizeNameKey(name: unknown): string {
   if (Array.isArray(name)) {
-    return name.map((part) => String(part)).join(".")
+    return name.map((part) => String(part)).join('.')
   }
 
   return String(name)
@@ -90,7 +90,7 @@ export function normalizeNameKey(name: unknown): string {
  * ```
  */
 export function normalizeId(key: string): string {
-  return String(key).replace(/[^a-zA-Z0-9_-]/g, "-")
+  return String(key).replace(/[^a-zA-Z0-9_-]/g, '-')
 }
 
 /**

@@ -1,4 +1,4 @@
-import { vi } from "vite-plus/test"
+import { vi } from 'vite-plus/test'
 
 /**
  * 测试宿主可触发的布局变化。
@@ -31,6 +31,7 @@ export function mockSearchGeometry(): MockSearchGeometry {
      * 当前实例持有的尺寸回调。
      */
     readonly callback: ResizeObserverCallback
+
     /**
      * 保存浏览器尺寸回调。
      * @param callback - 布局变化后需要执行的回调。
@@ -38,34 +39,38 @@ export function mockSearchGeometry(): MockSearchGeometry {
     constructor(callback: ResizeObserverCallback) {
       this.callback = callback
     }
+
     /**
      * 注册测试观察回调。
      */
     observe(): void {
       callbacks.add(this.callback)
     }
+
     /**
      * 移除测试观察回调。
      */
     disconnect(): void {
       callbacks.delete(this.callback)
     }
+
     /**
      * 测试不需要逐个取消目标。
      */
     unobserve(): void {}
   }
 
-  vi.stubGlobal("ResizeObserver", TestResizeObserver)
+  vi.stubGlobal('ResizeObserver', TestResizeObserver)
+
   // 回调中的 this 是本次需要读取布局的 DOM 元素。
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement
   ) {
     // content 是本元素所属的自然内容层。
-    const content = this.closest<HTMLElement>(".schemx-search-content")
+    const content = this.closest<HTMLElement>('.schemx-search-content')
 
     if (!content) {
-      if (this.classList.contains("schemx-search-fields")) {
+      if (this.classList.contains('schemx-search-fields')) {
         // 展开时返回内层自然高度，收起时使用外层样式。
         return new DOMRect(
           0,
@@ -82,7 +87,7 @@ export function mockSearchGeometry(): MockSearchGeometry {
 
     // 在测试中用列声明的百分比模拟浏览器排列；auto 的自然宽度固定为 220px。
     const columns = Array.from(
-      content.querySelectorAll<HTMLElement>(":scope > .schemx-schema-list > *")
+      content.querySelectorAll<HTMLElement>(':scope > .schemx-schema-list > *')
     )
 
     // 当前行已使用宽度。
@@ -105,7 +110,7 @@ export function mockSearchGeometry(): MockSearchGeometry {
         Number.parseFloat(column.style.maxWidth) ||
         (elementSpan ? (Number(elementSpan) / 24) * 100 : 100)
 
-      const columnWidth = column.classList.contains("schemx-col--auto")
+      const columnWidth = column.classList.contains('schemx-col--auto')
         ? 220
         : (percent / 100) * width
 

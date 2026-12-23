@@ -2,12 +2,12 @@
  * 批处理业务编排。目标循环、首错停止、继续执行和取消策略由工作流管理，
  * 终端只接收显式分组标识及反馈操作。
  */
-import { CANCELLED_EXIT_CODE } from "./core/errors.ts"
-import { WORKFLOW_TEXT } from "./display-config.ts"
-import { formatWorkflowText } from "./presentation.ts"
-import { endWorkflowFlow } from "./presentation.ts"
+import { CANCELLED_EXIT_CODE } from './core/errors.ts'
+import { WORKFLOW_TEXT } from './display-config.ts'
+import { formatWorkflowText } from './presentation.ts'
+import { endWorkflowFlow } from './presentation.ts'
 
-import type { GroupId, Terminal } from "./ui/index.ts"
+import type { GroupId, Terminal } from './ui/index.ts'
 
 /** 批处理选项。 */
 export interface BatchOptions<T> {
@@ -79,9 +79,10 @@ export async function runBatch<T>(
 
     if (exitCode === CANCELLED_EXIT_CODE) {
       markRemaining(terminal, items, identify, index + 1, unexecuted, total)
+
       terminal.endGroup({
         groupId: groupId,
-        outcome: "cancelled",
+        outcome: 'cancelled',
         message: `${label}已取消：${target}。`,
       })
 
@@ -93,11 +94,12 @@ export async function runBatch<T>(
 
     if (!keepGoing) {
       markRemaining(terminal, items, identify, index + 1, unexecuted, total)
+
       // 失败项与未执行项已经逐行列出，再弹一张摘要卡片只是重复同一批信息。
       terminal.endGroup({
         groupId: groupId,
-        outcome: "failed",
-        message: `${label}失败：${target}。${unexecuted.length > 0 ? `另有 ${unexecuted.length} 个目标未执行。` : ""}`,
+        outcome: 'failed',
+        message: `${label}失败：${target}。${unexecuted.length > 0 ? `另有 ${unexecuted.length} 个目标未执行。` : ''}`,
       })
 
       return { exitCode, cancelled: false }
@@ -107,7 +109,7 @@ export async function runBatch<T>(
   if (firstFailure !== 0) {
     terminal.endGroup({
       groupId: groupId,
-      outcome: "failed",
+      outcome: 'failed',
       message: `${label}未全部完成：${failures.length} 个目标未通过。`,
     })
 
@@ -116,7 +118,7 @@ export async function runBatch<T>(
 
   terminal.endGroup({
     groupId: groupId,
-    outcome: "success",
+    outcome: 'success',
     message: `${label}完成：共执行 ${total} 个目标。`,
   })
 
@@ -124,7 +126,7 @@ export async function runBatch<T>(
 }
 
 /** 批处理流程的文案与结构。 */
-export interface BatchFlowOptions<T> extends Omit<BatchOptions<T>, "label"> {
+export interface BatchFlowOptions<T> extends Omit<BatchOptions<T>, 'label'> {
   /** 流程标题，同时用作成功、失败、取消三种结束文案的词根。 */
   readonly label: string
   /** 流程说明。 */
@@ -149,7 +151,7 @@ export async function runBatchFlow<T>(
   const { label } = options
 
   const flowId1 = terminal.startFlow({
-    domain: "workspace",
+    domain: 'workspace',
     title: label,
     description: formatWorkflowText({
       terminal,
@@ -213,6 +215,6 @@ function markRemaining<T>(
     const target = identify(item)
 
     sink.push(target)
-    terminal.pendingTask({ target: target, title: "", reason: WORKFLOW_TEXT.PENDING })
+    terminal.pendingTask({ target: target, title: '', reason: WORKFLOW_TEXT.PENDING })
   }
 }

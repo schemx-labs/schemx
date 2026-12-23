@@ -17,8 +17,8 @@ import type {
   ParentNode,
   RootNode,
   SchemaNode,
-} from "./types"
-import type { Values } from "../../types"
+} from './types'
+import type { Values } from '../../types'
 
 /**
  * 字段 diagnostics 的部分更新内容，不包含由 helper 自动递增的版本号。
@@ -27,7 +27,7 @@ import type { Values } from "../../types"
  */
 type FieldDiagnosticsPatch<TValues extends Values> = Omit<
   FieldRuntimeDiagnostics<TValues>,
-  "version"
+  'version'
 >
 
 /**
@@ -68,7 +68,7 @@ export function updateFieldDiagnostics<TValues extends Values>(
 export function isRootNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is RootNode<TValues> {
-  return node?.type === "root"
+  return node?.type === 'root'
 }
 
 /**
@@ -81,7 +81,7 @@ export function isRootNode<TValues extends Values>(
 export function isFieldNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is FieldNode<TValues> {
-  return node?.type === "field"
+  return node?.type === 'field'
 }
 
 /**
@@ -94,7 +94,7 @@ export function isFieldNode<TValues extends Values>(
 export function isGroupNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is GroupNode<TValues> {
-  return node?.type === "group"
+  return node?.type === 'group'
 }
 
 /**
@@ -107,7 +107,7 @@ export function isGroupNode<TValues extends Values>(
 export function isDependencyNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is DependencyNode<TValues> {
-  return node?.type === "dependency"
+  return node?.type === 'dependency'
 }
 
 /**
@@ -120,7 +120,7 @@ export function isDependencyNode<TValues extends Values>(
 export function isDynamicNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is DynamicNode<TValues> {
-  return node?.type === "dynamic"
+  return node?.type === 'dynamic'
 }
 
 /**
@@ -136,7 +136,7 @@ export function isDynamicNode<TValues extends Values>(
 export function isSchemaNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is SchemaNode<TValues> {
-  return node != null && node.type !== "root"
+  return node != null && node.type !== 'root'
 }
 
 /**
@@ -153,9 +153,9 @@ export function isParentNode<TValues extends Values>(
   node: ContainerNode<TValues> | null | undefined
 ): node is ParentNode<TValues> {
   return (
-    node?.type === "root" ||
-    node?.type === "group" ||
-    node?.type === "dependency" ||
-    node?.type === "dynamic"
+    node?.type === 'root' ||
+    node?.type === 'group' ||
+    node?.type === 'dependency' ||
+    node?.type === 'dynamic'
   )
 }

@@ -8,7 +8,7 @@
  * @module utils/presetRuleProvider
  */
 
-import { createPresetRuleRegistry, type PresetRuleRegistry } from "@schemx/core"
+import { createPresetRuleRegistry, type PresetRuleRegistry } from '@schemx/core'
 
 /**
  * @deprecated

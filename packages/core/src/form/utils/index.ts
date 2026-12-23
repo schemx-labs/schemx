@@ -11,7 +11,9 @@ export {
   isDynamicSchema,
   isValidSchema,
   getSchemaKind,
-} from "./schema"
+} from './schema'
+
+export type { SchemaKind } from './schema'
 
 export {
   getByPath,
@@ -28,27 +30,27 @@ export {
   createFieldKey,
   type FieldKey,
   areNamePathListsEqual,
-} from "../../shared/path"
+} from '../../shared/path'
 
 export {
   isFieldArrayDescendantAffected,
   isFieldArrayDescendantOutOfRange,
-} from "./fieldArrayPath"
+} from './fieldArrayPath'
 
-export { withLock } from "../../shared/async"
+export { withLock } from '../../shared'
 
-export { diff } from "../../shared/diff"
+export { diff } from '../../shared'
 
 export {
   type TriggerConfig,
   type NormalizedTrigger,
   shouldValidateOn,
   isFieldInteractive,
-} from "./validation"
+} from './validation'
 
 export {
   type DebounceEdge,
   type DebouncedFnOptions,
   type DebouncedFnControls,
   createDebouncedFn,
-} from "../../shared/reactivity/createDebouncedFn"
+} from '../../shared/reactivity'

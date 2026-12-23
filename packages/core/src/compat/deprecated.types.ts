@@ -1,22 +1,23 @@
-import type { SchemxConfig, SchemxConfigDefinition } from "../form/config/types"
-import type { PresetRuleRegistry } from "../form/registry/presetRuleRegistry"
-import type { RendererRegistry } from "../form/registry/rendererRegistry"
-import type { Values } from "../shared/path/types"
+import type { SchemxConfigDefinition, SchemxFormConfig } from '../form/config'
+import type { PresetRuleRegistry } from '../form/registry'
+import type { RendererRegistry } from '../form/registry'
+import type { Values } from '../shared/path'
 
 /**
  * 旧的表单默认配置别名。
- * @deprecated 表单默认值请用 `SchemxConfig`，工厂入参请用 `CreateSchemxFactoryOptions`。
+ * @deprecated 表单默认值请用 `SchemxFormConfig`，工厂入参请用 `SchemxConfig`。
  * @typeParam TValues - Schema 默认值和 Renderer 配置关联的表单值类型。
  */
-export type CreateSchemxOptions<TValues extends Values = Values> = SchemxConfig<TValues>
+export type CreateSchemxOptions<TValues extends Values = Values> =
+  SchemxFormConfig<TValues>
 
 /**
  * 替换 Form 业务覆盖层的平铺配置。
  * @deprecated 此类型供 `configureSchemx()` 使用，新代码请在 `createSchemx({ form })` 时提供默认值。
  */
 export type SchemxConfigureOptions = Omit<
-  SchemxConfig,
-  "rendererRegistry" | "presetRuleRegistry"
+  SchemxFormConfig,
+  'rendererRegistry' | 'presetRuleRegistry'
 > & {
   /**
    * Registry 通过注册方法修改，或在单个表单中覆盖。
@@ -35,31 +36,31 @@ export interface DeprecatedFlatFormOptions extends SchemxConfigDefinition {
   /**
    * @deprecated 请改用 `form.schemaConfig`。
    */
-  schemaConfig?: SchemxConfig["schemaConfig"]
+  schemaConfig?: SchemxFormConfig['schemaConfig']
   /**
    * @deprecated 请改用 `form.debug`。
    */
-  debug?: SchemxConfig["debug"]
+  debug?: SchemxFormConfig['debug']
   /**
    * @deprecated 请改用 `form.schedulerOptions`。
    */
-  schedulerOptions?: SchemxConfig["schedulerOptions"]
+  schedulerOptions?: SchemxFormConfig['schedulerOptions']
   /**
    * @deprecated 请改用 `form.validationConcurrency`。
    */
-  validationConcurrency?: SchemxConfig["validationConcurrency"]
+  validationConcurrency?: SchemxFormConfig['validationConcurrency']
   /**
    * @deprecated 请改用 `form.rendererProps`。
    */
-  rendererProps?: SchemxConfig["rendererProps"]
+  rendererProps?: SchemxFormConfig['rendererProps']
   /**
    * @deprecated 请改用 `form.validatorAdapters`。
    */
-  validatorAdapters?: SchemxConfig["validatorAdapters"]
+  validatorAdapters?: SchemxFormConfig['validatorAdapters']
   /**
    * @deprecated 请改用 `form.defaultRendererType`。
    */
-  defaultRendererType?: SchemxConfig["defaultRendererType"]
+  defaultRendererType?: SchemxFormConfig['defaultRendererType']
 }
 
 /**
@@ -69,12 +70,18 @@ export interface DeprecatedFlatFormRegistryOptions {
   /**
    * @deprecated 请改用 `form.rendererRegistry`。
    */
-  rendererRegistry?: SchemxConfig["rendererRegistry"]
+  rendererRegistry?: SchemxFormConfig['rendererRegistry']
   /**
    * @deprecated 请改用 `form.presetRuleRegistry`。
    */
-  presetRuleRegistry?: SchemxConfig["presetRuleRegistry"]
+  presetRuleRegistry?: SchemxFormConfig['presetRuleRegistry']
 }
+
+/**
+ * 旧平铺 Form 字段与注册表字段的合集，仅供工厂入参兼容类型继承。
+ */
+export interface DeprecatedFormConfig
+  extends DeprecatedFlatFormOptions, DeprecatedFlatFormRegistryOptions {}
 
 /**
  * 原有 Form 配置读取入口。

@@ -1,10 +1,10 @@
-import { isEqual } from "es-toolkit/compat"
+import { isEqual } from 'es-toolkit/compat'
 
-import { visitObjectLeaves } from "../../shared/path"
-import { collectObjectPathsByLeaf, diff } from "../utils"
+import { visitObjectLeaves } from '../../shared/path'
+import { collectObjectPathsByLeaf, diff } from '../utils'
 
-import type { Store } from "../store"
-import type { NamePath, SchemxInstance, Values } from "../types"
+import type { Store } from '../store'
+import type { NamePath, SchemxInstance, Values } from '../types'
 
 /**
  * Form 值变化和字段路径变化回调。
@@ -84,7 +84,7 @@ export function createFormObserver<
 >(
   store: Store<TValues>,
   callbacks: FormObserverCallbacks<TValues, TName>,
-  effect: SchemxInstance<TValues>["effect"]
+  effect: SchemxInstance<TValues>['effect']
 ): () => void {
   // 没有消费者时不创建响应式 effect。
   if (!callbacks.onValuesChange && !callbacks.onFieldsChange) {
@@ -133,6 +133,7 @@ export function createFormObserver<
 
     // 回调可再次写值，先记录本轮已交付的基准。
     prevSnapshot = latestSnapshot
+
     if (callbacks.onValuesChange && collectObjectPathsByLeaf(changedValues).length > 0) {
       callbacks.onValuesChange(changedValues, latestSnapshot)
     }

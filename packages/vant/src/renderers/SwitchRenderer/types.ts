@@ -4,9 +4,9 @@
  * @module renderers/SwitchRenderer/types
  */
 
-import type { SwitchProps } from "vant"
+import type { SwitchProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
 export type SwitchValue = boolean | string | number
 
@@ -18,18 +18,18 @@ export type SwitchValue = boolean | string | number
 export interface SwitchRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
     Partial<
       Omit<
         SwitchProps,
-        | "modelValue"
-        | "onUpdate:modelValue"
-        | "onChange"
-        | "activeValue"
-        | "inactiveValue"
-        | "loading"
-        | "disabled"
+        | 'modelValue'
+        | 'onUpdate:modelValue'
+        | 'onChange'
+        | 'activeValue'
+        | 'inactiveValue'
+        | 'loading'
+        | 'disabled'
       >
     > {
   /** 当前值 */

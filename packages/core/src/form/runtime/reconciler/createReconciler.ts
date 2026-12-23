@@ -6,7 +6,7 @@
  * @module core/runtime/reconciler/createReconciler
  */
 
-import { batchUpdates, runSignalUntracked } from "../../../shared/reactivity"
+import { batchUpdates, runSignalUntracked } from '../../../shared/reactivity'
 import {
   createFieldKey,
   getSchemaKind,
@@ -16,11 +16,11 @@ import {
   isFieldSchema,
   isGroupSchema,
   isValidSchema,
-} from "../../utils"
-import { CompileError, createNodeKey } from "../compiler"
-import { rebaseDynamicSchemas } from "../dynamic"
-import { reconcileRows } from "../dynamic/rows"
-import { createLifecycle } from "../lifecycle"
+} from '../../utils'
+import { CompileError, createNodeKey } from '../compiler'
+import { rebaseDynamicSchemas } from '../dynamic'
+import { reconcileRows } from '../dynamic'
+import { createLifecycle } from '../lifecycle'
 import {
   captureNodeUpdate,
   createNodeSnapshot,
@@ -34,14 +34,14 @@ import {
   mountNodeResources,
   unmountNodeResources,
   updateNodeResources,
-} from "../node"
+} from '../node'
 
-import type { NamePath, SchemxField, Values } from "../../types"
-import type { SchemaCompiler, SchemaCompileResult } from "../compiler"
-import type { ChildReconciler, FormRuntimeContext } from "../context"
-import type { ContainerNode, NodeId, ParentNode, SchemaNode } from "../node"
-import type { RuntimeNodeFactory } from "../node/factory"
-import type { NodeLifecycleHooks, NodeSnapshot } from "../node/snapshot"
+import type { ChildReconciler, FormRuntimeContext } from '..'
+import type { NamePath, SchemxField, Values } from '../../types'
+import type { SchemaCompiler, SchemaCompileResult } from '../compiler'
+import type { ContainerNode, NodeId, ParentNode, SchemaNode } from '../node'
+import type { RuntimeNodeFactory } from '../node'
+import type { NodeLifecycleHooks, NodeSnapshot } from '../node'
 
 /**
  * Node 协调器的唯一公开接口。
@@ -182,7 +182,7 @@ export function createReconciler<TValues extends Values>(
    * @param options - Store 行 key、Schema 展开回调和值保留策略。
    * @example reconciler.reconcileArray(array.id, { keys, createSchemas: expandRows })
    */
-  const reconcileArray: ChildReconciler<TValues>["reconcileArray"] = (
+  const reconcileArray: ChildReconciler<TValues>['reconcileArray'] = (
     parentId,
     options
   ) => {
@@ -215,6 +215,7 @@ export function createReconciler<TValues extends Values>(
           reconcileChildren(parentId, schemas, options.preserveValues)
         } catch (error) {
           nodeManager.setArrayRows(parentId, previousRows)
+
           throw error
         }
       })
@@ -289,7 +290,9 @@ export function createReconciler<TValues extends Values>(
           const entry = committedSchemas.get(ancestor.id)
 
           if (entry) committedSchemas.set(ancestor.id, { schemas: entry.schemas })
+
           if (!isGroupNode(ancestor)) break
+
           ancestor = ancestor.parent
         }
       }
@@ -343,7 +346,7 @@ export function createReconciler<TValues extends Values>(
   }
 
   // 数组数据已由 Store 移动；路径重定位不能再按 preserve 删除旧索引值。
-  const rebaseChildren: Reconciler<TValues>["rebaseChildren"] = (parentId, from, to) => {
+  const rebaseChildren: Reconciler<TValues>['rebaseChildren'] = (parentId, from, to) => {
     const schemas = committedSchemas.get(parentId)?.schemas
 
     if (schemas) {
@@ -525,6 +528,7 @@ export function createReconciler<TValues extends Values>(
 
         if (isFieldSchema<TValues>(schema)) {
           addField(schema.name, schemaLocation, schema)
+
           continue
         }
 
@@ -532,12 +536,14 @@ export function createReconciler<TValues extends Values>(
         const key = createNodeKey(schema, index, parentKey)
 
         currentByKey ??= indexCurrentNodes(nodeManager.getChildren(currentParent.id))
+
         const current = currentByKey.get(key)
 
         if (isGroupSchema<TValues>(schema)) {
           const nestedParent = isGroupNode(current) ? current : currentParent
 
           visit(schema.children, nestedParent, key, `${schemaLocation}.children`)
+
           continue
         }
 
@@ -559,7 +565,7 @@ export function createReconciler<TValues extends Values>(
       }
     }
 
-    visit(schemas, parent, parent.key, "schemas", true)
+    visit(schemas, parent, parent.key, 'schemas', true)
   }
 
   /**
@@ -730,7 +736,7 @@ export function createReconciler<TValues extends Values>(
       }
     }
 
-    visitSchemas(schemas, parent.key, "schemas", fieldLocations, true)
+    visitSchemas(schemas, parent.key, 'schemas', fieldLocations, true)
 
     return validSchemas
   }
@@ -787,6 +793,7 @@ export function createReconciler<TValues extends Values>(
 
           createdNodes.push(node)
           nextChildren.push(node)
+
           if (current) {
             removedNodes.push(current)
           }
@@ -822,6 +829,7 @@ export function createReconciler<TValues extends Values>(
 
             if (nodeManager.has(node.id)) {
               moveNode(node.id, parent.id, index)
+
               continue
             }
 
@@ -831,6 +839,7 @@ export function createReconciler<TValues extends Values>(
 
             nodeManager.insert(node, parent.id, index)
             mountNodeResources(node, context, childReconciler)
+
             if (lifecycleHooks.mounted) {
               lifecycle.mounted(createNodeSnapshot(node))
             }
@@ -943,6 +952,7 @@ export function createReconciler<TValues extends Values>(
 
       if (!isRootNode(node)) {
         unmountNodeResources(node)
+
         if (lifecycleHooks.unmounted) {
           lifecycle.unmounted(createNodeSnapshot(node))
         }

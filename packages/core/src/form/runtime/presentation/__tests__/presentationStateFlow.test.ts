@@ -6,36 +6,36 @@
  * @module core/runtime/presentation/__tests__/presentationStateFlow.test
  */
 
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { isDependencyNode, isFieldNode, isGroupNode } from "../../node"
+import { isDependencyNode, isFieldNode, isGroupNode } from '../../node'
 import {
   createRuntimeGraphHarness,
   flushRuntimeGraph,
-} from "../../node/__tests__/graphTestUtils"
+} from '../../node/__tests__/graphTestUtils'
 
-import type { SchemxField } from "../../../types"
-import type { DependencyNode, FieldNode, GroupNode } from "../../node"
+import type { SchemxField } from '../../../types'
+import type { DependencyNode, FieldNode, GroupNode } from '../../node'
 
-describe("呈现状态运行时链路", () => {
-  it("嵌套 Group 和 Dependency 状态应递归约束后代字段", async () => {
+describe('呈现状态运行时链路', () => {
+  it('嵌套 Group 和 Dependency 状态应递归约束后代字段', async () => {
     const { commitSchemas, root, scheduler } = createRuntimeGraphHarness()
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         readonly: true,
         children: [
           {
-            key: "dynamic",
-            to: ["mode"],
+            key: 'dynamic',
+            to: ['mode'],
             disabled: true,
             renderer: () => [
               {
-                name: "name",
-                label: "姓名",
-                componentType: "input",
+                name: 'name',
+                label: '姓名',
+                componentType: 'input',
                 readonly: false,
                 disabled: false,
               },
@@ -58,11 +58,13 @@ describe("呈现状态运行时链路", () => {
       readonly: true,
       disabled: false,
     })
+
     expect(dependency.presentationState.value).toEqual({
       visible: true,
       readonly: true,
       disabled: true,
     })
+
     expect(field.resolvedSchema.value).toMatchObject({
       visible: true,
       readonly: true,
@@ -70,35 +72,36 @@ describe("呈现状态运行时链路", () => {
     })
   })
 
-  it("Group dependencies 应更新后代状态并同步校验注册", async () => {
+  it('Group dependencies 应更新后代状态并同步校验注册', async () => {
     const { commitSchemas, context, formApi, root, scheduler } =
       createRuntimeGraphHarness(undefined, { show: true })
 
     const visible = vi.fn((values: { show?: unknown }) => Boolean(values.show))
 
     // 隐藏时保留元数据并暂停校验，显示后仍能恢复同路径的手动规则。
-    const setFieldConfig = vi.spyOn(context.validator, "setFieldConfig")
+    const setFieldConfig = vi.spyOn(context.validator, 'setFieldConfig')
 
-    const removeField = vi.spyOn(context.validator, "removeField")
+    const removeField = vi.spyOn(context.validator, 'removeField')
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["show"],
+          triggerFields: ['show'],
           visible,
         },
         children: [
           {
-            name: "name",
-            label: "姓名",
-            componentType: "input",
+            name: 'name',
+            label: '姓名',
+            componentType: 'input',
             required: true,
           },
         ],
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const group = expectGroup(root.childNodes.value[0])
@@ -112,7 +115,7 @@ describe("呈现状态运行时链路", () => {
     expect(initialField.visible).toBe(true)
     setFieldConfig.mockClear()
 
-    formApi.setFieldValue("show", "still visible")
+    formApi.setFieldValue('show', 'still visible')
     await flushRuntimeGraph(scheduler)
 
     expect(visible).toHaveBeenCalledTimes(2)
@@ -120,21 +123,23 @@ describe("呈现状态运行时链路", () => {
     expect(field.resolvedSchema.value).toBe(initialField)
     expect(setFieldConfig).not.toHaveBeenCalled()
 
-    formApi.setFieldValue("show", false)
+    formApi.setFieldValue('show', false)
     await flushRuntimeGraph(scheduler)
 
     expect(group.presentationState.value.visible).toBe(false)
     expect(field.resolvedSchema.value.visible).toBe(false)
+
     expect(setFieldConfig).toHaveBeenLastCalledWith(
-      expect.objectContaining({ name: "name", active: false })
+      expect.objectContaining({ name: 'name', active: false })
     )
+
     expect(removeField).not.toHaveBeenCalled()
   })
 
-  it("容器 dependencies 的 trigger 应随触发字段变化执行", async () => {
+  it('容器 dependencies 的 trigger 应随触发字段变化执行', async () => {
     const { commitSchemas, formApi, root, scheduler } = createRuntimeGraphHarness(
       undefined,
-      { mode: "initial" }
+      { mode: 'initial' }
     )
 
     // 记录 Group 依赖副作用的执行参数。
@@ -145,73 +150,77 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["mode"],
+          triggerFields: ['mode'],
           trigger: groupTrigger,
         },
         children: [],
       },
       {
-        key: "dynamic-fields",
-        to: ["mode"],
+        key: 'dynamic-fields',
+        to: ['mode'],
         dependencies: {
-          triggerFields: ["mode"],
+          triggerFields: ['mode'],
           trigger: dependencyTrigger,
         },
         renderer: () => [],
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     expect(groupTrigger).toHaveBeenLastCalledWith(
-      { mode: "initial" },
-      expect.objectContaining({ getFieldsValue: expect.any(Function) })
-    )
-    expect(dependencyTrigger).toHaveBeenLastCalledWith(
-      { mode: "initial" },
+      { mode: 'initial' },
       expect.objectContaining({ getFieldsValue: expect.any(Function) })
     )
 
-    formApi.setFieldValue("mode", "updated")
+    expect(dependencyTrigger).toHaveBeenLastCalledWith(
+      { mode: 'initial' },
+      expect.objectContaining({ getFieldsValue: expect.any(Function) })
+    )
+
+    formApi.setFieldValue('mode', 'updated')
     await flushRuntimeGraph(scheduler)
 
     expect(groupTrigger).toHaveBeenLastCalledWith(
-      { mode: "updated" },
+      { mode: 'updated' },
       expect.objectContaining({ getFieldsValue: expect.any(Function) })
     )
+
     expect(dependencyTrigger).toHaveBeenLastCalledWith(
-      { mode: "updated" },
+      { mode: 'updated' },
       expect.objectContaining({ getFieldsValue: expect.any(Function) })
     )
   })
 
-  it("Dependency 状态更新不应重建结构 effect 或 children", async () => {
+  it('Dependency 状态更新不应重建结构 effect 或 children', async () => {
     const { commitSchemas, formApi, root, scheduler } = createRuntimeGraphHarness(
       undefined,
-      { mode: "enterprise", status: "active" }
+      { mode: 'enterprise', status: 'active' }
     )
 
     const renderer = vi.fn(() => [
       {
-        name: "companyName",
-        label: "企业名称",
-        componentType: "input",
+        name: 'companyName',
+        label: '企业名称',
+        componentType: 'input',
       },
     ])
 
     commitSchemas(root, [
       {
-        key: "enterprise-fields",
-        to: ["mode"],
+        key: 'enterprise-fields',
+        to: ['mode'],
         dependencies: {
-          triggerFields: ["status"],
-          visible: (values) => (values as any).status === "active",
+          triggerFields: ['status'],
+          visible: (values) => (values as any).status === 'active',
         },
         renderer,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const dependency = expectDependency(root.childNodes.value[0])
@@ -224,23 +233,24 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "enterprise-fields",
-        to: ["mode"],
+        key: 'enterprise-fields',
+        to: ['mode'],
         readonly: true,
         dependencies: {
-          triggerFields: ["status"],
-          visible: (values) => (values as any).status === "active",
+          triggerFields: ['status'],
+          visible: (values) => (values as any).status === 'active',
         },
         renderer,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     expect(dependency.rendererEffect).toBe(firstEffect)
     expect(dependency.childNodes.value[0]).toBe(firstChild)
     expect(firstChild.resolvedSchema.value.readonly).toBe(true)
 
-    formApi.setFieldValue("status", "deleted")
+    formApi.setFieldValue('status', 'deleted')
     await flushRuntimeGraph(scheduler)
 
     expect(dependency.rendererEffect).toBe(firstEffect)
@@ -248,33 +258,34 @@ describe("呈现状态运行时链路", () => {
     expect(renderer).toHaveBeenCalledTimes(initialRenderCount)
     expect(firstChild.resolvedSchema.value.visible).toBe(false)
 
-    formApi.setFieldValue("mode", "personal")
+    formApi.setFieldValue('mode', 'personal')
     await flushRuntimeGraph(scheduler)
 
     expect(renderer.mock.calls.length).toBeGreaterThan(initialRenderCount)
     expect(dependency.presentationState.value.visible).toBe(false)
   })
 
-  it("Dependency renderer 变化时应重建结构 effect", async () => {
+  it('Dependency renderer 变化时应重建结构 effect', async () => {
     const { commitSchemas, root, scheduler } = createRuntimeGraphHarness(undefined, {
-      mode: "enterprise",
+      mode: 'enterprise',
     })
 
     const firstRenderer = vi.fn(() => [
-      { name: "companyName", label: "企业名称", componentType: "input" },
+      { name: 'companyName', label: '企业名称', componentType: 'input' },
     ])
 
     const nextRenderer = vi.fn(() => [
-      { name: "personalName", label: "个人姓名", componentType: "input" },
+      { name: 'personalName', label: '个人姓名', componentType: 'input' },
     ])
 
     commitSchemas(root, [
       {
-        key: "dynamic-fields",
-        to: ["mode"],
+        key: 'dynamic-fields',
+        to: ['mode'],
         renderer: firstRenderer,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const dependency = expectDependency(root.childNodes.value[0])
@@ -283,39 +294,41 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "dynamic-fields",
-        to: ["mode"],
+        key: 'dynamic-fields',
+        to: ['mode'],
         renderer: nextRenderer,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     expect(root.childNodes.value[0]).toBe(dependency)
     expect(dependency.rendererEffect).not.toBe(firstEffect)
     expect(nextRenderer).toHaveBeenCalled()
-    expect(expectField(dependency.childNodes.value[0]).name.value).toBe("personalName")
+    expect(expectField(dependency.childNodes.value[0]).name.value).toBe('personalName')
   })
 
-  it("移除容器 dependencies 后应清空旧动态覆盖", async () => {
+  it('移除容器 dependencies 后应清空旧动态覆盖', async () => {
     const { commitSchemas, root, scheduler } = createRuntimeGraphHarness(undefined, {
       show: false,
     })
 
     const children: SchemxField[] = [
-      { name: "name", label: "姓名", componentType: "input" },
+      { name: 'name', label: '姓名', componentType: 'input' },
     ]
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["show"],
+          triggerFields: ['show'],
           visible: (values) => Boolean((values as any).show),
         },
         children,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const group = expectGroup(root.childNodes.value[0])
@@ -324,11 +337,12 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         children,
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     expect(root.childNodes.value[0]).toBe(group)
@@ -336,7 +350,7 @@ describe("呈现状态运行时链路", () => {
     expect(group.presentationState.value.visible).toBe(true)
   })
 
-  it("容器 dependencies 引用未变化时应复用状态 effect", async () => {
+  it('容器 dependencies 引用未变化时应复用状态 effect', async () => {
     const { commitSchemas, root, scheduler } = createRuntimeGraphHarness(undefined, {
       show: false,
     })
@@ -344,18 +358,19 @@ describe("呈现状态运行时链路", () => {
     const visible = vi.fn((values: any) => Boolean(values.show))
 
     const dependencies = {
-      triggerFields: ["show"],
+      triggerFields: ['show'],
       visible,
     }
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies,
         children: [],
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const group = expectGroup(root.childNodes.value[0])
@@ -366,24 +381,26 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "更新后的资料",
+        key: 'profile',
+        label: '更新后的资料',
         readonly: true,
         dependencies,
         children: [],
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     expect(group.presentationEffectScope).toBe(firstEffectScope)
     expect(visible).toHaveBeenCalledTimes(initialCallCount)
+
     expect(group.presentationState.value).toMatchObject({
       visible: false,
       readonly: true,
     })
   })
 
-  it("容器 dependencies 更新时应保留旧覆盖直到新结果完成", async () => {
+  it('容器 dependencies 更新时应保留旧覆盖直到新结果完成', async () => {
     const { commitSchemas, root, scheduler } = createRuntimeGraphHarness(undefined, {
       show: false,
     })
@@ -392,15 +409,16 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["show"],
+          triggerFields: ['show'],
           visible: () => false,
         },
         children: [],
       },
     ] as SchemxField[])
+
     await flushRuntimeGraph(scheduler)
 
     const group = expectGroup(root.childNodes.value[0])
@@ -409,10 +427,10 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["show"],
+          triggerFields: ['show'],
           visible: () =>
             new Promise<boolean>((resolve) => {
               resolveNext = resolve
@@ -431,10 +449,10 @@ describe("呈现状态运行时链路", () => {
     expect(group.presentationState.value.visible).toBe(true)
   })
 
-  it("容器异步 dependencies 的旧结果不能覆盖最新状态", async () => {
+  it('容器异步 dependencies 的旧结果不能覆盖最新状态', async () => {
     const { commitSchemas, formApi, root, scheduler } = createRuntimeGraphHarness(
       undefined,
-      { mode: "initial" }
+      { mode: 'initial' }
     )
 
     const requests: Array<{
@@ -444,10 +462,10 @@ describe("呈现状态运行时链路", () => {
 
     commitSchemas(root, [
       {
-        key: "profile",
-        label: "资料",
+        key: 'profile',
+        label: '资料',
         dependencies: {
-          triggerFields: ["mode"],
+          triggerFields: ['mode'],
           visible: (values) =>
             new Promise<boolean>((resolve) => {
               requests.push({ mode: (values as any).mode, resolve })
@@ -461,9 +479,9 @@ describe("呈现状态运行时链路", () => {
     requests[0].resolve(true)
     await flushRuntimeGraph(scheduler)
 
-    formApi.setFieldValue("mode", "old")
+    formApi.setFieldValue('mode', 'old')
     await vi.waitFor(() => expect(requests).toHaveLength(2))
-    formApi.setFieldValue("mode", "latest")
+    formApi.setFieldValue('mode', 'latest')
     await vi.waitFor(() => expect(requests).toHaveLength(3))
 
     requests[2].resolve(true)
@@ -485,7 +503,7 @@ describe("呈现状态运行时链路", () => {
  */
 function expectGroup(node: unknown): GroupNode {
   if (!isGroupNode(node as GroupNode | undefined)) {
-    throw new Error("expected group runtime node")
+    throw new Error('expected group runtime node')
   }
 
   return node as GroupNode
@@ -500,7 +518,7 @@ function expectGroup(node: unknown): GroupNode {
  */
 function expectDependency(node: unknown): DependencyNode {
   if (!isDependencyNode(node as DependencyNode | undefined)) {
-    throw new Error("expected dependency runtime node")
+    throw new Error('expected dependency runtime node')
   }
 
   return node as DependencyNode
@@ -515,7 +533,7 @@ function expectDependency(node: unknown): DependencyNode {
  */
 function expectField(node: unknown): FieldNode {
   if (!isFieldNode(node as FieldNode | undefined)) {
-    throw new Error("expected field runtime node")
+    throw new Error('expected field runtime node')
   }
 
   return node as FieldNode

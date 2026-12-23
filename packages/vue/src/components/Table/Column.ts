@@ -1,8 +1,8 @@
-import { h, toRaw } from "vue"
-import type { Component, FunctionalComponent, ThHTMLAttributes } from "vue"
+import { h, toRaw } from 'vue'
+import type { Component, FunctionalComponent, ThHTMLAttributes } from 'vue'
 
-import type { SchemxTableLayoutProps } from "./TableLayout"
-import type { SchemxViewTableColumnNode, Values } from "@schemx/core"
+import type { SchemxTableLayoutProps } from './TableLayout'
+import type { SchemxViewTableColumnNode, Values } from '@schemx/core'
 
 /**
  * 按用途注册表格列组件。配置式表格可以省略全部组件。
@@ -35,7 +35,7 @@ interface ColumnProps extends ThHTMLAttributes {
   /** 当前列使用的注册组件。 */
   readonly component?: Component
   /** HTML 布局的标签。组件式布局缺少注册项时可留空。 */
-  readonly fallback?: "th" | "td"
+  readonly fallback?: 'th' | 'td'
 }
 
 /**
@@ -52,5 +52,5 @@ export const Column: FunctionalComponent<ColumnProps> = (props, { attrs, slots }
   return props.fallback ? h(props.fallback, attrs, slots.default?.()) : null
 }
 
-Column.props = ["component", "fallback"]
+Column.props = ['component', 'fallback']
 Column.inheritAttrs = false

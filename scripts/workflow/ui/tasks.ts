@@ -3,8 +3,8 @@ import type {
   CommandResult,
   ExecuteCommandOptions,
   TerminalCommands,
-} from "./commands.ts"
-import type { StartTaskOptions, TerminalScopes } from "./scopes.ts"
+} from './commands.ts'
+import type { StartTaskOptions, TerminalScopes } from './scopes.ts'
 
 /**
  * 组合命令执行和任务反馈，输出策略与独立命令一致。
@@ -44,15 +44,15 @@ export interface TerminalTasks {
 // 所有状态归所属模块，本模块只组合必要操作。
 interface TasksOptions {
   // 开始与结束反馈使用同一实例的范围操作。
-  readonly startTask: TerminalScopes["startTask"]
+  readonly startTask: TerminalScopes['startTask']
   // 成功与其他收尾方式复用范围模块的幂等控制。
-  readonly succeedTask: TerminalScopes["succeedTask"]
+  readonly succeedTask: TerminalScopes['succeedTask']
   // 失败反馈接收原始异常，不在组合层重新格式化。
-  readonly failTask: TerminalScopes["failTask"]
+  readonly failTask: TerminalScopes['failTask']
   // 取消仅更新范围反馈。
-  readonly cancelTask: TerminalScopes["cancelTask"]
+  readonly cancelTask: TerminalScopes['cancelTask']
   // 子进程由命令模块拥有和跟踪。
-  readonly executeCommand: TerminalCommands["executeCommand"]
+  readonly executeCommand: TerminalCommands['executeCommand']
   // 释放后不再追加任务反馈。
   readonly isDisposed: () => boolean
   // 接管信号时等待统一宿主退出。
@@ -77,7 +77,7 @@ export function createTasks(options: TasksOptions): TerminalTasks {
   } = options
 
   // 将任意回调与任务反馈组合，返回原值并重新抛出原始异常。
-  const runTask: TerminalTasks["runTask"] = async <TResult>(
+  const runTask: TerminalTasks['runTask'] = async <TResult>(
     options: RunTaskOptions<TResult>
   ): Promise<TResult> => {
     // 组合操作自行持有任务标识，避免依赖隐式当前任务。
@@ -111,7 +111,7 @@ export function createTasks(options: TasksOptions): TerminalTasks {
         throw failure
       }
 
-      if (failure instanceof Error && failure.name === "AbortError") {
+      if (failure instanceof Error && failure.name === 'AbortError') {
         cancelTask({ taskId })
       } else {
         failTask({ taskId, error: failure })
@@ -122,7 +122,7 @@ export function createTasks(options: TasksOptions): TerminalTasks {
   }
 
   // 按命令退出码或终止信号反馈结果，不把非零退出转换成异常。
-  const runCommand: TerminalTasks["runCommand"] = async (
+  const runCommand: TerminalTasks['runCommand'] = async (
     options: RunCommandOptions
   ): Promise<CommandResult> => {
     // 组合操作自行持有任务标识，避免依赖隐式当前任务。
@@ -138,7 +138,7 @@ export function createTasks(options: TasksOptions): TerminalTasks {
 
       if (result.exitCode === 0) {
         succeedTask({ taskId })
-      } else if (result.signal === "SIGINT" || result.signal === "SIGTERM") {
+      } else if (result.signal === 'SIGINT' || result.signal === 'SIGTERM') {
         cancelTask({ taskId })
       } else {
         failTask({
@@ -160,7 +160,7 @@ export function createTasks(options: TasksOptions): TerminalTasks {
         throw failure
       }
 
-      if (failure instanceof Error && failure.name === "AbortError") {
+      if (failure instanceof Error && failure.name === 'AbortError') {
         cancelTask({ taskId })
       } else {
         failTask({ taskId, error: failure })

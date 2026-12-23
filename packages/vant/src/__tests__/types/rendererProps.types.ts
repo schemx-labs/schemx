@@ -1,11 +1,11 @@
-import SchemxForm, { useForm } from "../../index"
+import SchemxForm, { useForm } from '../../index'
 
 import type {
   CreateFormOptions,
   SchemxFormProps,
   SchemxRendererPropsMap,
-} from "../../index"
-import type { SchemxFormPlugin, SchemxInstance } from "@schemx/vue"
+} from '../../index'
+import type { SchemxFormPlugin, SchemxInstance } from '@schemx/vue'
 
 interface FormValues {
   name: string
@@ -41,9 +41,9 @@ const invalidInputPropType: SchemxRendererPropsMap<FormValues> = {
 const createFormOptions: CreateFormOptions<FormValues> = {
   schemas: [
     {
-      name: "province",
-      label: "城市",
-      componentType: "picker",
+      name: 'province',
+      label: '城市',
+      componentType: 'picker',
       dict: {
         api(values) {
           // @ts-expect-error 字典回调保留 FormValues。
@@ -51,7 +51,7 @@ const createFormOptions: CreateFormOptions<FormValues> = {
 
           return [{ text: values.province, value: values.province }]
         },
-        dependsOn: ["province"],
+        dependsOn: ['province'],
       },
     },
   ],
@@ -60,9 +60,9 @@ const createFormOptions: CreateFormOptions<FormValues> = {
 const formProps: SchemxFormProps<FormValues> = {
   schemas: [
     {
-      name: "province",
-      label: "城市",
-      componentType: "picker",
+      name: 'province',
+      label: '城市',
+      componentType: 'picker',
       // values 来自本次表单。
       dict: (values) => [{ text: values.name, value: values.name }],
     },
@@ -84,7 +84,7 @@ interface UiFormValues {
 const uiPlugin: SchemxFormPlugin = SchemxForm
 
 SchemxForm<UiFormValues>({
-  initialValues: { name: "" },
+  initialValues: { name: '' },
   onFinish: (values) => {
     values.name.trim()
     // @ts-expect-error 未声明的字段不能出现在包装组件的回调中。
@@ -93,7 +93,7 @@ SchemxForm<UiFormValues>({
 })
 
 const uiForm: SchemxInstance<UiFormValues> = useForm<UiFormValues>({
-  initialValues: { name: "" },
+  initialValues: { name: '' },
   schemaConfig: {
     required: {
       isEmpty: (value) => {

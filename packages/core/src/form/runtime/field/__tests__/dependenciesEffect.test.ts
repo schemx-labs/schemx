@@ -7,42 +7,42 @@
  * @module core/runtime/field/__tests__/dependenciesEffect.test
  */
 
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createFieldDependenciesEffect } from ".."
-import { createSignal } from "../../../../shared/reactivity"
-import { createScheduler } from "../../../../shared/scheduler"
-import { createScope } from "../../../../shared/scope"
-import { resolveDependencyOverrides } from "../../dependencies"
-import { createFieldNode } from "../../node/__tests__/nodeTestUtils"
+import { createFieldDependenciesEffect } from '..'
+import { createScope } from '../../../../shared'
+import { createSignal } from '../../../../shared/reactivity'
+import { createScheduler } from '../../../../shared/scheduler'
+import { resolveDependencyOverrides } from '../../dependencies'
+import { createFieldNode } from '../../node/__tests__/nodeTestUtils'
 import {
   createFieldRuntimeSignals,
   setFieldDependencyOverrides,
-} from "../../node/__tests__/signalsTestUtils"
+} from '../../node/__tests__/signalsTestUtils'
 
-import type { SchemxBaseField } from "../../../types"
-import type { FormRuntimeContext } from "../../context"
-import type { FieldNode } from "../../node"
+import type { FormRuntimeContext } from '../..'
+import type { SchemxBaseField } from '../../../types'
+import type { FieldNode } from '../../node'
 
 function createTestSchema(overrides: Partial<SchemxBaseField> = {}): SchemxBaseField {
   return {
-    componentType: "input",
-    label: "测试字段",
+    componentType: 'input',
+    label: '测试字段',
     visible: true,
     disabled: false,
     readonly: false,
     required: false,
-    placeholder: "请输入",
+    placeholder: '请输入',
     componentProps: {},
     rules: [],
-    validationTrigger: "onChange",
+    validationTrigger: 'onChange',
     ...overrides,
   } as SchemxBaseField
 }
 
 function readDiagnostics<T>(state: { diagnostics?: { value: T } }): T {
   if (!state.diagnostics) {
-    throw new Error("diagnostics 未启用")
+    throw new Error('diagnostics 未启用')
   }
 
   return state.diagnostics.value
@@ -52,32 +52,32 @@ function createDependenciesNode(
   schema: SchemxBaseField
 ): FieldNode<{ country?: string }> {
   const dependencyConfig = {
-    triggerFields: ["country" as const],
-    visible: (values: { country?: string }) => values.country === "CN",
-    required: (values: { country?: string }) => values.country === "CN",
-    showRequiredMark: (values: { country?: string }) => values.country === "US",
-    customDisplay: (values: { country?: string }) => values.country ?? "unknown",
+    triggerFields: ['country' as const],
+    visible: (values: { country?: string }) => values.country === 'CN',
+    required: (values: { country?: string }) => values.country === 'CN',
+    showRequiredMark: (values: { country?: string }) => values.country === 'US',
+    customDisplay: (values: { country?: string }) => values.country ?? 'unknown',
   }
 
   return createFieldNode<{ country?: string }>({
     id: 1,
-    key: "province",
-    configToken: Symbol("province"),
-    name: "province" as never,
+    key: 'province',
+    configToken: Symbol('province'),
+    name: 'province' as never,
     compiledSchema: {
       ...schema,
-      name: "province",
+      name: 'province',
       dependencies: dependencyConfig,
     } as never,
   })
 }
 
 // 用户场景 2：dependenciesEffect 写入 dependencyOverrides 的边界行为
-describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
-  it("动态属性异常日志应包含字段名与属性名", async () => {
-    const error = new Error("boom")
+describe('dependenciesEffect 写入 dependencyOverrides (US2)', () => {
+  it('动态属性异常日志应包含字段名与属性名', async () => {
+    const error = new Error('boom')
 
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     try {
       await expect(
@@ -88,11 +88,12 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
               throw error
             },
           } as never,
-          ["visible"],
+          ['visible'],
           { getFieldsSnapshot: () => ({}), getFieldsValue: () => ({}) } as any,
           '字段 "province"'
         )
       ).resolves.toEqual({})
+
       expect(consoleError).toHaveBeenCalledWith(
         '[schemx] 字段 "province" 动态属性 "visible" 解析错误',
         error
@@ -102,13 +103,13 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
     }
   })
 
-  it("setFieldDependencyOverrides 应该写入动态覆盖到 runtimeSignals", () => {
+  it('setFieldDependencyOverrides 应该写入动态覆盖到 runtimeSignals', () => {
     const schema = createTestSchema({ visible: true, disabled: false })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
@@ -117,8 +118,8 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
       state,
       { visible: false, disabled: true },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -126,13 +127,13 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
     expect(state.dependencyOverrides.value.disabled).toBe(true)
   })
 
-  it("dependencyOverrides 写入后 resolvedSchema 应自动更新", () => {
+  it('dependencyOverrides 写入后 resolvedSchema 应自动更新', () => {
     const schema = createTestSchema({ visible: true })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
@@ -141,44 +142,44 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
       state,
       { visible: false },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
     expect(state.resolvedSchema.value.visible).toBe(false)
   })
 
-  it("动态 readonlyPlaceholder 应写入最终有效字段状态", () => {
-    const schema = createTestSchema({ readonlyPlaceholder: "静态提示" })
+  it('动态 readonlyPlaceholder 应写入最终有效字段状态', () => {
+    const schema = createTestSchema({ readonlyPlaceholder: '静态提示' })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
 
     setFieldDependencyOverrides(
       state,
-      { readonlyPlaceholder: "动态提示" },
+      { readonlyPlaceholder: '动态提示' },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
-    expect(state.resolvedSchema.value.readonlyPlaceholder).toBe("动态提示")
+    expect(state.resolvedSchema.value.readonlyPlaceholder).toBe('动态提示')
   })
 
-  it("diagnostics 应记录 dependencies 来源", () => {
+  it('diagnostics 应记录 dependencies 来源', () => {
     const schema = createTestSchema()
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
@@ -187,26 +188,26 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
       state,
       { required: true },
       {
-        source: "dependencies",
-        triggerFields: ["type" as any],
+        source: 'dependencies',
+        triggerFields: ['type' as any],
         error: null,
       }
     )
 
     const diag = readDiagnostics(state)
 
-    expect(diag.lastUpdatedBy).toBe("dependencies")
-    expect(diag.triggerFields).toEqual(["type"])
-    expect(diag.overriddenKeys).toContain("required")
+    expect(diag.lastUpdatedBy).toBe('dependencies')
+    expect(diag.triggerFields).toEqual(['type'])
+    expect(diag.overriddenKeys).toContain('required')
   })
 
-  it("空动态覆盖不应影响 resolvedSchema", () => {
+  it('空动态覆盖不应影响 resolvedSchema', () => {
     const schema = createTestSchema({ visible: true, disabled: false })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "city" as any,
+      key: 'field-1',
+      name: 'city' as any,
       compiledSchema: schema,
     })
 
@@ -219,7 +220,7 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
       state,
       {},
       {
-        source: "dependencies",
+        source: 'dependencies',
         triggerFields: [],
       }
     )
@@ -231,14 +232,14 @@ describe("dependenciesEffect 写入 dependencyOverrides (US2)", () => {
 })
 
 // 用户场景 3：异步依赖响应中的竞态条件处理
-describe("异步 dependencies 竞态处理 (US3)", () => {
-  it("最新结果应该获胜，旧结果不应覆盖", () => {
+describe('异步 dependencies 竞态处理 (US3)', () => {
+  it('最新结果应该获胜，旧结果不应覆盖', () => {
     const schema = createTestSchema({ visible: true })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
     })
 
@@ -247,8 +248,8 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       { visible: false },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -257,8 +258,8 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       { visible: true },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -266,13 +267,13 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
     expect(state.resolvedSchema.value.visible).toBe(true)
   })
 
-  it("错误回退时不应覆盖上一次成功的动态覆盖", () => {
+  it('错误回退时不应覆盖上一次成功的动态覆盖', () => {
     const schema = createTestSchema({ visible: true })
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
@@ -282,8 +283,8 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       { visible: false },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -292,9 +293,9 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       {},
       {
-        source: "dependencies",
+        source: 'dependencies',
         triggerFields: [],
-        error: new Error("解析失败"),
+        error: new Error('解析失败'),
       }
     )
 
@@ -304,13 +305,13 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
     expect(readDiagnostics(state).error).not.toBeNull()
   })
 
-  it("diagnostics 应记录版本递增", () => {
+  it('diagnostics 应记录版本递增', () => {
     const schema = createTestSchema()
 
     const state = createFieldRuntimeSignals({
       nodeId: 1,
-      key: "field-1",
-      name: "province" as any,
+      key: 'field-1',
+      name: 'province' as any,
       compiledSchema: schema,
       debug: true,
     })
@@ -321,8 +322,8 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       { visible: false },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -334,8 +335,8 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
       state,
       { visible: true },
       {
-        source: "dependencies",
-        triggerFields: ["country" as any],
+        source: 'dependencies',
+        triggerFields: ['country' as any],
       }
     )
 
@@ -346,13 +347,13 @@ describe("异步 dependencies 竞态处理 (US3)", () => {
 })
 
 // 用户场景 2：createDependenciesEffect 完整流程——从监听触发字段到写入 runtimeSignals
-describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
-  it("只应写入 dependencyOverrides，并驱动 resolvedSchema", async () => {
+describe('createDependenciesEffect 写入 runtimeSignals (US2)', () => {
+  it('只应写入 dependencyOverrides，并驱动 resolvedSchema', async () => {
     const scheduler = createScheduler()
 
     const scope = createScope()
 
-    const values = createSignal<{ country?: string }>({ country: "US" })
+    const values = createSignal<{ country?: string }>({ country: 'US' })
 
     const schema = createTestSchema({ visible: true })
 
@@ -372,7 +373,7 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
         const next: Record<string, unknown> = {}
 
         for (const path of paths) {
-          const key = Array.isArray(path) ? String(path.at(-1) ?? "") : String(path)
+          const key = Array.isArray(path) ? String(path.at(-1) ?? '') : String(path)
 
           next[key] = current[key as keyof typeof current]
         }
@@ -384,13 +385,13 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
     const context = {
       formApi: formApi as unknown as FormRuntimeContext<{
         country?: string
-      }>["formApi"],
+      }>['formApi'],
       scheduler,
     } as unknown as FormRuntimeContext<{ country?: string }>
 
     createFieldDependenciesEffect({
       context,
-      taskId: "field:test:dependencies",
+      taskId: 'field:test:dependencies',
       node,
       scope,
     })
@@ -401,31 +402,33 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
       visible: false,
       required: false,
       showRequiredMark: true,
-      customDisplay: "US",
+      customDisplay: 'US',
     })
+
     expect(node.resolvedSchema.value.visible).toBe(false)
     expect(node.resolvedSchema.value.required).toBe(false)
 
-    values.value = { country: "CN" }
+    values.value = { country: 'CN' }
     await scheduler.whenIdle()
 
     expect(node.dependencyOverrides.value).toEqual({
       visible: true,
       required: true,
       showRequiredMark: false,
-      customDisplay: "CN",
+      customDisplay: 'CN',
     })
+
     expect(node.resolvedSchema.value.visible).toBe(true)
     expect(node.resolvedSchema.value.required).toBe(true)
     expect(node.resolvedSchema.value.showRequiredMark).toBe(false)
   })
 
-  it("旧 dependencies 异步结果晚于新结果完成时不应覆盖最新 dependencyOverrides", async () => {
+  it('旧 dependencies 异步结果晚于新结果完成时不应覆盖最新 dependencyOverrides', async () => {
     const scheduler = createScheduler()
 
     const scope = createScope()
 
-    const values = createSignal<{ country?: string }>({ country: "US" })
+    const values = createSignal<{ country?: string }>({ country: 'US' })
 
     const schema = createTestSchema({ visible: true })
 
@@ -436,13 +439,14 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
     const dependencyConfig = node.compiledSchema.value.dependencies
 
     if (!dependencyConfig) {
-      throw new Error("dependencies 节点缺少 dependencyConfig")
+      throw new Error('dependencies 节点缺少 dependencyConfig')
     }
 
     dependencyConfig.visible = vi
       .fn()
       .mockReturnValueOnce(slowVisible.promise)
       .mockResolvedValueOnce(true) as any
+
     const formApi = {
       getFieldValue: (field: unknown) =>
         (values.value as Record<string, unknown>)[String(field)],
@@ -457,7 +461,7 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
         const next: Record<string, unknown> = {}
 
         for (const path of paths) {
-          const key = Array.isArray(path) ? String(path.at(-1) ?? "") : String(path)
+          const key = Array.isArray(path) ? String(path.at(-1) ?? '') : String(path)
 
           next[key] = current[key as keyof typeof current]
         }
@@ -469,18 +473,18 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
     const context = {
       formApi: formApi as unknown as FormRuntimeContext<{
         country?: string
-      }>["formApi"],
+      }>['formApi'],
       scheduler,
     } as unknown as FormRuntimeContext<{ country?: string }>
 
     createFieldDependenciesEffect({
       context,
-      taskId: "field:test:async-dependencies",
+      taskId: 'field:test:async-dependencies',
       node,
       scope,
     })
 
-    values.value = { country: "CN" }
+    values.value = { country: 'CN' }
     await Promise.resolve()
 
     slowVisible.resolve(false)
@@ -490,8 +494,9 @@ describe("createDependenciesEffect 写入 runtimeSignals (US2)", () => {
       visible: true,
       required: true,
       showRequiredMark: false,
-      customDisplay: "CN",
+      customDisplay: 'CN',
     })
+
     expect(node.resolvedSchema.value.visible).toBe(true)
     expect(node.resolvedSchema.value.required).toBe(true)
   })

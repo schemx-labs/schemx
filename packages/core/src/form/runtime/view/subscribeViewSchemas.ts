@@ -6,11 +6,11 @@
  *
  * @module core/runtime/view/subscribeViewSchemas
  */
-import { createDebouncedSignalWatch } from "../../../shared/reactivity"
+import { createDebouncedSignalWatch } from '../../../shared/reactivity'
 
-import type { Values } from "../../types"
-import type { RootNode } from "../node"
-import type { SchemxViewSchema } from "./index"
+import type { Values } from '../../types'
+import type { RootNode } from '../node'
+import type { SchemxViewSchema } from './types'
 
 /**
  * 订阅 ViewSchemas 变化。
@@ -35,10 +35,10 @@ export function subscribeViewSchemas<TValues extends Values = Values>(
       try {
         onChange(viewSchemas)
       } catch (error) {
-        console.error("[schemx] viewSchemas 订阅回调执行错误", error)
+        console.error('[schemx] viewSchemas 订阅回调执行错误', error)
       }
     },
-    { immediate: true, edges: ["leading", "trailing"] }
+    { immediate: true, edges: ['leading', 'trailing'] }
   )
 
   // Root scope 拥有 watch；Runtime 销毁时无需调用方额外 unsubscribe。

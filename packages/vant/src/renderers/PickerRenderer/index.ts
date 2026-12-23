@@ -3,7 +3,7 @@
  *
  * @module renderers/PickerRenderer
  */
-import PickerRendererComponent from "./index.vue"
+import PickerRendererComponent from './index.vue'
 
 export default PickerRendererComponent
-export type { PickerRendererProps, PickerFieldNames, PickerValue } from "./types"
+export type { PickerRendererProps, PickerFieldNames, PickerValue } from './types'

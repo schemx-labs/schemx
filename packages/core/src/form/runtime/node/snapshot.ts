@@ -1,9 +1,9 @@
 /**
  * 节点更新和生命周期使用的普通数据快照；不创建响应式资源。
  */
-import { isDependencyNode, isDynamicNode, isFieldNode } from "./helper"
+import { isDependencyNode, isDynamicNode, isFieldNode } from './helper'
 
-import type { LifecycleHooks } from "../lifecycle"
+import type { LifecycleHooks } from '../lifecycle'
 import type {
   DynamicRowState,
   FieldDependencyOverrides,
@@ -11,7 +11,7 @@ import type {
   NodeId,
   PresentationDependencyOverrides,
   SchemaNode,
-} from "./types"
+} from './types'
 import type {
   NamePath,
   SchemxBaseField,
@@ -19,7 +19,7 @@ import type {
   SchemxDynamicField,
   SchemxGroupField,
   Values,
-} from "../../types"
+} from '../../types'
 
 /**
  * 按节点类型保留资源更新需要的旧配置。
@@ -30,7 +30,7 @@ export type NodeUpdateSnapshot<TValues extends Values = Values> =
       /**
        * 字段配置及改名前的路径。
        */
-      readonly type: "field"
+      readonly type: 'field'
       /**
        * 字段更新前的编译配置，只读复用不可变输入。
        */
@@ -44,7 +44,7 @@ export type NodeUpdateSnapshot<TValues extends Values = Values> =
       /**
        * 分组的旧配置。
        */
-      readonly type: "group"
+      readonly type: 'group'
       /**
        * 分组更新前的编译配置，只读复用不可变输入。
        */
@@ -54,7 +54,7 @@ export type NodeUpdateSnapshot<TValues extends Values = Values> =
       /**
        * 动态子树的旧配置和行位置。
        */
-      readonly type: "dependency"
+      readonly type: 'dependency'
       /**
        * 动态依赖更新前的编译配置，只读复用不可变输入。
        */
@@ -68,7 +68,7 @@ export type NodeUpdateSnapshot<TValues extends Values = Values> =
       /**
        * 数组模板的旧配置。
        */
-      readonly type: "dynamic"
+      readonly type: 'dynamic'
       /**
        * 动态数组更新前的编译配置，只读复用不可变输入。
        */
@@ -103,7 +103,7 @@ interface NodeSnapshotIdentity {
  */
 export type NodeSnapshot<TValues extends Values = Values> = NodeSnapshotIdentity &
   (
-    | (Extract<NodeUpdateSnapshot<TValues>, { type: "field" }> & {
+    | (Extract<NodeUpdateSnapshot<TValues>, { type: 'field' }> & {
         /**
          * 当前字段动态覆盖，不包含 Signal。
          */
@@ -115,7 +115,7 @@ export type NodeSnapshot<TValues extends Values = Values> = NodeSnapshotIdentity
       })
     | (Extract<
         NodeUpdateSnapshot<TValues>,
-        { type: "group" | "dependency" | "dynamic" }
+        { type: 'group' | 'dependency' | 'dynamic' }
       > & {
         /**
          * 当前容器动态覆盖。
@@ -126,8 +126,8 @@ export type NodeSnapshot<TValues extends Values = Values> = NodeSnapshotIdentity
          */
         readonly childIds: readonly NodeId[]
       } & (
-          | { readonly type: "group" | "dependency" }
-          | { readonly type: "dynamic"; readonly rows: readonly DynamicRowState[] }
+          | { readonly type: 'group' | 'dependency' }
+          | { readonly type: 'dynamic'; readonly rows: readonly DynamicRowState[] }
         ))
   )
 
@@ -149,7 +149,7 @@ export function captureNodeUpdate<TValues extends Values>(
 ): NodeUpdateSnapshot<TValues> {
   if (isFieldNode(node)) {
     return {
-      type: "field",
+      type: 'field',
       compiledSchema: node.compiledSchema.peek(),
       name: node.name.peek(),
     }
@@ -157,17 +157,17 @@ export function captureNodeUpdate<TValues extends Values>(
 
   if (isDependencyNode(node)) {
     return {
-      type: "dependency",
+      type: 'dependency',
       compiledSchema: node.compiledSchema.peek(),
       dynamicRow: node.dynamicRow,
     }
   }
 
   if (isDynamicNode(node)) {
-    return { type: "dynamic", compiledSchema: node.compiledSchema.peek() }
+    return { type: 'dynamic', compiledSchema: node.compiledSchema.peek() }
   }
 
-  return { type: "group", compiledSchema: node.compiledSchema.peek() }
+  return { type: 'group', compiledSchema: node.compiledSchema.peek() }
 }
 
 /**
@@ -193,7 +193,7 @@ export function createNodeSnapshot<TValues extends Values>(
 
     return Object.freeze({
       ...base,
-      type: "field",
+      type: 'field',
       compiledSchema: node.compiledSchema.peek(),
       name: node.name.peek(),
       diagnostics:
@@ -214,7 +214,7 @@ export function createNodeSnapshot<TValues extends Values>(
   if (isDynamicNode(node)) {
     return Object.freeze({
       ...base,
-      type: "dynamic",
+      type: 'dynamic',
       compiledSchema: node.compiledSchema.peek(),
       childIds,
       // row 是本阶段的行位置；复制行记录，保留业务数据的独立所有权。
@@ -227,7 +227,7 @@ export function createNodeSnapshot<TValues extends Values>(
   if (isDependencyNode(node)) {
     return Object.freeze({
       ...base,
-      type: "dependency",
+      type: 'dependency',
       compiledSchema: node.compiledSchema.peek(),
       childIds,
       dynamicRow:
@@ -237,7 +237,7 @@ export function createNodeSnapshot<TValues extends Values>(
 
   return Object.freeze({
     ...base,
-    type: "group",
+    type: 'group',
     compiledSchema: node.compiledSchema.peek(),
     childIds,
   })

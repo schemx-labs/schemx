@@ -1,5 +1,5 @@
-import type { DictionaryRefreshOptions } from "../../shared/dictionary/types"
-import type { ColumnDictionaryChannel, TableDictionaryResult } from "../dictionary/types"
+import type { DictionaryRefreshOptions } from '../../shared/dictionary'
+import type { ColumnDictionaryChannel, TableDictionaryResult } from '../dictionary'
 
 /**
  * 表格实例上按列标识操作字典的方法。
@@ -61,14 +61,14 @@ export function createTableDictionary(access: TableDictionaryAccess): TableDicti
     run: (channel: ColumnDictionaryChannel) => Promise<TableDictionaryResult>
   ): Promise<TableDictionaryResult> => {
     if (access.isDisposed()) {
-      return Promise.resolve({ ok: false, reason: "disposed" })
+      return Promise.resolve({ ok: false, reason: 'disposed' })
     }
 
     // 只对已提交的列字典执行命令。
     const channel = access.getChannel(key)
 
     if (!channel) {
-      return Promise.resolve({ ok: false, reason: "unregistered" })
+      return Promise.resolve({ ok: false, reason: 'unregistered' })
     }
 
     return run(channel)

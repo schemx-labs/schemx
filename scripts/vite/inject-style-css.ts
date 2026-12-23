@@ -1,6 +1,6 @@
-import { posix } from "node:path"
+import { posix } from 'node:path'
 
-import type { Plugin } from "vite-plus"
+import type { Plugin } from 'vite-plus'
 
 /**
  * 在库的 ESM 入口中引入构建出的 CSS，保留消费者自动加载样式的行为。
@@ -10,22 +10,22 @@ import type { Plugin } from "vite-plus"
  */
 export function injectStyleCss(): Plugin {
   return {
-    name: "schemx:inject-style-css",
+    name: 'schemx:inject-style-css',
     generateBundle: {
-      order: "post",
+      order: 'post',
       handler(_outputOptions, bundle) {
         const styleAsset = Object.values(bundle).find(
           (output) =>
-            output.type === "asset" && posix.basename(output.fileName) === "style.css"
+            output.type === 'asset' && posix.basename(output.fileName) === 'style.css'
         )
 
         if (!styleAsset) return
 
         for (const output of Object.values(bundle)) {
           if (
-            output.type !== "chunk" ||
+            output.type !== 'chunk' ||
             !output.isEntry ||
-            !output.fileName.endsWith(".mjs")
+            !output.fileName.endsWith('.mjs')
           ) {
             continue
           }
@@ -35,7 +35,7 @@ export function injectStyleCss(): Plugin {
             styleAsset.fileName
           )
 
-          const importPath = relativePath.startsWith(".")
+          const importPath = relativePath.startsWith('.')
             ? relativePath
             : `./${relativePath}`
 

@@ -4,7 +4,7 @@
  * @module renderers/SensitiveInputRenderer/types
  */
 
-import type { SchemxInputProps } from "../../components/Input/types"
+import type { SchemxInputProps } from '../../components/Input/types'
 
 export type SensitiveInputValue = string
 
@@ -18,7 +18,7 @@ export type SensitiveMaskFormatter = (
 
 export interface SensitiveInputRendererProps extends Omit<
   SchemxInputProps,
-  "type" | "value" | "onChange"
+  'type' | 'value' | 'onChange'
 > {
   /** 当前真实值 */
   value?: SensitiveInputValue

@@ -1,9 +1,9 @@
-import { onMounted, onScopeDispose, onUpdated, shallowRef } from "vue"
-import type { Ref, ShallowRef } from "vue"
+import { onMounted, onScopeDispose, onUpdated, shallowRef } from 'vue'
+import type { Ref, ShallowRef } from 'vue'
 
-import { measureSearchLayout } from "../utils/searchLayout"
+import { measureSearchLayout } from '../utils/searchLayout'
 
-import type { SearchLayoutMeasurement } from "../utils/searchLayout"
+import type { SearchLayoutMeasurement } from '../utils/searchLayout'
 
 /**
  * 观察已渲染条件的尺寸；尺寸变化不修改字段或折叠状态。
@@ -87,13 +87,13 @@ export function useSearchLayout(
   }
 
   onMounted(() => {
-    if (typeof ResizeObserver !== "undefined") {
+    if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(scheduleMeasure)
     }
 
     measure()
     // 不支持 ResizeObserver 时仍响应窗口缩放。
-    window.addEventListener("resize", scheduleMeasure)
+    window.addEventListener('resize', scheduleMeasure)
   })
 
   // Schema 增删、显隐或布局配置更新后读取最新根级列。
@@ -101,7 +101,8 @@ export function useSearchLayout(
 
   onScopeDispose(() => {
     observer?.disconnect()
-    window.removeEventListener("resize", scheduleMeasure)
+    window.removeEventListener('resize', scheduleMeasure)
+
     if (frame !== undefined) {
       cancelAnimationFrame(frame)
     }

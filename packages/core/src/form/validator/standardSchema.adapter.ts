@@ -4,14 +4,14 @@
  * @module core/validator/standardSchema.adapter
  */
 
-import type { NamePath, StandardSchemaV1, Values } from "../types"
+import type { NamePath, StandardSchemaV1, Values } from '../types'
 import type {
   ValidationAdapter,
   ValidationRule,
   ValidationRuleContext,
   ValidationRuleIssue,
   ValidationRuleResult,
-} from "./index"
+} from './types'
 
 /**
  * Standard Schema V1 校验规则适配器契约。
@@ -43,7 +43,7 @@ export interface StandardSchemaValidationAdapter extends ValidationAdapter<
    * @param context - 当前字段的名称和标签等解析上下文。
    * @returns 由 Validator 执行的原生校验规则列表。
    */
-  resolve: ValidationAdapter<StandardSchemaV1<unknown, unknown>>["resolve"]
+  resolve: ValidationAdapter<StandardSchemaV1<unknown, unknown>>['resolve']
 }
 
 /**
@@ -70,7 +70,7 @@ export function createStandardSchemaAdapter(): StandardSchemaValidationAdapter {
    * @param input - 已通过 `isRule()` 识别的 Standard Schema 规则。
    * @returns 由 Validator 执行的原生校验规则列表。
    */
-  const resolve: StandardSchemaValidationAdapter["resolve"] = <
+  const resolve: StandardSchemaValidationAdapter['resolve'] = <
     TValue,
     TValues extends Values,
     TName extends NamePath<TValues>,
@@ -78,14 +78,14 @@ export function createStandardSchemaAdapter(): StandardSchemaValidationAdapter {
     input: StandardSchemaV1<TValue, unknown>
   ) => {
     if (!isStandardSchema(input)) {
-      throw new TypeError("Standard Schema 规则输入必须实现 Standard Schema V1 协议")
+      throw new TypeError('Standard Schema 规则输入必须实现 Standard Schema V1 协议')
     }
 
     return [createStandardSchemaValidationRule<TValue, TValues, TName>(input)]
   }
 
   return {
-    id: Symbol("built-in-standard-schema"),
+    id: Symbol('built-in-standard-schema'),
     isRule: isStandardSchema,
     resolve,
   }
@@ -144,7 +144,7 @@ async function validateStandardSchema<
 ): Promise<ValidationRuleResult> {
   if (context.signal.aborted) return { valid: true }
 
-  const result = await schema["~standard"].validate(value)
+  const result = await schema['~standard'].validate(value)
 
   if (context.signal.aborted) return { valid: true }
 
@@ -162,7 +162,7 @@ function toValidationResult(
 ): ValidationRuleResult {
   const issues =
     result.issues?.map<ValidationRuleIssue>((issue) => ({
-      type: "validation",
+      type: 'validation',
       message: issue.message,
     })) ?? []
 
@@ -178,22 +178,22 @@ function toValidationResult(
  * @returns 值是否包含版本、供应商和校验函数均有效的 `~standard` 协议对象。
  */
 function isStandardSchema(value: unknown): value is StandardSchemaV1<unknown, unknown> {
-  if (value === null || typeof value !== "object") {
+  if (value === null || typeof value !== 'object') {
     return false
   }
 
   // 先确认对象包含 Standard Schema 规定的协议属性。
-  if (!Object.hasOwn(value, "~standard")) {
+  if (!Object.hasOwn(value, '~standard')) {
     return false
   }
 
-  const standard = (value as { "~standard"?: unknown })["~standard"]
+  const standard = (value as { '~standard'?: unknown })['~standard']
 
   return (
-    typeof standard === "object" &&
+    typeof standard === 'object' &&
     standard !== null &&
     (standard as { version?: unknown }).version === 1 &&
-    typeof (standard as { vendor?: unknown }).vendor === "string" &&
-    typeof (standard as { validate?: unknown }).validate === "function"
+    typeof (standard as { vendor?: unknown }).vendor === 'string' &&
+    typeof (standard as { validate?: unknown }).validate === 'function'
   )
 }

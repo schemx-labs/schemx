@@ -1,4 +1,4 @@
-export { createTableRenderer, createTableRendererRegistry } from "./rendererRegistry"
+export { createTableRenderer, createTableRendererRegistry } from './rendererRegistry'
 
 export type {
   SchemxTableRendererDefinition,
@@ -9,4 +9,4 @@ export type {
   TableRendererEntry,
   TableRendererRegistry,
   TableRendererTransformContext,
-} from "./rendererRegistry"
+} from './rendererRegistry'

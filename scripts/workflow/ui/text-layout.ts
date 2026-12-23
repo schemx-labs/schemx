@@ -2,7 +2,7 @@
 /**
  * SGR 颜色序列。用字符码构造，避免正则中出现裸控制字符。
  */
-const ANSI_SGR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g")
+const ANSI_SGR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
 
 /**
  * 将颜色序列与可见文字分开，换行时不会切断转义序列。
@@ -12,7 +12,7 @@ const ANSI_PARTS = new RegExp(`(${ANSI_SGR.source})`)
 /**
  * 按字素计算宽度，避免切开组合字符。
  */
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 /**
  * 汉字、全角字符和默认以图形呈现的 emoji 占两个终端列。
@@ -32,7 +32,7 @@ export function visibleWidth(text: string): number {
   let width = 0
 
   // 删除颜色后按字素遍历，组合标记不单独占列。
-  for (const { segment } of GRAPHEMES.segment(text.replace(ANSI_SGR, ""))) {
+  for (const { segment } of GRAPHEMES.segment(text.replace(ANSI_SGR, ''))) {
     width += WIDE_CHARACTER.test(segment) ? 2 : 1
   }
 
@@ -52,19 +52,19 @@ export function wrapText(text: string, width: number): readonly string[] {
   const lines: string[] = []
 
   // 每个显式段落独立换行，段落间空行不会被折叠。
-  for (const paragraph of text.split("\n")) {
+  for (const paragraph of text.split('\n')) {
     // 当前行保留原始 ANSI 序列及已经追加的字素。
-    let line = ""
+    let line = ''
 
     // 只记录当前行可见宽度，不把控制序列作为字符计数。
     let lineWidth = 0
 
     // 累计本段落的样式序列，自动换行后重放以延续颜色。
-    let styles = ""
+    let styles = ''
 
     // 捕获组保留颜色片段，避免拆断转义序列。
     for (const part of paragraph.split(ANSI_PARTS)) {
-      if (part.startsWith("\u001B[")) {
+      if (part.startsWith('\u001B[')) {
         line += part
         styles += part
 
@@ -77,7 +77,7 @@ export function wrapText(text: string, width: number): readonly string[] {
         const segmentWidth = visibleWidth(segment)
 
         if (lineWidth > 0 && lineWidth + segmentWidth > Math.max(1, width)) {
-          lines.push(styles === "" ? line : `${line}\u001B[0m`)
+          lines.push(styles === '' ? line : `${line}\u001B[0m`)
           line = styles
           lineWidth = 0
         }

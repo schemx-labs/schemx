@@ -1,10 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { relative, resolve, sep } from "node:path"
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { relative, resolve, sep } from 'node:path'
 
-import { loadWorkspaceSourceContext, resolveSourceEntries } from "./config.js"
+import { loadWorkspaceSourceContext, resolveSourceEntries } from './config.js'
 
-import type { WorkspaceSourceContext } from "./config.js"
-import type { WorkspaceSourceOptions, WorkspaceSourceSyncResult } from "./types.js"
+import type { WorkspaceSourceContext } from './config.js'
+import type { WorkspaceSourceOptions, WorkspaceSourceSyncResult } from './types.js'
 
 /**
  * Write the generated paths only when their contents changed.
@@ -17,16 +17,16 @@ export function writeWorkspaceSourcePaths(
   const paths: Record<string, string[]> = {}
 
   for (const [specifier, source] of Object.entries(resolveSourceEntries(context))) {
-    const target = relative(context.projectRoot, source).split(sep).join("/")
+    const target = relative(context.projectRoot, source).split(sep).join('/')
 
-    paths[specifier] = [target.startsWith(".") ? target : `./${target}`]
+    paths[specifier] = [target.startsWith('.') ? target : `./${target}`]
   }
 
-  const filePath = resolve(context.projectRoot, "tsconfig.workspace-source.json")
+  const filePath = resolve(context.projectRoot, 'tsconfig.workspace-source.json')
 
   const content = `${JSON.stringify({ compilerOptions: { paths } }, null, 2)}\n`
 
-  const changed = !existsSync(filePath) || readFileSync(filePath, "utf8") !== content
+  const changed = !existsSync(filePath) || readFileSync(filePath, 'utf8') !== content
 
   if (changed) {
     writeFileSync(filePath, content)

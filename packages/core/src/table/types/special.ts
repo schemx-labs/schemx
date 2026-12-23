@@ -1,6 +1,6 @@
-import type { SchemxTableGroupSchemaDefinition } from "./group"
-import type { TableColumnByComp } from "./leaf"
-import type { Values } from "../../shared/path/types"
+import type { SchemxTableGroupSchemaDefinition } from './group'
+import type { TableColumnByComp } from './leaf'
+import type { Values } from '../../shared/path'
 
 /**
  * 上层包可通过声明合并为特殊列增加配置，配置会随原始 Schema 传给适配层。

@@ -4,11 +4,11 @@
  * @module renderers/CheckboxRenderer/types
  */
 
-import type { CheckboxProps } from "vant"
+import type { CheckboxProps } from 'vant'
 
-import type { SchemxBaseComponentProps } from "@schemx/vue"
+import type { SchemxBaseComponentProps } from '@schemx/vue'
 
-export type CheckboxOptionValue = CheckboxProps["name"]
+export type CheckboxOptionValue = CheckboxProps['name']
 export type CheckboxValue = CheckboxOptionValue[] | string
 
 /**
@@ -17,7 +17,7 @@ export type CheckboxValue = CheckboxOptionValue[] | string
  * 描述单个复选项的配置信息。
  */
 export interface CheckboxOption extends Partial<
-  Omit<CheckboxProps, "modelValue" | "onUpdate:modelValue" | "onChange" | "name">
+  Omit<CheckboxProps, 'modelValue' | 'onUpdate:modelValue' | 'onChange' | 'name'>
 > {
   /** 选项标签 */
   label?: string
@@ -35,10 +35,10 @@ export interface CheckboxOption extends Partial<
 export interface CheckboxRendererProps
   /* @vue-ignore */
   extends
-    Omit<SchemxBaseComponentProps, "onChange" | "onBlur" | "value" | "onUpdate:value">,
+    Omit<SchemxBaseComponentProps, 'onChange' | 'onBlur' | 'value' | 'onUpdate:value'>,
     /* @vue-ignore */
     Partial<
-      Omit<CheckboxProps, "modelValue" | "onUpdate:modelValue" | "onChange" | "name">
+      Omit<CheckboxProps, 'modelValue' | 'onUpdate:modelValue' | 'onChange' | 'name'>
     > {
   /** 当前值，支持选项值数组或逗号分隔的兼容字符串 */
   value?: CheckboxValue

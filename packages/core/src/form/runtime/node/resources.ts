@@ -6,7 +6,7 @@
  * @module core/runtime/node/resources
  */
 
-import { batchUpdates } from "../../../shared/reactivity"
+import { batchUpdates } from '../../../shared/reactivity'
 import {
   createFieldKey,
   getSchemaKind,
@@ -14,28 +14,28 @@ import {
   isDynamicSchema,
   isFieldSchema,
   isGroupSchema,
-} from "../../utils"
+} from '../../utils'
 import {
   mountDependencyResources,
   unmountDependencyResources,
   updateDependencyResources,
-} from "../dependencies"
+} from '../dependencies'
 import {
   mountDynamicResources,
   unmountDynamicResources,
   updateDynamicResources,
-} from "../dynamic"
+} from '../dynamic'
 import {
   mountFieldResources,
   unmountFieldResources,
   updateFieldResources,
-} from "../field"
+} from '../field'
 import {
   mountPresentationResources,
   unmountPresentationResources,
   updatePresentationResources,
-} from "../presentation"
-import { attachNodeViewSchemas, detachNodeViewSchemas } from "../view/viewProjection"
+} from '../presentation'
+import { attachNodeViewSchemas, detachNodeViewSchemas } from '../view'
 
 import {
   isDependencyNode,
@@ -43,14 +43,14 @@ import {
   isFieldNode,
   isGroupNode,
   updateFieldDiagnostics,
-} from "./helper"
+} from './helper'
 
-import type { NodeManager } from "./nodeManager"
-import type { NodeUpdateSnapshot } from "./snapshot"
-import type { ContainerNode, SchemaNode } from "./types"
-import type { NamePath, Values } from "../../types"
-import type { SchemaCompileResult } from "../compiler"
-import type { ChildReconciler, FormRuntimeContext } from "../context"
+import type { ChildReconciler, FormRuntimeContext } from '..'
+import type { NodeManager } from './nodeManager'
+import type { NodeUpdateSnapshot } from './snapshot'
+import type { ContainerNode, SchemaNode } from './types'
+import type { NamePath, Values } from '../../types'
+import type { SchemaCompileResult } from '../compiler'
 
 /**
  * 挂载 Node 的领域资源和 ViewSchema computed。
@@ -132,6 +132,7 @@ export function unmountNodeResources<TValues extends Values>(
 ): void {
   // 身份已随树结构移除退出活动索引；preserve 仅决定 Store 数据是否保留。
   node.disposed.value = true
+
   if (isFieldNode(node)) {
     node.pathController.abort()
   }
@@ -172,24 +173,24 @@ function updateDomainResources<TValues extends Values>(
   context: FormRuntimeContext<TValues>,
   childReconciler: ChildReconciler<TValues>
 ): NamePath<TValues> | undefined {
-  if (isFieldNode(node) && previousNode.type === "field") {
+  if (isFieldNode(node) && previousNode.type === 'field') {
     return updateFieldResources(node, previousNode, context)
   }
 
-  if (isGroupNode(node) && previousNode.type === "group") {
+  if (isGroupNode(node) && previousNode.type === 'group') {
     updatePresentationResources(node, previousNode, context)
 
     return undefined
   }
 
-  if (isDynamicNode(node) && previousNode.type === "dynamic") {
+  if (isDynamicNode(node) && previousNode.type === 'dynamic') {
     updatePresentationResources(node, previousNode, context)
     updateDynamicResources(node, previousNode, context, childReconciler)
 
     return undefined
   }
 
-  if (isDependencyNode(node) && previousNode.type === "dependency") {
+  if (isDependencyNode(node) && previousNode.type === 'dependency') {
     updateDependencyResources(node, previousNode, context, childReconciler)
 
     return undefined
@@ -293,8 +294,9 @@ function applyNodeConfig<TValues extends Values>(
     node.compiledSchema.value = desired.schema
     nodeManager.updatePaths([{ nodeId: node.id, path: desired.schema.name }])
     previousPathController?.abort()
+
     updateFieldDiagnostics(node, {
-      lastUpdatedBy: "static-schema",
+      lastUpdatedBy: 'static-schema',
       triggerFields: [],
       overriddenKeys: [],
       error: null,
@@ -321,6 +323,7 @@ function applyNodeConfig<TValues extends Values>(
   if (isDynamicNode(node) && isDynamicSchema<TValues>(desired.schema)) {
     node.configToken = desired.configToken
     node.compiledSchema.value = desired.schema
+
     nodeManager.updatePaths([
       {
         nodeId: node.id,

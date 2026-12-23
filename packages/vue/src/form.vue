@@ -1,19 +1,19 @@
 <script setup lang="ts" generic="TValues extends Values = Values">
-  import { computed, getCurrentInstance, useSlots } from "vue"
-  import type { Slots } from "vue"
+  import { computed, getCurrentInstance, useSlots } from 'vue'
+  import type { Slots } from 'vue'
 
-  import { getFormCreator, getFormUi } from "./adapter/formCreators"
-  import Action from "./components/Action"
-  import SchemaList from "./components/SchemaList"
-  import { formComponentDefaults } from "./config/formComponentDefaults"
-  import { useFormComponent, useScrollToField, useViewSchemas } from "./hooks"
+  import { getFormCreator, getFormUi } from './adapter/formCreators'
+  import Action from './components/Action'
+  import SchemaList from './components/SchemaList'
+  import { formComponentDefaults } from './config/formComponentDefaults'
+  import { useFormComponent, useScrollToField, useViewSchemas } from './hooks'
 
-  import type { SchemxFormProps, SchemxRowConfig } from "./types"
-  import type { SchemxViewSchema, Values } from "@schemx/core"
+  import type { SchemxFormProps, SchemxRowConfig } from './types'
+  import type { SchemxViewSchema, Values } from '@schemx/core'
 
-  import "./styles/index.css"
+  import './styles/index.css'
 
-  defineOptions({ name: "SchemxForm", inheritAttrs: false })
+  defineOptions({ name: 'SchemxForm', inheritAttrs: false })
 
   // Form 保留省略 schemas 时使用空数组的既有行为。
   const props = withDefaults(defineProps<SchemxFormProps<TValues>>(), {
@@ -25,7 +25,7 @@
   })
 
   // 将共享接入逻辑产生的模型快照发送给消费端。
-  const emit = defineEmits<{ "update:modelValue": [value: TValues] }>()
+  const emit = defineEmits<{ 'update:modelValue': [value: TValues] }>()
 
   // 创建器只从当前公开组件定义读取，保持工厂隔离。
   const owner = getCurrentInstance()
@@ -40,7 +40,7 @@
   const { form, config } = useFormComponent<TValues>(
     props,
     // values 是 Core 同步出的完整业务模型。
-    (values) => emit("update:modelValue", values),
+    (values) => emit('update:modelValue', values),
     creator
   )
 
@@ -62,7 +62,7 @@
     Object.fromEntries(
       Object.entries(slots).filter(
         // name 是消费端提供的插槽名。
-        ([name]) => name !== "submitter" && name !== "resetter"
+        ([name]) => name !== 'submitter' && name !== 'resetter'
       )
     )
 
@@ -93,6 +93,7 @@
         <template v-if="slots.submitter" #submitter="slotProps">
           <component :is="slots.submitter" v-bind="slotProps" />
         </template>
+
         <template v-if="slots.resetter" #resetter="slotProps">
           <component :is="slots.resetter" v-bind="slotProps" />
         </template>

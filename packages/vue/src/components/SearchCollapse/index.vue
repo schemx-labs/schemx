@@ -1,16 +1,16 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance, ref, useSlots, watchEffect } from "vue"
-  import type { Slot } from "vue"
+  import { computed, getCurrentInstance, ref, useSlots, watchEffect } from 'vue'
+  import type { Slot } from 'vue'
 
-  import { useSearchCollapse } from "../../hooks/useSearchCollapse"
-  import { useSearchLayout } from "../../hooks/useSearchLayout"
-  import { useSearchTransition } from "../../hooks/useSearchTransition"
-  import Button from "../Button"
+  import { useSearchCollapse } from '../../hooks/useSearchCollapse'
+  import { useSearchLayout } from '../../hooks/useSearchLayout'
+  import { useSearchTransition } from '../../hooks/useSearchTransition'
+  import Button from '../Button'
 
   import type {
     SchemxSearchCollapseAction,
     SchemxSearchCollapseSlotProps,
-  } from "../../types"
+  } from '../../types'
 
   /**
    * 搜索折叠容器配置；内容和操作区由插槽提供。
@@ -22,7 +22,7 @@
     collapse?: SchemxSearchCollapseAction
   }
 
-  defineOptions({ name: "SchemxSearchCollapse", inheritAttrs: false })
+  defineOptions({ name: 'SchemxSearchCollapse', inheritAttrs: false })
 
   // 调用方传入的折叠策略，不接收或修改业务 Schema。
   const props = withDefaults(defineProps<Props>(), { collapse: true })
@@ -79,15 +79,16 @@
         // 首行之外的列仅在实际收起时禁用交互。
         const hidden = isCollapsed.value && index >= measurement.firstRowCount
 
-        column.toggleAttribute("inert", hidden)
+        column.toggleAttribute('inert', hidden)
+
         if (hidden) {
-          column.setAttribute("aria-hidden", "true")
+          column.setAttribute('aria-hidden', 'true')
         } else {
-          column.removeAttribute("aria-hidden")
+          column.removeAttribute('aria-hidden')
         }
       })
     },
-    { flush: "post" }
+    { flush: 'post' }
   )
 
   // 只透传按钮外观，原生行为和折叠点击由容器固定管理。
@@ -95,7 +96,7 @@
     Object.fromEntries(
       Object.entries(collapseConfig.value.buttonProps ?? {}).filter(
         // name 是调用方提供的按钮属性名。
-        ([name]) => name !== "nativeType" && name !== "native-type" && name !== "onClick"
+        ([name]) => name !== 'nativeType' && name !== 'native-type' && name !== 'onClick'
       )
     )
   )
@@ -130,8 +131,10 @@
         <slot />
       </div>
     </div>
+
     <div v-if="slots.actions || showToggle" class="schemx-search-actions">
       <slot name="actions" />
+
       <span
         v-if="showToggle"
         v-show="canCollapse"
@@ -146,6 +149,7 @@
           :collapsed="isCollapsed"
           :toggle="toggleCollapse"
         />
+
         <Button
           v-else
           v-bind="collapseButtonProps"
@@ -159,8 +163,8 @@
         >
           {{
             requestedCollapsed
-              ? (collapseConfig.expandText ?? "展开")
-              : (collapseConfig.collapseText ?? "收起")
+              ? (collapseConfig.expandText ?? '展开')
+              : (collapseConfig.collapseText ?? '收起')
           }}
         </Button>
       </span>

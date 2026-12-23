@@ -4,10 +4,17 @@
  * @module core/adapter/formStateAdapter
  */
 
-export { createFormStateAdapter } from "./createFormStateAdapter"
+export { createFormStateAdapter } from './createFormStateAdapter'
+
 export type {
   FieldSnapshotSource,
   FieldStateSnapshot,
   FormStateAdapter,
   SnapshotSource,
-} from "./types"
+} from './types'
+
+export {
+  getFormStateAdapterContext,
+  setFormStateAdapterContext,
+  type FormStateAdapterContext,
+} from './context'

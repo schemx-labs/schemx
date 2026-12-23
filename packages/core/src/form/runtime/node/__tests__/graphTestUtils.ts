@@ -6,22 +6,22 @@
  *
  * @module core/runtime/node/__tests__/graphTestUtils
  */
-import { vi } from "vite-plus/test"
+import { vi } from 'vite-plus/test'
 
-import { createNodeManager } from ".."
-import { createSignal } from "../../../../shared/reactivity"
-import { createScheduler, type Scheduler } from "../../../../shared/scheduler"
-import { createFormConfig } from "../../../config/createFormConfig"
-import { createStore } from "../../../store/store"
-import { createSchemaCompiler, type SchemaCompiler } from "../../compiler"
-import { createReconciler } from "../../reconciler"
-import { createRuntimeNodeFactory, type RuntimeNodeFactory } from "../factory"
+import { createNodeManager } from '..'
+import { createRuntimeNodeFactory, type RuntimeNodeFactory } from '..'
+import { createSignal } from '../../../../shared/reactivity'
+import { createScheduler, type Scheduler } from '../../../../shared/scheduler'
+import { createFormConfig } from '../../../config'
+import { createStore } from '../../../store'
+import { createSchemaCompiler, type SchemaCompiler } from '../../compiler'
+import { createReconciler } from '../../reconciler'
 
-import type { ParentNode, RootNode } from ".."
-import type { SchemxField, SchemxFormApi, SchemxInstance, Values } from "../../../types"
-import type { FormRuntimeContext } from "../../context"
-import type { Reconciler } from "../../reconciler"
-import type { NodeLifecycleHooks } from "../snapshot"
+import type { ParentNode, RootNode } from '..'
+import type { NodeLifecycleHooks } from '..'
+import type { FormRuntimeContext } from '../..'
+import type { SchemxField, SchemxFormApi, SchemxInstance, Values } from '../../../types'
+import type { Reconciler } from '../../reconciler'
 
 /**
  * 运行时图测试夹具的接口类型，包含 context、root、scheduler 及 formApi。
@@ -57,8 +57,8 @@ export function createFieldSchema<TValues extends Values = Values>(
   return {
     key,
     name: name as any,
-    label: "label",
-    componentType: "text",
+    label: 'label',
+    componentType: 'text',
   } as SchemxField<TValues>
 }
 
@@ -75,8 +75,8 @@ export function createRawFieldSchema<TValues extends Values = Values>(
   return {
     key,
     name: name as any,
-    label: "",
-    componentType: "text",
+    label: '',
+    componentType: 'text',
   } as SchemxField<TValues>
 }
 
@@ -234,7 +234,7 @@ export async function flushRuntimeGraph(scheduler: Scheduler): Promise<void> {
 
 function normalizeName(name: unknown): string {
   if (Array.isArray(name)) {
-    return name.map((part) => String(part)).join(".")
+    return name.map((part) => String(part)).join('.')
   }
 
   return String(name)

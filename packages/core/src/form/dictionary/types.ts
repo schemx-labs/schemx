@@ -5,11 +5,10 @@
  *
  * @module core/dictionary/types
  */
+import { resolveDictionaryTarget } from '../../shared/dictionary'
 
-import { resolveDictionaryTarget } from "../../shared/dictionary/target"
-
-import type { DictionaryKeyMap } from "../../shared/dictionary/types"
-import type { NamePath, SchemxInstance, Values } from "../types"
+import type { DictionaryKeyMap } from '../../shared/dictionary'
+import type { NamePath, SchemxInstance, Values } from '../types'
 
 /**
  * 字典状态。
@@ -19,7 +18,7 @@ import type { NamePath, SchemxInstance, Values } from "../types"
  * - `success`：请求成功、本地写入，或因 `shouldFetch` 跳过而得到空列表
  * - `failed`：最近一次请求失败
  */
-export type FieldDictionaryStatus = "idle" | "loading" | "success" | "failed"
+export type FieldDictionaryStatus = 'idle' | 'loading' | 'success' | 'failed'
 
 /**
  * 字典操作失败原因。
@@ -27,7 +26,7 @@ export type FieldDictionaryStatus = "idle" | "loading" | "success" | "failed"
  * 使用 `failed` 而非 `error`，避免与结果上的 `error` 字段混淆。
  */
 export type FieldDictionaryFailureReason =
-  "unregistered" | "disposed" | "aborted" | "failed"
+  'unregistered' | 'disposed' | 'aborted' | 'failed'
 
 /**
  * 字段字典配置。
@@ -141,7 +140,7 @@ export type SchemxDictionaryInput<
   TForm extends SchemxInstance<TValues> = SchemxInstance<TValues>,
 > =
   | SchemxDictionary<TValues, TResponse, TOption, TForm>
-  | SchemxDictionary<TValues, TResponse, TOption, TForm>["api"]
+  | SchemxDictionary<TValues, TResponse, TOption, TForm>['api']
   | false
 
 /**
@@ -158,7 +157,7 @@ export function isSchemxDictionary<
 >(
   input: SchemxDictionaryInput<TValues, TResponse, TOption, TForm> | undefined
 ): input is SchemxDictionary<TValues, TResponse, TOption, TForm> {
-  return typeof input === "object" && input !== null && "api" in input
+  return typeof input === 'object' && input !== null && 'api' in input
 }
 
 /**
@@ -179,12 +178,12 @@ export function normalizeSchemxDictionary<
     return undefined
   }
 
-  if (typeof input === "function") {
+  if (typeof input === 'function') {
     return { api: input }
   }
 
-  if (!isSchemxDictionary(input) || typeof input.api !== "function") {
-    throw new TypeError("[schemx] 字段 dict 必须提供 api 函数，或设为 false。")
+  if (!isSchemxDictionary(input) || typeof input.api !== 'function') {
+    throw new TypeError('[schemx] 字段 dict 必须提供 api 函数，或设为 false。')
   }
 
   resolveDictionaryTarget(input.targetKey)

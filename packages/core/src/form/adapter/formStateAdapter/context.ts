@@ -1,10 +1,10 @@
-import type { ReadonlySignal } from "../../../shared/reactivity"
-import type { FormConfigModel } from "../../config/createFormConfig"
-import type { Store } from "../../store"
-import type { SchemxInstance, Values } from "../../types"
+import type { ReadonlySignal } from '../../../shared/reactivity'
+import type { FormConfigModel } from '../../config'
+import type { Store } from '../../store'
+import type { SchemxInstance, Values } from '../../types'
 
 // 可枚举 Symbol 随框架实例复制，适配器无需公开的 form.state 入口。
-const contextKey = Symbol("schemx:form-state-adapter-context")
+const contextKey = Symbol('schemx:form-state-adapter-context')
 
 /**
  * 适配器直接读取的表单操作和配置模型，不额外聚合状态。
@@ -39,7 +39,7 @@ export interface FormStateAdapterContext<TValues extends Values> {
  */
 type FormStateAdapterServices<TValues extends Values> = Omit<
   FormStateAdapterContext<TValues>,
-  "form"
+  'form'
 >
 
 /**
@@ -74,7 +74,7 @@ export function getFormStateAdapterContext<TValues extends Values>(
     FormStateAdapterContext<TValues> | undefined
 
   if (!context) {
-    throw new TypeError("[schemx] Form is missing its adapter context.")
+    throw new TypeError('[schemx] Form is missing its adapter context.')
   }
 
   return context

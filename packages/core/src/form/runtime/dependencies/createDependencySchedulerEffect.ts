@@ -4,15 +4,15 @@
  * @module core/runtime/dependencies/createDependencySchedulerEffect
  */
 
-import { createSignalEffect, runSignalUntracked } from "../../../shared/reactivity"
-import { createAbortableTaskRunner } from "../../../shared/scheduler"
+import { createSignalEffect, runSignalUntracked } from '../../../shared/reactivity'
+import { createAbortableTaskRunner } from '../../../shared/scheduler'
 
-import { createGuardedFormApi } from "./guardedFormApi"
+import { createGuardedFormApi } from './guardedFormApi'
 
-import type { SchedulerTaskPriority } from "../../../shared/scheduler"
-import type { Scope } from "../../../shared/scope"
-import type { NamePath, SchemxFormApi, Values } from "../../types"
-import type { FormRuntimeContext } from "../context"
+import type { FormRuntimeContext } from '..'
+import type { Scope } from '../../../shared'
+import type { SchedulerTaskPriority } from '../../../shared/scheduler'
+import type { NamePath, SchemxFormApi, Values } from '../../types'
 
 /**
  * 依赖任务调度 effect 的控制句柄。
@@ -185,7 +185,7 @@ export function createDependencySchedulerEffect<TValues extends Values, TResult>
   const schedule = (): void => {
     scheduler.schedule({
       id: options.taskId,
-      priority: options.priority ?? "normal",
+      priority: options.priority ?? 'normal',
       scope: effectScope,
       run: () => {
         // taskRunner 已自行注册异步任务，队列任务无需重复返回同一 Promise。

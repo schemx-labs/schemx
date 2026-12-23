@@ -2,13 +2,13 @@
  * 为 Vue Form 定义挂载插件安装能力，避免创建器加载时触发默认组件安装。
  */
 
-import type { App } from "vue"
+import type { App } from 'vue'
 
-import Field from "../components/Field"
-import { provideSchemxAppConfig } from "../context"
+import Field from '../components/Field'
+import { provideSchemxAppConfig } from '../context'
 
-import type SchemxForm from "../formRuntime.js"
-import type { SchemxConfig } from "@schemx/core"
+import type SchemxForm from '../formRuntime.js'
+import type { SchemxFormConfig } from '@schemx/core'
 
 /**
  * SchemxForm 插件安装选项
@@ -25,7 +25,7 @@ import type { SchemxConfig } from "@schemx/core"
  * })
  * ```
  */
-export interface SchemxInstallOptions extends SchemxConfig {}
+export interface SchemxInstallOptions extends SchemxFormConfig {}
 
 /**
  * 挂载了 Vue 插件安装方法和 `Field` 子组件的 Form 组件类型。
@@ -59,7 +59,7 @@ export function withInstall(component: typeof SchemxForm): SchemxFormPlugin {
       provideSchemxAppConfig(app, { form: options })
     }
 
-    app.component("SchemxForm", component)
+    app.component('SchemxForm', component)
   }
 
   return Object.assign(component, { install, Field })
