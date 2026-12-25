@@ -1,7 +1,7 @@
 import { get } from 'es-toolkit/compat'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSchemas } from '../../..'
+import { createFormSchemas } from '../../..'
 import { createScope } from '../../../../shared'
 import { createSignal, createSignalEffect } from '../../../../shared/reactivity'
 import { createScheduler } from '../../../../shared/scheduler'
@@ -52,7 +52,7 @@ afterEach(() => {
  */
 function setup(users: unknown[], options: ArrayOptions = {}) {
   // 本用例持有并更新的 Schema source。
-  const schemas = createSchemas<Values>([
+  const schemas = createFormSchemas<Values>([
     {
       key: 'users',
       name: 'users',

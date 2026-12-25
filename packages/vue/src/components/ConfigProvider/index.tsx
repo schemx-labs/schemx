@@ -10,7 +10,7 @@ import { computed, defineComponent, type PropType } from 'vue'
 
 import { provideConfigProviderContext } from '../../context'
 
-import type { SchemxTableDisplayOptions } from '../../config/tableDisplayOptions'
+import type { VueSchemxTableConfig } from '../../config/tableDisplayOptions'
 import type { SchemxConfigProviderOptions } from '../../context'
 import type {
   SchemxButtonComponent,
@@ -45,7 +45,7 @@ const ConfigProvider = defineComponent({
 
   props: {
     form: { type: Object as PropType<SchemxFormConfig>, default: undefined },
-    table: { type: Object as PropType<SchemxTableDisplayOptions>, default: undefined },
+    table: { type: Object as PropType<VueSchemxTableConfig>, default: undefined },
     debug: { type: Boolean, default: undefined },
     schedulerOptions: { type: Object as PropType<SchedulerOptions>, default: undefined },
     validationConcurrency: { type: Number, default: undefined },

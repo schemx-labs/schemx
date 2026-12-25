@@ -31,12 +31,14 @@ export type {
   RendererTransformContext,
 } from './form/registry'
 
+export type { RegistryOptions } from './shared/registry'
+
 export type {
-  RegistryOptions,
+  ResolveEntryOptions,
   RendererDictionaryDescriptor,
   SchemxRendererKey,
   SchemxRendererDefinition,
-} from './shared/registry'
+} from './form/registry'
 
 export type {
   CreateFormOptions,
@@ -62,7 +64,7 @@ export type { FormAdapter } from './form/adapter/formAdapter'
 
 export { isSchemxDictionary, normalizeSchemxDictionary } from './form/dictionary'
 
-export type { DictionaryKeyMap } from './shared/dictionary'
+export type { DictionaryKeyMap } from './form/dictionary'
 
 export type {
   FieldDictionaryChannel,
@@ -77,6 +79,8 @@ export type {
 
 export { getFormCreationConfig, type FormCreationSnapshot } from './form/adapter'
 
+export { getTableCreationConfig, type TableCreationSnapshot } from './table/adapter'
+
 export type {
   SchedulerDiagnostics,
   SchedulerOptions,
@@ -90,12 +94,12 @@ export {
   type SchemxFormConfig,
 } from './form/config'
 
-export {
-  createSchemas,
-  isSchemxSchemas,
-  type SchemxSchemas,
-  type SchemxSchemasInput,
-  type SchemxSchemasListener,
+export { createFormSchemas, isSchemxFormSchemas } from './form'
+
+export type {
+  SchemxFormSchemas,
+  SchemxFormSchemasInput,
+  SchemxFormSchemasListener,
 } from './form'
 
 export type { NodeId } from './form/runtime/node'

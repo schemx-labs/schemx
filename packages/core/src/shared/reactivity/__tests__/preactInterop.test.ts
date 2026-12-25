@@ -1,7 +1,7 @@
 import { effect, signal } from '@preact/signals-core'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSchemas, createSignalEffect } from '../../..'
+import { createFormSchemas, createSignalEffect } from '../../..'
 
 describe('Core 与外部 Preact Signals 互操作', () => {
   it('Core effect 追踪外部 signal', () => {
@@ -20,7 +20,7 @@ describe('Core 与外部 Preact Signals 互操作', () => {
   })
 
   it('外部 Preact effect 追踪公开的 Schema source signal', () => {
-    const source = createSchemas()
+    const source = createFormSchemas()
 
     const listener = vi.fn()
 

@@ -7,8 +7,31 @@
  */
 import { resolveDictionaryTarget } from '../../shared/dictionary'
 
-import type { DictionaryKeyMap } from '../../shared/dictionary'
 import type { NamePath, SchemxInstance, Values } from '../types'
+import type { ArrayTarget, OptionOf } from '../../shared/dictionary'
+import type { SchemxRendererDefinition } from '../registry/rendererDefinition'
+
+/**
+ * 将后端选项字段映射为 `label`、`value`、`children` 和 `disabled`，保留原字段。
+ */
+export interface DictionaryKeyMap {
+  /**
+   * 显示文本字段名，例如 `name`。
+   */
+  readonly labelKey?: string
+  /**
+   * 选项值字段名，例如 `code`。
+   */
+  readonly valueKey?: string
+  /**
+   * 子选项字段名，声明时递归映射子节点。
+   */
+  readonly childrenKey?: string
+  /**
+   * 禁用状态字段名，例如 `forbidden`。
+   */
+  readonly disabledKey?: string
+}
 
 /**
  * 字典状态。
@@ -303,3 +326,64 @@ export interface FieldDictionaryChannel<TOption = unknown> {
    */
   dispose(): void
 }
+
+/**
+ * 默认目标可以省略，自定义目标需要显式配置。
+ * @typeParam TTarget - 数组属性名。
+ */
+type Target<TTarget extends string> = TTarget extends 'options'
+  ? { targetKey?: TTarget }
+  : { targetKey: TTarget }
+
+/**
+ * 直接加载的响应必须是最终选项。需要转换时允许任意原始响应。
+ * @typeParam TValues - 完整表单值。
+ * @typeParam TOption - 组件接收的单项类型。
+ */
+type DictionarySource<TValues extends Values, TOption> =
+  | (Omit<
+      SchemxDictionary<TValues, readonly TOption[], TOption>,
+      'formatter' | 'keys'
+    > & {
+      /** 直接加载不执行响应转换。 */
+      formatter?: never
+      /** 直接加载不需要字段映射。 */
+      keys?: never
+    })
+  | (SchemxDictionary<TValues, unknown, TOption> &
+      (
+        | {
+            formatter: NonNullable<
+              SchemxDictionary<TValues, unknown, TOption>['formatter']
+            >
+          }
+        | { keys: DictionaryKeyMap }
+      ))
+
+/**
+ * 已知组件的字典目标及选项类型。
+ * @typeParam TValues - 完整表单值。
+ * @typeParam TProps - 对应 Renderer 的 Props。
+ */
+type DictionaryForProps<TValues extends Values, TProps> =
+  | {
+      [TTarget in ArrayTarget<TProps>]: Target<TTarget> &
+        DictionarySource<TValues, OptionOf<TProps[TTarget]>>
+    }[ArrayTarget<TProps>]
+  | ('options' extends ArrayTarget<TProps>
+      ? SchemxDictionary<
+          TValues,
+          readonly OptionOf<TProps['options' & keyof TProps]>[]
+        >['api']
+      : never)
+
+/**
+ * 字段字典配置，按组件类型关联选项。无 Props 声明时使用通用配置。
+ * @typeParam TValues - 完整表单值。
+ * @typeParam TKey - 当前 Renderer 类型。
+ */
+export type FieldDictionaryConfig<TValues extends Values, TKey extends string> =
+  | false
+  | (TKey extends keyof SchemxRendererDefinition<TValues>
+      ? DictionaryForProps<TValues, SchemxRendererDefinition<TValues>[TKey]>
+      : SchemxDictionaryInput<TValues>)

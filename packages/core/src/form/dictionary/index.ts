@@ -10,11 +10,12 @@ export { createFieldDictionaryChannel } from './createChannel'
 
 export { isSchemxDictionary, normalizeSchemxDictionary } from './types'
 
+export { normalizeDictionaryOptions } from './normalizeOptions'
+
 export type { FieldDictionaryChannelOptions } from './createChannel'
 
-export type { FieldDictionaryConfig } from './fieldConfig'
-
 export type {
+  DictionaryKeyMap,
   FieldDictionaryChannel,
   FieldDictionaryFailureReason,
   FieldDictionaryOptionsAction,
@@ -23,4 +24,5 @@ export type {
   FieldDictionaryStatus,
   SchemxDictionary,
   SchemxDictionaryInput,
+  FieldDictionaryConfig,
 } from './types'

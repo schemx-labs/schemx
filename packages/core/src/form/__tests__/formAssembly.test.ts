@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { createForm } from '..'
-import { createSchemas } from '..'
+import { createFormSchemas } from '..'
 import * as schedulers from '../../shared/scheduler'
 import * as adapterContext from '../adapter/formStateAdapter/context'
 import * as rules from '../api/rules'
@@ -16,6 +16,34 @@ import * as validators from '../validator'
 import type { SchemxDependencyField, SchemxField, Values } from '../types'
 
 describe('Form 的完整装配与资源清理', () => {
+  it('组装实例时保留公开操作和内部资源的边界', () => {
+    const form = createForm()
+
+    try {
+      expect(form).toEqual(
+        expect.objectContaining({
+          getViewSchemas: expect.any(Function),
+          validate: expect.any(Function),
+          registerPresetRule: expect.any(Function),
+        })
+      )
+
+      for (const key of [
+        'api',
+        'rulesApi',
+        'mount',
+        'dispose',
+        'validator',
+        'getFieldContext',
+        'updateFieldConfig',
+      ]) {
+        expect(form).not.toHaveProperty(key)
+      }
+    } finally {
+      form.destroy()
+    }
+  })
+
   it.each([false, true])('处理首次挂载钩子发布的新 Schema（批次内：%s）', (batched) => {
     // 首次挂载的字段和钩子内发布的下一版字段。
     const first = { name: 'first', label: '首个字段', componentType: 'input' }
@@ -23,7 +51,7 @@ describe('Form 的完整装配与资源清理', () => {
     const second = { name: 'second', label: '后续字段', componentType: 'input' }
 
     // 表单与挂载钩子共用的 Schema source。
-    const schemas = createSchemas([first])
+    const schemas = createFormSchemas([first])
 
     // 挂载首个节点时发布后续版本。
     const mounted = vi.fn().mockImplementationOnce(() => schemas.set([second]))
@@ -64,7 +92,7 @@ describe('Form 的完整装配与资源清理', () => {
     const third = { name: 'third', label: '第三个字段', componentType: 'input' }
 
     // 保存调用方最后输入的共享 source。
-    const schemas = createSchemas([first])
+    const schemas = createFormSchemas([first])
 
     // 通过公开 API 提交 schema 的表单。
     const form = createForm({ schemas })
@@ -119,7 +147,7 @@ describe('Form 的完整装配与资源清理', () => {
     }
 
     // 两个表单共享同一份原始输入。
-    const schemas = createSchemas<SharedValues>([dependency])
+    const schemas = createFormSchemas<SharedValues>([dependency])
 
     const first = createForm({ schemas, initialValues: { enabled: true } })
 
@@ -176,7 +204,7 @@ describe('Form 的完整装配与资源清理', () => {
 
   it('同一 Schema source 更新字段身份和公开视图', () => {
     // 本用例持有并更新的 Schema source。
-    const schemas = createSchemas<{ name?: string; email?: string }>([
+    const schemas = createFormSchemas<{ name?: string; email?: string }>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 
@@ -229,7 +257,7 @@ describe('Form 的完整装配与资源清理', () => {
 
   it('重复销毁安全，之后 source 更新不再注册字段', () => {
     // 本用例持有并更新的 Schema source。
-    const schemas = createSchemas<Values>([
+    const schemas = createFormSchemas<Values>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 
@@ -282,7 +310,7 @@ describe('Form 的完整装配与资源清理', () => {
 
   it('先发布终态和取消订阅，再清理节点值，最后停止公开 effect', () => {
     // 本用例持有并更新的 Schema source。
-    const schemas = createSchemas<Values>([
+    const schemas = createFormSchemas<Values>([
       {
         name: 'name',
         label: '姓名',
@@ -346,7 +374,7 @@ describe('Form 的完整装配与资源清理', () => {
 
   it('订阅建立时同步销毁 Form，晚返回的取消函数仍只执行一次', () => {
     // 本用例持有并更新的 Schema source。
-    const schemas = createSchemas([])
+    const schemas = createFormSchemas([])
 
     // 记录晚返回的订阅清理是否恰好执行一次。
     const unsubscribe = vi.fn()
@@ -446,7 +474,7 @@ describe('Form 的完整装配与资源清理', () => {
     // 规则装配失败由校验域清理 Validator，后续失败由 Form 统一清理。
     const failingFactory =
       stage === 'rules'
-        ? vi.spyOn(rules, 'createFormRules').mockImplementationOnce(() => {
+        ? vi.spyOn(rules, 'createFormRulesApi').mockImplementationOnce(() => {
             throw failure
           })
         : vi.spyOn(compilers, 'createSchemaCompiler').mockImplementationOnce(() => {

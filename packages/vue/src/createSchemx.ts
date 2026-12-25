@@ -5,28 +5,20 @@ import { defaultConfig } from './config/defaultConfig'
 import { presetRuleRegistry } from './utils/presetRuleProvider'
 
 import type { SchemxTableComponent } from './components/Table'
-import type { SchemxTableAdapter } from './components/Table/adapter'
-import type { SchemxTableDisplayOptions } from './config/tableDisplayOptions'
+import type { VueSchemxTableConfig } from './config/tableDisplayOptions'
 import type {
   CreateFormOptions,
   SchemxApi,
   SchemxConfig,
   SchemxFactoryConfig,
   SchemxInstance,
-  SchemxTableConfig,
   Values,
 } from '@schemx/core'
 
 /**
- * Vue 层可选择整套表格布局。
+ * Vue 表格工厂选项，组合 Core Table 共享配置与 Vue 框架层展示默认值（如 emptyText）。
  */
-export interface VueSchemxTableFactoryOptions
-  extends SchemxTableConfig, SchemxTableDisplayOptions {
-  /**
-   * 工厂提供给新 Table 的布局适配器，未配置时采用原生 HTML 表格。
-   */
-  readonly adapter?: SchemxTableAdapter
-}
+export type VueSchemxTableFactoryOptions = VueSchemxTableConfig
 
 /**
  * 带 Vue 表格布局配置的工厂选项。
@@ -40,7 +32,7 @@ export interface CreateVueSchemxFactoryOptions extends SchemxConfig {
  */
 export interface VueSchemxFactoryConfig extends SchemxFactoryConfig {
   /**
-   * 表格的 Vue 层配置。
+   * 表格的共享配置。
    */
   readonly table: Readonly<VueSchemxTableFactoryOptions>
 }
@@ -75,19 +67,9 @@ export const createSchemx: VueSchemxFactoryCreator = function createSchemx(
     form: { schemaConfig: defaultConfig, presetRuleRegistry },
   })
 
-  const table: VueSchemxTableFactoryOptions = factory.getSchemxTableConfig()
-
-  const { adapter, emptyText, tableComponent, columnComponents } = table
-
-  const renderTable = adapter?.renderTable.bind(adapter)
-
   return {
     ...factory,
-    SchemxTable: createTableComponent(factory.createTable, renderTable, {
-      emptyText,
-      tableComponent,
-      columnComponents,
-    }),
+    SchemxTable: createTableComponent(factory.createTable),
   }
 }
 

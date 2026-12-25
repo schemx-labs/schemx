@@ -6,10 +6,12 @@ import {
   createTableRendererRegistry,
   createTableSchemas,
   getLeafColumns,
+  getTableCreationConfig,
   isSchemaBase,
   isSchemaGroup,
   isSchemaSpecial,
 } from '../..'
+import { mergeTableConfig } from '../config'
 
 import type {
   SchemxTableGroupSchema,
@@ -31,6 +33,13 @@ declare module '../../index' {
      * @param row - 单元格所在的数据行。
      */
     getCellClass?: (row: TRow) => string
+  }
+
+  /**
+   * 测试适配层声明的表格级共享扩展配置。
+   */
+  interface SchemxTableConfigDefinition {
+    tableDensity?: 'compact' | 'comfortable'
   }
 }
 
@@ -762,6 +771,28 @@ describe('Core Table', () => {
     table.destroy()
   })
 
+  it('显式转换器字段会包装 Table 组件，无效转换器保留旧条目', () => {
+    const registry = createTableRendererRegistry()
+
+    const component = { component: {} }
+
+    registry.register('badge', { component, transformProps: undefined })
+
+    const previous = registry.getEntry('badge')
+
+    expect(previous?.component).toBe(component)
+    expect(registry.has('badge')).toBe(true)
+
+    const invalidTransform: unknown = { component: {}, transformProps: 'invalid' }
+
+    expect(() => registry.register('badge', invalidTransform)).toThrow(
+      /badge.*transformProps/
+    )
+
+    expect(registry.getEntry('badge')).toBe(previous)
+    expect(registry.get('badge')).toBe(previous)
+  })
+
   it('同工厂的表格默认独立，注册变更不通知列视图订阅者', () => {
     const factory = createSchemx()
 
@@ -825,7 +856,7 @@ describe('Core Table', () => {
       dictionary: { targetKey: 'items' },
     })
 
-    expect(shared.get('badge')).toBe(direct.getRendererEntry('badge'))
+    expect(shared.getEntry('badge')).toBe(direct.getRendererEntry('badge'))
 
     expect(inherited.getRendererEntry('badge')?.dictionary).toEqual({
       targetKey: 'items',
@@ -838,7 +869,7 @@ describe('Core Table', () => {
     const localBadge = { name: 'LocalBadge' }
 
     overridden.registerRenderer('badge', localBadge)
-    expect(local.get('badge')?.component).toBe(localBadge)
+    expect(local.getEntry('badge')?.component).toBe(localBadge)
     expect(inherited.getRenderer('badge')).toBe(sharedBadge)
 
     factory.configureSchemx({ debug: true })
@@ -989,5 +1020,136 @@ describe('Core Table', () => {
     )
 
     table.destroy()
+  })
+
+  it('行标识按实例配置、列声明、工厂默认的顺序解析', () => {
+    const rows = [
+      { id: 1, code: 'A-1', key: 'k1' },
+      { id: 2, code: 'A-2', key: 'k2' },
+    ]
+
+    const factory = createSchemx({ table: { rowId: 'key' } })
+
+    const useFactoryDefault = factory.createTable({
+      rows,
+      schemas: [{ name: 'id', label: '编号' }],
+    })
+
+    const useColumnRowId = factory.createTable({
+      rows,
+      schemas: [{ name: 'code', label: '编码', rowId: 'code' }],
+    })
+
+    const useInstanceRowId = factory.createTable({
+      rows,
+      schemas: [{ name: 'code', label: '编码', rowId: 'code' }],
+      rowId: 'id',
+    })
+
+    try {
+      expect(useFactoryDefault.getRowById('k2')).toBe(rows[1])
+      expect(useFactoryDefault.getRowById(2)).toBeUndefined()
+
+      expect(useColumnRowId.getRowById('A-2')).toBe(rows[1])
+      expect(useColumnRowId.getRowById('k2')).toBeUndefined()
+
+      expect(useInstanceRowId.getRowById(2)).toBe(rows[1])
+      expect(useInstanceRowId.getRowById('A-2')).toBeUndefined()
+    } finally {
+      useFactoryDefault.destroy()
+      useColumnRowId.destroy()
+      useInstanceRowId.destroy()
+    }
+  })
+
+  it('实例创建快照合并共享扩展配置并隔离实例数据', () => {
+    const shared = createTableRendererRegistry()
+
+    const factory = createSchemx(
+      { table: { tableDensity: 'compact', rowId: 'id' } },
+      { table: { tableDensity: 'comfortable', rendererRegistry: shared, rowId: 'key' } }
+    )
+
+    expect(factory.getSchemxTableConfig()).toMatchObject({
+      tableDensity: 'compact',
+      rowId: 'id',
+      rendererRegistry: shared,
+    })
+
+    const table = factory.createTable({
+      rows: [{ id: 1, label: '第一行' }],
+      schemas: [{ name: 'label', label: '名称' }],
+    })
+
+    const snapshot = getTableCreationConfig(table)
+
+    try {
+      expect(snapshot?.config.tableDensity).toBe('compact')
+      expect(snapshot?.config.rowId).toBe('id')
+      expect(snapshot?.config.rendererRegistry).toBe(shared)
+      expect(snapshot?.config).not.toHaveProperty('rows')
+      expect(snapshot?.config).not.toHaveProperty('schemas')
+      expect(Object.isFrozen(snapshot)).toBe(true)
+
+      // 可枚举 Symbol 随展开复制保留，仅字符串键拷贝不保留。
+      expect(getTableCreationConfig({ ...table })).toBe(snapshot)
+
+      expect(
+        getTableCreationConfig(
+          Object.fromEntries(Object.entries(table)) as unknown as typeof table
+        )
+      ).toBeUndefined()
+
+      // 实例选项在合并快照中覆盖工厂默认。
+      const overridden = factory.createTable({
+        rows: [{ id: 1, label: '第一行' }],
+        schemas: [{ name: 'label', label: '名称' }],
+        rowId: 'label',
+        tableDensity: 'comfortable',
+      })
+
+      try {
+        expect(getTableCreationConfig(overridden)?.config).toMatchObject({
+          rowId: 'label',
+          tableDensity: 'comfortable',
+        })
+      } finally {
+        overridden.destroy()
+      }
+    } finally {
+      table.destroy()
+    }
+  })
+
+  it('mergeTableConfig 跳过 undefined 与实例数据键并保留有效覆盖值', () => {
+    const instanceOptions = {
+      rowId: '',
+      rows: [{ id: 1 }],
+      schemas: [{ name: 'id', label: '编号' }],
+    }
+
+    const merged = mergeTableConfig([
+      instanceOptions,
+      { rowId: 'id', tableDensity: 'comfortable', rendererRegistry: undefined },
+    ])
+
+    expect(merged.rowId).toBe('')
+    expect(merged.tableDensity).toBe('comfortable')
+    expect('rendererRegistry' in merged).toBe(false)
+    expect('rows' in merged).toBe(false)
+    expect('schemas' in merged).toBe(false)
+
+    // __proto__ 作为普通数据属性写入，不污染对象原型。
+    const protoPayload: unknown = JSON.parse(
+      '{"__proto__": {"polluted": true}, "rowId": "id"}'
+    )
+
+    const protoMerged = mergeTableConfig([
+      protoPayload as Parameters<typeof mergeTableConfig>[0][number],
+    ])
+
+    expect(Object.getPrototypeOf(protoMerged)).toBe(Object.prototype)
+    expect(Reflect.get(Object.prototype, 'polluted')).toBeUndefined()
+    expect(protoMerged.rowId).toBe('id')
   })
 })

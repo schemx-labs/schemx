@@ -7,7 +7,6 @@ import { isTableDictionaryOption } from '../../dictionary'
 
 import type { Values } from '../../../shared/path'
 import type { ComputedSignal } from '../../../shared/reactivity'
-import type { RendererDictionaryDescriptor } from '../../../shared/registry'
 import type {
   ResolvedColumnGroup,
   ResolvedColumnNode,
@@ -37,7 +36,7 @@ type ColumnViewProjector<TRow extends Values> = (
  */
 type ReadRendererDictionary = (
   type: SchemxTableRendererKey
-) => RendererDictionaryDescriptor | undefined
+) => { readonly targetKey: string } | undefined
 
 /**
  * 列视图使用的字典快照读取入口。

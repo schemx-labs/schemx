@@ -13,14 +13,14 @@ import { batchUpdates, createReactiveScope, createSignal } from '../shared/react
 
 import { setFormCreationConfig } from './adapter'
 import { setFormStateAdapterContext } from './adapter/formStateAdapter'
-import { createFormDictionary } from './api'
-import { createFormObserver } from './api'
-import { createFormRenderer } from './api'
-import { createFormSchemas } from './api'
-import { createFormStore } from './api'
-import { createFormValidation } from './api'
+import { createFormDictionaryApi } from './api'
+import { createFormObserverApi } from './api'
+import { createFormRendererApi } from './api'
+import { createFormSchemasApi } from './api'
+import { createFormStoreApi } from './api'
+import { createFormValidationApi } from './api'
 import { createFormConfig, formInstanceKeys, resolveSchemxConfig } from './config'
-import { createSchemas, isSchemxSchemas } from './createFormSchemas'
+import { createFormSchemas, isSchemxFormSchemas } from './createFormSchemas'
 import { createPresetRuleRegistry, createRendererRegistry } from './registry'
 import { createSchemaRuntime } from './runtime'
 import { createStore } from './store'
@@ -108,6 +108,7 @@ export interface ResolvedCreateFormOptions<
  *
  * @typeParam TValues - 表单值对象类型。
  * @param options - 表单配置与实例选项；Core 在选项基础上补齐内置默认值。
+ * @param defaults - 工厂继承默认快照，随创建记录提供给适配层做分层回退。
  * @returns 可用于读取、更新、校验和销毁表单的稳定实例。
  *
  * @remarks
@@ -117,7 +118,8 @@ export interface ResolvedCreateFormOptions<
  * const form = createForm({ schemaConfig: { readonly: true }, initialValues: { name: "" } })
  */
 export function createForm<TValues extends Values>(
-  options: CreateFormOptions<TValues> = {}
+  options: CreateFormOptions<TValues> = {},
+  defaults?: SchemxFormConfig<TValues>
 ): SchemxInstance<TValues> {
   // 所有表单资源只登记到此清单，销毁及初始化失败均按逆序清理。
   const scope = createScope()
@@ -149,9 +151,9 @@ export function createForm<TValues extends Values>(
     // Form 持有 Schema source，实例数据和回调不参与共享配置合并。
     const schemaInput = options.schemas
 
-    const schemas = isSchemxSchemas(schemaInput)
+    const schemas = isSchemxFormSchemas(schemaInput)
       ? schemaInput
-      : createSchemas<TValues>(schemaInput ?? [])
+      : createFormSchemas<TValues>(schemaInput ?? [])
 
     // 表单操作和提交、重置事件共享同一份回调。
     const callbacks = {
@@ -222,9 +224,13 @@ export function createForm<TValues extends Values>(
     }
 
     // 数据和校验域直接消费已创建的基础资源。
-    const storeDomain = createFormStore({ store, onReset: callbacks.onReset })
+    const storeApi = createFormStoreApi({ store, onReset: callbacks.onReset })
 
-    const validation = createFormValidation({
+    const {
+      validator,
+      dispose: disposeFormValidation,
+      ...validationApi
+    } = createFormValidationApi({
       store,
       configuration,
       onRuleError: options.onRuleError,
@@ -237,54 +243,59 @@ export function createForm<TValues extends Values>(
       getInstance,
     })
 
-    disposeValidation = validation.dispose
+    disposeValidation = disposeFormValidation
 
-    const renderer = createFormRenderer<TValues>(config.rendererRegistry)
+    const renderer = createFormRendererApi<TValues>(config.rendererRegistry)
 
     // 消费端 API 复用同一方法和锁，显式排除提交、交互及注册表能力。
     const formApi: SchemxFormApi<TValues> = {
-      ...storeDomain.api,
-      setFieldRules: validation.rulesApi.setFieldRules,
-      setFieldsRules: validation.rulesApi.setFieldsRules,
-      removeFieldRules: validation.rulesApi.removeFieldRules,
-      removeFieldsRules: validation.rulesApi.removeFieldsRules,
-      validateField: validation.api.validateField,
-      validate: validation.api.validate,
-      isLoading: validation.api.isLoading,
+      ...storeApi,
+      setFieldRules: validationApi.setFieldRules,
+      setFieldsRules: validationApi.setFieldsRules,
+      removeFieldRules: validationApi.removeFieldRules,
+      removeFieldsRules: validationApi.removeFieldsRules,
+      validateField: validationApi.validateField,
+      validate: validationApi.validate,
+      isLoading: validationApi.isLoading,
     }
 
     // 校验域就绪后连接运行时，首次业务挂载在公开实例组装之后。
     const tree = runtime.connect({
       getInstance,
-      getRendererDictionary: (type) => config.rendererRegistry.getEntry(type)?.dictionary,
+      // 与 UI 的 form.getRendererEntry 一致按生效（含回退）条目读取；字典计算不重复打印缺失警告。
+      getRendererDictionary: (type) =>
+        config.rendererRegistry.resolveEntry(type, { warn: false })?.dictionary,
       fieldRules: options.fieldRules ?? {},
       store,
-      validator: validation.validator,
+      validator,
       formApi,
     })
 
     // Schema 域负责首次提交和后续输入。
-    const schemasDomain = createFormSchemas({
+    const {
+      mount: mountSchemas,
+      dispose: disposeSchemas,
+      ...schemasApi
+    } = createFormSchemasApi({
       disposed,
       tree,
       schemas,
       configuration,
     })
 
-    scope.add(schemasDomain.dispose)
+    scope.add(disposeSchemas)
     scope.add(runtime.markDisposed)
 
     // 字典方法按路径解析字段节点，不持有字段身份。
-    const dictionary = createFormDictionary({ fields, isDisposed })
+    const dictionary = createFormDictionaryApi({ fields, isDisposed })
 
     // 实例仅组合各域明确提供的公开 API。
     const instance: SchemxInstance<TValues> = {
-      ...storeDomain.api,
-      ...validation.api,
-      ...schemasDomain.api,
+      ...storeApi,
+      ...validationApi,
+      ...schemasApi,
       ...dictionary,
       ...renderer,
-      ...validation.rulesApi,
       effect,
       batch,
       waitForDependencies,
@@ -292,13 +303,18 @@ export function createForm<TValues extends Values>(
     }
 
     setFormStateAdapterContext(instance, { store, configuration, disposed, loading })
-    setFormCreationConfig(instance, { config, defaults: config })
+
+    setFormCreationConfig(instance, {
+      config,
+      defaults: config,
+      ...(defaults === undefined ? {} : { factoryDefaults: defaults }),
+    })
 
     // 完整实例就绪后才挂载节点，初值写入不触发 observer。
-    schemasDomain.mount()
+    mountSchemas()
 
     scope.add(
-      createFormObserver(
+      createFormObserverApi(
         store,
         {
           onValuesChange: options.onValuesChange,

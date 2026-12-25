@@ -219,6 +219,8 @@ const Field = defineComponent({
       form,
       formContext,
       componentProps,
+      // 使用 Runtime 桥接后的查询建立 Vue 依赖，插槽与转换器上下文仍收到原 form 引用。
+      getRendererEntry: runtime.instance.getRendererEntry,
       slots,
     })
 

@@ -2,6 +2,8 @@ export { getLeafColumns, isSchemaBase, isSchemaGroup, isSchemaSpecial } from './
 
 export { createTable } from './createTable'
 
+export { getTableCreationConfig, type TableCreationSnapshot } from './adapter'
+
 export { createTableSchemas } from './createTableSchemas'
 
 export { createTableRendererRegistry } from './registry'

@@ -1,6 +1,6 @@
-import { createTableDictionary } from './api'
+import { setTableCreationConfig } from './adapter'
+import { createTableDictionaryApi, createTableRendererApi } from './api'
 import { createTableConfig } from './config'
-import { createTableRenderer } from './registry'
 import { createTableRuntime } from './runtime'
 
 import type { CreateTableOptions, SchemxTableInstance } from './types'
@@ -20,23 +20,32 @@ export function createTable<TRow extends Values>(
   defaults?: SchemxTableConfig
 ): SchemxTableInstance<TRow> {
   // 由配置模块解析实例、工厂和内置默认值。
-  const config = createTableConfig<TRow>(options, defaults?.rendererRegistry)
+  const config = createTableConfig<TRow>(options, defaults)
 
   // 绑定当前表格的组件注册和查询方法。
-  const renderer = createTableRenderer(config.rendererRegistry)
+  const renderer = createTableRendererApi(config.rendererRegistry)
 
   // 行、列和视图资源均由运行时装配与释放。
   const runtime = createTableRuntime<TRow>({
     rows: options.rows,
     schemas: options.schemas,
-    config,
+    resolveRowId: config.resolveRowId,
+    getRendererEntry: renderer.getRendererEntry,
   })
 
   // 字典命令按已提交列访问运行时资源。
-  const dictionary = createTableDictionary({
+  const dictionary = createTableDictionaryApi({
     getChannel: runtime.getColumnDictionary,
     isDisposed: runtime.isDisposed,
   })
 
-  return { ...runtime.api, ...dictionary, ...renderer }
+  const instance: SchemxTableInstance<TRow> = {
+    ...runtime.api,
+    ...dictionary,
+    ...renderer,
+  }
+
+  setTableCreationConfig(instance, { config: config.sharedConfig })
+
+  return instance
 }

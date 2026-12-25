@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { createRendererRegistry } from '..'
 import { createSignalEffect } from '../../../shared/reactivity'
+import { createBaseRendererRegistry } from '../../../shared/registry'
 
 import type { RendererDescriptor, RendererPropsTransformer } from '..'
 
@@ -49,11 +50,24 @@ describe('Registry', () => {
       expect(reg.get('text')).toBe(Comp2)
     })
 
-    it('override: false 不覆盖已存在的渲染器', () => {
+    it('override: false 在读取注册描述之前跳过同名渲染器', () => {
       const reg = createRendererRegistry()
 
+      const readDictionary = vi.fn(() => {
+        throw new Error('不应读取跳过的字典配置')
+      })
+
+      const descriptor = {
+        component: Comp2,
+        get dictionary() {
+          return readDictionary()
+        },
+      }
+
       reg.register('text', Comp1)
-      reg.register('text', Comp2, { override: false })
+      reg.register('text', descriptor, { override: false })
+
+      expect(readDictionary).not.toHaveBeenCalled()
       expect(reg.get('text')).toBe(Comp1)
     })
 
@@ -85,6 +99,21 @@ describe('Registry', () => {
         component: Comp1,
         transformProps,
       })
+    })
+
+    it('保留仅含 component 的组件，显式附加字段可以包装组件', () => {
+      const reg = createRendererRegistry()
+
+      const component = { component: Comp1 }
+
+      reg.register('text', component)
+      expect(reg.get('text')).toBe(component)
+
+      reg.register('text', { component, dictionary: undefined })
+      expect(reg.get('text')).toBe(component)
+
+      reg.register('text', { component: Comp2, transformProps: undefined })
+      expect(reg.get('text')).toBe(Comp2)
     })
   })
 
@@ -188,6 +217,16 @@ describe('Registry', () => {
       try {
         expect(() => reg.registerAll({ text: Comp2, number: invalidRenderer })).toThrow(
           '读取字典配置失败'
+        )
+
+        expect(reg.get('text')).toBe(Comp1)
+        expect(reg.has('number')).toBe(false)
+        expect(observe.mock.calls).toEqual([[Comp1, undefined]])
+
+        const invalidTransform: unknown = { component: Comp3, transformProps: 'invalid' }
+
+        expect(() => reg.registerAll({ text: Comp2, number: invalidTransform })).toThrow(
+          /number.*transformProps/
         )
 
         expect(reg.get('text')).toBe(Comp1)
@@ -348,5 +387,261 @@ describe('Registry', () => {
       expect(reg).toBeDefined()
       expect(reg.getFallback()).toBe('number')
     })
+  })
+})
+
+describe('Registry 响应式读取契约', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('get / getEntry / has / keys / size 在响应式副作用中追踪注册变更', () => {
+    const reg = createRendererRegistry()
+
+    const observe = vi.fn()
+
+    const stop = createSignalEffect(() => {
+      observe({
+        get: reg.get('text'),
+        entry: reg.getEntry('text')?.component,
+        has: reg.has('text'),
+        keys: reg.keys(),
+        size: reg.size(),
+      })
+    })
+
+    try {
+      expect(observe).toHaveBeenCalledTimes(1)
+
+      reg.register('text', Comp1)
+
+      expect(observe).toHaveBeenCalledTimes(2)
+
+      expect(observe.mock.lastCall?.[0]).toEqual({
+        get: Comp1,
+        entry: Comp1,
+        has: true,
+        keys: ['text'],
+        size: 1,
+      })
+
+      reg.register('text', Comp2)
+
+      expect(observe).toHaveBeenCalledTimes(3)
+      expect(observe.mock.lastCall?.[0]).toMatchObject({ get: Comp2, entry: Comp2 })
+
+      reg.unregister('text')
+
+      expect(observe.mock.lastCall?.[0]).toEqual({
+        get: undefined,
+        entry: undefined,
+        has: false,
+        keys: [],
+        size: 0,
+      })
+    } finally {
+      stop()
+    }
+  })
+
+  it('resolve / resolveEntry / getFallback 追踪回退变更，相同回退不重复通知', () => {
+    const reg = createRendererRegistry('text')
+
+    reg.register('text', Comp1)
+    reg.register('number', Comp2)
+
+    const observe = vi.fn()
+
+    const stop = createSignalEffect(() => {
+      observe({
+        resolved: reg.resolve('unknown'),
+        entry: reg.resolveEntry('unknown')?.component,
+        fallback: reg.getFallback(),
+      })
+    })
+
+    try {
+      expect(observe.mock.lastCall?.[0]).toEqual({
+        resolved: Comp1,
+        entry: Comp1,
+        fallback: 'text',
+      })
+
+      reg.setFallback('number')
+
+      expect(observe).toHaveBeenCalledTimes(2)
+
+      expect(observe.mock.lastCall?.[0]).toEqual({
+        resolved: Comp2,
+        entry: Comp2,
+        fallback: 'number',
+      })
+
+      // 重复设置同一个回退键不改变状态，不触发订阅者。
+      reg.setFallback('number')
+      expect(observe).toHaveBeenCalledTimes(2)
+
+      // clear 同时清除条目与回退配置时只通知一次。
+      reg.clear()
+
+      expect(observe).toHaveBeenCalledTimes(3)
+
+      expect(observe.mock.lastCall?.[0]).toEqual({
+        resolved: undefined,
+        entry: undefined,
+        fallback: undefined,
+      })
+    } finally {
+      stop()
+    }
+  })
+
+  it('clear 在只有回退配置、没有条目时也通知回退订阅者', () => {
+    const reg = createRendererRegistry('text')
+
+    const observe = vi.fn()
+
+    const stop = createSignalEffect(() => {
+      observe(reg.getFallback())
+    })
+
+    try {
+      expect(observe.mock.calls).toEqual([['text']])
+
+      reg.clear()
+
+      expect(observe.mock.calls).toEqual([['text'], [undefined]])
+
+      reg.clear()
+
+      expect(observe).toHaveBeenCalledTimes(2)
+    } finally {
+      stop()
+    }
+  })
+
+  it('resolveEntry 支持 warn: false 静默回退解析，默认仍发出未命中警告', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const reg = createRendererRegistry('text')
+
+    reg.register('text', Comp1)
+
+    expect(reg.resolveEntry('missing', { warn: false })?.component).toBe(Comp1)
+    expect(warn).not.toHaveBeenCalled()
+
+    expect(reg.resolveEntry('missing')?.component).toBe(Comp1)
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('createBaseRendererRegistry 共享内核契约', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const createStore = <TKey extends string>(
+    normalizeDictionary: (type: string, dictionary: unknown) => unknown
+  ) =>
+    createBaseRendererRegistry<
+      TKey,
+      Record<TKey, { descriptor: unknown; entry: { component: unknown } }>
+    >({ normalizeDictionary })
+
+  it('override: false 在字典规范化前跳过且不发出通知', () => {
+    const normalizeDictionary = vi.fn((_type: string, value: unknown) => value)
+
+    const store = createStore(normalizeDictionary)
+
+    const observed: number[] = []
+
+    const stop = createSignalEffect(() => {
+      observed.push(store.size())
+    })
+
+    try {
+      store.register('a', { component: Comp1, dictionary: 'first' })
+
+      store.register(
+        'a',
+        { component: Comp2, dictionary: 'ignored' },
+        { override: false }
+      )
+
+      expect(normalizeDictionary).toHaveBeenCalledTimes(1)
+      expect(store.get('a')).toBe(Comp1)
+      expect(observed).toEqual([0, 1])
+    } finally {
+      stop()
+    }
+  })
+
+  it('registerAll 字典规范化失败时不提交任何新条目也不发通知', () => {
+    const store = createStore((_type, value) => {
+      if (value === 'bad') {
+        throw new Error('bad')
+      }
+
+      return value
+    })
+
+    store.register('keep', Comp1)
+
+    const observe = vi.fn()
+
+    const stop = createSignalEffect(() => {
+      observe(store.keys())
+    })
+
+    try {
+      expect(() =>
+        store.registerAll({
+          keep: { component: Comp2, dictionary: 'ok' },
+          add: { component: Comp3, dictionary: 'bad' },
+        })
+      ).toThrow('bad')
+
+      expect(store.get('keep')).toBe(Comp1)
+      expect(store.has('add')).toBe(false)
+      expect(observe).toHaveBeenCalledTimes(1)
+    } finally {
+      stop()
+    }
+  })
+
+  it('未启用回退时 unregister 与 clear 正常维护条目并按需通知', () => {
+    const store = createStore((_type, value) => value)
+
+    store.register('a', Comp1)
+    store.register('b', Comp2)
+
+    const observed: number[] = []
+
+    const stop = createSignalEffect(() => {
+      observed.push(store.size())
+    })
+
+    try {
+      expect(store.unregister('a')).toBe(true)
+      expect(store.unregister('missing')).toBe(false)
+      expect(store.get('a')).toBeUndefined()
+      expect(store.get('b')).toBe(Comp2)
+
+      store.clear()
+      store.clear()
+
+      expect(store.size()).toBe(0)
+      expect(observed).toEqual([2, 1, 0])
+    } finally {
+      stop()
+    }
   })
 })

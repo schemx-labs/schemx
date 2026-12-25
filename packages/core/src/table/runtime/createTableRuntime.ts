@@ -15,11 +15,10 @@ import { createColumnViewProjector } from './view'
 
 import type { SchemxTableSchemas } from '..'
 import type { Values } from '../../shared/path'
-import type { TableDictionaryApi } from '../api'
+import type { TableDictionaryApi, TableRendererApi } from '../api'
 import type { ResolvedColumns } from '../columns'
 import type { TableConfig } from '../config'
 import type { ColumnDictionaryChannel } from '../dictionary'
-import type { TableRendererApi } from '../registry'
 import type { CreateTableOptions, SchemxTableInstance } from '../types'
 import type { SchemxTableSchema } from '../types'
 import type { SchemxTableView } from '../types'
@@ -36,15 +35,11 @@ type TableViewListener<TRow extends Values> = Parameters<
  * 运行时使用的初始数据和已合并配置。
  * @typeParam TRow - 行数据类型。
  */
-interface CreateTableRuntimeOptions<TRow extends Values> extends Pick<
-  CreateTableOptions<TRow>,
-  'rows' | 'schemas'
-> {
-  /**
-   * 当前表格的生效配置。
-   */
-  readonly config: TableConfig<TRow>
-}
+interface CreateTableRuntimeOptions<TRow extends Values>
+  extends
+    Pick<CreateTableOptions<TRow>, 'rows' | 'schemas'>,
+    Pick<TableConfig<TRow>, 'resolveRowId'>,
+    Pick<TableRendererApi, 'getRendererEntry'> {}
 
 /**
  * 由运行时直接提供的表格实例操作。
@@ -88,13 +83,13 @@ function reportViewSubscriberError(cause: unknown): void {
  * @typeParam TRow - 行数据类型。
  * @param options - 已解析配置、初始列与行。
  * @example
- * const runtime = createTableRuntime({ rows, schemas, config })
+ * const runtime = createTableRuntime({ rows, schemas, resolveRowId, getRendererEntry })
  */
 export function createTableRuntime<TRow extends Values>(
   options: CreateTableRuntimeOptions<TRow>
 ): TableRuntime<TRow> {
   // 实例级配置固定，按最新的列级声明解析行标识。
-  const { rendererRegistry, resolveRowId } = options.config
+  const { getRendererEntry, resolveRowId } = options
 
   // 实例销毁时先停止订阅，再取消字典请求。
   const scope = createScope()
@@ -138,7 +133,7 @@ export function createTableRuntime<TRow extends Values>(
   const projectColumns = createColumnViewProjector<TRow>(
     dictionary.getChannel,
     // type 是列 Schema 声明的组件键。
-    (type) => rendererRegistry.get(type)?.dictionary
+    (type) => getRendererEntry(type)?.dictionary
   )
 
   // 快照依赖整棵列树，其各节点独立缓存。

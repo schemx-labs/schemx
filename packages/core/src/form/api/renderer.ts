@@ -15,12 +15,12 @@ export type FormRendererApi<TValues extends Values> = Pick<
  * 绑定当前 Form 使用的 Renderer 注册表。
  * @typeParam TValues - 表单值类型。
  * @param rendererRegistry - 当前生效的共享注册表。
- * @example const renderer = createFormRenderer<FormValues>(rendererRegistry)
+ * @example const renderer = createFormRendererApi<FormValues>(rendererRegistry)
  */
-export function createFormRenderer<TValues extends Values>(
+export function createFormRendererApi<TValues extends Values>(
   rendererRegistry: RendererRegistry
 ): FormRendererApi<TValues> {
-  // 共享 Registry 擦除了表单值与 Renderer 键的泛型；仅在此恢复公开读取契约。
+  // 共享 Registry 擦除了表单值泛型；在此恢复 TValues，但不按查询键收窄回退条目的 Props。
   const getRendererEntry = rendererRegistry.resolveEntry.bind(
     rendererRegistry
   ) as SchemxInstance<TValues>['getRendererEntry']
@@ -35,12 +35,10 @@ export function createFormRenderer<TValues extends Values>(
   }
 
   // 显式选择注册表能力，避免暴露注册表资源对象。
-  const api: FormRendererApi<TValues> = {
+  return {
     getRenderer: rendererRegistry.resolve.bind(rendererRegistry),
     getRendererEntry,
     registerRenderer,
     hasRenderer: rendererRegistry.has.bind(rendererRegistry),
   }
-
-  return api
 }

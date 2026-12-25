@@ -52,9 +52,9 @@ const EMPTY_OPTIONS: readonly unknown[] = Object.freeze([])
  * @typeParam TValues - 表单值类型。
  * @param context - 字典查询与表单终态。
  * @returns 六个扁平的字典方法。
- * @example createFormDictionary({ fields, isDisposed })
+ * @example createFormDictionaryApi({ fields, isDisposed })
  */
-export function createFormDictionary<TValues extends Values>(
+export function createFormDictionaryApi<TValues extends Values>(
   context: FormDictionaryContext<TValues>
 ): FormDictionaryApi<TValues> {
   // 通过运行时查找路径当前关联的全部字典资源。

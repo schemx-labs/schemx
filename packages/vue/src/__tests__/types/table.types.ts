@@ -2,12 +2,18 @@ import { h } from 'vue'
 import type { Component } from 'vue'
 
 import type {
+  CreateTableOptions,
+  SchemxConfig,
   SchemxTable,
   SchemxTableAdapterComponents,
   SchemxTableAdapterOptions,
   SchemxTableCellSlot,
+  SchemxTableConfig,
+  SchemxTableDisplayOptions,
   SchemxTableGroupSchema,
   SchemxTableLayoutContext,
+  SchemxTableProps,
+  VueSchemxTableConfig,
 } from '../../index'
 
 /**
@@ -75,3 +81,52 @@ const invalidAdapter: SchemxTableAdapterOptions<SchemxTableAdapterComponents> = 
 }
 
 void [renderActions, renderStatus, cellColumn, invalidAdapter]
+
+// Core 共享配置只含 rowId、rendererRegistry 与布局扩展，不含 Vue 框架层展示文本。
+const sharedTableConfig: SchemxTableConfig = {
+  rowId: 'id',
+  adapter: { renderTable: () => h('table') },
+  tableComponent: () => h('table'),
+}
+
+// emptyText 属于 Vue 框架层展示配置，不进入 Core 的 SchemxTableConfig 类型契约。
+// @ts-expect-error Core Table 共享配置不包含 emptyText。
+const coreTableWithDisplay: SchemxTableConfig = { emptyText: '暂无项目' }
+
+const vueDisplayOptions: SchemxTableDisplayOptions = { emptyText: '暂无项目' }
+
+const vueSharedConfig: VueSchemxTableConfig = {
+  ...sharedTableConfig,
+  ...vueDisplayOptions,
+}
+
+const domainConfig: SchemxConfig = { table: sharedTableConfig }
+
+// Core 分域 SchemxConfig['table'] 同样不接受框架层展示文本。
+// @ts-expect-error Core SchemxConfig['table'] 不包含 emptyText。
+const coreDomainWithDisplay: SchemxConfig = { table: { emptyText: '暂无项目' } }
+
+void coreTableWithDisplay
+void vueSharedConfig
+void coreDomainWithDisplay
+
+const tableProps: SchemxTableProps<ProjectRow> = {
+  schemas: [{ name: 'id', label: '编号' }],
+  rows: [{ id: 1 }],
+  rowId: 'id',
+  rowKey: 'id',
+  emptyText: '空',
+  rendererRegistry: undefined,
+  tableComponent: undefined,
+  columnComponents: undefined,
+}
+
+const createOptions: CreateTableOptions<ProjectRow> = {
+  schemas: [{ name: 'id', label: '编号' }],
+  rows: [{ id: 1 }],
+  rowId: (row) => row.id,
+}
+
+void domainConfig
+void tableProps
+void createOptions

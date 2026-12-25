@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { createForm } from '..'
-import { createSchemas, createSchemx } from '../..'
+import { createFormSchemas, createSchemx } from '../..'
 import { getFormAdapter } from '../adapter/formAdapter'
 import { getFormStateAdapterContext } from '../adapter/formStateAdapter'
 import { createFormConfig } from '../config'
@@ -617,7 +617,7 @@ describe('固定库默认值与消费配置', () => {
     let fail = false
 
     // 保留同一 Schema 引用，使刷新确实经过编译缓存失效路径。
-    const schemas = createSchemas([
+    const schemas = createFormSchemas([
       {
         name: 'name',
         label: '姓名',

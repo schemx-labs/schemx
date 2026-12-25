@@ -49,6 +49,68 @@ describe('Vue Form Instance', () => {
     coreForm.destroy()
   })
 
+  it('桥接实例的 Renderer 查询响应注册变更，并在最后一个 owner 释放后停止更新', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const { createForm: createWithFallback } = createSchemx({
+      defaultRendererType: 'fallback-key',
+    })
+
+    const coreForm = createWithFallback({ schemas: [] })
+
+    const fallbackComponent = () => null
+
+    const exactComponent = () => null
+
+    const nextComponent = () => null
+
+    coreForm.registerRenderer('fallback-key', fallbackComponent)
+
+    const acquired = acquireVueFormRuntime(coreForm)
+
+    const scope = effectScope()
+
+    const components: unknown[] = []
+
+    const exactFlags: boolean[] = []
+
+    scope.run(() => {
+      watchEffect(
+        () => {
+          components.push(acquired.runtime.instance.getRenderer('later'))
+          exactFlags.push(acquired.runtime.instance.hasRenderer('later'))
+        },
+        { flush: 'sync' }
+      )
+    })
+
+    try {
+      expect(components).toEqual([fallbackComponent])
+      expect(exactFlags).toEqual([false])
+
+      // 注册无关键只推进 Core 版本号，不改变该键的快照，不触发 Vue 重跑。
+      coreForm.registerRenderer('unrelated', nextComponent)
+      expect(components).toEqual([fallbackComponent])
+      expect(exactFlags).toEqual([false])
+
+      coreForm.registerRenderer('later', exactComponent)
+
+      expect(components).toEqual([fallbackComponent, exactComponent])
+      expect(exactFlags).toEqual([false, true])
+
+      acquired.release()
+      coreForm.registerRenderer('later', nextComponent)
+
+      // owner 释放后桥接订阅已回收，后续注册不再推进已缓存的投影。
+      expect(components).toEqual([fallbackComponent, exactComponent])
+      expect(exactFlags).toEqual([false, true])
+    } finally {
+      scope.stop()
+      coreForm.destroy()
+      warn.mockRestore()
+    }
+  })
+
   it('读取字段值只订阅值状态，完整字段投影继续复用已有订阅', () => {
     const coreForm = createForm({ initialValues: { name: 'Ada' } })
 

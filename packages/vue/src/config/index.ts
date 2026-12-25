@@ -10,3 +10,5 @@
 export { defaultConfig, defaultConfigKeys, vueSchemaConfigKeys } from './defaultConfig'
 
 export { createLegacyForm } from './createLegacyForm'
+export { mergeContextTableConfig } from './mergeContextTableConfig'
+export { defaultTableDisplayOptions } from './tableDisplayOptions'

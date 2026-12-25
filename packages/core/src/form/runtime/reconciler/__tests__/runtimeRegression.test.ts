@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { createForm } from '../../..'
-import { createSchemas, isSchemxViewFieldSchema, type SchemxField } from '../../../..'
+import { createFormSchemas, isSchemxViewFieldSchema, type SchemxField } from '../../../..'
 
 interface DependencyValues {
   flag: boolean
@@ -11,7 +11,7 @@ interface DependencyValues {
 
 describe('runtime regression cases', () => {
   it('移除字段 dependencies 后恢复静态呈现和校验', async () => {
-    const schemas = createSchemas<DependencyValues>([
+    const schemas = createFormSchemas<DependencyValues>([
       {
         key: 'name-field',
         name: 'name',
@@ -108,7 +108,7 @@ describe('runtime regression cases', () => {
   })
 
   it('静态字段不能与已生成的 dependency 字段重名', async () => {
-    const schemas = createSchemas<DependencyValues>([
+    const schemas = createFormSchemas<DependencyValues>([
       {
         key: 'dependency',
         to: ['flag'],

@@ -279,14 +279,37 @@ choiceRegistry.registerAll({
   input: {},
 })
 
+choiceRegistry.registerAll({
+  typedChoice: {},
+  input: { component: {}, transformProps: (props) => ({ clearable: props.clearable }) },
+})
+
+const unknownDescriptor = { component: {}, dictionary: undefined }
+
+const descriptorMapWithUnknownKey = {
+  input: unknownDescriptor,
+  unknownRendererKey: unknownDescriptor,
+}
+
+const mixedMapWithUnknownKey = {
+  input: {},
+  typedChoice: unknownDescriptor,
+  unknownRendererKey: {},
+}
+
+// @ts-expect-error 批量注册描述对象时，同样拒绝未声明的键。
+choiceRegistry.registerAll(descriptorMapWithUnknownKey)
+// @ts-expect-error 混合注册组件和描述对象时，同样拒绝未声明的键。
+choiceRegistry.registerAll(mixedMapWithUnknownKey)
+
 choiceRegistry.register('typedChoice', {
   component: {},
   dictionary: { targetKey: 'options' },
 })
 
-// @ts-expect-error columns 与默认的 options 选项类型不同，应在字段上显式指定。
 choiceRegistry.register('typedChoice', {
   component: {},
+  // @ts-expect-error columns 与默认的 options 选项类型不同，应在字段上显式指定。
   dictionary: { targetKey: 'columns' },
 })
 

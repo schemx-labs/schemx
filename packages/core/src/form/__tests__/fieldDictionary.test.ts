@@ -1212,6 +1212,114 @@ describe('字段字典的视图投影', () => {
     form.destroy()
   })
 
+  it('回退 Renderer 的字典默认值与 UI 解析一致，并随回退切换和精确注册更新', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const registry = createRendererRegistry('fallback-city')
+
+    const fallbackComp = { name: 'FallbackCity' }
+
+    const secondFallbackComp = { name: 'SecondFallbackCity' }
+
+    const exactComp = { name: 'ExactCity' }
+
+    registry.register('fallback-city', {
+      component: fallbackComp,
+      dictionary: {
+        targetKey: 'columns',
+        keys: { labelKey: 'name', valueKey: 'code' },
+      },
+    })
+
+    registry.register('second-city', {
+      component: secondFallbackComp,
+      dictionary: {
+        targetKey: 'choices',
+        keys: { labelKey: 'title', valueKey: 'id' },
+      },
+    })
+
+    const rawRows = [{ name: '杭州', code: 'HZ', title: '杭城', id: 'HC' }]
+
+    const customType: string = 'custom-city'
+
+    const form = createForm<TestValues>({
+      rendererRegistry: registry as unknown as RendererRegistry,
+      initialValues: { province: 'ZJ', city: '', note: '' },
+      schemas: [
+        {
+          ...CITY_SCHEMA,
+          componentType: customType,
+          dict: { immediate: false, api: () => Promise.resolve(rawRows) },
+        } as SchemxField<TestValues>,
+      ],
+    })
+
+    const fieldComponentType = customType as Parameters<typeof form.getRendererEntry>[0]
+
+    const readProp = (key: string): unknown => {
+      const view = form.getViewSchemas()[0]
+
+      if (!view) {
+        return undefined
+      }
+
+      return Reflect.get(Reflect.get(view, 'componentProps') ?? {}, key)
+    }
+
+    const readOptions = (key: string): readonly unknown[] => {
+      const value = readProp(key)
+
+      return Array.isArray(value) ? value : []
+    }
+
+    try {
+      // UI 解析到回退组件，字典也注入回退声明的 targetKey 并按回退 keys 映射。
+      expect(form.getRendererEntry(fieldComponentType)?.component).toBe(fallbackComp)
+
+      warn.mockClear()
+      await form.loadFieldDict('city')
+
+      expect(readOptions('columns')).toHaveLength(1)
+      expect(readOptions('columns')[0]).toMatchObject({ label: '杭州', value: 'HZ' })
+      expect(readProp('choices')).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+
+      // 只切换回退键，字段字典默认目标与映射跟随新回退 Renderer。
+      registry.setFallback('second-city')
+      warn.mockClear()
+      await form.loadFieldDict('city')
+
+      expect(readOptions('choices')).toHaveLength(1)
+      expect(readOptions('choices')[0]).toMatchObject({ label: '杭城', value: 'HC' })
+      expect(readProp('columns')).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      expect(form.getRenderer(fieldComponentType)).toBe(secondFallbackComp)
+
+      // 精确注册后精确条目优先于回退条目。
+      registry.register('custom-city', {
+        component: exactComp,
+        dictionary: {
+          targetKey: 'exactItems',
+          keys: { labelKey: 'code', valueKey: 'id' },
+        },
+      })
+
+      warn.mockClear()
+      await form.loadFieldDict('city')
+
+      expect(form.getRendererEntry(fieldComponentType)?.component).toBe(exactComp)
+      expect(readOptions('exactItems')[0]).toMatchObject({ label: 'HZ', value: 'HC' })
+      expect(readProp('choices')).toBeUndefined()
+
+      // 字典内部读取使用静默回退解析，全程不额外打印渲染器未命中警告。
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      form.destroy()
+      warn.mockRestore()
+    }
+  })
+
   it('旧字段字典写法和受控目标给出明确错误', () => {
     const registry = createRendererRegistry()
 

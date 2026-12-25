@@ -599,6 +599,8 @@ describe('Core createSchemx', () => {
 
     expect(snapshot?.config).toBe(createFormStateAdapter(form).config.getSnapshot())
     expect(snapshot?.defaults).toBe(snapshot?.config)
+    expect(snapshot?.factoryDefaults?.schemaConfig?.disabled).toBe(true)
+    expect(snapshot?.factoryDefaults?.schemaConfig?.readonly).toBeUndefined()
 
     expect(snapshot?.config.schemaConfig).toMatchObject({
       disabled: true,

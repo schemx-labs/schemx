@@ -164,6 +164,20 @@ const city: SchemxField<AddressValues> = {
 
 自定义 Renderer 的类型仍在 `SchemxRendererDefinition` 中登记普通 Props。移除 `defineRenderers`、`SchemaFor`、`RendererPropsFor` 或 `SchemxWithDictionary` 后，Schema 使用 `SchemxField<TValues>[]`。
 
+## 6. 表单 Schema 数据源使用 Form 命名
+
+从 `@schemx/core`、`@schemx/vue` 或 UI 适配包导入表单 Schema 数据源时，请按下表替换名称。调用签名和 `schemas` 配置沿用原契约。
+
+| 原名称                  | 新名称                      |
+| ----------------------- | --------------------------- |
+| `createSchemas`         | `createFormSchemas`         |
+| `isSchemxSchemas`       | `isSchemxFormSchemas`       |
+| `SchemxSchemas`         | `SchemxFormSchemas`         |
+| `SchemxSchemasInput`    | `SchemxFormSchemasInput`    |
+| `SchemxSchemasListener` | `SchemxFormSchemasListener` |
+
+表格数据源使用 `createTableSchemas`。
+
 ## 发布前检查
 
 - 将这批移除随 2.0 主版本发布；不要以当前 1.x 版本号发布。

@@ -131,7 +131,11 @@ export { defaultConfig } from './config'
 
 export { SchemxTable, createTable } from './table'
 export { createTableComponent } from './components/Table'
-export type { SchemxTableDisplayOptions } from './config/tableDisplayOptions'
+export { defaultTableDisplayOptions } from './config/tableDisplayOptions'
+export type {
+  SchemxTableDisplayOptions,
+  VueSchemxTableConfig,
+} from './config/tableDisplayOptions'
 export type { SchemxTableLayoutProps } from './components/Table/TableLayout'
 export type {
   SchemxTableColumnComponents,

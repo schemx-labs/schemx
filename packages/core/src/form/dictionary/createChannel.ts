@@ -4,9 +4,10 @@
  * @module core/form/dictionary/createChannel
  */
 import { createDictionaryChannel } from '../../shared/dictionary'
-import { normalizeDictionaryOptions } from '../../shared/dictionary'
 import { resolveDictionaryTarget } from '../../shared/dictionary'
 import { runSignalUntracked } from '../../shared/reactivity'
+
+import { normalizeDictionaryOptions } from './normalizeOptions'
 
 import type {
   FieldDictionaryChannel,

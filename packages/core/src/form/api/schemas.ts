@@ -6,7 +6,7 @@
 import { reportCleanupError } from '../../shared'
 import { batchUpdates } from '../../shared/reactivity'
 
-import type { SchemxSchemas } from '..'
+import type { SchemxFormSchemas } from '..'
 import type { ReadonlySignal } from '../../shared/reactivity'
 import type { FormConfigModel, SchemxFormConfig } from '../config'
 import type { SchemaRuntimeTree } from '../runtime'
@@ -30,7 +30,7 @@ export type FormSchemasApi<TValues extends Values> = Pick<
  * Schema 域使用的配置与协调能力。
  * @typeParam TValues - 表单值类型。
  */
-export interface CreateFormSchemasOptions<TValues extends Values> {
+export interface CreateFormSchemasApiOptions<TValues extends Values> {
   /**
    * 表单级销毁状态。
    */
@@ -40,7 +40,7 @@ export interface CreateFormSchemasOptions<TValues extends Values> {
   /**
    * Form 归一化的 Schema source。
    */
-  readonly schemas: SchemxSchemas<TValues>
+  readonly schemas: SchemxFormSchemas<TValues>
   /**
    * 持有初始回退基线和当前生效配置的模型。
    */
@@ -48,14 +48,10 @@ export interface CreateFormSchemasOptions<TValues extends Values> {
 }
 
 /**
- * Schema 域的公开投影。
+ * Schema 操作及其挂载与清理方法。
  * @typeParam TValues - 表单值类型。
  */
-export interface FormSchemas<TValues extends Values> {
-  /**
-   * source 更新、配置提交及视图订阅。
-   */
-  readonly api: FormSchemasApi<TValues>
+export interface FormSchemas<TValues extends Values> extends FormSchemasApi<TValues> {
   /** 订阅 source 并提交初始 Schema。 */
   readonly mount: () => void
   /** 停止接收 Schema 并解除订阅。 */
@@ -67,11 +63,11 @@ export interface FormSchemas<TValues extends Values> {
  * @typeParam TValues - 表单值类型。
  * @param options - source、配置模型、根视图与配置刷新模块。
  * @example
- * const schemas = createFormSchemas({ disposed, tree, schemas: source, configuration })
+ * const schemas = createFormSchemasApi({ disposed, tree, schemas: source, configuration })
  * schemas.mount()
  */
-export function createFormSchemas<TValues extends Values>(
-  options: CreateFormSchemasOptions<TValues>
+export function createFormSchemasApi<TValues extends Values>(
+  options: CreateFormSchemasApiOptions<TValues>
 ): FormSchemas<TValues> {
   // 当前 Form 持有的 source、配置和协调资源。
   const { disposed: runtimeDisposed, tree, configuration } = options
@@ -249,15 +245,14 @@ export function createFormSchemas<TValues extends Values>(
     }
   }
 
-  // 对外只提供 source、配置和视图操作。
-  const api: FormSchemasApi<TValues> = {
+  return {
     setSchemas,
     updateSchemas,
     updateSchemaConfig,
     setConfig,
     getViewSchemas: tree.getViewSchemas,
     subscribeViewSchemas: tree.subscribeViewSchemas,
+    mount,
+    dispose,
   }
-
-  return { api, mount, dispose }
 }

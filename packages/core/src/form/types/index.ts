@@ -30,7 +30,10 @@ export type {
   DeclaredPresetRuleName,
 } from './rule'
 
-export type { SchemxRendererKey, SchemxRendererDefinition } from '../../shared/registry'
+export type {
+  SchemxRendererKey,
+  SchemxRendererDefinition,
+} from '../registry/rendererDefinition'
 
 export type {
   SchemxCoreBaseComponentProps,

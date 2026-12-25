@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSchemas } from '../../..'
+import { createFormSchemas } from '../../..'
 import { createScope } from '../../../../shared'
 import { createSignalEffect } from '../../../../shared/reactivity'
 import { createScheduler } from '../../../../shared/scheduler'
@@ -48,7 +48,7 @@ afterEach(() => {
  */
 function setup(fields: SchemxField[], options: LifecycleOptions = {}) {
   // Schema source 驱动节点身份的挂载、更新和卸载。
-  const schemas = createSchemas(fields)
+  const schemas = createFormSchemas(fields)
 
   // 生命周期更新通过配置模型提交生效配置。
   const configuration = createFormConfig({ schemaConfig: {} })

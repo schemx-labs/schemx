@@ -7,9 +7,10 @@
  * @module vue/bridge/formBridge
  */
 
-import { getCurrentScope, onScopeDispose } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef } from 'vue'
+import type { ShallowRef } from 'vue'
 
-import { createFormStateAdapter } from '@schemx/core'
+import { createFormStateAdapter, createSignalEffect } from '@schemx/core'
 
 import {
   createVueFormInstance,
@@ -22,6 +23,7 @@ import type {
   VueFormDependency,
   VueFormResources,
   VueFormRuntime,
+  VueRendererState,
   VueStateRef,
 } from './index'
 import type { NamePath, SchemxInstance, SnapshotSource, Values } from '@schemx/core'
@@ -135,6 +137,120 @@ function getOrCreateVueFormRuntime<TValues extends Values>(
   return runtime
 }
 
+type RendererEntrySnapshot<TValues extends Values> = ReturnType<
+  SchemxInstance<TValues>['getRendererEntry']
+>
+
+type RendererEntryKey<TValues extends Values> = Parameters<
+  SchemxInstance<TValues>['getRendererEntry']
+>[0]
+
+type HasRendererKey<TValues extends Values> = Parameters<
+  SchemxInstance<TValues>['hasRenderer']
+>[0]
+
+interface RendererSnapshot<TValues extends Values> {
+  readonly entry: RendererEntrySnapshot<TValues>
+  readonly has: boolean
+}
+
+interface RendererProjection<TValues extends Values> {
+  readonly snapshot: ShallowRef<RendererSnapshot<TValues>>
+}
+
+/**
+ * 按渲染器键创建共享的 Vue Renderer 查询投影。
+ *
+ * 同键查询复用一个 Core signal effect 和一个快照 shallowRef；entry 与 has 一次替换避免同步 watcher 读到中间态，
+ * 引用和精确注册状态均未变化时 Vue 不因无关键注册而重渲染。
+ * @param core - 读取 Renderer 查询的原始 Form 实例。
+ * @returns 查询投影及其资源释放方法。
+ */
+function createVueRendererState<TValues extends Values>(
+  core: SchemxInstance<TValues>
+): VueRendererState<TValues> {
+  const projections = new Map<string, RendererProjection<TValues>>()
+
+  const stops: Array<() => void> = []
+
+  let disposed = false
+
+  // Core 实例上 getRenderer 系列方法的键泛型不完全一致，缓存键统一按 string 保存，调用边界恢复目标键类型。
+  const readCoreEntry = (type: string): RendererEntrySnapshot<TValues> =>
+    core.getRendererEntry(type as RendererEntryKey<TValues>)
+
+  const readCoreHas = (type: string): boolean =>
+    core.hasRenderer(type as HasRendererKey<TValues>)
+
+  const ensureProjection = (type: string): RendererProjection<TValues> | undefined => {
+    if (disposed) {
+      return undefined
+    }
+
+    const cached = projections.get(type)
+
+    if (cached) {
+      return cached
+    }
+
+    const created: RendererProjection<TValues> = {
+      snapshot: shallowRef<RendererSnapshot<TValues>>({
+        entry: undefined,
+        has: false,
+      }),
+    }
+
+    projections.set(type, created)
+
+    stops.push(
+      createSignalEffect(() => {
+        const entry = readCoreEntry(type)
+
+        const has = readCoreHas(type)
+
+        const previous = created.snapshot.value
+
+        if (Object.is(previous.entry, entry) && previous.has === has) {
+          return
+        }
+
+        created.snapshot.value = { entry, has }
+      })
+    )
+
+    return created
+  }
+
+  const getEntry = (type: string): RendererEntrySnapshot<TValues> => {
+    const projection = ensureProjection(type)
+
+    return projection ? projection.snapshot.value.entry : readCoreEntry(type)
+  }
+
+  const has = (type: string): boolean => {
+    const projection = ensureProjection(type)
+
+    return projection ? projection.snapshot.value.has : readCoreHas(type)
+  }
+
+  const dispose = (): void => {
+    if (disposed) {
+      return
+    }
+
+    disposed = true
+
+    for (const stop of stops) {
+      stop()
+    }
+
+    stops.length = 0
+    projections.clear()
+  }
+
+  return { getEntry, has, dispose }
+}
+
 /**
  * 创建单个 Core Form 的稳定 Runtime。
  *
@@ -180,6 +296,7 @@ function createVueFormRuntime<TValues extends Values>(
     }
 
     resources = undefined
+    currentResources.rendererState?.dispose()
     currentResources.states.dispose()
   }
 
@@ -293,6 +410,36 @@ function createVueFormRuntime<TValues extends Values>(
     return viewSchemaState
   }
 
+  // 首次查询 Renderer 时才建立注册表订阅，同周期的同键查询共用投影。
+  const getRendererState = (): VueRendererState<TValues> => {
+    const currentResources = ensureResources()
+
+    const rendererState = (currentResources.rendererState ??=
+      createVueRendererState(core))
+
+    return rendererState
+  }
+
+  // 资源未激活或已释放时直接读取 Core，不因追踪读取重新激活已释放资源。
+  const trackRendererEntry = (
+    type: string
+  ): ReturnType<SchemxInstance<TValues>['getRendererEntry']> => {
+    if (!resources || resources.adapter.disposed.getSnapshot()) {
+      return core.getRendererEntry(type as RendererEntryKey<TValues>)
+    }
+
+    return getRendererState().getEntry(type)
+  }
+
+  // hasRenderer 沿用精确注册语义，不回退到 fallback 键。
+  const trackRendererHas = (type: string): boolean => {
+    if (!resources || resources.adapter.disposed.getSnapshot()) {
+      return core.hasRenderer(type as HasRendererKey<TValues>)
+    }
+
+    return getRendererState().has(type)
+  }
+
   // 永久关闭桥接并使尚未调用的 owner 释放函数失效；Core 由 Instance 销毁。
   const destroy = (): void => {
     if (destroyed) {
@@ -309,6 +456,8 @@ function createVueFormRuntime<TValues extends Values>(
     trackField,
     trackFieldsValue,
     trackForm,
+    trackRendererEntry,
+    trackRendererHas,
     destroy,
   })
 
@@ -319,6 +468,8 @@ function createVueFormRuntime<TValues extends Values>(
     trackField,
     trackFieldsValue,
     trackForm,
+    trackRendererEntry,
+    trackRendererHas,
     getValuesRef,
     getFieldState,
     getViewSchemaState,

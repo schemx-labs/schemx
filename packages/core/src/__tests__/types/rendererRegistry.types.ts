@@ -1,7 +1,9 @@
 import { createRendererRegistry } from '../..'
+import { createBaseRendererRegistry } from '../../shared/registry'
 
 import type {
   RendererDescriptor,
+  RendererEntry,
   RendererPropsTransformer,
   RendererRegistration,
   SchemxInstance,
@@ -123,14 +125,54 @@ form.registerRenderer('input', {
   },
 })
 
-const formEntry = form.getRendererEntry('input')
+// 仅含 component 的对象是裸组件，描述对象须显式带一个配置字段。
+registry.register('input', { component })
+registry.register('input', { component, dictionary: undefined })
+
+// @ts-expect-error 缺少区分描述对象与裸组件的配置字段。
+const unmarkedDescriptor: RendererDescriptor = { component }
+
+const invalidTransform = {
+  component,
+  transformProps: (props: { required: string }) => ({ ...props }),
+}
+
+// @ts-expect-error 转换器必须能接收当前组件的 Props。
+registry.register('input', invalidTransform)
+// @ts-expect-error Form 实例使用同一注册契约。
+form.registerRenderer('input', invalidTransform)
+// @ts-expect-error 显式传入键类型也应校验转换器。
+form.registerRenderer<'input'>('input', invalidTransform)
+// @ts-expect-error 批量重载也校验转换器。
+registry.registerAll({ input: invalidTransform, select: selectComponent })
+// @ts-expect-error 显式提供的转换器必须可调用或为 undefined。
+registry.register('input', { component, transformProps: 'invalid' })
+
+const store = createBaseRendererRegistry<
+  'input',
+  { input: { descriptor: unknown; entry: { component: unknown } } }
+>({
+  normalizeDictionary: (_type, dictionary) => dictionary,
+})
+
+store.registerAll({ input: { component } })
+// @ts-expect-error 共享工厂的批量注册键必须属于注册键联合。
+store.registerAll({ unknown: component })
+
+void unmarkedDescriptor
+
+// 带 fallback 的实例查询返回未按查询键收窄的条目，转换器来自实际生效的组件。
+const formEntry: RendererEntry<unknown, FormValues> | undefined =
+  form.getRendererEntry('input')
 
 registry.registerAll({
   input: descriptor,
   select: selectComponent,
 })
 
-const entry = registry.getEntry('input')
+// 精确查询的 getEntry 仍保留按查询键关联的 Props 类型。
+const entry: RendererEntry<unknown, FormValues, 'input'> | undefined =
+  registry.getEntry('input')
 
 if (entry) {
   // @ts-expect-error Registry 返回的条目不能替换组件。

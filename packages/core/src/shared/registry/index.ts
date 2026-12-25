@@ -1,21 +1,26 @@
 /**
- * Renderer 注册中心及相关类型。
+ * Renderer 注册表的共享实现与类型。
  *
  * @module core/shared/registry
  */
 
 export type { RegistryOptions } from './types'
 
-export type { SchemxRendererDefinition, SchemxRendererKey } from './rendererDefinition'
-
 export { createBaseRendererRegistry } from './rendererRegistry'
 
-export { normalizeRenderer } from './rendererDescriptor'
+export type {
+  BaseRendererRegistryOptions,
+  RendererRegistrationApi,
+  RendererRegistryCore,
+  RendererRegistryFallback,
+  ResolveEntryOptions,
+} from './rendererRegistry'
 
 export type {
+  BaseRendererDescriptor,
+  BaseRendererEntry,
   RendererComponentOnly,
-  RendererDescriptor,
-  RendererDictionaryDescriptor,
-  RendererEntry,
+  RendererDescriptorWithOptions,
   RendererPropsTransformer,
+  RendererRegistrationInput,
 } from './rendererDescriptor'

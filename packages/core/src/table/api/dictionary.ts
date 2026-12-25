@@ -48,9 +48,11 @@ interface TableDictionaryAccess {
  * 创建表格实例上的列字典加载命令。
  * @param access - 当前列查询与表格终态。
  * @example
- * const { loadColumnDict } = createTableDictionary(access)
+ * const { loadColumnDict } = createTableDictionaryApi(access)
  */
-export function createTableDictionary(access: TableDictionaryAccess): TableDictionaryApi {
+export function createTableDictionaryApi(
+  access: TableDictionaryAccess
+): TableDictionaryApi {
   /**
    * 在表格仍然存活时执行匹配列的字典操作。
    * @param key - 列标识。

@@ -1,12 +1,14 @@
+import { resolveDictionaryTarget } from '../../shared/dictionary'
 import { createBaseRendererRegistry } from '../../shared/registry'
 
 import type { ArrayTarget } from '../../shared/dictionary'
 import type { Values } from '../../shared/path'
 import type {
-  RendererComponentOnly,
-  RendererDescriptor,
-  RendererDictionaryDescriptor,
-  RendererEntry,
+  BaseRendererDescriptor,
+  BaseRendererEntry,
+  RendererDescriptorWithOptions,
+  RendererRegistrationApi,
+  RendererRegistryCore,
 } from '../../shared/registry'
 import type { TableDictionaryOption } from '../dictionary'
 import type { SchemxTableCellContext } from '../types'
@@ -84,23 +86,18 @@ export type TableRendererDictionaryTarget<
 export type TableRendererDescriptor<
   TRenderer = unknown,
   TKey extends SchemxTableRendererKey = SchemxTableRendererKey,
-> = Omit<
-  RendererDescriptor<
+> = RendererDescriptorWithOptions<
+  BaseRendererDescriptor<
     TRenderer,
     TableRendererProps<TKey>,
-    TableRendererTransformContext,
-    never
-  >,
-  'dictionary'
-> & {
-  /** 显式声明字典的默认注入目标。响应转换使用列的 dict.formatter。 */
-  dictionary?:
-    | Pick<
-        RendererDictionaryDescriptor<TableRendererDictionaryTarget<Values, TKey>>,
-        'targetKey'
-      >
-    | undefined
-}
+    TableRendererTransformContext
+  > & {
+    /** 显式声明字典的默认注入目标。响应转换使用列的 dict.formatter。 */
+    readonly dictionary?:
+      { readonly targetKey: TableRendererDictionaryTarget<Values, TKey> } | undefined
+  },
+  'transformProps' | 'dictionary'
+>
 
 /**
  * 自定义表格适配层可读取的组件条目。
@@ -108,180 +105,89 @@ export type TableRendererDescriptor<
  */
 export interface TableRendererEntry<
   TKey extends SchemxTableRendererKey = SchemxTableRendererKey,
-> extends Omit<
-  RendererEntry<unknown, TableRendererProps<TKey>, TableRendererTransformContext>,
-  'dictionary'
+> extends BaseRendererEntry<
+  unknown,
+  TableRendererProps<TKey>,
+  TableRendererTransformContext
 > {
   /** 当前 renderer 提供的默认字典目标。 */
-  readonly dictionary?: Pick<RendererDictionaryDescriptor, 'targetKey'>
+  readonly dictionary?: { readonly targetKey: string }
 }
+
+type TableRendererTypes = {
+  [TKey in SchemxTableRendererKey]: {
+    descriptor: TableRendererDescriptor<unknown, TKey>
+    entry: TableRendererEntry<TKey>
+  }
+}
+
+type GetTableRendererEntry = RendererRegistryCore<
+  SchemxTableRendererKey,
+  TableRendererTypes
+>['getEntry']
 
 /**
  * 表格单元格的组件注册表。
  */
-export interface TableRendererRegistry {
-  /**
-   * 注册带 Props 转换器或字典默认配置的单元格组件。
-   * @typeParam TKey - 表格渲染器键。
-   * @param type - 单元格组件键。
-   * @param renderer - 组件及其注册配置。
-   * @example
-   * registry.register("badge", { component: BadgeCell, dictionary: { targetKey: "items" } })
-   */
-  register<TKey extends SchemxTableRendererKey>(
-    type: TKey,
-    renderer: TableRendererDescriptor<unknown, NoInfer<TKey>>
-  ): void
-  /**
-   * 注册组件并替换同名条目。
-   * @typeParam TRenderer - 要注册的组件类型。
-   * @param type - 单元格组件键。
-   * @param component - 由表格适配层使用的 UI 组件。
-   * @example
-   * registry.register("badge", BadgeCell)
-   */
-  register<TRenderer>(
-    type: SchemxTableRendererKey,
-    component: TRenderer & RendererComponentOnly<TRenderer>
-  ): void
-  /**
-   * 读取已注册的单元格组件条目，并允许响应式读取追踪注册变更。
-   * @typeParam TKey - 表格渲染器键。
-   * @param type - 要读取的单元格组件键。
-   * @example
-   * const badgeCell = registry.get("badge")?.component
-   */
-  get<TKey extends SchemxTableRendererKey>(
-    type: TKey
-  ): TableRendererEntry<TKey> | undefined
+export interface TableRendererRegistry extends RendererRegistrationApi<
+  SchemxTableRendererKey,
+  TableRendererTypes,
+  []
+> {
+  /** 精确读取条目。旧版自定义注册表可以只提供 get。 */
+  getEntry?: GetTableRendererEntry
+  /** 精确检查指定键是否已注册。 */
+  has?(type: SchemxTableRendererKey): boolean
+  /** @deprecated 使用 getEntry 查询条目。 */
+  get: GetTableRendererEntry
+}
+
+/** 校验 Table Renderer 显式指定的字典列目标。 */
+function normalizeTableRendererDictionary(
+  type: string,
+  dictionary: unknown
+): { readonly targetKey: string } {
+  const config =
+    typeof dictionary === 'object' && dictionary !== null ? dictionary : undefined
+
+  const targetKey = config && 'targetKey' in config ? config.targetKey : undefined
+
+  if (config === undefined || typeof targetKey !== 'string' || 'keys' in config) {
+    throw new TypeError(
+      `[schemx] Table renderer "${type}" dictionary requires a targetKey. Use dict.formatter to convert responses.`
+    )
+  }
+
+  return { targetKey: resolveDictionaryTarget(targetKey) }
 }
 
 /**
  * 创建独立的表格组件注册表。
+ *
+ * 共享工厂负责注册和精确查询，Table 提供字典目标的校验规则。
+ *
  * @example
  * const registry = createTableRendererRegistry()
  */
-export function createTableRendererRegistry(): TableRendererRegistry {
-  // 与 Form 共用注册描述的规范化规则。
-  const registry = createBaseRendererRegistry<
-    SchemxTableRendererKey,
-    TableRendererProps<SchemxTableRendererKey>,
-    TableRendererTransformContext
-  >()
-
-  /**
-   * 校验 Table 专用的字典配置后注册 renderer。
-   * @param type - renderer 的注册键。
-   * @param registration - 组件或 renderer 描述。
-   */
-  const register: TableRendererRegistry['register'] = (
-    type: SchemxTableRendererKey,
-    registration: unknown
-  ): void => {
-    if (
-      typeof registration === 'object' &&
-      registration !== null &&
-      'component' in registration &&
-      'dictionary' in registration &&
-      Object.hasOwn(registration, 'dictionary') &&
-      registration.dictionary !== undefined
-    ) {
-      const { dictionary } = registration
-
-      if (
-        typeof dictionary !== 'object' ||
-        dictionary === null ||
-        !('targetKey' in dictionary) ||
-        typeof dictionary.targetKey !== 'string' ||
-        'keys' in dictionary
-      ) {
-        throw new TypeError(
-          `[schemx] Table renderer "${type}" dictionary requires a targetKey. Use dict.formatter to convert responses.`
-        )
-      }
+export function createTableRendererRegistry(): TableRendererRegistry &
+  Required<Pick<TableRendererRegistry, 'getEntry' | 'has'>> {
+  const registry = createBaseRendererRegistry<SchemxTableRendererKey, TableRendererTypes>(
+    {
+      normalizeDictionary: normalizeTableRendererDictionary,
     }
+  )
 
-    registry.register(type, registration)
+  // 绑定接收者保证解构调用安全；旧契约中的 get 返回条目，映射到精确查询 getEntry。
+  const register: TableRendererRegistry['register'] = registry.register.bind(registry)
+
+  const getEntry = registry.getEntry.bind(registry)
+
+  const has = registry.has.bind(registry)
+
+  return {
+    register,
+    getEntry,
+    has,
+    get: getEntry,
   }
-
-  /**
-   * 响应式读取指定组件键的条目。
-   * @typeParam TKey - 表格渲染器键。
-   * @param type - 对应注册时的组件键。
-   */
-  const get = <TKey extends SchemxTableRendererKey>(
-    type: TKey
-  ): TableRendererEntry<TKey> | undefined => {
-    // 底层存储同一套条目，公开注册签名保证组件键与 Props 对应。
-    return registry.getEntry(type) as TableRendererEntry<TKey> | undefined
-  }
-
-  return { register, get }
-}
-
-/**
- * Table 实例公开的渲染器操作。
- */
-export interface TableRendererApi {
-  /**
-   * 注册表格单元格组件，同名注册将替换已有条目。
-   * @param type - 表格组件键。
-   * @param renderer - 交给适配层的组件或注册描述。
-   * @example
-   * table.registerRenderer("badge", BadgeCell)
-   */
-  registerRenderer: TableRendererRegistry['register']
-  /**
-   * 读取已注册的组件。指定键未注册时返回 undefined。
-   * @param type - 表格组件键。
-   * @example
-   * const renderer = table.getRenderer("badge")
-   */
-  getRenderer(type: SchemxTableRendererKey): unknown
-  /**
-   * 按显式组件键查询注册条目，供适配层消费。
-   * @param type - 表格组件键。
-   * @example
-   * const component = table.getRendererEntry("badge")?.component
-   */
-  getRendererEntry: TableRendererRegistry['get']
-  /**
-   * 检查指定键是否有注册条目。
-   * @param type - 表格组件键。
-   * @example
-   * const registered = table.hasRenderer("badge")
-   */
-  hasRenderer(type: SchemxTableRendererKey): boolean
-}
-
-/**
- * 绑定当前 Table 的注册表并提供实例方法。
- * @param rendererRegistry - 当前生效的表格渲染器注册表。
- * @example
- * const renderer = createTableRenderer(rendererRegistry)
- */
-export function createTableRenderer(
-  rendererRegistry: TableRendererRegistry
-): TableRendererApi {
-  // 绑定注册表接收者，实例方法可以安全地解构调用。
-  const registerRenderer = rendererRegistry.register.bind(rendererRegistry)
-
-  // 实例查询沿用注册表的响应式读取入口。
-  const getRendererEntry = rendererRegistry.get.bind(rendererRegistry)
-
-  /**
-   * 读取指定条目的组件。
-   * @param type - 表格组件键。
-   */
-  const getRenderer = (type: SchemxTableRendererKey): unknown =>
-    getRendererEntry(type)?.component
-
-  /**
-   * 按注册条目是否存在判断命中。
-   * @param type - 表格组件键。
-   */
-  const hasRenderer = (type: SchemxTableRendererKey): boolean =>
-    getRendererEntry(type) !== undefined
-
-  return { registerRenderer, getRenderer, getRendererEntry, hasRenderer }
 }

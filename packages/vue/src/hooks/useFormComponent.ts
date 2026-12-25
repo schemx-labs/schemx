@@ -1,7 +1,7 @@
 import { computed, watch } from 'vue'
 import type { ComputedRef } from 'vue'
 
-import { getFormCreationConfig, isSchemxSchemas } from '@schemx/core'
+import { getFormCreationConfig, isSchemxFormSchemas } from '@schemx/core'
 import { isEqual, omit, pick } from 'es-toolkit'
 
 import { createLegacyForm, defaultConfig, vueSchemaConfigKeys } from '../config'
@@ -180,7 +180,7 @@ export function useFormComponent<TValues extends Values>(
   // 展示配置也读取实际选定的引擎能力，后续 Props 更新不会伪装成已替换 Registry。
   const fixedCreationConfig = pick(creationSnapshot?.config ?? {}, creationKeys)
 
-  // 动态覆盖撤销时使用捕获的继承层，不能回退到旧 Provider 的最终创建值。
+  // 动态覆盖撤销时使用创建时捕获的工厂继承基线，不回退到初始 Props 或旧 Provider 的覆盖值。
   const effectiveConfig = computed(() =>
     mergeContextFormConfig<TValues>([
       fixedCreationConfig,
@@ -190,7 +190,7 @@ export function useFormComponent<TValues extends Values>(
         : ((providerConfig?.value as SchemxFormConfig<TValues> | undefined) ?? {}),
       isExternalForm
         ? (creationSnapshot?.config ?? {})
-        : (creationSnapshot?.defaults ?? {}),
+        : (creationSnapshot?.factoryDefaults ?? {}),
       formFallbackConfig,
       { schemaConfig: defaultConfig },
     ])
@@ -238,7 +238,7 @@ export function useFormComponent<TValues extends Values>(
   watch(
     () => props.schemas,
     (schemas) => {
-      if (schemas !== undefined && !isSchemxSchemas(schemas)) {
+      if (schemas !== undefined && !isSchemxFormSchemas(schemas)) {
         formInstance.setSchemas(schemas)
       }
     },
@@ -274,29 +274,23 @@ export function useFormComponent<TValues extends Values>(
       return previous && isEqual(previous, next) ? previous : next
     })
 
-    // 旧全局路径保留“撤销曾提交属性即清除”的语义；独立工厂则恢复其固定继承值。
-    const legacySchemaKeys =
-      creationSnapshot?.defaults === undefined
-        ? new Set(Object.keys(vueSchemaConfig.value))
-        : undefined
+    // Core setConfig 对缺省键回退初始生效配置；Vue 分层合并结果优先，因此跟踪
+    // 初始基线与历史提交键，撤销时显式提交 undefined 由 Core 解析内置默认值。
+    const trackedSchemaKeys = new Set([
+      ...Object.keys(creationSnapshot?.config.schemaConfig ?? {}),
+      ...Object.keys(vueSchemaConfig.value),
+    ])
 
     // 一次 Vue 更新只向 Core 提交一次，让 Schema 与 Renderer Props 在同一配置边界生效。
     watch(
       consumerConfig,
       (config) => {
-        if (legacySchemaKeys === undefined) {
-          formInstance.setConfig(config)
-
-          return
-        }
-
         for (const key of Object.keys(config.schemaConfig ?? {})) {
-          legacySchemaKeys.add(key)
+          trackedSchemaKeys.add(key)
         }
 
-        // 显式 undefined 持续保留旧入口的清除结果，不因其他属性更新而重新继承全局值。
         const schemaConfig: FormFieldDefaults = Object.fromEntries(
-          [...legacySchemaKeys].map((key) => [
+          [...trackedSchemaKeys].map((key) => [
             key,
             Reflect.get(config.schemaConfig ?? {}, key),
           ])

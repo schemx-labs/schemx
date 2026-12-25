@@ -17,7 +17,7 @@ pnpm add @schemx/vue vue
 ESM 入口 `@schemx/vue` 会通过入口模块自动加载基础样式，常规 Vite / Vue ESM 项目不需要再次导入 CSS。CommonJS 入口不会保留这条 CSS import；直接使用 CommonJS，或构建工具没有处理入口 CSS import 时，需要显式导入公开的样式子路径：
 
 ```ts
-import "@schemx/vue/style.css"
+import '@schemx/vue/style.css'
 ```
 
 Vue 包的样式只定义 Row/Col、Field、Group 和状态类的通用结构；移动端卡片、分隔线和桌面端间距由对应 UI 适配包补充。UI 适配包的手动样式应在 `@schemx/vue/style.css` 之后导入。
@@ -49,31 +49,31 @@ Vue 包的样式只定义 Row/Col、Field、Group 和状态类的通用结构；
 
 ```vue
 <script setup lang="ts">
-  import { markRaw, ref } from "vue"
+  import { markRaw, ref } from 'vue'
 
-  import Schemx, { createRendererRegistry } from "@schemx/vue"
-  import type { SchemxField } from "@schemx/vue"
+  import Schemx, { createRendererRegistry } from '@schemx/vue'
+  import type { SchemxField } from '@schemx/vue'
 
-  import InputRenderer from "./components/InputRenderer.vue"
+  import InputRenderer from './components/InputRenderer.vue'
 
   type ProfileValues = {
     nickname: string
   }
 
-  const rendererRegistry = createRendererRegistry("input")
-  rendererRegistry.register("input", markRaw(InputRenderer))
+  const rendererRegistry = createRendererRegistry('input')
+  rendererRegistry.register('input', markRaw(InputRenderer))
 
   const formData = ref<ProfileValues>({
-    nickname: "",
+    nickname: '',
   })
 
   const schemas: SchemxField<ProfileValues>[] = [
     {
-      name: "nickname",
-      label: "昵称",
-      componentType: "input",
+      name: 'nickname',
+      label: '昵称',
+      componentType: 'input',
       required: true,
-      placeholder: "请输入昵称",
+      placeholder: '请输入昵称',
     },
   ]
 </script>
@@ -91,10 +91,10 @@ Vue 包的样式只定义 Row/Col、Field、Group 和状态类的通用结构；
 
 ```vue
 <script setup lang="ts">
-  import { markRaw, ref } from "vue"
-  import { SchemxSearch, createRendererRegistry } from "@schemx/vue"
-  import type { SchemxField } from "@schemx/vue"
-  import InputRenderer from "./components/InputRenderer.vue"
+  import { markRaw, ref } from 'vue'
+  import { SchemxSearch, createRendererRegistry } from '@schemx/vue'
+  import type { SchemxField } from '@schemx/vue'
+  import InputRenderer from './components/InputRenderer.vue'
 
   interface SearchValues {
     keyword: string
@@ -103,15 +103,15 @@ Vue 包的样式只定义 Row/Col、Field、Group 和状态类的通用结构；
     category: string
   }
 
-  const values = ref<SearchValues>({ keyword: "", status: "", owner: "", category: "" })
+  const values = ref<SearchValues>({ keyword: '', status: '', owner: '', category: '' })
   const collapsed = ref(true)
   const rendererRegistry = createRendererRegistry()
-  rendererRegistry.register("input", markRaw(InputRenderer))
+  rendererRegistry.register('input', markRaw(InputRenderer))
   const schemas: SchemxField<SearchValues>[] = [
-    { name: "keyword", label: "关键词", componentType: "input" },
-    { name: "status", label: "状态", componentType: "input" },
-    { name: "owner", label: "负责人", componentType: "input" },
-    { name: "category", label: "分类", componentType: "input" },
+    { name: 'keyword', label: '关键词', componentType: 'input' },
+    { name: 'status', label: '状态', componentType: 'input' },
+    { name: 'owner', label: '负责人', componentType: 'input' },
+    { name: 'category', label: '分类', componentType: 'input' },
   ]
 
   function handleCollapsedChange(next: boolean): void {
@@ -161,7 +161,7 @@ Search 专属配置为 `collapse`，默认 `true`；设为 `false` 时显示全�
 ```vue
 <template #collapse="{ collapsed, toggle }">
   <button type="button" :aria-expanded="!collapsed" @click="toggle">
-    {{ collapsed ? "更多条件" : "收起条件" }}
+    {{ collapsed ? '更多条件' : '收起条件' }}
   </button>
 </template>
 ```
@@ -171,10 +171,10 @@ Search 专属配置为 `collapse`，默认 `true`；设为 `false` 时显示全�
 自定义 UI 适配层可通过 `createSearchComponent()` 绑定自己的表单创建器。Element Plus 已提供绑定本包创建器的 `SchemxSearch`；其他适配层可按以下方式接入：
 
 ```ts
-import { createSchemx, createSearchComponent } from "@schemx/vue"
+import { createSchemx, createSearchComponent } from '@schemx/vue'
 
 const api = createSchemx({ form: { schemaConfig: { col: { span: 8 } } } })
-const Search = createSearchComponent(api.createForm, "MySchemxSearch")
+const Search = createSearchComponent(api.createForm, 'MySchemxSearch')
 // 使用前向 api.getSchemxFormConfig().rendererRegistry 注册业务 Renderer。
 ```
 
@@ -183,7 +183,7 @@ const Search = createSearchComponent(api.createForm, "MySchemxSearch")
 默认导出和命名导出 `schemxForm` 指向同一个可安装组件：
 
 ```ts
-import Schemx, { schemxForm } from "@schemx/vue"
+import Schemx, { schemxForm } from '@schemx/vue'
 
 console.log(Schemx === schemxForm) // true
 ```
@@ -196,7 +196,7 @@ console.log(Schemx === schemxForm) // true
 
 | Prop                            | 类型                                             | 默认值               | 说明                                                                                                                            |
 | ------------------------------- | ------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `schemas`                       | `SchemxSchemasInput<T>`                          | `[]`                 | 表单 Schema；可传字段数组或 `createSchemas()` 返回的 Schema source，运行时缺省为空数组                                          |
+| `schemas`                       | `SchemxFormSchemasInput<T>`                          | `[]`                 | 表单 Schema；可传字段数组或 `createFormSchemas()` 返回的 Schema source，运行时缺省为空数组                                          |
 | `modelValue`                    | `T`                                              | `{}`                 | `v-model` 的输入端；非空值参与初始快照，后续替换会同步到内部表单，字段变化会通过 `update:modelValue` 输出                       |
 | `initialValues`                 | `T`                                              | `{}`                 | 创建内部表单时的初始值，也是 `reset()` 的还原基准                                                                               |
 | `form`                          | `SchemxInstance<T>`                              | `undefined`          | 外部表单实例；传入后组件不再创建实例，但仍会提供 Vue 上下文并同步 `schemas`；组件级回调不会写入该实例，`v-model` 仍监听实例变化 |
@@ -256,19 +256,19 @@ Form 使用 `row` 配置根级 Row；Group 和 Dynamic Schema 使用 `row` 配�
 ```ts
 const schemas = [
   {
-    name: "title",
-    label: "标题",
-    componentType: "input",
+    name: 'title',
+    label: '标题',
+    componentType: 'input',
     col: { span: 12 },
   },
   {
-    label: "基本信息",
+    label: '基本信息',
     row: { gutter: 12 },
     children: [
       {
-        name: "description",
-        label: "描述",
-        componentType: "input",
+        name: 'description',
+        label: '描述',
+        componentType: 'input',
         col: { span: 8 },
       },
     ],
@@ -388,13 +388,13 @@ Search 的自动列和栅格列共用实测高度折叠：内容超过第一行�
 `scrollToField()` 默认平滑滚动并将字段垂直居中；目标位于折叠 Group 时会依次展开祖先 Group。未渲染或不可见时返回 `false`；`options` 支持覆盖 `behavior`、`block` 和 `inline`，并可通过 `highlight` 在滚动到位后短暂高亮字段（包含标签、控件和错误提示）。
 
 ```ts
-await form.scrollToField("profile.nickname", { highlight: true })
-await form.scrollToField("profile.nickname", { highlight: { duration: 2000 } })
-await form.scrollToField("profile.nickname", { highlight: { type: "warning" } })
-await form.scrollToField("profile.nickname", {
-  highlight: { type: "error", duration: 0 },
+await form.scrollToField('profile.nickname', { highlight: true })
+await form.scrollToField('profile.nickname', { highlight: { duration: 2000 } })
+await form.scrollToField('profile.nickname', { highlight: { type: 'warning' } })
+await form.scrollToField('profile.nickname', {
+  highlight: { type: 'error', duration: 0 },
 })
-await form.scrollToField("profile.nickname", { highlight: { duration: 0 } })
+await form.scrollToField('profile.nickname', { highlight: { duration: 0 } })
 ```
 
 `highlight` 默认 `true`，设为 `false` 关闭提示；默认高亮持续 `1500ms`，对象形式通过 `duration` 指定毫秒数。`duration: 0` 关闭自动结束计时，持续显示直到点击或编辑目标区域、发起新定位或目标失效；负数或非有限数使用默认值。字段无需滚动时立即提示。返回 `true` 表示已发起定位，不等待滚动结束或高亮消失；字段不可用或展开期间被新请求取代时返回 `false`。同一表单的新请求会清除旧提示。等待滚动期间，滚轮、触摸滚动和页面滚动按键会取消本次等待；普通输入不取消。高亮显示后，点击或编辑目标区域会提前关闭；区域外点击、按键及滚动不影响提示。目标隐藏、移除或滚动等待超过 3 秒时取消提示。减少动态效果偏好开启时，高亮定位直接到位并使用静态提示。
@@ -405,10 +405,10 @@ await form.scrollToField("profile.nickname", { highlight: { duration: 0 } })
 
 ```vue
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { ref } from 'vue'
 
-  import Schemx from "@schemx/vue"
-  import type { SchemxField, SchemxInstance, Values } from "@schemx/vue"
+  import Schemx from '@schemx/vue'
+  import type { SchemxField, SchemxInstance, Values } from '@schemx/vue'
 
   interface ProfileValues extends Values {
     profile: {
@@ -418,15 +418,15 @@ await form.scrollToField("profile.nickname", { highlight: { duration: 0 } })
 
   const schemas: SchemxField<ProfileValues>[] = [
     {
-      key: "profile",
-      label: "个人信息",
+      key: 'profile',
+      label: '个人信息',
       collapsible: true,
       defaultCollapsed: true,
       children: [
         {
-          name: "profile.nickname",
-          label: "昵称",
-          componentType: "input",
+          name: 'profile.nickname',
+          label: '昵称',
+          componentType: 'input',
         },
       ],
     },
@@ -435,7 +435,7 @@ await form.scrollToField("profile.nickname", { highlight: { duration: 0 } })
   const formRef = ref<SchemxInstance<ProfileValues>>()
 
   async function scrollToNickname() {
-    await formRef.value?.scrollToField("profile.nickname", { block: "center" })
+    await formRef.value?.scrollToField('profile.nickname', { block: 'center' })
   }
 </script>
 
@@ -448,13 +448,13 @@ await form.scrollToField("profile.nickname", { highlight: { duration: 0 } })
 ### 作为 Vue 插件安装
 
 ```ts
-import { createApp } from "vue"
+import { createApp } from 'vue'
 
-import Schemx from "@schemx/vue"
+import Schemx from '@schemx/vue'
 
-import App from "./App.vue"
+import App from './App.vue'
 
-createApp(App).use(Schemx).mount("#app")
+createApp(App).use(Schemx).mount('#app')
 ```
 
 `app.use(Schemx)` 会注册全局组件名 `SchemxForm`，并将安装选项保存为当前 Vue App 的默认配置：
@@ -462,7 +462,7 @@ createApp(App).use(Schemx).mount("#app")
 ```ts
 app.use(Schemx, {
   schemaConfig: { showRequiredMark: false },
-  defaultRendererType: "input",
+  defaultRendererType: 'input',
   rendererRegistry,
   presetRuleRegistry,
   validatorAdapters: [adapter],
@@ -478,7 +478,7 @@ app.use(Schemx, {
 Vue 的 `createSchemx` 自动合入框架默认设置；每次调用创建独立配置，但默认复用 Vue 模块级 Renderer 和预设规则 Registry。需要隔离注册内容时，显式传入新建的两个 Registry。调用方配置优先于 Vue 默认值；`VueSchemxFactoryApi` 和 `CreateVueSchemxFactoryOptions` 类型也从 Vue 根入口导出。`defaultConfig` 是字段默认配置，无需手动传入工厂。
 
 ```ts
-import { createSchemx, useForm } from "@schemx/vue"
+import { createSchemx, useForm } from '@schemx/vue'
 
 const schemx = createSchemx({
   form: {
@@ -488,7 +488,7 @@ const schemx = createSchemx({
     validationConcurrency: 2,
   },
 })
-const form = useForm({ initialValues: { name: "" } }, schemx.createForm)
+const form = useForm({ initialValues: { name: '' } }, schemx.createForm)
 ```
 
 工厂返回 `createForm`、`createTable`、`SchemxTable` 和三个配置读取方法。原来的 `schemx.useForm(options)` 改为 `useForm(options, schemx.createForm)`。Hook 读取普通 App/Provider 配置，并由 Vue scope 自动销毁表单。直接调用 `schemx.createForm(options)` 时由调用方销毁。应用配置和适配器默认配置可按优先级传入 `createSchemx(high, low)`。
@@ -507,7 +507,7 @@ App 与 ConfigProvider 共用普通 Vue 配置上下文，没有工厂作用域�
 
 ```vue
 <script setup lang="ts">
-  import Schemx, { ConfigProvider } from "@schemx/vue"
+  import Schemx, { ConfigProvider } from '@schemx/vue'
 </script>
 
 <template>
@@ -522,7 +522,7 @@ App 与 ConfigProvider 共用普通 Vue 配置上下文，没有工厂作用域�
 
 `ConfigProvider` 不渲染额外 DOM。原有 `schema-config` 等平铺 Form props 仍可用，混用时同层的 `form` 值优先。子级 Provider 继承父级或 App 中未覆盖的值。`schemaConfig`（包含 `row`、`col` 和 `actionCol`）、`rowComponent`、`colComponent` 和 `iconComponent` 的变化会同步到已挂载的内部 `<Schemx>`，Registry、校验 adapter 和默认 Renderer 类型只在 Form 创建时解析。
 
-Table 的 `emptyText` 优先级依次为实例 prop、最近提供该值的 Provider、App、`createSchemx({ table: { emptyText } })` 和内置的「暂无数据」。传入空字符串可以隐藏提示文字。Table 的 Registry 和布局组件在创建工厂时配置。
+Table 的 `emptyText`、`tableComponent`、`columnComponents` 等共享配置优先级依次为实例 prop、最近提供该值的 Provider、App 与工厂默认（`createSchemx({ table })`）和内置默认值。`emptyText` 传入空字符串可以隐藏提示文字。Table 的 Registry 在创建时解析，同样按实例 `renderer-registry`、Provider/ App、工厂默认的顺序选取，创建后不再替换。布局组件与展示配置随 Provider/Props 响应式更新。
 
 ## Schema 写法
 
@@ -531,7 +531,7 @@ Table 的 `emptyText` 优先级依次为实例 prop、最近提供该值的 Prov
 ### 普通字段
 
 ```ts
-import type { SchemxField } from "@schemx/vue"
+import type { SchemxField } from '@schemx/vue'
 
 type Values = {
   nickname: string
@@ -539,14 +539,14 @@ type Values = {
 
 const schemas: SchemxField<Values>[] = [
   {
-    name: "nickname",
-    label: "昵称",
-    componentType: "input",
-    initialValue: "",
-    placeholder: "请输入昵称",
+    name: 'nickname',
+    label: '昵称',
+    componentType: 'input',
+    initialValue: '',
+    placeholder: '请输入昵称',
     required: true,
     showRequiredMark: false,
-    validationTrigger: ["change", "blur"],
+    validationTrigger: ['change', 'blur'],
     componentProps: {},
   },
 ]
@@ -580,17 +580,17 @@ const schemas: SchemxField<Values>[] = [
 
 ```ts
 const group: SchemxField<Values> = {
-  key: "basic-info",
-  label: "基本信息",
+  key: 'basic-info',
+  label: '基本信息',
   readonly: false,
   collapsible: true,
   defaultCollapsed: false,
   destroyOnCollapse: false,
   children: [
     {
-      name: "nickname",
-      label: "昵称",
-      componentType: "input",
+      name: 'nickname',
+      label: '昵称',
+      componentType: 'input',
     },
   ],
 }
@@ -604,10 +604,10 @@ const group: SchemxField<Values> = {
 
 ```vue
 <script setup lang="ts">
-  import { ref } from "vue"
+  import { ref } from 'vue'
 
-  import Schemx from "@schemx/vue"
-  import type { SchemxField, SchemxInstance, Values } from "@schemx/vue"
+  import Schemx from '@schemx/vue'
+  import type { SchemxField, SchemxInstance, Values } from '@schemx/vue'
 
   interface ProfileValues extends Values {
     profile: { nickname: string }
@@ -616,11 +616,11 @@ const group: SchemxField<Values> = {
   const formRef = ref<SchemxInstance<ProfileValues>>()
   const schemas: SchemxField<ProfileValues>[] = [
     {
-      key: "profile",
-      label: "个人信息",
+      key: 'profile',
+      label: '个人信息',
       collapsible: true,
       defaultCollapsed: true,
-      children: [{ name: "profile.nickname", label: "昵称", componentType: "input" }],
+      children: [{ name: 'profile.nickname', label: '昵称', componentType: 'input' }],
     },
   ]
 </script>
@@ -639,7 +639,7 @@ const group: SchemxField<Values> = {
 ### 动态依赖子树
 
 ```ts
-import type { SchemxField } from "@schemx/vue"
+import type { SchemxField } from '@schemx/vue'
 
 type DynamicProfileValues = {
   nickname: string
@@ -648,9 +648,9 @@ type DynamicProfileValues = {
 }
 
 const dependency: SchemxField<DynamicProfileValues> = {
-  to: ["nickname"],
+  to: ['nickname'],
   dependencies: {
-    triggerFields: ["editable"],
+    triggerFields: ['editable'],
     readonly: (values) => !values.editable,
   },
   renderer: async (values, form, { abortSignal }) => {
@@ -658,9 +658,9 @@ const dependency: SchemxField<DynamicProfileValues> = {
 
     return [
       {
-        name: "signature",
-        label: "签名",
-        componentType: "input",
+        name: 'signature',
+        label: '签名',
+        componentType: 'input',
       },
     ]
   },
@@ -676,11 +676,11 @@ const dependency: SchemxField<DynamicProfileValues> = {
 Dynamic 数组字段使用必填的 `key`、数组路径 `name` 和行模板 `item`。`item` 中的普通字段和 Group 使用相对路径，Vue 会根据当前数组索引展开并递归渲染每一行；数组行增删或移动通过 Core Form 的 `setFieldValue(path, updater)` 完成。
 
 ```ts
-import { useForm, type SchemxField } from "@schemx/vue"
+import { useForm, type SchemxField } from '@schemx/vue'
 
 type Member = {
   name: string
-  role: "developer" | "designer"
+  role: 'developer' | 'designer'
 }
 
 type TeamValues = {
@@ -689,16 +689,16 @@ type TeamValues = {
 
 const schemas: SchemxField<TeamValues>[] = [
   {
-    key: "members",
-    name: "members",
-    label: "团队成员",
+    key: 'members',
+    name: 'members',
+    label: '团队成员',
     item: [
       {
-        key: "member",
-        label: "成员信息",
+        key: 'member',
+        label: '成员信息',
         children: [
-          { name: "name", label: "姓名", componentType: "input" },
-          { name: "role", label: "角色", componentType: "text" },
+          { name: 'name', label: '姓名', componentType: 'input' },
+          { name: 'role', label: '角色', componentType: 'text' },
         ],
       },
     ],
@@ -706,13 +706,13 @@ const schemas: SchemxField<TeamValues>[] = [
 ]
 
 const form = useForm<TeamValues>({
-  initialValues: { members: [{ name: "张三", role: "developer" }] },
+  initialValues: { members: [{ name: '张三', role: 'developer' }] },
   schemas,
 })
 
-form.setFieldValue("members", (members) => [
+form.setFieldValue('members', (members) => [
   ...(members ?? []),
-  { name: "李四", role: "designer" },
+  { name: '李四', role: 'designer' },
 ])
 ```
 
@@ -727,12 +727,12 @@ type FormValues = { province: string; city: string }
 
 const schemas: SchemxField<FormValues>[] = [
   {
-    name: "city",
-    label: "城市",
-    componentType: "select",
+    name: 'city',
+    label: '城市',
+    componentType: 'select',
     dict: {
       api: (values) => fetchCityOptions(values.province),
-      dependsOn: ["province"],
+      dependsOn: ['province'],
     },
   },
 ]
@@ -772,7 +772,7 @@ Renderer 可通过 `useFieldContext()` 读取字段路径和校验状态。启�
   }>()
 
   const emit = defineEmits<{
-    "update:value": [value: string]
+    'update:value': [value: string]
     change: [value: string]
     blur: []
   }>()
@@ -798,13 +798,13 @@ Renderer 可通过 `useFieldContext()` 读取字段路径和校验状态。启�
 Vue 工厂默认复用模块级 Registry；普通 Form 或不带创建器的 `useForm()` 需要通过 Props、选项或 Provider/App 显式接入这些 Registry：
 
 ```ts
-import { markRaw } from "vue"
+import { markRaw } from 'vue'
 
-import { rendererRegistry } from "@schemx/vue"
+import { rendererRegistry } from '@schemx/vue'
 
-import InputRenderer from "./InputRenderer.vue"
+import InputRenderer from './InputRenderer.vue'
 
-rendererRegistry.register("input", markRaw(InputRenderer))
+rendererRegistry.register('input', markRaw(InputRenderer))
 ```
 
 通过 `app.use(Schemx, options)` 提供的 Registry 只对当前 Vue App 生效，并优先于工厂默认 Registry；表单 Props 或 `useForm()` 传入独立 Registry 时优先级最高。
@@ -813,25 +813,25 @@ rendererRegistry.register("input", markRaw(InputRenderer))
 
 ```vue
 <script setup lang="ts">
-  import { markRaw } from "vue"
+  import { markRaw } from 'vue'
 
-  import Schemx, { createRendererRegistry } from "@schemx/vue"
-  import type { SchemxField, Values } from "@schemx/vue"
+  import Schemx, { createRendererRegistry } from '@schemx/vue'
+  import type { SchemxField, Values } from '@schemx/vue'
 
-  import InputRenderer from "./InputRenderer.vue"
+  import InputRenderer from './InputRenderer.vue'
 
   interface ProfileValues extends Values {
     nickname: string
   }
 
-  const localRegistry = createRendererRegistry("input")
-  localRegistry.register("input", markRaw(InputRenderer))
+  const localRegistry = createRendererRegistry('input')
+  localRegistry.register('input', markRaw(InputRenderer))
 
   const schemas: SchemxField<ProfileValues>[] = [
     {
-      name: "nickname",
-      label: "昵称",
-      componentType: "input",
+      name: 'nickname',
+      label: '昵称',
+      componentType: 'input',
     },
   ]
 </script>
@@ -877,22 +877,22 @@ rendererRegistry.register("input", markRaw(InputRenderer))
 ```ts
 function useForm<TValues extends Values = Values>(
   options?: CreateFormOptions<TValues>,
-  creator?: SchemxApi["createForm"]
+  creator?: SchemxApi['createForm']
 ): SchemxInstance<TValues>
 ```
 
 `options` 可选；提供 `creator` 时使用其默认配置，未提供时沿用原有 Vue/Core 创建路径。函数同步返回 `SchemxInstance<TValues>`，其中 `getFieldValue()`、`getFieldErrors()`、`isFieldTouched()`、`isFieldPending()`、`getFieldsValue()` 和聚合状态读取可被 Vue effect 追踪。`useForm()` 会读取 ConfigProvider / App 的配置上下文，但**不会自动提供表单上下文**；当前 Vue effect scope 销毁时会释放 Runtime 并销毁 Form。非 Vue scope 场景应改用 Core 工厂的 `createForm()` 并自行销毁。
 
 ```ts
-import { provideFormContext, useForm } from "@schemx/vue"
+import { provideFormContext, useForm } from '@schemx/vue'
 
 type ProfileValues = { nickname: string }
-const form = useForm<ProfileValues>({ initialValues: { nickname: "" } })
+const form = useForm<ProfileValues>({ initialValues: { nickname: '' } })
 
 // 需要让后代 Hook 读取时，同时提供表单实例和展示配置。
 provideFormContext({
   form,
-  schemaConfig: { readonly: false, validationTrigger: "blur" },
+  schemaConfig: { readonly: false, validationTrigger: 'blur' },
 })
 ```
 
@@ -909,14 +909,14 @@ provideFormContext({
 `createFormComponent` 和 `provideSchemxAppConfig` 从 Vue 根入口导出：
 
 ```ts
-import { createSchemx } from "@schemx/vue"
-import { createFormComponent, provideSchemxAppConfig } from "@schemx/vue"
+import { createSchemx } from '@schemx/vue'
+import { createFormComponent, provideSchemxAppConfig } from '@schemx/vue'
 
 const schemx = createSchemx({ form: { schemaConfig: { labelWidth: 140 } } })
-const Form = createFormComponent(schemx.createForm, "MySchemxForm")
+const Form = createFormComponent(schemx.createForm, 'MySchemxForm')
 provideSchemxAppConfig(app, {
   form: { schemaConfig: { readonly: true } },
-  table: { emptyText: "暂无记录" },
+  table: { emptyText: '暂无记录' },
 })
 ```
 
@@ -967,18 +967,18 @@ function useSchemxConfigContextRef(): ComputedRef<SchemxConfigContextValue> | un
 | `createFormConfigContext(props)`（兼容）                           | `useFormConfigContext(): FormConfigContextValue` | 仅提供 / 读取表单展示配置的旧 API；建议迁移到 `provideFormContext()`。                                   |
 
 ```ts
-import { provideFormContext, useForm, type SchemxField } from "@schemx/vue"
+import { provideFormContext, useForm, type SchemxField } from '@schemx/vue'
 
 type ProfileValues = { nickname: string }
 const schemas: SchemxField<ProfileValues>[] = [
-  { name: "nickname", label: "昵称", componentType: "input" },
+  { name: 'nickname', label: '昵称', componentType: 'input' },
 ]
 const form = useForm<ProfileValues>({ schemas })
 provideFormContext({
   form,
   schemaConfig: {
     readonly: false,
-    validationTrigger: "blur",
+    validationTrigger: 'blur',
   },
 })
 ```
@@ -986,7 +986,7 @@ provideFormContext({
 在后代组件的 `setup()` 中只读取所需 Context：
 
 ```ts
-import { useFieldContext, useFormContextValue } from "@schemx/vue"
+import { useFieldContext, useFormContextValue } from '@schemx/vue'
 
 type ProfileValues = { nickname: string }
 const { form, schemaConfig } = useFormContextValue<ProfileValues>()
@@ -1009,19 +1009,19 @@ Hook 从祖先上下文取得 Instance，每次操作按当前路径调用 Form 
 
 ```ts
 // 固定位置。
-const firstName = useField<Values>("users.0.name")
+const firstName = useField<Values>('users.0.name')
 
 // 路径由当前组件 props 决定，数组移动时父层传入最新地址。
 const currentName = useField<Values>(() => props.name)
 ```
 
 ```ts
-import { createFieldContext, useField } from "@schemx/vue"
+import { createFieldContext, useField } from '@schemx/vue'
 
 type ProfileValues = { nickname: string }
-const nickname = useField<ProfileValues>("nickname")
+const nickname = useField<ProfileValues>('nickname')
 createFieldContext(nickname)
-nickname.setValue("Schemx")
+nickname.setValue('Schemx')
 await nickname.validate()
 console.log(nickname.value.value, nickname.errors.value)
 ```
@@ -1077,19 +1077,19 @@ function useWatchAll<T extends Values = Values>(
 `useWatchAll()` 与 `useWatch(callback)` 会在 effect 中读取可追踪的全表值，因此会在字段变化时执行；`immediate: true` 还会在创建监听时同步执行 1 次。需要减少监听范围时可使用 `useWatchField()` 或 `useWatchFields()`。
 
 ```ts
-import { useWatch, useWatchAll, useWatchField, useWatchFields } from "@schemx/vue"
+import { useWatch, useWatchAll, useWatchField, useWatchFields } from '@schemx/vue'
 
 type ProfileValues = { firstName: string; lastName: string }
-useWatch<ProfileValues>("firstName", (_snapshot, { value, prevValue }) => {
+useWatch<ProfileValues>('firstName', (_snapshot, { value, prevValue }) => {
   console.log(prevValue, value)
 })
 useWatchField<ProfileValues>(
-  "firstName",
+  'firstName',
   (snapshot, { value, prevValue }) => console.log(prevValue, value, snapshot),
   { immediate: true, inequality: true }
 )
 const stop = useWatchFields<ProfileValues>(
-  ["firstName", "lastName"],
+  ['firstName', 'lastName'],
   (_snapshot, payload) => {
     console.log(payload.changedPaths, payload.changedValues)
   }
@@ -1114,8 +1114,8 @@ function useStableRef<T extends Record<string, any>>(
 Hook 在 Vue `watchEffect` 中执行 `factory` 并追踪 Vue 依赖。只有工厂结果与当前值浅比较不等时才替换 Ref 引用。它不使用 Schemx Context，`watchEffect` 由当前 Vue scope 管理。
 
 ```ts
-import { computed } from "vue"
-import { useStableRef } from "@schemx/vue"
+import { computed } from 'vue'
+import { useStableRef } from '@schemx/vue'
 
 const disabled = computed(() => false)
 const stableProps = useStableRef(() => ({ disabled: disabled.value }))
@@ -1132,10 +1132,10 @@ function useViewSchemas<T extends Values = Values>(
 Hook 不读取 Context，必须显式传入表单实例。它以 `form.getViewSchemas()` 初始化 `shallowRef`，通过 `form.subscribeViewSchemas()` 更新；当前 Vue effect scope 销毁时自动 unsubscribe。
 
 ```ts
-import { useForm, useViewSchemas } from "@schemx/vue"
+import { useForm, useViewSchemas } from '@schemx/vue'
 
 const form = useForm({
-  schemas: [{ name: "nickname", label: "昵称", componentType: "input" }],
+  schemas: [{ name: 'nickname', label: '昵称', componentType: 'input' }],
 })
 const viewSchemas = useViewSchemas(form)
 console.log(viewSchemas.value)
@@ -1190,34 +1190,34 @@ Vue 包提供两个模块级 Registry，默认由 Vue `createSchemx()` 复用。
 Renderer Registry 包含 `register`、`registerAll`、`get`、`resolve`、`has`、`unregister`、`keys`、`setFallback`、`getFallback`、`clear` 和 `size`；PresetRuleRegistry 包含 `register`、`registerAll`、`get`、`resolve`、`has`、`unregister`、`keys`、`clear` 和 `size`。完整签名见 Core 的 [校验](../core#校验) 与 [Renderer Registry](../core#renderer-registry) 章节。
 
 ```ts
-import { markRaw } from "vue"
+import { markRaw } from 'vue'
 
-import { rendererRegistry, presetRuleRegistry, type StandardSchemaV1 } from "@schemx/vue"
+import { rendererRegistry, presetRuleRegistry, type StandardSchemaV1 } from '@schemx/vue'
 
-import InputRenderer from "./InputRenderer.vue"
+import InputRenderer from './InputRenderer.vue'
 
-rendererRegistry.register("input", markRaw(InputRenderer))
+rendererRegistry.register('input', markRaw(InputRenderer))
 
 const phoneRule: StandardSchemaV1<string> = {
-  "~standard": {
+  '~standard': {
     version: 1,
-    vendor: "app",
+    vendor: 'app',
     validate(value) {
-      return typeof value === "string" && /^1\d{10}$/.test(value)
+      return typeof value === 'string' && /^1\d{10}$/.test(value)
         ? { value }
-        : { issues: [{ message: "手机号格式错误" }] }
+        : { issues: [{ message: '手机号格式错误' }] }
     },
   },
 }
-presetRuleRegistry.register("phone", phoneRule)
+presetRuleRegistry.register('phone', phoneRule)
 ```
 
 复用同一模块级 Registry 的表单共享注册内容。需要表单独立 Registry 时，调用 Core 传递导出的创建函数，再通过 `useForm()` 选项或 `<Schemx>` Props 传入：
 
 ```ts
-import { createRendererRegistry, createPresetRuleRegistry, useForm } from "@schemx/vue"
+import { createRendererRegistry, createPresetRuleRegistry, useForm } from '@schemx/vue'
 
-const renderers = createRendererRegistry("input")
+const renderers = createRendererRegistry('input')
 const validators = createPresetRuleRegistry()
 const form = useForm({ rendererRegistry: renderers, presetRuleRegistry: validators })
 ```
@@ -1275,7 +1275,7 @@ Vue 根入口提供以下常用类型：
 | 布局       | `normalizeSchemxGutter`、`SchemxNormalizedGutter`、`SchemxGutter`、`SchemxRowConfig`、`SchemxColConfig`             | Row / Col 间距和布局配置。                                           |
 | 图标       | `SchemxIconComponent`、`SchemxIconValue`、`SchemxIconProps`                                                         | 自定义图标适配器的类型。                                             |
 | 集成       | `createFormComponent`、`createSearchComponent`、`provideSchemxAppConfig`                                            | 创建绑定工厂的 Form / Search，或安装 App 配置。                      |
-| Core API   | `createSchemx`、`createSchemas`、`createRendererRegistry` 等                                                        | 通过根入口传递导出，完整语义见 [Core README](../core/README.md)。    |
+| Core API   | `createSchemx`、`createFormSchemas`、`createRendererRegistry` 等                                                        | 通过根入口传递导出，完整语义见 [Core README](../core/README.md)。    |
 
 Vue 根入口的表单命名别名为 `schemxForm`；`SchemxForm` 可用作默认导入的本地名称。Core 状态适配 API 同样由根入口透传。
 
@@ -1297,7 +1297,7 @@ Vue 根入口的表单命名别名为 `schemxForm`；`SchemxForm` 可用作默�
 
 每个叶子列先查找 `#cell-${columnKey}`，再查找全局 `#cell`，最后使用 Core 解析的文本。专用插槽可以渲染空内容。两种插槽均提供 `row`、从 0 开始的 `rowIndex`、原始 `value`、`text`、`column` 和 `columnKey`。`columnKey` 优先使用显式 `key`，例如操作列 `{ key: "actions", label: "操作" }` 对应 `#cell-actions`。
 
-每个表格默认使用自己的单元格 Renderer 注册表。通过 `table.rendererRegistry` 可在工厂内共享。Vue 通过 `SchemxTableConfigDefinition` 为工厂增加表格和列组件配置。
+每个表格默认使用自己的单元格 Renderer 注册表。通过 `table.rendererRegistry` 可在工厂内共享，也可由组件 prop `renderer-registry` 或 Provider 的 `table.rendererRegistry` 覆盖。`SchemxTableConfigDefinition` 声明了 Vue Table 的布局类共享扩展（`tableComponent`、`columnComponents`、`adapter`）。`emptyText` 属于 Vue 框架层展示配置 `SchemxTableDisplayOptions`，由 Vue Table 组件合并消费（内置默认 `defaultTableDisplayOptions` 为「暂无数据」），不进入 Core 的 `SchemxTableConfig` 类型契约。Vue 工厂的 `table`（`VueSchemxTableFactoryOptions`）、Provider/App 的 `table`（`VueSchemxTableConfig`）与 `useTableConfigContextRef()` 统一使用组合后的 Vue 配置类型，均包含 `emptyText`。
 
 ```ts
 const { SchemxTable } = createSchemx({
@@ -1310,7 +1310,7 @@ const { SchemxTable } = createSchemx({
 
 注册的 Table 接收 `SchemxTableLayoutProps.context`。组件式 Table 渲染默认插槽中的列定义，列组件接收 `SchemxTableColumnLayoutProps` 的 `column` 和 `context`，分组的默认插槽包含子列。分组缺少 `group` 时使用 `column`，特殊列优先使用 Schema `type` 对应的组件。配置式 Table 可以省略 `columnComponents`，直接读取 `context.view.columns`。
 
-省略 `tableComponent` 时使用内置 HTML 表格，可通过 `columnComponents.header` 或 `columnComponents.cell` 单独替换原生表头或数据单元格。替换组件接收原生属性和内容插槽，缺省分别使用 `th` 和 `td`。已有的 `table.adapter` 与 `createTableComponent(factory.createTable, renderTable)` 继续可用。显式传入的整表渲染函数优先。
+省略 `tableComponent` 时使用内置 HTML 表格，可通过 `columnComponents.header` 或 `columnComponents.cell` 单独替换原生表头或数据单元格。替换组件接收原生属性和内容插槽，缺省分别使用 `th` 和 `td`。`table.adapter` 与 `createTableComponent(factory.createTable, renderTable)` 继续可用；`createTableComponent` 只需传入 `factory.createTable` 即可继承该工厂的 `table` 配置（含 `tableComponent`、`columnComponents`、`emptyText` 和 `adapter`），优先级为显式 `renderTable` 函数 > `adapter` > `tableComponent`。`rowKey` 用于布局行键，未传时回退到字符串形式的 `rowId`（含工厂默认 `table.rowId`）；Core `getRowById` 的行标识按实例 `rowId`（未传时取 `rowKey`）、Provider `rowId`、列 Schema `rowId`、工厂 `rowId` 顺序解析。
 
 内置布局优先使用单元格插槽，其次渲染 `componentType` 对应的已注册组件，最后展示格式化文本。组件接收列视图的生效 Props，并在提供 `transformProps` 时使用其结果。自定义布局可通过 `context.getRendererEntry(column.componentType)` 查询注册条目。字典选项注入 `dict.targetKey` 或 renderer 声明的目标属性。
 
@@ -1318,9 +1318,9 @@ const { SchemxTable } = createSchemx({
 
 ```vue
 <script setup lang="ts">
-  import { ref } from "vue"
-  import { SchemxTable } from "@schemx/vue"
-  import type { SchemxTableSchema, TableDictionaryApi } from "@schemx/vue"
+  import { ref } from 'vue'
+  import { SchemxTable } from '@schemx/vue'
+  import type { SchemxTableSchema, TableDictionaryApi } from '@schemx/vue'
 
   interface ProjectRow {
     status: string
@@ -1330,11 +1330,11 @@ const { SchemxTable } = createSchemx({
   const tableRef = ref<TableDictionaryApi>()
   const schemas = [
     {
-      name: "status",
-      label: "状态",
+      name: 'status',
+      label: '状态',
       dict: {
         immediate: false,
-        api: () => [{ label: "进行中", value: "active" }],
+        api: () => [{ label: '进行中', value: 'active' }],
       },
     },
   ] satisfies SchemxTableSchema<ProjectRow>[]

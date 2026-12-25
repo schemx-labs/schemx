@@ -1,31 +1,31 @@
-export { createFormDictionary } from './dictionary'
+export { createFormDictionaryApi } from './dictionary'
 
 export type { FormDictionaryApi } from './dictionary'
 
-export { createFormObserver } from './observer'
+export { createFormObserverApi } from './observer'
 
 export type { FormObserverCallbacks } from './observer'
 
-export { createFormRenderer } from './renderer'
+export { createFormRendererApi } from './renderer'
 
 export type { FormRendererApi } from './renderer'
 
-export { createFormSchemas } from './schemas'
+export { createFormSchemasApi } from './schemas'
 
-export type { CreateFormSchemasOptions, FormSchemas, FormSchemasApi } from './schemas'
+export type { CreateFormSchemasApiOptions, FormSchemas, FormSchemasApi } from './schemas'
 
-export { createFormStore } from './store'
+export { createFormStoreApi } from './store'
 
-export type { CreateFormStoreOptions, FormStore, FormStoreApi } from './store'
+export type { CreateFormStoreApiOptions, FormStoreApi } from './store'
 
-export { createFormRules } from './rules'
+export { createFormRulesApi } from './rules'
 
-export type { CreateFormRulesOptions, FormRules, FormRulesApi } from './rules'
+export type { CreateFormRulesApiOptions, FormRules, FormRulesApi } from './rules'
 
-export { createFormValidation } from './validation'
+export { createFormValidationApi } from './validation'
 
 export type {
-  CreateFormValidationOptions,
+  CreateFormValidationApiOptions,
   FormCallbacks,
   FormValidation,
   FormValidationApi,

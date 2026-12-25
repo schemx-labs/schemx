@@ -19,7 +19,12 @@ import type { SchemxInstance as CoreInstance, NamePath, Values } from '@schemx/c
  */
 type VueFormInstanceDependencies<TValues extends Values> = Pick<
   VueFormRuntime<TValues>,
-  'trackField' | 'trackFieldsValue' | 'trackForm' | 'destroy'
+  | 'trackField'
+  | 'trackFieldsValue'
+  | 'trackForm'
+  | 'trackRendererEntry'
+  | 'trackRendererHas'
+  | 'destroy'
 >
 
 /**
@@ -115,6 +120,33 @@ export function createVueFormInstance<TValues extends Values>(
     return form.isLoading()
   }
 
+  /**
+   * 在当前 Vue effect 中追踪并读取生效的 Renderer 条目（含回退）。
+   *
+   * @param type - 渲染器类型标识。
+   * @returns 当前生效的条目，精确匹配与回退均不存在时返回 undefined。
+   */
+  const getRendererEntry: SchemxInstance<TValues>['getRendererEntry'] = (type) =>
+    dependencies.trackRendererEntry(type)
+
+  /**
+   * 在当前 Vue effect 中追踪并读取生效的 Renderer 组件（含回退）。
+   *
+   * @param type - 渲染器类型标识。
+   * @returns 当前生效的组件，精确匹配与回退均不存在时返回 undefined。
+   */
+  const getRenderer: SchemxInstance<TValues>['getRenderer'] = (type) =>
+    dependencies.trackRendererEntry(type)?.component
+
+  /**
+   * 在当前 Vue effect 中追踪并检查指定键是否已精确注册。
+   *
+   * @param type - 渲染器类型标识。
+   * @returns 已注册时返回 true，不考虑回退类型。
+   */
+  const hasRenderer: SchemxInstance<TValues>['hasRenderer'] = (type) =>
+    dependencies.trackRendererHas(type)
+
   // 先停 Vue 订阅再销毁 Core，避免销毁通知重新进入 Vue 投影。
   const destroy: SchemxInstance<TValues>['destroy'] = () => {
     if (destroyed) {
@@ -140,6 +172,9 @@ export function createVueFormInstance<TValues extends Values>(
     getTouchedFields,
     getPendingFields,
     isLoading,
+    getRendererEntry,
+    getRenderer,
+    hasRenderer,
     destroy,
   }
 }

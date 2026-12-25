@@ -1,7 +1,5 @@
 export { createDictionaryChannel } from './createDictionaryChannel'
 
-export { normalizeDictionaryOptions } from './normalizeOptions'
-
 export { RESERVED_TARGETS, resolveDictionaryTarget } from './target'
 
 export type {
@@ -9,7 +7,6 @@ export type {
   ArrayTarget,
   DictionaryChannel,
   DictionaryChannelOptions,
-  DictionaryKeyMap,
   DictionaryOptionsAction,
   DictionaryRefreshOptions,
   DictionaryRequest,
@@ -17,5 +14,4 @@ export type {
   DictionarySnapshot,
   DictionaryStatus,
   OptionOf,
-  RendererDictionaryTarget,
 } from './types'

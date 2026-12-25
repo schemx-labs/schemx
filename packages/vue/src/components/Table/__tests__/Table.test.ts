@@ -6,6 +6,7 @@ import { mount } from '@vue/test-utils'
 import { expect, it } from 'vite-plus/test'
 
 import { createTableComponent } from '..'
+import { mergeContextTableConfig } from '../../../config/mergeContextTableConfig'
 import { provideSchemxAppConfig } from '../../../context'
 import { createSchemx } from '../../../createSchemx'
 import ConfigProvider from '../../ConfigProvider'
@@ -48,9 +49,15 @@ it('空态文字依次继承实例、最近 Provider、App、工厂和内置展�
 
   const factoryTable = mount(Table, { props })
 
-  const nativeTable = mount(createTableComponent(factory.createTable) as Component, {
+  // 手动组合的 Table 同样从实例创建快照继承工厂展示默认值。
+  const composedTable = mount(createTableComponent(factory.createTable) as Component, {
     props,
   })
+
+  const defaultTable = mount(
+    createTableComponent(createSchemx().createTable) as Component,
+    { props }
+  )
 
   const provider = mount(ConfigProvider, {
     props: { table: { emptyText: '父级空态' } },
@@ -72,7 +79,8 @@ it('空态文字依次继承实例、最近 Provider、App、工厂和内置展�
   try {
     expect(factory.getSchemxTableConfig().emptyText).toBe('工厂空态')
     expect(factoryTable.get('td').text()).toBe('工厂空态')
-    expect(nativeTable.get('td').text()).toBe('暂无数据')
+    expect(composedTable.get('td').text()).toBe('工厂空态')
+    expect(defaultTable.get('td').text()).toBe('暂无数据')
 
     expect(provider.findAll('td').map((cell) => cell.text())).toEqual([
       '父级空态',
@@ -91,7 +99,8 @@ it('空态文字依次继承实例、最近 Provider、App、工厂和内置展�
     ])
   } finally {
     provider.unmount()
-    nativeTable.unmount()
+    defaultTable.unmount()
+    composedTable.unmount()
     factoryTable.unmount()
   }
 })
@@ -418,4 +427,212 @@ it('内置布局渲染注册组件并保留单元格插槽优先级', async () =
   } finally {
     wrapper.unmount()
   }
+})
+
+it('手动组合组件继承工厂布局组件与适配器，显式渲染函数优先', () => {
+  const CustomTable = ({ context }: SchemxTableLayoutProps) =>
+    h('section', { class: 'custom-table' }, [
+      h('header', context.view.columns.map(({ schema }) => schema.label).join(',')),
+      context.emptyText,
+    ])
+
+  const props = { schemas: [{ name: 'id', label: '编号' }], rows: [] }
+
+  const layoutFactory = createSchemx({ table: { tableComponent: CustomTable } })
+
+  // 不传 renderTable 与 defaults 参数时，仍从 Core 创建快照恢复工厂布局。
+  const composed = mount(createTableComponent(layoutFactory.createTable) as Component, {
+    props,
+  })
+
+  const adapter = {
+    tag: '适配器布局',
+    renderTable(this: { tag: string }) {
+      return h('article', { class: 'adapter-table' }, this.tag)
+    },
+  }
+
+  const adapterFactory = createSchemx({ table: { adapter } })
+
+  const adapterTable = mount(
+    createTableComponent(adapterFactory.createTable) as Component,
+    { props }
+  )
+
+  // 显式 renderTable 优先于配置的 adapter。
+  const explicitTable = mount(
+    createTableComponent(adapterFactory.createTable, () =>
+      h('main', '显式渲染')
+    ) as Component,
+    { props }
+  )
+
+  try {
+    expect(composed.get('section.custom-table header').text()).toBe('编号')
+    expect(composed.get('section.custom-table').text()).toBe('编号暂无数据')
+    expect(adapterTable.get('article.adapter-table').text()).toBe('适配器布局')
+    expect(explicitTable.get('main').text()).toBe('显式渲染')
+  } finally {
+    composed.unmount()
+    adapterTable.unmount()
+    explicitTable.unmount()
+  }
+})
+
+it('App 与嵌套 Provider 的 table 配置跨层继承布局组件和展示项并响应式更新', async () => {
+  const AppTable = ({ context }: SchemxTableLayoutProps) =>
+    h('section', { class: 'app-table' }, context.emptyText)
+
+  const ProviderTable = ({ context }: SchemxTableLayoutProps) =>
+    h('article', { class: 'provider-table' }, context.emptyText)
+
+  const props = { schemas: [{ name: 'id', label: '编号' }], rows: [] }
+
+  const factory = createSchemx({ table: { emptyText: '工厂空态' } })
+
+  const wrapper = mount(ConfigProvider, {
+    props: { table: { emptyText: '外层空态' } },
+    global: {
+      plugins: [
+        (app: App) =>
+          provideSchemxAppConfig(app, {
+            table: { tableComponent: AppTable, emptyText: 'App 空态' },
+          }),
+      ],
+    },
+    slots: {
+      default: () => [
+        h(factory.SchemxTable as Component, props),
+        h(ConfigProvider, { table: { tableComponent: ProviderTable } }, () =>
+          h(factory.SchemxTable as Component, props)
+        ),
+      ],
+    },
+  })
+
+  try {
+    // 外层只覆盖 emptyText 时保留 App 的 tableComponent；内层覆盖布局时继承外层 emptyText。
+    expect(wrapper.get('section.app-table').text()).toBe('外层空态')
+    expect(wrapper.get('article.provider-table').text()).toBe('外层空态')
+
+    await wrapper.setProps({
+      table: { tableComponent: ProviderTable, emptyText: '更新空态' },
+    })
+
+    expect(wrapper.findAll('article.provider-table').map((node) => node.text())).toEqual([
+      '更新空态',
+      '更新空态',
+    ])
+
+    await wrapper.setProps({ table: {} })
+
+    expect(wrapper.get('section.app-table').text()).toBe('App 空态')
+    expect(wrapper.get('article.provider-table').text()).toBe('App 空态')
+  } finally {
+    wrapper.unmount()
+  }
+})
+
+it('组件 Props 覆盖行标识与注册表，并支持继承工厂 rowId', async () => {
+  const rowRegistry = createTableRendererRegistry()
+
+  const localRegistry = createTableRendererRegistry()
+
+  rowRegistry.register('label', () => h('b', '工厂单元格'))
+  localRegistry.register('label', () => h('i', '实例单元格'))
+
+  const KeyProbe = ({ context }: SchemxTableLayoutProps) =>
+    h(
+      'div',
+      { class: 'key-probe' },
+      `${String(context.rowKey)}:${String(context.getRowKey(context.view.rows[0], 0))}`
+    )
+
+  const factory = createSchemx({
+    table: {
+      rowId: 'id',
+      rendererRegistry: rowRegistry,
+    },
+  })
+
+  const Table = factory.SchemxTable as Component
+
+  const inherited = mount(Table, {
+    props: {
+      schemas: [{ name: 'id', label: '编号' }],
+      rows: [{ id: 42 }],
+      tableComponent: KeyProbe,
+    },
+  })
+
+  const withRowKey = mount(Table, {
+    props: {
+      schemas: [{ name: 'id', label: '编号' }],
+      rows: [{ id: 42 }],
+      rowKey: 'id',
+      tableComponent: KeyProbe,
+    },
+  })
+
+  const withRowId = mount(Table, {
+    props: {
+      schemas: [{ name: 'code', label: '编码' }],
+      rows: [{ id: 42, code: 'C-1' }],
+      rowId: 'code',
+      tableComponent: KeyProbe,
+    },
+  })
+
+  // 原生布局分支验证实例 rendererRegistry 经 Core 注册表解析生效。
+  const nativeTable = mount(Table, {
+    props: {
+      schemas: [{ key: 'c', label: '自定义', componentType: 'label' }],
+      rows: [{ c: 1 }],
+      rendererRegistry: localRegistry,
+    },
+  })
+
+  // 继承工厂 rowRegistry 时不传局部注册表，渲染工厂条目。
+  const inheritedRegistryTable = mount(Table, {
+    props: {
+      schemas: [{ key: 'c', label: '自定义', componentType: 'label' }],
+      rows: [{ c: 1 }],
+    },
+  })
+
+  try {
+    // 工厂 rowId 字符串路径自动作为布局 rowKey 兜底。
+    expect(inherited.get('.key-probe').text()).toBe('id:42')
+    expect(withRowKey.get('.key-probe').text()).toBe('id:42')
+    expect(withRowId.get('.key-probe').text()).toBe('code:C-1')
+
+    expect(nativeTable.get('td i').text()).toBe('实例单元格')
+    expect(inheritedRegistryTable.get('td b').text()).toBe('工厂单元格')
+  } finally {
+    inherited.unmount()
+    withRowKey.unmount()
+    withRowId.unmount()
+    nativeTable.unmount()
+    inheritedRegistryTable.unmount()
+  }
+})
+
+it('mergeContextTableConfig 保持靠前配置层优先且跳过 undefined 与空字符串覆盖', () => {
+  const FirstTable = () => h('table')
+
+  const SecondTable = () => h('div')
+
+  const merged = mergeContextTableConfig([
+    { emptyText: '', tableComponent: FirstTable },
+    { emptyText: '低优先级', tableComponent: SecondTable, rendererRegistry: undefined },
+  ])
+
+  expect(merged).toEqual({ emptyText: '', tableComponent: FirstTable })
+
+  const inherited = mergeContextTableConfig([
+    { emptyText: undefined },
+    { emptyText: '工厂空态', tableComponent: SecondTable },
+  ])
+
+  expect(inherited).toEqual({ emptyText: '工厂空态', tableComponent: SecondTable })
 })

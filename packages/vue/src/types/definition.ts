@@ -17,6 +17,7 @@ import type {
   SchemxRowConfig,
 } from './index'
 import type { SchemxButtonComponent } from '../components/Button'
+import type { SchemxTableAdapter } from '../components/Table/adapter'
 import type { SchemxTableColumnComponents } from '../components/Table/Column'
 import type { FieldValue, SchemxConditionFn, Values } from '@schemx/core'
 
@@ -29,13 +30,18 @@ export type SchemxVueTypeAugmentations = never
 
 declare module '@schemx/core' {
   /**
-   * Vue Table 工厂可替换的布局组件。
+   * Vue Table 共享配置的扩展项，工厂、App、Provider 与组件实例均可继承。
    */
   interface SchemxTableConfigDefinition {
-    /** 表格布局组件，省略时使用内置 HTML 表格。 */
+    /** 表格布局组件，省略时使用内置 HTML 表格或 adapter。 */
     readonly tableComponent?: Component
     /** 当前表格按列用途选择的组件。 */
     readonly columnComponents?: SchemxTableColumnComponents
+    /**
+     * 整套表格布局适配器，优先于 `tableComponent`；
+     * 显式传给 `createTableComponent` 的 `renderTable` 函数优先于 `adapter`。
+     */
+    readonly adapter?: SchemxTableAdapter
   }
 
   /**

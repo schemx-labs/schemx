@@ -1,5 +1,7 @@
 import { h } from 'vue'
 
+import { createSchemx as createCoreSchemx } from '@schemx/core'
+
 import * as VueApi from '../../index'
 
 import type BaseForm from '../../formRuntime.js'
@@ -114,7 +116,19 @@ void installDefaults
 void api.useForm
 void api.getSchemxConfig().table.adapter
 void api.getSchemxTableConfig().adapter
+void api.getSchemxTableConfig().emptyText
+void api.getSchemxTableConfig().tableComponent
+void api.getSchemxTableConfig().rowId
 void api.getSchemxFormConfig().rowComponent
+
+// Vue 工厂在 Core Table 共享配置之上接受 Vue 框架层展示配置 emptyText。
+VueApi.createSchemx({
+  table: { rowId: 'id', emptyText: '空', tableComponent: undefined },
+})
+
+// Core 工厂类型本身不包含 emptyText。
+// @ts-expect-error Core createSchemx 的 table 配置不包含 Vue 展示项 emptyText。
+createCoreSchemx({ table: { emptyText: '空' } })
 
 void VueApi.createSchemx({
   form: defaults,

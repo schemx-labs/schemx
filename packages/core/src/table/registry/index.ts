@@ -1,9 +1,8 @@
-export { createTableRenderer, createTableRendererRegistry } from './rendererRegistry'
+export { createTableRendererRegistry } from './rendererRegistry'
 
 export type {
   SchemxTableRendererDefinition,
   SchemxTableRendererKey,
-  TableRendererApi,
   TableRendererDescriptor,
   TableRendererDictionaryTarget,
   TableRendererEntry,

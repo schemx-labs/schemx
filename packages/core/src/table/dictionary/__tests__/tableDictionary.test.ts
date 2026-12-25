@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test'
 import { createSchemx, createTableRendererRegistry, getLeafColumns } from '../../..'
 
 import type {
+  SchemxTableRendererKey,
   TableDictionaryConfig,
   TableDictionaryContext,
   TableDictionaryOption,
@@ -16,6 +17,55 @@ interface StatusResponse {
 }
 
 describe('Table 列字典', () => {
+  it.each(['getEntry', 'get'] as const)('组件与列字典使用同一注册表查询 %s', (method) => {
+    const store = createTableRendererRegistry()
+
+    const legacyRegistry = {
+      store,
+      register: store.register,
+      get<TKey extends SchemxTableRendererKey>(key: TKey) {
+        return this.store.getEntry(key)
+      },
+    }
+
+    const rendererRegistry =
+      method === 'getEntry'
+        ? { ...legacyRegistry, getEntry: legacyRegistry.get, get: () => undefined }
+        : legacyRegistry
+
+    const row = { status: 'active' }
+
+    const table = createSchemx().createTable({
+      rendererRegistry,
+      rows: [row],
+      schemas: [
+        {
+          name: 'status',
+          label: '状态',
+          componentType: 'badge',
+          componentProps: {
+            text: (record) => record.status,
+            items: [{ label: '已启用', value: 'active' }],
+          },
+          dict: { immediate: false, api: () => [] },
+        },
+      ],
+    })
+
+    const component = { name: 'StatusBadge' }
+
+    try {
+      expect(table.hasRenderer('badge')).toBe(false)
+      table.registerRenderer('badge', { component, dictionary: { targetKey: 'items' } })
+
+      expect(table.hasRenderer('badge')).toBe(true)
+      expect(table.getRenderer('badge')).toBe(component)
+      expect(getLeafColumns(table.getView().columns)[0]?.getCell(row).text).toBe('已启用')
+    } finally {
+      table.destroy()
+    }
+  })
+
   it('按列目标和 renderer 默认值投影字典，目标切换沿用同一请求', async () => {
     const row = { status: 'active' }
 

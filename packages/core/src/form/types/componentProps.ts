@@ -8,7 +8,10 @@
 import type { SchemxFieldDependencies } from './dependencies'
 import type { SchemxBase } from './field'
 import type { NamePath, Values } from '../../shared/path'
-import type { SchemxRendererDefinition, SchemxRendererKey } from '../../shared/registry'
+import type {
+  SchemxRendererDefinition,
+  SchemxRendererKey,
+} from '../registry/rendererDefinition'
 
 /** Field 组件的展示 Props；由 Vue 等 UI 适配层消费。 */
 export type SchemxFormItemProps<TValues extends Values = Values> = Omit<

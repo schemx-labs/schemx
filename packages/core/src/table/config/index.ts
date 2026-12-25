@@ -1,3 +1,7 @@
-export { createTableConfig } from './createTableConfig'
+export {
+  createTableConfig,
+  mergeTableConfig,
+  tableInstanceKeys,
+} from './createTableConfig'
 
-export type { TableConfig, TableConfigOptions } from './createTableConfig'
+export type { TableConfig } from './createTableConfig'

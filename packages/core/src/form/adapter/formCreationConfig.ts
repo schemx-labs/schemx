@@ -17,6 +17,11 @@ export interface FormCreationSnapshot<TValues extends Values = Values> {
    * 运行期 `setConfig` 撤销消费覆盖时的回退基线；与初始生效配置 `config` 相同。
    */
   readonly defaults?: Readonly<SchemxFormConfig<TValues>>
+  /**
+   * 创建时捕获的工厂继承默认配置，不含本次实例选项与初始 Provider 覆盖；
+   * 由工厂创建路径提供，供需要分层响应式回退的适配层读取。
+   */
+  readonly factoryDefaults?: Readonly<SchemxFormConfig<TValues>>
 }
 
 /**

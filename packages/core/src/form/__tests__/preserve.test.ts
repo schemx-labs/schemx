@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 
 import { createForm } from '..'
-import { createSchemas } from '..'
+import { createFormSchemas } from '..'
 
 interface TestValues {
   toggle?: boolean
@@ -21,7 +21,7 @@ interface TestValues {
 
 describe('Schema preserve', () => {
   it('默认保留移除字段的当前值', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 
@@ -37,7 +37,7 @@ describe('Schema preserve', () => {
   })
 
   it('preserve 为 false 时删除当前值并清理交互状态', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       {
         name: 'user.name',
         label: '姓名',
@@ -63,7 +63,7 @@ describe('Schema preserve', () => {
   })
 
   it('替换同名字段时不误删新节点的值', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       {
         key: 'old',
         name: 'name',
@@ -89,7 +89,7 @@ describe('Schema preserve', () => {
   })
 
   it('字段改名时按旧 schema 的 preserve 清理旧路径', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       {
         key: 'field',
         name: 'name',
@@ -119,7 +119,7 @@ describe('Schema preserve', () => {
   })
 
   it('dependency renderer 移除字段时应用 preserve', async () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       {
         key: 'dependency',
         to: ['toggle'],
@@ -151,7 +151,7 @@ describe('Schema preserve', () => {
   })
 
   it('父路径移除时保留仍存活的子字段', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       {
         key: 'parent',
         name: 'user',

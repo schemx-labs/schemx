@@ -11,7 +11,7 @@
 import { defineComponent, h, nextTick, reactive, shallowRef } from 'vue'
 import type { Component } from 'vue'
 
-import { createSchemx } from '@schemx/core'
+import { createRendererRegistry, createSchemx } from '@schemx/core'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
@@ -339,13 +339,15 @@ describe('Field 集成测试', () => {
       ],
     })
 
-    const transformProps = vi.fn<RendererPropsTransformer>((props, context) => {
-      expect(props.placeholder).toBe('请输入姓名')
-      expect(context.form).toBe(form)
-      expect(context.schema.name).toBe('name')
+    const transformProps = vi.fn<RendererPropsTransformer<{ name: string }, 'input'>>(
+      (props, context) => {
+        expect(props.placeholder).toBe('请输入姓名')
+        expect(context.form).toBe(form)
+        expect(context.schema.name).toBe('name')
 
-      return { placeholder: '转换后的占位符' }
-    })
+        return { placeholder: '转换后的占位符' }
+      }
+    )
 
     form.registerRenderer('input', {
       component: TransformRenderer,
@@ -368,6 +370,92 @@ describe('Field 集成测试', () => {
     form.destroy()
   })
 
+  it('替换已注册 Renderer 后无需修改字段值即可重渲染', async () => {
+    const FirstRenderer = () => h('span', { 'data-renderer': 'first' }, 'first')
+
+    const SecondRenderer = () => h('span', { 'data-renderer': 'second' }, 'second')
+
+    const form = createForm({
+      initialValues: { name: 'Ada' },
+      schemas: [{ name: 'name', label: '姓名', componentType: 'input' }],
+    })
+
+    form.registerRenderer('input', FirstRenderer)
+
+    const wrapper = mountWithForm(Field, {
+      props: { schema: form.getViewSchemas()[0] },
+      form,
+      config: createFormContext(),
+    })
+
+    try {
+      expect(wrapper.find('[data-renderer="first"]').exists()).toBe(true)
+
+      form.registerRenderer('input', SecondRenderer)
+      await nextTick()
+
+      expect(wrapper.find('[data-renderer="first"]').exists()).toBe(false)
+      expect(wrapper.get('[data-renderer="second"]').text()).toBe('second')
+    } finally {
+      wrapper.unmount()
+      form.destroy()
+    }
+  })
+
+  it('字段组件在回退、精确注册、注销和切换回退之间同步更新', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const registry = createRendererRegistry('fallback-a')
+
+    const FallbackA = () => h('span', { 'data-renderer': 'fallback-a' }, 'fallback-a')
+
+    const FallbackB = () => h('span', { 'data-renderer': 'fallback-b' }, 'fallback-b')
+
+    const ExactRenderer = () => h('span', { 'data-renderer': 'exact' }, 'exact')
+
+    registry.register('fallback-a', FallbackA)
+    registry.register('fallback-b', FallbackB)
+
+    const customType: string = 'custom-later'
+
+    const componentType = customType as SchemxBaseField['componentType']
+
+    const form = createForm({
+      initialValues: { name: 'Ada' },
+      rendererRegistry: registry,
+      schemas: [{ name: 'name', label: '姓名', componentType }],
+    })
+
+    const wrapper = mountWithForm(Field, {
+      props: { schema: form.getViewSchemas()[0] },
+      form,
+      config: createFormContext(),
+    })
+
+    try {
+      expect(wrapper.get('[data-renderer="fallback-a"]').text()).toBe('fallback-a')
+
+      // 挂载后注册精确组件，字段从回退切换到精确组件。
+      registry.register('custom-later', ExactRenderer)
+      await nextTick()
+      expect(wrapper.get('[data-renderer="exact"]').text()).toBe('exact')
+
+      // 注销精确组件后回到回退组件。
+      registry.unregister('custom-later')
+      await nextTick()
+      expect(wrapper.get('[data-renderer="fallback-a"]').text()).toBe('fallback-a')
+
+      // 切换回退类型也会驱动已挂载字段更新。
+      registry.setFallback('fallback-b')
+      await nextTick()
+      expect(wrapper.get('[data-renderer="fallback-b"]').text()).toBe('fallback-b')
+    } finally {
+      wrapper.unmount()
+      form.destroy()
+      warn.mockRestore()
+    }
+  })
+
   it('在字段响应式 Props 变化后重新执行 transformProps', async () => {
     const form = createForm({
       initialValues: { name: 'one' },
@@ -381,7 +469,9 @@ describe('Field 集成测试', () => {
       ],
     })
 
-    const transformProps: RendererPropsTransformer = (props) => ({
+    const transformProps: RendererPropsTransformer<{ name: string }, 'input'> = (
+      props
+    ) => ({
       ...props,
       placeholder: `${props.placeholder}:${props.value}`,
     })

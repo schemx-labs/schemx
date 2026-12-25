@@ -5,6 +5,7 @@ import {
   createTableRendererRegistry,
   createTableSchemas,
   getLeafColumns,
+  getTableCreationConfig,
 } from '../..'
 
 declare module '../../index' {
@@ -81,6 +82,7 @@ import type {
   SchemxTableSchema,
   SchemxTableSpecialSchema,
   TableDictionaryOption,
+  TableRendererDescriptor,
   Values,
 } from '../..'
 
@@ -250,6 +252,29 @@ void table.rendererRegistry
 table.registerRenderer('input', {})
 
 tableRegistry.register('badge', {})
+tableRegistry.getEntry('badge')
+tableRegistry.has('badge')
+// @ts-expect-error 精确查询只接受表格的已声明组件键。
+tableRegistry.getEntry('input')
+// @ts-expect-error Table 的公开注册签名只接收键和注册输入。
+tableRegistry.register('badge', {}, { override: false })
+
+// @ts-expect-error 缺少区分描述对象与裸组件的配置字段。
+const unmarkedTableDescriptor: TableRendererDescriptor = { component: {} }
+
+const invalidTableTransform = {
+  component: {},
+  transformProps: (props: { wrong: string }) => ({ ...props }),
+}
+
+// @ts-expect-error 裸组件重载不能绕过转换器校验。
+tableRegistry.register('badge', invalidTableTransform)
+// @ts-expect-error Table 实例使用同一注册契约。
+table.registerRenderer('badge', invalidTableTransform)
+
+tableRegistry.register('badge', { component: {}, transformProps: undefined })
+
+void unmarkedTableDescriptor
 
 table.registerRenderer('amount', {
   component: {},
@@ -292,9 +317,9 @@ void invalidDictTarget
 
 void invalidOptionType
 
-// @ts-expect-error 内置 readonlyPlaceholder 是文本属性。
 table.registerRenderer('badge', {
   component: {},
+  // @ts-expect-error 内置 readonlyPlaceholder 是文本属性。
   dictionary: { targetKey: 'readonlyPlaceholder' },
 })
 
@@ -357,6 +382,22 @@ createSchemx({
   .table.rendererRegistry?.get('badge')
 
 factory.getSchemxTableConfig().rendererRegistry?.get('badge')
+
+const sharedRowIdFactory = createSchemx({ table: { rowId: 'id' } })
+
+sharedRowIdFactory.createTable({ rows: [{ id: 1 }], schemas: [], rowId: 'id' })
+
+void getTableCreationConfig(
+  sharedRowIdFactory.createTable({ rows: [{ id: 1 }], schemas: [] })
+)?.config.rowId
+
+void factory.getSchemxTableConfig().rowId
+
+// @ts-expect-error rowId 取值函数必须返回字符串或数字。
+createSchemx({ table: { rowId: () => ({}) } })
+
+// @ts-expect-error emptyText 属于 Vue 框架层展示配置，Core Table 配置不包含它。
+createSchemx({ table: { emptyText: '暂无' } })
 
 factory.getSchemxFormConfig().rendererRegistry.get('input')
 

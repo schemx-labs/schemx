@@ -9,8 +9,7 @@ import type { SchemxSchemaConfig, SetValueAction, SetValuesAction } from './form
 import type { FieldRules } from './rule'
 import type { SchemxField } from './schema'
 import type { FieldValue, NamePath, Values } from '../../shared/path'
-import type { RegistryOptions, RendererComponentOnly } from '../../shared/registry'
-import type { SchemxRendererKey } from '../../shared/registry'
+import type { RegistryOptions, RendererRegistrationInput } from '../../shared/registry'
 import type { FormConfig } from '../config'
 import type {
   FieldDictionaryOptionsAction,
@@ -19,6 +18,7 @@ import type {
 } from '../dictionary'
 import type { PresetRuleEntry } from '../registry'
 import type { RendererDescriptor, RendererEntry } from '../registry'
+import type { SchemxRendererKey } from '../registry/rendererDefinition'
 import type { SchemxViewSchema } from '../runtime/view'
 import type { StorePending } from '../store'
 import type { ValidationResult } from '../validator'
@@ -676,17 +676,19 @@ export type SchemxInstance<TValues extends Values = Values> = {
   getRenderer: (type: SchemxRendererKey) => unknown
 
   /**
-   * 获取指定类型的规范化 Renderer 条目。
+   * 获取指定类型当前生效的规范化 Renderer 条目。
    *
    * 与 `getRenderer` 一样在未命中时使用 Registry fallback；除组件外，条目还包含
-   * 可选的 `transformProps` 与字典默认配置。
+   * 可选的 `transformProps` 与字典默认配置。返回值可能来自回退键，因此其
+   * `transformProps` 不保证只接受查询键对应的 Props，类型不按查询键收窄。
+   * 在响应式副作用中读取时会追踪后续注册与回退变更。
    *
    * @param type - 渲染器类型标识
-   * @returns Renderer 条目，未找到时返回 undefined
+   * @returns 当前生效的 Renderer 条目，精确匹配与 fallback 均不存在时返回 undefined
    */
-  getRendererEntry: <TKey extends SchemxRendererKey<TValues>>(
-    type: TKey
-  ) => RendererEntry<unknown, TValues, TKey> | undefined
+  getRendererEntry: (
+    type: SchemxRendererKey<TValues>
+  ) => RendererEntry<unknown, TValues> | undefined
 
   /**
    * 注册渲染器组件
@@ -705,12 +707,15 @@ export type SchemxInstance<TValues extends Values = Values> = {
   registerRenderer: {
     <TKey extends SchemxRendererKey<TValues>>(
       type: TKey,
-      renderer: RendererDescriptor<unknown, TValues, TKey>,
+      renderer: RendererDescriptor<unknown, TValues, NoInfer<TKey>>,
       options?: RegistryOptions
     ): void
-    <TKey extends SchemxRendererKey<TValues>, TRenderer = unknown>(
+    <TKey extends SchemxRendererKey<TValues>, TRenderer>(
       type: TKey,
-      renderer: TRenderer & RendererComponentOnly<TRenderer>,
+      renderer: RendererRegistrationInput<
+        TRenderer,
+        RendererDescriptor<unknown, TValues, NoInfer<TKey>>
+      >,
       options?: RegistryOptions
     ): void
   }

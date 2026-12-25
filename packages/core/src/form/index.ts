@@ -17,7 +17,8 @@ export type {
   RendererTransformContext,
 } from './registry'
 
-export type { RegistryOptions, RendererDictionaryDescriptor } from '../shared/registry'
+export type { RegistryOptions } from '../shared/registry'
+export type { RendererDictionaryDescriptor } from './registry'
 
 export { createForm } from './createForm'
 
@@ -56,7 +57,7 @@ export type {
   SchemxDictionaryInput,
 } from './dictionary'
 
-export type { DictionaryKeyMap } from '../shared/dictionary'
+export type { DictionaryKeyMap } from './dictionary'
 
 export { defaultSchemxConfig, mergeFormConfig, resolveSchemxConfig } from './config'
 
@@ -70,12 +71,12 @@ export type {
   SchemxFormConfig,
 } from './config'
 
-export { createSchemas, isSchemxSchemas } from './createFormSchemas'
+export { createFormSchemas, isSchemxFormSchemas } from './createFormSchemas'
 
 export type {
-  SchemxSchemas,
-  SchemxSchemasInput,
-  SchemxSchemasListener,
+  SchemxFormSchemas,
+  SchemxFormSchemasInput,
+  SchemxFormSchemasListener,
 } from './createFormSchemas'
 
 export type { NodeId, NodeLifecycleHooks, NodeSnapshot } from './runtime/node'

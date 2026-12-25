@@ -1,23 +1,31 @@
 /**
- * createSchemas 单元测试
+ * createFormSchemas 单元测试
  *
- * 验证 createSchemas 工厂函数创建的 schema source 支持 set/update/subscribe 管理。
+ * 验证 createFormSchemas 工厂函数创建的 schema source 支持 set/update/subscribe 管理。
  *
- * @module core/__tests__/createSchemas
+ * @module core/__tests__/createFormSchemas
  */
 import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createSchemas } from '..'
+import { createFormSchemas, isSchemxFormSchemas } from '../..'
 
 interface TestValues {
   name: string
   email?: string
 }
 
-// 验证 createSchemas 的 set/update/subscribe 完整工作流程
-describe('createSchemas', () => {
+// 验证 createFormSchemas 的 set/update/subscribe 完整工作流程
+describe('createFormSchemas', () => {
+  it('可通过公开守卫识别空表单 Schema source', () => {
+    const schemas = createFormSchemas<TestValues>()
+
+    expect(schemas.peek()).toEqual([])
+    expect(isSchemxFormSchemas(schemas)).toBe(true)
+    expect(isSchemxFormSchemas<TestValues>([])).toBe(false)
+  })
+
   it('支持 set/update/subscribe 管理 schema source', () => {
-    const schemas = createSchemas<TestValues>([
+    const schemas = createFormSchemas<TestValues>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 

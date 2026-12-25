@@ -11,8 +11,9 @@ import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { createForm } from '..'
-import { createSchemas } from '..'
+import { createFormSchemas } from '..'
 import { createFormStateAdapter } from '../..'
+import { createSignalEffect } from '../../shared/reactivity'
 import * as config from '../config'
 import { createRendererRegistry } from '../registry'
 import { createPresetRuleRegistry } from '../registry'
@@ -1271,6 +1272,62 @@ describe('渲染器注册中心下沉 单元测试', () => {
     form.destroy()
   })
 
+  it('form.getRendererEntry / getRenderer 跟随注册与回退变更，hasRenderer 只反映精确注册', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const registry = createRendererRegistry('text')
+
+    const textRenderer = { name: 'TextRenderer' }
+
+    const compA = { name: 'CompA' }
+
+    const compB = { name: 'CompB' }
+
+    registry.register('text', textRenderer)
+
+    const form = createForm({ rendererRegistry: registry, schemas: [] })
+
+    const observed: Array<{ entry: unknown; renderer: unknown; has: boolean }> = []
+
+    const stop = createSignalEffect(() => {
+      observed.push({
+        entry: form.getRendererEntry('missing')?.component,
+        renderer: form.getRenderer('missing'),
+        has: form.hasRenderer('missing'),
+      })
+    })
+
+    try {
+      expect(observed).toEqual([
+        { entry: textRenderer, renderer: textRenderer, has: false },
+      ])
+
+      form.registerRenderer('missing', compA)
+      expect(observed).toHaveLength(2)
+      expect(observed.at(-1)).toEqual({ entry: compA, renderer: compA, has: true })
+
+      form.registerRenderer('missing', compB)
+      expect(observed).toHaveLength(3)
+      expect(observed.at(-1)).toEqual({ entry: compB, renderer: compB, has: true })
+
+      registry.unregister('missing')
+
+      expect(observed.at(-1)).toEqual({
+        entry: textRenderer,
+        renderer: textRenderer,
+        has: false,
+      })
+
+      registry.register('other', compA)
+      registry.setFallback('other')
+      expect(observed.at(-1)).toEqual({ entry: compA, renderer: compA, has: false })
+    } finally {
+      stop()
+      form.destroy()
+      warn.mockRestore()
+    }
+  })
+
   it('公开视图各层绑定同一个实例，读取和订阅复用快照', async () => {
     // 字段、Group 和 Dynamic 行共同覆盖公开视图的递归绑定。
     const form = createForm({
@@ -2232,8 +2289,8 @@ describe('动态 schemas', () => {
     }
   })
 
-  it('接收 createSchemas 返回的 schema source 并响应外部更新', () => {
-    const schemas = createSchemas<{ name: string; email: string }>([
+  it('接收 createFormSchemas 返回的 schema source 并响应外部更新', () => {
+    const schemas = createFormSchemas<{ name: string; email: string }>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 
@@ -2257,7 +2314,7 @@ describe('动态 schemas', () => {
   })
 
   it('destroy 后取消 schema source 订阅', () => {
-    const schemas = createSchemas<{ name: string; email: string }>([
+    const schemas = createFormSchemas<{ name: string; email: string }>([
       { name: 'name', label: '姓名', componentType: 'input' },
     ])
 

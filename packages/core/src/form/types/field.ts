@@ -13,8 +13,11 @@ import type { ValidationTrigger } from './form'
 import type { SchemxInstance } from './instance'
 import type { DefinedFieldValue, FieldRules, RequiredConfig } from './rule'
 import type { FieldValue, NamePath, Values } from '../../shared/path'
-import type { SchemxRendererDefinition, SchemxRendererKey } from '../../shared/registry'
 import type { FieldDictionaryConfig } from '../dictionary'
+import type {
+  SchemxRendererDefinition,
+  SchemxRendererKey,
+} from '../registry/rendererDefinition'
 
 /**
  * 自定义 Schema 基础字段扩展接口

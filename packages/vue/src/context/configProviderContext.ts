@@ -8,8 +8,9 @@ import { computed, getCurrentInstance, inject, provide } from 'vue'
 import type { App, ComputedRef, InjectionKey } from 'vue'
 
 import { mergeContextFormConfig } from '../config/mergeContextFormConfig'
+import { mergeContextTableConfig } from '../config/mergeContextTableConfig'
 
-import type { SchemxTableDisplayOptions } from '../config/tableDisplayOptions'
+import type { VueSchemxTableConfig } from '../config/tableDisplayOptions'
 import type { SchemxFormConfig, Values } from '@schemx/core'
 
 /**
@@ -24,9 +25,9 @@ export interface SchemxConfigProviderOptions<
    */
   readonly form?: SchemxFormConfig<TValues>
   /**
-   * Table 展示默认值。
+   * Table 默认配置（含 Vue 框架层展示默认值）。
    */
-  readonly table?: SchemxTableDisplayOptions
+  readonly table?: VueSchemxTableConfig
 }
 
 /**
@@ -38,9 +39,9 @@ export interface SchemxConfigContextValue {
    */
   readonly form: SchemxFormConfig
   /**
-   * Table 展示默认值。
+   * Table 默认配置（含 Vue 框架层展示默认值）。
    */
-  readonly table: SchemxTableDisplayOptions
+  readonly table: VueSchemxTableConfig
 }
 
 // 保留原有 Form 上下文引用，并用独立的键注入 Table 配置。
@@ -48,7 +49,7 @@ const FORM_CONFIG_KEY: InjectionKey<ComputedRef<SchemxFormConfig>> = Symbol(
   'schemx:config-provider'
 )
 
-const TABLE_CONFIG_KEY: InjectionKey<ComputedRef<SchemxTableDisplayOptions>> = Symbol(
+const TABLE_CONFIG_KEY: InjectionKey<ComputedRef<VueSchemxTableConfig>> = Symbol(
   'schemx:table-config-provider'
 )
 
@@ -77,21 +78,6 @@ function freezeManagedLevels<TConfig extends SchemxFormConfig>(config: TConfig):
   }
 
   return Object.freeze(config) as TConfig
-}
-
-/**
- * 合并 Table 展示默认值，仅复制支持的字段。
- * @param options - 当前层的 Table 展示选项。
- * @param defaults - 祖先提供的 Table 展示默认值。
- */
-function mergeTableDisplayOptions(
-  options: SchemxTableDisplayOptions | undefined,
-  defaults?: SchemxTableDisplayOptions
-): SchemxTableDisplayOptions {
-  // 省略时向上继承。空字符串仍是有效配置。
-  const emptyText = options?.emptyText ?? defaults?.emptyText
-
-  return emptyText === undefined ? {} : { emptyText }
 }
 
 /**
@@ -129,7 +115,8 @@ export function provideSchemxAppConfig(
     ? undefined
     : freezeManagedLevels(mergeContextFormConfig([form ?? {}, flatForm]))
 
-  const tableDefaults = table === undefined ? undefined : mergeTableDisplayOptions(table)
+  const tableDefaults =
+    table === undefined ? undefined : Object.freeze(mergeContextTableConfig([table]))
 
   if (formDefaults !== undefined) {
     app.provide(
@@ -179,7 +166,7 @@ export function provideConfigProviderContext(
   })
 
   const table = computed(() =>
-    mergeTableDisplayOptions(config.value.table, parentTable?.value)
+    mergeContextTableConfig([config.value.table, parentTable?.value])
   )
 
   provide(FORM_CONFIG_KEY, form)
@@ -253,11 +240,11 @@ export function useSchemxConfigContextRef():
 }
 
 /**
- * 读取最近 Provider 或 App 的 Table 展示配置引用。
+ * 读取最近 Provider 或 App 的 Table 共享配置引用。
  * @example const emptyText = useTableConfigContextRef()?.value.emptyText
  */
 export function useTableConfigContextRef():
-  ComputedRef<SchemxTableDisplayOptions> | undefined {
+  ComputedRef<VueSchemxTableConfig> | undefined {
   return injectConfigContext(TABLE_CONFIG_KEY)
 }
 

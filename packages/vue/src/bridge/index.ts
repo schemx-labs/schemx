@@ -28,6 +28,7 @@ export type {
   VueFormDependency,
   VueFormResources,
   VueFormRuntime,
+  VueRendererState,
   VueSchemxInstance,
   VueViewSchemaState,
 } from './types'

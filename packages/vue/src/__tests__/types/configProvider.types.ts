@@ -10,6 +10,7 @@ import type {
   SchemxInstallOptions,
   SchemxSchemaConfig,
   UseFormOptions,
+  VueSchemxTableConfig,
 } from '../../index'
 import type { CreateSchemxOptions } from '@schemx/core'
 
@@ -36,7 +37,10 @@ const providerProps: ConfigProviderProps<FormValues> = {
 const scopedProvider = {
   schemaConfig: { disabled: true },
   form: { schemaConfig: { readonly: true } },
-  table: { emptyText: '暂无记录' },
+  table: {
+    emptyText: '暂无记录',
+    adapter: { renderTable: () => undefined as never },
+  },
 } satisfies ConfigProviderProps
 
 declare const app: App
@@ -44,14 +48,27 @@ declare const app: App
 provideSchemxAppConfig(app, scopedProvider)
 provideSchemxAppConfig(app, { schemaConfig: { readonly: true } })
 
+provideSchemxAppConfig(app, {
+  table: { tableComponent: () => null, columnComponents: {} },
+})
+
 const context = useSchemxConfigContextRef()?.value
 
 const contextForm: SchemxFormConfig | undefined = context?.form
 
 void contextForm
 void context?.table.emptyText
-// @ts-expect-error Table 布局由工厂配置。
+
+const contextTable: VueSchemxTableConfig | undefined = context?.table
+
+void contextTable
+void contextTable?.emptyText
+
+// @ts-expect-error adapter 必须提供 renderTable 方法。
 provideSchemxAppConfig(app, { table: { adapter: {} } })
+
+// @ts-expect-error Table 共享配置不接收实例行数据或列数据。
+provideSchemxAppConfig(app, { table: { rows: [] } })
 
 // @ts-expect-error Form 插件安装仍只接受平铺 Form 配置。
 const invalidInstall: SchemxInstallOptions = { table: { emptyText: '暂无记录' } }

@@ -57,6 +57,32 @@ export interface VueViewSchemaState<TValues extends Values = Values> {
 }
 
 /**
+ * 当前资源周期内共享的 Renderer 查询投影。
+ *
+ * 每个查询键维护一个快照 shallowRef，并由一个 Core signal effect 同步 Core 查询结果；
+ * entry 与 has 原子更新且仅在值变化时替换快照，避免无关注册触发 Vue 重渲染或同步 effect 读到中间态。
+ * @typeParam TValues - 表单值类型。
+ */
+export interface VueRendererState<TValues extends Values = Values> {
+  /**
+   * 追踪并读取指定键当前生效的 Renderer 条目（含回退）。
+   * @param type - 渲染器组件键。
+   * @returns 当前生效的条目，未命中且无回退时为 undefined。
+   */
+  getEntry(type: string): ReturnType<SchemxInstance<TValues>['getRendererEntry']>
+  /**
+   * 追踪并读取指定键是否已精确注册（不含回退）。
+   * @param type - 渲染器组件键。
+   * @returns 已注册时为 true。
+   */
+  has(type: string): boolean
+  /**
+   * 停止全部 Core signal 订阅并清空缓存，重复调用无副作用。
+   */
+  dispose(): void
+}
+
+/**
  * 一个 Runtime 当前激活的响应式资源。
  *
  * retain 激活共享缓存，具体状态首次读取时订阅，最后一个 owner release 时释放；
@@ -76,6 +102,10 @@ export interface VueFormResources<TValues extends Values> {
    * 按需创建的 ViewSchema 状态投影。
    */
   viewSchemaState?: VueViewSchemaState<TValues>
+  /**
+   * 按需创建的 Renderer 查询投影，由当前资源周期统一释放。
+   */
+  rendererState?: VueRendererState<TValues>
 }
 
 /**
@@ -130,6 +160,23 @@ export interface VueFormRuntime<TValues extends Values = Values> {
    * @example runtime.trackForm("loading")
    */
   trackForm(dependency: VueFormDependency): void
+  /**
+   * 在当前 Vue effect 中追踪并读取指定键当前生效的 Renderer 条目（含回退）。
+   * 首次读取建立 Core signal 订阅，后续读取复用缓存的 Vue Ref。
+   * @param type - 渲染器组件键。
+   * @returns 当前生效的条目，未命中且无回退时为 undefined。
+   * @example const entry = runtime.trackRendererEntry("input")
+   */
+  trackRendererEntry(
+    type: string
+  ): ReturnType<SchemxInstance<TValues>['getRendererEntry']>
+  /**
+   * 在当前 Vue effect 中追踪并读取指定键是否已精确注册（不含回退）。
+   * @param type - 渲染器组件键。
+   * @returns 已注册时为 true，未注册时为 false。
+   * @example const registered = runtime.trackRendererHas("input")
+   */
+  trackRendererHas(type: string): boolean
   /**
    * 获取完整表单值的共享 Vue Ref。
    * 按需激活资源；Runtime 已销毁时抛出错误。

@@ -1,16 +1,15 @@
 import type { SchemxTableSchemasInput } from '..'
 import type { SchemxTableSchema } from './schema'
+import type { SchemxTableConfig } from './table'
 import type { SchemxTableView } from './view'
 import type { Values } from '../../shared/path'
-import type { TableDictionaryApi } from '../api'
-import type { TableConfigOptions } from '../config'
-import type { TableRendererApi } from '../registry'
+import type { TableDictionaryApi, TableRendererApi } from '../api'
 
 /**
  * 创建表格实例时使用的初始输入。
  * @typeParam TRow - 行数据类型。
  */
-export interface CreateTableOptions<TRow extends Values> extends TableConfigOptions<
+export interface CreateTableOptions<TRow extends Values> extends SchemxTableConfig<
   NoInfer<TRow>
 > {
   /**

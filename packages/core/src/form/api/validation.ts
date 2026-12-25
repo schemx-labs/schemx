@@ -16,7 +16,7 @@ import {
   createValidator,
 } from '../validator'
 
-import { createFormRules } from './rules'
+import { createFormRulesApi } from './rules'
 
 import type { FormRulesApi } from './rules'
 import type { ReadonlySignal } from '../../shared/reactivity'
@@ -43,7 +43,7 @@ import type {
  * 校验流程使用的稳定依赖。
  * @typeParam TValues - 表单值类型。
  */
-export interface CreateFormValidationOptions<TValues extends Values> {
+export interface CreateFormValidationApiOptions<TValues extends Values> {
   /**
    * Form 拥有的字段值与交互状态。
    */
@@ -124,18 +124,11 @@ export type FormValidationApi<TValues extends Values> = Pick<
 >
 
 /**
- * 校验编排的公开投影。
+ * 共用同一校验器的校验和规则操作，以及校验器的生命周期入口。
  * @typeParam TValues - 表单值类型。
  */
-export interface FormValidation<TValues extends Values> {
-  /**
-   * 单字段、整表及交互校验。
-   */
-  readonly api: FormValidationApi<TValues>
-  /**
-   * 与公开校验共享同一 Validator 的规则操作。
-   */
-  readonly rulesApi: FormRulesApi<TValues>
+export interface FormValidation<TValues extends Values>
+  extends FormValidationApi<TValues>, FormRulesApi<TValues> {
   /**
    * 供节点模块使用的同一校验器窄端口。
    */
@@ -167,11 +160,11 @@ interface DependencyIdleState {
  * @param options - 字段状态、配置模型、运行时查询与等待接口和业务回调。
  * @returns 公开校验与规则操作、共享校验端口及幂等清理入口。
  * @example
- * const validation = createFormValidation(validationOptions)
- * await validation.api.validate()
+ * const validation = createFormValidationApi(validationOptions)
+ * await validation.validate()
  */
-export function createFormValidation<TValues extends Values>(
-  options: CreateFormValidationOptions<TValues>
+export function createFormValidationApi<TValues extends Values>(
+  options: CreateFormValidationApiOptions<TValues>
 ): FormValidation<TValues> {
   // 值状态、规则元数据与节点终态来自同一 Form。
   const {
@@ -206,15 +199,12 @@ export function createFormValidation<TValues extends Values>(
 
   try {
     // 校验器创建后立即装配规则元数据与公开规则操作。
-    const rules = createFormRules({
+    const { getFieldContext, updateFieldConfig, ...ruleMethods } = createFormRulesApi({
       validator,
       configuration,
       fields,
       presetRuleRegistry,
     })
-
-    // 交互和显式校验读取同一份当前元数据。
-    const getFieldContext = rules.getFieldContext
 
     // 在公开操作开始时捕获运行时路径绑定。
     const { getFieldPathSignal } = fields
@@ -322,7 +312,7 @@ export function createFormValidation<TValues extends Values>(
         return createDependencyTimeoutResult<TValues, TName>(store.getFieldsSnapshot())
       }
 
-      rules.updateFieldConfig(name)
+      updateFieldConfig(name)
 
       // Validator 管理规则执行取消；当前入口继续校验路径和重置版本。
       const result = await validator.validateField(name, store.getFieldsValue(), signal)
@@ -567,16 +557,17 @@ export function createFormValidation<TValues extends Values>(
     }
 
     // 表单 API 和实例复用相同方法及校验锁。
-    const api: FormValidationApi<TValues> = {
+    return {
       validateField,
       validate,
       submit,
       changeField,
       blurField,
       isLoading,
+      ...ruleMethods,
+      validator,
+      dispose,
     }
-
-    return { api, rulesApi: rules.api, validator, dispose }
   } catch (error) {
     // 尚未返回给 Form 的校验资源由本模块负责释放。
     dispose()

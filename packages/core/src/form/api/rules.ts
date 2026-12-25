@@ -25,7 +25,7 @@ export type FormRulesApi<TValues extends Values> = Pick<
  * 规则元数据及命名规则的依赖。
  * @typeParam TValues - 表单值类型。
  */
-export interface CreateFormRulesOptions<TValues extends Values> {
+export interface CreateFormRulesApiOptions<TValues extends Values> {
   /**
    * 校验域创建并共享的校验器。
    */
@@ -48,11 +48,7 @@ export interface CreateFormRulesOptions<TValues extends Values> {
  * 公开规则操作及校验编排使用的元数据能力。
  * @typeParam TValues - 表单值类型。
  */
-export interface FormRules<TValues extends Values> {
-  /**
-   * 手动覆盖和命名规则的公开入口。
-   */
-  readonly api: FormRulesApi<TValues>
+export interface FormRules<TValues extends Values> extends FormRulesApi<TValues> {
   /**
    * 读取字段当前配置，手动字段回退至表单默认值。
    * @param name - 当前字段路径。
@@ -71,10 +67,10 @@ export interface FormRules<TValues extends Values> {
  * 创建规则覆盖、命名规则和校验元数据操作。
  * @typeParam TValues - 表单值类型。
  * @param options - 校验器、字段查询和规则表。
- * @example const rules = createFormRules({ validator, configuration, fields, presetRuleRegistry })
+ * @example const rules = createFormRulesApi({ validator, configuration, fields, presetRuleRegistry })
  */
-export function createFormRules<TValues extends Values>(
-  options: CreateFormRulesOptions<TValues>
+export function createFormRulesApi<TValues extends Values>(
+  options: CreateFormRulesApiOptions<TValues>
 ): FormRules<TValues> {
   // 通过运行时读取当前路径的字段配置。
   const { validator, configuration, fields, presetRuleRegistry } = options
@@ -165,7 +161,7 @@ export function createFormRules<TValues extends Values>(
   }
 
   // 手动规则与命名规则共用原始校验器及 Registry。
-  const api: FormRulesApi<TValues> = {
+  return {
     setFieldRules,
     setFieldsRules,
     removeFieldRules: validator.removeManualFieldRules.bind(validator),
@@ -173,7 +169,7 @@ export function createFormRules<TValues extends Values>(
     getPresetRule,
     registerPresetRule,
     hasPresetRule: presetRuleRegistry.has.bind(presetRuleRegistry),
+    getFieldContext,
+    updateFieldConfig,
   }
-
-  return { api, getFieldContext, updateFieldConfig }
 }

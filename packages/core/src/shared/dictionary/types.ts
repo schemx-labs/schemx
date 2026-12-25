@@ -1,30 +1,6 @@
 import type { Scope } from '..'
 import type { RESERVED_TARGETS } from './target'
-import type { Values } from '../path'
-import type { SchemxRendererDefinition } from '../registry'
 import type { Scheduler } from '../scheduler'
-
-/**
- * 将后端选项字段映射为 `label`、`value`、`children` 和 `disabled`，保留原字段。
- */
-export interface DictionaryKeyMap {
-  /**
-   * 显示文本字段名，例如 `name`。
-   */
-  readonly labelKey?: string
-  /**
-   * 选项值字段名，例如 `code`。
-   */
-  readonly valueKey?: string
-  /**
-   * 子选项字段名，声明时递归映射子节点。
-   */
-  readonly childrenKey?: string
-  /**
-   * 禁用状态字段名，例如 `forbidden`。
-   */
-  readonly disabledKey?: string
-}
 
 /**
  * 声明推导中排除的字典目标。
@@ -53,33 +29,6 @@ export type ArrayTarget<TProps> = Exclude<
  */
 export type OptionOf<TList> =
   NonNullable<TList> extends readonly (infer TOption)[] ? TOption : never
-
-/**
- * 默认目标需能接收省略 `targetKey` 时推导出的选项。
- * @typeParam TProps - 对应 Renderer 的 Props。
- */
-type DefaultTargetFor<TProps> =
-  'options' extends ArrayTarget<TProps>
-    ? {
-        [TTarget in ArrayTarget<TProps>]: [
-          OptionOf<TProps['options' & keyof TProps]>,
-        ] extends [OptionOf<TProps[TTarget]>]
-          ? TTarget
-          : never
-      }[ArrayTarget<TProps>]
-    : ArrayTarget<TProps>
-
-/**
- * 从 Renderer Props 推导字典的默认目标。没有 Props 声明时允许通用目标。
- * @typeParam TValues - Renderer 定义使用的值对象类型。
- * @typeParam TKey - 当前 Renderer 类型。
- */
-export type RendererDictionaryTarget<
-  TValues extends Values,
-  TKey extends string,
-> = TKey extends keyof SchemxRendererDefinition<TValues>
-  ? DefaultTargetFor<SchemxRendererDefinition<TValues>[TKey]>
-  : string
 
 /**
  * 字典当前请求状态。成功状态也涵盖本地写入和按条件跳过请求。

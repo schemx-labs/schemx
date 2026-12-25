@@ -1,17 +1,16 @@
 /**
- * 渲染器类型体系。
+ * Form 渲染器类型体系。
  *
- * 定义渲染器类型和对应的 Props 映射。
+ * 定义 Form 的渲染器类型和对应的 Props 映射。
  * 用户可通过声明合并扩展 {@link SchemxRendererDefinition} 来注册自定义渲染器类型。
  *
- * @module core/shared/registry/rendererDefinition
+ * @module core/form/registry/rendererDefinition
  */
 
-// 有意保留声明合并能力，以支持渲染器专属的扩展接口。
-import type { Values } from '../path'
+import type { Values } from '../../shared/path'
 
 /**
- * 渲染器 Props 映射扩展接口。
+ * Form 渲染器 Props 映射扩展接口。
  *
  * 用户通过声明合并（declaration merging）扩展此接口，
  * 将自定义渲染器类型字符串映射到其对应的 Props 接口，
@@ -40,7 +39,7 @@ import type { Values } from '../path'
 export interface SchemxRendererDefinition<TValues extends Values> {}
 
 /**
- * 渲染器注册 key 类型
+ * Form 渲染器注册 key 类型。
  *
  * 由指定表单值类型对应 {@link SchemxRendererDefinition} 的键自动推导，
  * 用户通过声明合并扩展 `SchemxRendererDefinition` 后，此类型会自动包含所有已注册的渲染器类型字符串。

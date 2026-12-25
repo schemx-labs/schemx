@@ -1,4 +1,4 @@
-import type { SchemxSchemasInput } from '..'
+import type { SchemxFormSchemasInput } from '..'
 import type { SchedulerOptions } from '../../shared/scheduler'
 import type { PresetRuleRegistry } from '../registry'
 import type { RendererRegistry } from '../registry'
@@ -135,7 +135,7 @@ export interface FormSchemaOptions<TValues extends Values = Values> extends Pick
   /**
    * 初始 Schema 列表。
    */
-  schemas?: SchemxSchemasInput<TValues>
+  schemas?: SchemxFormSchemasInput<TValues>
   /**
    * Store 使用的初始表单值。
    */

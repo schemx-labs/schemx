@@ -48,6 +48,10 @@ interface FieldSlotRendererOptions<TValues extends Values = Values> {
    */
   componentProps: Readonly<ShallowRef<SchemxComponentProps<TValues>>>
   /**
+   * 在当前 Vue effect 中追踪并读取指定键生效的 Renderer 条目。
+   */
+  getRendererEntry: SchemxInstance<TValues>['getRendererEntry']
+  /**
    * 父组件传入的所有具名插槽。
    */
   slots: Slots
@@ -90,7 +94,8 @@ interface FieldSlotRenderers<TValues extends Values> {
 export function createFieldSlotRenderers<TValues extends Values = Values>(
   options: FieldSlotRendererOptions<TValues>
 ): FieldSlotRenderers<TValues> {
-  const { schemaRef, field, form, formContext, componentProps, slots } = options
+  const { schemaRef, field, form, formContext, componentProps, getRendererEntry, slots } =
+    options
 
   const labelWidth = computed(() => {
     if (schemaRef.value.labelPosition === 'top') {
@@ -208,9 +213,11 @@ export function createFieldSlotRenderers<TValues extends Values = Values>(
 
   /**
    * 渲染控件区域，优先使用 `{name}Content` 插槽。
+   *
+   * 通过注入的响应式查询读取 Renderer 条目，使晚注册或替换组件能触发当前字段重渲染。
    */
   const renderContent = (): VNodeChild => {
-    const rendererEntry = form.getRendererEntry(schemaRef.value.componentType)
+    const rendererEntry = getRendererEntry(schemaRef.value.componentType)
 
     if (!rendererEntry) {
       throw new Error(

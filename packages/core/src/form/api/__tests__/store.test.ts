@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { createFormStore } from '..'
+import { createFormStoreApi } from '..'
 import { createForm } from '../..'
 import { getFormStateAdapterContext } from '../../adapter/formStateAdapter'
 import { createStore } from '../../store'
@@ -10,18 +10,19 @@ describe('Form Store 域', () => {
     // 原始 Store 的内部状态不能随域 API 公开。
     const store = createStore({ initialValues: { name: 'Alice' } })
 
-    const { api } = createFormStore({ store })
+    const storeApi = createFormStoreApi({ store })
 
     try {
-      expect(api).not.toHaveProperty('state')
-      expect(api).not.toHaveProperty('destroy')
-      expect(api).not.toHaveProperty('registerFieldPath')
+      expect(storeApi).not.toHaveProperty('api')
+      expect(storeApi).not.toHaveProperty('state')
+      expect(storeApi).not.toHaveProperty('destroy')
+      expect(storeApi).not.toHaveProperty('registerFieldPath')
 
-      const { setFieldValue, getFieldValue } = api
+      const { setFieldValue, getFieldValue } = storeApi
 
       setFieldValue('name', 'Bob')
       expect(getFieldValue('name')).toBe('Bob')
-      api.reset()
+      storeApi.reset()
       expect(getFieldValue('name')).toBe('Alice')
     } finally {
       store.destroy()

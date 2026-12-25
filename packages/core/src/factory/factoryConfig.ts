@@ -1,7 +1,7 @@
 import { mergeFormConfig } from '../form/config'
 import { createPresetRuleRegistry, createRendererRegistry } from '../form/registry'
-import { assignDefined } from '../shared'
 import { mergeConfig } from '../shared/config'
+import { mergeTableConfig } from '../table/config'
 
 import type { DeprecatedFormConfig } from '../compat'
 import type { SchemxFormConfig } from '../form/config'
@@ -97,16 +97,7 @@ export function createFactoryConfig(
 
   const form = mergeFormConfig(formLayers)
 
-  const table: Record<string, unknown> = {}
-
-  // Table 从最低优先级向高优先级写入，跳过 undefined 并保留属性值引用。
-  for (let index = configs.length - 1; index >= 0; index -= 1) {
-    const tableLayer = configs[index]?.table
-
-    if (tableLayer !== undefined) {
-      assignDefined(table, tableLayer)
-    }
-  }
+  const table = mergeTableConfig(configs.map((config) => config?.table))
 
   return {
     form: {
@@ -116,6 +107,6 @@ export function createFactoryConfig(
         createRendererRegistry(form.defaultRendererType ?? 'input'),
       presetRuleRegistry: form.presetRuleRegistry ?? createPresetRuleRegistry(),
     },
-    table: table as SchemxTableConfig,
+    table,
   }
 }

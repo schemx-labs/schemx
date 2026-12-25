@@ -69,7 +69,7 @@ function collectChangedBranchLeaves<TValues extends Values>(
  *
  * @example
  * ```ts
- * const stop = createFormObserver(store, {
+ * const stop = createFormObserverApi(store, {
  *   onValuesChange: (changedValues) => {
  *     console.log(changedValues)
  *   },
@@ -78,7 +78,7 @@ function collectChangedBranchLeaves<TValues extends Values>(
  * stop()
  * ```
  */
-export function createFormObserver<
+export function createFormObserverApi<
   TValues extends Values,
   TName extends NamePath<TValues> = NamePath<TValues>,
 >(

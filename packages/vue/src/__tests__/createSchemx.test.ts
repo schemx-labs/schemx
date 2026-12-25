@@ -603,9 +603,12 @@ describe('createSchemx', () => {
 
     expect(originalForm.getViewSchemas()[0]).toMatchObject({ labelWidth: 150 })
 
-    expect(getFormCreationConfig(originalForm)?.defaults?.schemaConfig?.labelWidth).toBe(
-      100
-    )
+    const creationSnapshot = getFormCreationConfig(originalForm)
+
+    // defaults 与初始生效配置一致（含初始 Provider 覆盖）；工厂继承基线由 factoryDefaults 保留。
+    expect(creationSnapshot?.defaults).toBe(creationSnapshot?.config)
+    expect(creationSnapshot?.defaults?.schemaConfig?.labelWidth).toBe(150)
+    expect(creationSnapshot?.factoryDefaults?.schemaConfig?.labelWidth).toBe(100)
 
     api.configureSchemx({ schemaConfig: { labelWidth: 200, disabled: true } })
     await wrapper.setProps({ schemaConfig: { readonly: true } })

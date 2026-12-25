@@ -2,7 +2,6 @@ export { withLock } from './async'
 
 export {
   createDictionaryChannel,
-  normalizeDictionaryOptions,
   RESERVED_TARGETS,
   resolveDictionaryTarget,
 } from './dictionary'
@@ -12,7 +11,6 @@ export type {
   ArrayTarget,
   DictionaryChannel,
   DictionaryChannelOptions,
-  DictionaryKeyMap,
   DictionaryOptionsAction,
   DictionaryRefreshOptions,
   DictionaryRequest,
@@ -20,7 +18,6 @@ export type {
   DictionarySnapshot,
   DictionaryStatus,
   OptionOf,
-  RendererDictionaryTarget,
 } from './dictionary'
 
 export { diff } from './diff'
@@ -85,17 +82,15 @@ export type {
   SignalWatchOptions,
 } from './reactivity'
 
-export { createBaseRendererRegistry, normalizeRenderer } from './registry'
+export { createBaseRendererRegistry } from './registry'
 
 export type {
+  BaseRendererDescriptor,
+  BaseRendererEntry,
+  BaseRendererRegistryOptions,
   RegistryOptions,
   RendererComponentOnly,
-  RendererDescriptor,
-  RendererDictionaryDescriptor,
-  RendererEntry,
   RendererPropsTransformer,
-  SchemxRendererDefinition,
-  SchemxRendererKey,
 } from './registry'
 
 export { createAbortableTaskRunner, createScheduler, yieldToHost } from './scheduler'

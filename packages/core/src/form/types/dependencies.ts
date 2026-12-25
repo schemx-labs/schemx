@@ -10,8 +10,8 @@ import type { SchemxBase } from './field'
 import type { SchemxFormApi } from './instance'
 import type { DefinedFieldValue, FieldRules, RequiredConfig } from './rule'
 import type { NamePath, Values } from '../../shared/path'
-import type { SchemxRendererKey } from '../../shared/registry'
 import type { FieldDictionaryConfig } from '../dictionary'
+import type { SchemxRendererKey } from '../registry/rendererDefinition'
 
 /**
  * 条件函数类型

@@ -67,6 +67,14 @@
      */
     remoteChoice: string | null
     /**
+     * 控制城市下拉框是否显示和加载字典。
+     */
+    showCityChoice: boolean
+    /**
+     * 按需加载的城市选项。
+     */
+    cityChoice: string | null
+    /**
      * 虚拟列表选择。
      */
     virtualChoice: string | null
@@ -169,6 +177,8 @@
     hobbies: ['coding'],
     choice: null,
     remoteChoice: null,
+    showCityChoice: false,
+    cityChoice: null,
     virtualChoice: null,
     birthday: null,
     time: null,
@@ -186,6 +196,9 @@
       gender: 'female',
     },
   }
+
+  // 城市字段的可见性和字典共用同一个开关。
+  const isCityChoiceVisible = (values: ExampleValues): boolean => values.showCityChoice
 
   // 保留所有控件配置，再按用途组织为可导航的分组。
   const rendererSchemas: SchemxField<ExampleValues>[] = [
@@ -336,6 +349,36 @@
       componentProps: {
         loadingText: '加载中',
       },
+    },
+    {
+      name: 'showCityChoice',
+      label: '显示城市选择器',
+      componentType: 'switch',
+    },
+    {
+      name: 'cityChoice',
+      label: '城市（显示时加载字典）',
+      componentType: 'select',
+      visible: false,
+      dict: {
+        api: async () => {
+          // 模拟远程响应，便于观察下拉框的加载状态。
+          await new Promise<void>((resolve) => {
+            setTimeout(resolve, 500)
+          })
+          console.log('cityChoice 请求字典')
+          return [
+            { label: '杭州', value: 'hangzhou' },
+            { label: '宁波', value: 'ningbo' },
+          ]
+        },
+      },
+      dependencies: {
+        triggerFields: ['showCityChoice'],
+        visible: isCityChoiceVisible,
+        dict: (values) => (isCityChoiceVisible(values) ? undefined : false),
+      },
+      componentProps: { placeholder: '请选择城市', loadingText: '加载城市中' },
     },
     {
       name: 'birthday',
@@ -489,7 +532,15 @@
     {
       key: 'choices',
       label: '选项与字典',
-      fields: ['choice', 'virtualChoice', 'remoteChoice', 'category', 'region'],
+      fields: [
+        'choice',
+        'virtualChoice',
+        'remoteChoice',
+        'showCityChoice',
+        'cityChoice',
+        'category',
+        'region',
+      ],
     },
     {
       key: 'dates',

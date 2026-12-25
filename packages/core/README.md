@@ -15,7 +15,7 @@ pnpm add @schemx/core
 ## 快速开始
 
 ```ts
-import { createSchemx, type SchemxField } from "@schemx/core"
+import { createSchemx, type SchemxField } from '@schemx/core'
 
 type LoginValues = {
   email: string
@@ -24,32 +24,32 @@ type LoginValues = {
 
 const schemas: SchemxField<LoginValues>[] = [
   {
-    name: "email",
-    label: "邮箱",
-    componentType: "input",
+    name: 'email',
+    label: '邮箱',
+    componentType: 'input',
     required: true,
   },
   {
-    name: "password",
-    label: "密码",
-    componentType: "password",
+    name: 'password',
+    label: '密码',
+    componentType: 'password',
     rules: [
       {
         validate: (value) =>
-          typeof value === "string" && value.length >= 8
+          typeof value === 'string' && value.length >= 8
             ? { valid: true }
-            : { valid: false, issues: [{ message: "密码至少为 8 位" }] },
+            : { valid: false, issues: [{ message: '密码至少为 8 位' }] },
       },
     ],
   },
 ]
 
 const form = createSchemx().createForm<LoginValues>({
-  initialValues: { email: "", password: "" },
+  initialValues: { email: '', password: '' },
   schemas,
 })
 
-form.setFieldValue("email", "hello@example.com")
+form.setFieldValue('email', 'hello@example.com')
 
 const result = await form.submit()
 
@@ -68,7 +68,7 @@ form.destroy()
 
 | 选项                                                   | 说明                                                                                                                                         |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemas`                                              | 字段数组，或 `createSchemas()` 创建的可更新 Schema source。                                                                                  |
+| `schemas`                                              | 字段数组，或 `createFormSchemas()` 创建的可更新 Schema source。                                                                                  |
 | `initialValues`                                        | 初始值，也是 `reset()` 的还原基准。                                                                                                          |
 | `schemaConfig`                                         | 框架无关的字段默认值，如 `required`、`readonly`、`disabled`、`visible` 和校验触发方式；UI 适配层可通过 `SchemxSchemaConfigDefinition` 扩展。 |
 | `fieldRules`                                           | 按字段路径配置的字段规则兜底；字段自身 `rules` 或动态规则优先。                                                                              |
@@ -87,13 +87,13 @@ form.destroy()
 独立的 `lifecycle` 模块负责钩子通知和异常隔离；Reconciler 决定通知阶段，并仅在配置了对应钩子时捕获快照。生命周期钩子统一接收只读 `NodeSnapshot`。读取字段路径使用 `snapshot.name`，读取配置使用 `snapshot.compiledSchema`，不再访问 `.value`、`peek()`、Scope 或内部 Node。`updated(current, previous)` 的两个参数均为阶段快照；其他钩子只接收一个参数。
 
 ```ts
-import { createSchemx } from "@schemx/core"
+import { createSchemx } from '@schemx/core'
 
 const form = createSchemx().createForm({
-  schemas: [{ name: "name", label: "姓名", componentType: "input" }],
+  schemas: [{ name: 'name', label: '姓名', componentType: 'input' }],
   lifecycleHooks: {
     updated(current, previous) {
-      if (current.type === "field" && previous.type === "field") {
+      if (current.type === 'field' && previous.type === 'field') {
         console.log(previous.name, current.name)
       }
     },
@@ -114,15 +114,15 @@ ViewSchema 在节点投影阶段一次生成最终 Props，只包含纯数据，
 ```ts
 const schemas: SchemxField<{ province: string; city: string }>[] = [
   {
-    name: "city",
-    label: "城市",
-    componentType: "select",
+    name: 'city',
+    label: '城市',
+    componentType: 'select',
     dict: {
       api: async (values, _form, signal) => {
         const rows = await fetchCities(values.province, signal)
         return rows.map((row) => ({ label: row.name, value: row.code }))
       },
-      dependsOn: ["province"],
+      dependsOn: ['province'],
       shouldFetch: (values) => Boolean(values.province),
       resetOnDepsChange: true,
     },
@@ -164,11 +164,11 @@ TypeScript 从 Renderer Props 推导字段字典。Renderer 只声明 `columns` 
 `getFormAdapter(form)` 提供稳定的原生只读状态入口。values、touched、pending、config 和字段状态直接返回 Core 已有对象；loading 与 disposed 仅提供现有 Signal 的只读访问；ViewSchema 沿用原有视图读取和防抖订阅。获取入口或读取值不会提前建立订阅，也不创建框架容器、第二份状态或监听器分发层。
 
 ```ts
-import { createSchemx, getFormAdapter } from "@schemx/core"
+import { createSchemx, getFormAdapter } from '@schemx/core'
 
-const form = createSchemx().createForm({ initialValues: { email: "" } })
+const form = createSchemx().createForm({ initialValues: { email: '' } })
 const adapter = getFormAdapter(form)
-const state = adapter.field("email").value
+const state = adapter.field('email').value
 
 console.log(state.peek()) // ""，无依赖读取。
 
@@ -176,7 +176,7 @@ const stop = state.subscribe((value) => {
   console.log(value)
 }) // 首次同步通知 ""，之后由原生 Signal 通知。
 
-form.setFieldValue("email", "hello@example.com")
+form.setFieldValue('email', 'hello@example.com')
 stop()
 form.destroy()
 ```
@@ -194,10 +194,10 @@ form.destroy()
 所有字段 API 都操作本次传入的路径。Core 不提供字段引用或字段控制器；框架层、UI 层或业务层负责在每次调用前提供当前路径，需要跟随业务数据时自行维护业务 key 与路径的对应关系。
 
 ```ts
-const state = adapter.field("email")
+const state = adapter.field('email')
 
 // 状态观察 email 路径，命令直接通过 Form 执行。
-form.changeField("email", "hello@example.com")
+form.changeField('email', 'hello@example.com')
 console.log(state.value.peek())
 ```
 
@@ -208,8 +208,8 @@ console.log(state.value.peek())
 React 层可以直接将原生 `subscribe` 和 `peek` 交给 `useSyncExternalStore`，不需要投影驱动。以下是客户端 Hook，SSR 需要另外提供 `getServerSnapshot` 并保证 hydration 初值一致。
 
 ```ts
-import { useSyncExternalStore } from "react"
-import type { DeepReadonly, ReadonlyState } from "@schemx/core"
+import { useSyncExternalStore } from 'react'
+import type { DeepReadonly, ReadonlyState } from '@schemx/core'
 
 export function useCoreState<TValue>(state: ReadonlyState<TValue>): DeepReadonly<TValue> {
   return useSyncExternalStore(state.subscribe, state.peek)
@@ -223,15 +223,15 @@ export function useCoreState<TValue>(state: ReadonlyState<TValue>): DeepReadonly
 Vue 层通过 `customRef` 接入自己的依赖收集与通知，getter 直接读取 Core 的 `peek()`，不再将快照保存到另一个 `shallowRef`。以下工具应在活动的 Vue scope 中调用：
 
 ```ts
-import { customRef, getCurrentScope, onScopeDispose } from "vue"
-import type { Ref } from "vue"
-import type { DeepReadonly, ReadonlyState } from "@schemx/core"
+import { customRef, getCurrentScope, onScopeDispose } from 'vue'
+import type { Ref } from 'vue'
+import type { DeepReadonly, ReadonlyState } from '@schemx/core'
 
 export function useCoreState<TValue>(
   state: ReadonlyState<TValue>
 ): Readonly<Ref<DeepReadonly<TValue>>> {
   if (!getCurrentScope()) {
-    throw new Error("useCoreState requires an active Vue scope")
+    throw new Error('useCoreState requires an active Vue scope')
   }
 
   const target = customRef<DeepReadonly<TValue>>((track, trigger) => {
@@ -245,7 +245,7 @@ export function useCoreState<TValue>(
     }
 
     const set = (): void => {
-      throw new TypeError("只读状态，请通过 Form 方法修改")
+      throw new TypeError('只读状态，请通过 Form 方法修改')
     }
 
     return { get, set }
@@ -269,10 +269,10 @@ export function useCoreState<TValue>(
 
 ```ts
 const nickname: SchemxField = {
-  name: "nickname",
-  label: "昵称",
-  componentType: "input",
-  placeholder: "请输入昵称",
+  name: 'nickname',
+  label: '昵称',
+  componentType: 'input',
+  placeholder: '请输入昵称',
   disabled: false,
 }
 ```
@@ -299,12 +299,12 @@ const nickname: SchemxField = {
 
 ```ts
 const profileGroup: SchemxField = {
-  label: "个人资料",
+  label: '个人资料',
   children: [
     {
-      name: "profile.city",
-      label: "城市",
-      componentType: "input",
+      name: 'profile.city',
+      label: '城市',
+      componentType: 'input',
     },
   ],
 }
@@ -329,20 +329,20 @@ const profileGroup: SchemxField = {
 
 ```ts
 type AccountValues = {
-  accountType: "personal" | "enterprise"
+  accountType: 'personal' | 'enterprise'
   companyName?: string
 }
 
 const accountFields: SchemxField<AccountValues> = {
-  to: ["accountType"],
+  to: ['accountType'],
   renderer(values) {
-    if (values.accountType !== "enterprise") return []
+    if (values.accountType !== 'enterprise') return []
 
     return [
       {
-        name: "companyName",
-        label: "企业名称",
-        componentType: "input",
+        name: 'companyName',
+        label: '企业名称',
+        componentType: 'input',
         required: true,
       },
     ]
@@ -366,11 +366,11 @@ const accountFields: SchemxField<AccountValues> = {
 动态数组字段使用 `SchemxDynamicField` 描述对象数组的行模板。`key` 是必填的稳定模板标识，`name` 指向表单中的对象数组，`item` 描述每一行的相对字段。Core 负责数组行的增删、移动、索引路径更新和行状态复用，不负责新增、删除按钮或拖拽等 UI 行为。
 
 ```ts
-import { createSchemx, type SchemxDynamicField } from "@schemx/core"
+import { createSchemx, type SchemxDynamicField } from '@schemx/core'
 
 type Member = {
   name: string
-  role: "developer" | "designer"
+  role: 'developer' | 'designer'
 }
 
 type TeamValues = {
@@ -378,24 +378,24 @@ type TeamValues = {
 }
 
 const membersSchema: SchemxDynamicField<TeamValues, Member> = {
-  key: "members",
-  name: "members",
-  label: "团队成员",
+  key: 'members',
+  name: 'members',
+  label: '团队成员',
   item: [
     {
-      key: "member",
-      label: "成员信息",
+      key: 'member',
+      label: '成员信息',
       children: [
         {
-          name: "name",
-          label: "姓名",
-          componentType: "input",
+          name: 'name',
+          label: '姓名',
+          componentType: 'input',
           required: true,
         },
         {
-          name: "role",
-          label: "角色",
-          componentType: "text",
+          name: 'role',
+          label: '角色',
+          componentType: 'text',
         },
       ],
     },
@@ -404,14 +404,14 @@ const membersSchema: SchemxDynamicField<TeamValues, Member> = {
 
 const form = createSchemx().createForm<TeamValues>({
   initialValues: {
-    members: [{ name: "张三", role: "developer" }],
+    members: [{ name: '张三', role: 'developer' }],
   },
   schemas: [membersSchema],
 })
 
-form.setFieldValue("members", (members) => [
+form.setFieldValue('members', (members) => [
   ...(members ?? []),
-  { name: "李四", role: "designer" },
+  { name: '李四', role: 'designer' },
 ])
 ```
 
@@ -440,12 +440,12 @@ form.setFieldValue("members", (members) => [
 
 ```ts
 form.batch(() => {
-  form.setFieldValue("email", "new@example.com")
-  form.setFieldTouched("email", true)
+  form.setFieldValue('email', 'new@example.com')
+  form.setFieldTouched('email', true)
 })
 
 const stop = form.effect(() => {
-  console.log(form.getFieldValue("email"))
+  console.log(form.getFieldValue('email'))
 })
 
 stop()
@@ -462,38 +462,38 @@ stop()
 - `onFieldsChange` 的第一个参数包含实际新增、删除或改变的叶子路径。只更新 `user.name` 时，其他 `user` 子路径不会被标为已变化。
 
 ```ts
-import { createPresetRuleRegistry, type ValidationRule } from "@schemx/core"
+import { createPresetRuleRegistry, type ValidationRule } from '@schemx/core'
 
 const emailRule: ValidationRule<string> = {
   validate(value) {
-    return value?.includes("@")
+    return value?.includes('@')
       ? { valid: true }
-      : { valid: false, issues: [{ message: "邮箱格式错误" }] }
+      : { valid: false, issues: [{ message: '邮箱格式错误' }] }
   },
 }
 
 const rules = createPresetRuleRegistry()
-rules.register("email", emailRule)
+rules.register('email', emailRule)
 
 const form = createSchemx().createForm({
   presetRuleRegistry: rules,
-  schemas: [{ name: "email", label: "邮箱", componentType: "input", rules: ["email"] }],
+  schemas: [{ name: 'email', label: '邮箱', componentType: 'input', rules: ['email'] }],
 })
 ```
 
 Core 内置 async-validator descriptor 支持，无需安装额外适配包，也无需在 `validatorAdapters` 中注册。可直接使用 `type`、`required`、`pattern`、`min`、`max`、`len`、`enum`、`fields`、`defaultField`、`validator` 和 `asyncValidator` 等配置：
 
 ```ts
-import { createSchemx } from "@schemx/core"
+import { createSchemx } from '@schemx/core'
 
 const form = createSchemx().createForm({
-  initialValues: { email: "invalid" },
+  initialValues: { email: 'invalid' },
   schemas: [
     {
-      name: "email",
-      label: "邮箱",
-      componentType: "input",
-      rules: [{ type: "email", message: "邮箱格式错误" }],
+      name: 'email',
+      label: '邮箱',
+      componentType: 'input',
+      rules: [{ type: 'email', message: '邮箱格式错误' }],
     },
   ],
 })
@@ -512,29 +512,33 @@ const form = createSchemx().createForm({
 以下示例假设已准备好业务组件 `TextInput` 和 `SelectInput`：
 
 ```ts
-import { createSchemx, createRendererRegistry } from "@schemx/core"
+import { createSchemx, createRendererRegistry } from '@schemx/core'
 
-const renderers = createRendererRegistry("text")
+const renderers = createRendererRegistry('text')
 
-renderers.register("text", TextInput)
-renderers.register("select", SelectInput)
+renderers.register('text', TextInput)
+renderers.register('select', SelectInput)
 
 const form = createSchemx().createForm({
   rendererRegistry: renderers,
-  schemas: [{ name: "name", label: "名称", componentType: "text" }],
+  schemas: [{ name: 'name', label: '名称', componentType: 'text' }],
 })
 ```
 
 需要关联具体表单值类型时，可传入 `TValues`；带 `transformProps` 的 Renderer 描述对象会按 Renderer key 推导对应的 Props。
 
-Registry 提供 `register`、`registerAll`、`get`、`resolve`、`has`、`unregister`、`keys`、`clear`、`setFallback` 与 `getFallback`。`resolve()` 在找不到目标 Renderer 时尝试回退类型。
+Form 和 Table 都用显式的 `transformProps` 或 `dictionary` 区分描述对象与组件。仅含 `component` 的对象会作为组件原样注册。只需包装组件时，可写成 `{ component: MyComponent, dictionary: undefined }`。通过声明合并收窄 Renderer 键后，Form 的批量注册也只接受已声明的键。
+
+直接注册组件时，`form.registerRenderer('input', MyComponent)` 会推导键和组件类型。扩展 `RendererDescriptor` 或 `TableRendererDescriptor` 时，使用交叉类型添加自定义字段。
+
+Form 和 Table 的注册表都使用 `register(key, input)` 写入，`getEntry(key)` 精确查询条目，`has(key)` 检查键是否已注册。Form 的 `get(key)` 精确读取组件，`resolveEntry(key)` 和 `resolve(key)` 在未命中时尝试回退。Form 另提供 `registerAll`、`unregister`、`keys`、`size`、`clear`、`setFallback` 与 `getFallback`。
 
 ## Schema source、字段与监听
 
 | API                       | 用途                                 | 最小用法                                                                             |
 | ------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
-| `createSchemas(initial?)` | 创建可订阅、可更新的 Schema source。 | `const schemas = createSchemas([{ name: "x", label: "X", componentType: "input" }])` |
-| `isSchemxSchemas(value)`  | 判断值是否为 Schema source。         | `if (isSchemxSchemas(schemas)) {}`                                                   |
+| `createFormSchemas(initial?)` | 创建可订阅、可更新的 Schema source。 | `const schemas = createFormSchemas([{ name: "x", label: "X", componentType: "input" }])` |
+| `isSchemxFormSchemas(value)`  | 判断值是否为 Schema source。         | `if (isSchemxFormSchemas(schemas)) {}`                                                   |
 | `createWatchField`        | 监听单一字段。                       | `createWatchField(form, "email", callback, { immediate: true })`                     |
 | `createWatchFields`       | 监听多个字段。                       | `createWatchFields(form, ["firstName", "lastName"], callback, {})`                   |
 | `createWatchAll`          | 监听所有字段变更。                   | `createWatchAll(form, callback, {})`                                                 |
@@ -545,16 +549,16 @@ Registry 提供 `register`、`registerAll`、`get`、`resolve`、`has`、`unregi
 ## 独立默认配置工厂
 
 ```ts
-import { createSchemx } from "@schemx/core"
+import { createSchemx } from '@schemx/core'
 
 const schemx = createSchemx({ form: { debug: true, validationConcurrency: 2 } })
-const form = schemx.createForm({ initialValues: { name: "" } })
+const form = schemx.createForm({ initialValues: { name: '' } })
 form.destroy()
 ```
 
 工厂返回 `createForm`、`createTable` 和三个配置读取方法。每次创建独立推导业务值类型。表单配置优先级为实例显式选项、业务覆盖层、创建基线、Core 内置默认值。
 
-`SchemxConfig` 声明 `form` 和 `table`。`form` 使用 `SchemxFormConfig`，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`table.rendererRegistry` 可为该工厂的表格指定共享注册表。`CreateFormOptions` 额外声明实例数据、回调和生命周期，工厂的 Form 默认配置会过滤这些实例字段。
+`SchemxConfig` 声明 `form` 和 `table`。`form` 使用 `SchemxFormConfig`，包含 `debug`、`schedulerOptions`、`validationConcurrency` 与声明合并扩展。`table` 使用 `SchemxTableConfig`，包含 `rowId`、`rendererRegistry` 与 `SchemxTableConfigDefinition` 声明合并扩展。`CreateTableOptions` 继承 `SchemxTableConfig` 并增加必需的 `schemas` 与 `rows`，工厂的 Table 默认配置会过滤这些实例字段并保留扩展字段。Core 在 Table 实例上记录合并后的共享配置快照，适配层可通过 `getTableCreationConfig(table)` 读取。
 
 `createSchemx(configA, configB)` 和 `createSchemx([configA, configB])` 都能叠加多份配置。靠前的层优先，空的 `undefined` 层跳过。配置项须为对象，使用数组时只传一个参数。
 
@@ -591,7 +595,7 @@ form.destroy()
 | 动态数组类型    | `SchemxDynamicField`、`SchemxDynamicArrayPath`、`SchemxDynamicNamePath`、`SchemxDynamicItemSchema`、`SchemxDynamicItemGroup`、`SchemxDynamicItemDependency`、`SchemxDynamicItemDependencyRendererContext`、`SchemxDynamicDependencies`、`FieldArrayItemValue`、`FieldArrayChange`、`FieldArrayPath`                                                      |
 | 适配层扩展类型  | `SchemxCoreBaseComponentProps`、`SchemxBaseComponentProps`、`SchemxComponentPropsDefinition`、`SchemxComponentProps`、`SchemxRendererPropsMap`、`SchemxFormItemProps`、`SchemxRendererKey`、`SchemxRendererDefinition`、`SchemxFieldDependenciesDefinition`（Renderer Props、字段展示配置和动态依赖的声明合并扩展点；Vue 布局类型由 `@schemx/vue` 提供） |
 | 校验类型        | `ValidationRule`、`ValidationResult`、`ValidationError`、`ValidationAdapterV1`、`ValidationAdapter`、`ValidationAdapterRegistration`、`ValidationAdapterOption`、`AsyncValidatorRule`、`AsyncValidatorDescriptor`                                                                                                                                        |
-| 状态适配        | `getFormAdapter`、`createFormStateAdapter`、`getFormCreationConfig`，以及 `FormAdapter`、`SnapshotSource`、`FieldSnapshotSource`、`FieldStateSnapshot`、`FormStateAdapter`、`FormCreationSnapshot` 类型。                                                                                                                                                |
+| 状态适配        | `getFormAdapter`、`createFormStateAdapter`、`getFormCreationConfig`、`getTableCreationConfig`，以及 `FormAdapter`、`SnapshotSource`、`FieldSnapshotSource`、`FieldStateSnapshot`、`FormStateAdapter`、`FormCreationSnapshot` 类型。                                                                                                                      |
 
 所有公开 API 和类型统一从 `@schemx/core` 根入口导入，包括状态适配与创建快照；包不开放代码子入口。Vue 组件的 Props、布局和图标类型见 [Vue 文档](../vue/README.md)。
 
@@ -603,9 +607,11 @@ form.destroy()
 
 使用 `createTableRendererRegistry()` 创建可共享的表格注册表，通过 `createSchemx({ table: { rendererRegistry } })` 为同一工厂的表格指定默认值。`factory.getSchemxTableConfig().rendererRegistry` 返回这个共享注册表。省略工厂配置时，每个表格有自己的注册表，工厂入口返回 `undefined`。实例显式传入的 `rendererRegistry` 优先。Form 的入口是 `factory.getSchemxFormConfig().rendererRegistry` 和 `factory.getSchemxFormConfig().presetRuleRegistry`。
 
+直接使用 Table 注册表时，用 `registry.getEntry(key)` 查询条目。旧 `registry.get(key)` 仍返回同一个条目。传入自定义注册表时，Table 优先使用 `getEntry`，也支持只有 `register` 和 `get` 的旧实现。
+
 ```ts
-import { createSchemx, getLeafColumns } from "@schemx/core"
-import type { SchemxTableSchema } from "@schemx/core"
+import { createSchemx, getLeafColumns } from '@schemx/core'
+import type { SchemxTableSchema } from '@schemx/core'
 
 interface ProjectRow {
   id: number
@@ -614,15 +620,15 @@ interface ProjectRow {
 }
 
 const schemas = [
-  { name: "project.name", label: "项目名称" },
+  { name: 'project.name', label: '项目名称' },
   {
-    key: "details",
-    label: "详情",
+    key: 'details',
+    label: '详情',
     children: [
       {
-        name: "status",
-        label: "状态",
-        dict: () => [{ label: "进行中", value: "active" }],
+        name: 'status',
+        label: '状态',
+        dict: () => [{ label: '进行中', value: 'active' }],
       },
     ],
   },
@@ -632,7 +638,7 @@ const factory = createSchemx()
 const table = factory.createTable<ProjectRow>({
   schemas,
   rows: [],
-  rowId: "id",
+  rowId: 'id',
 })
 
 const stop = table.subscribeView((view) => {
@@ -642,7 +648,7 @@ const stop = table.subscribeView((view) => {
 })
 
 // 筛选或分页后用 setRows 更新行数据，已有列字典继续生效。
-table.setRows([{ id: 1, project: { name: "课程管理" }, status: "active" }])
+table.setRows([{ id: 1, project: { name: '课程管理' }, status: 'active' }])
 stop()
 table.destroy()
 ```
@@ -655,7 +661,7 @@ table.destroy()
 
 `name` 使用行内字段路径，`key` 默认取 `name`。数据列通过 `name` 读取原始值。纯展示列可只提供 `key` 和 `label`。使用 `setSchemas` 更新列时，为改动的列和字典配置提供新对象。
 
-可选的 `rowId` 接受字段路径（如 `"order.id"`）、数字属性键（如 `0`），或直接接收业务行的函数（如 `(row) => row.id`）。它可在创建选项或任意一个叶子列中声明，同时声明时以创建选项为准。业务负责保证行标识跨排序、分页和重新加载时的稳定性和唯一性。
+可选的 `rowId` 接受字段路径（如 `"order.id"`）、数字属性键（如 `0`），或直接接收业务行的函数（如 `(row) => row.id`）。它可在工厂 `table.rowId`、创建选项或任意一个叶子列中声明，优先级依次为创建选项、列 Schema、工厂默认 `rowId`。业务负责保证行标识跨排序、分页和重新加载时的稳定性和唯一性。
 
 `table.getRowById(id)` 按生效的 `rowId` 在当前行中查找第一条匹配记录，数字和字符串分别匹配。未配置 `rowId` 或查不到时返回 `undefined`。`table.getRowByIndex(0)` 返回当前列表的第一行，索引无效或超出范围时返回 `undefined`。两者均返回原始行对象，并以最近一次 `setRows` 提交的列表为准。
 
@@ -677,9 +683,9 @@ table.destroy()
 UI 适配包可以通过 TypeScript 声明合并扩展叶子列的 `SchemxTableSchemaDefinition<TRow>` 和分组的 `SchemxTableGroupSchemaDefinition<TRow>`。扩展属性直接写在对应的 Schema 上，适配包通过视图的 `column.schema` 读取。回调可使用 `TRow` 获取当前行的类型。
 
 ```ts
-import type { Values } from "@schemx/core"
+import type { Values } from '@schemx/core'
 
-declare module "@schemx/core" {
+declare module '@schemx/core' {
   interface SchemxTableSchemaDefinition<TRow extends Values = Values> {
     getCellClass?: (row: TRow) => string
   }

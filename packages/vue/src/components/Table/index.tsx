@@ -1,4 +1,5 @@
 import {
+  computed,
   defineComponent,
   getCurrentScope,
   h,
@@ -8,25 +9,29 @@ import {
 } from 'vue'
 import type { Component, PropType, PublicProps, ShallowRef, VNode, VNodeChild } from 'vue'
 
-import { createSignalEffect } from '@schemx/core'
+import { createSignalEffect, getTableCreationConfig } from '@schemx/core'
 import { get } from 'es-toolkit/compat'
 
+import { mergeContextTableConfig } from '../../config/mergeContextTableConfig'
+import { defaultTableDisplayOptions } from '../../config/tableDisplayOptions'
 import { useTableConfigContextRef } from '../../context'
 
 import { Table } from './TableLayout'
 
-import type { SchemxTableDisplayOptions } from '../../config/tableDisplayOptions'
+import type { SchemxTableColumnComponents } from './Column'
+import type { VueSchemxTableConfig } from '../../config/tableDisplayOptions'
 import type {
   createSchemx,
   NamePath,
   SchemxTableCellContext,
-  SchemxTableConfigDefinition,
   SchemxTableRendererKey,
+  SchemxTableRowId,
   SchemxTableSchema,
   SchemxTableView,
   SchemxViewTableColumn,
   TableDictionaryApi,
   TableRendererEntry,
+  TableRendererRegistry,
   Values,
 } from '@schemx/core'
 
@@ -39,10 +44,18 @@ export interface SchemxTableProps<TRow extends Values> {
   schemas: readonly SchemxTableSchema<NoInfer<TRow>>[]
   /** 当前展示的行数据。 */
   rows: readonly TRow[]
-  /** 行的唯一标识路径，缺省时 Vue 原生布局使用行索引。 */
+  /** 布局使用的行标识路径，缺省时使用字符串形式的 rowId 或行索引。 */
   rowKey?: NamePath<NoInfer<TRow>>
+  /** Core 表格行标识，实例传入时优先于列声明与工厂默认。 */
+  rowId?: SchemxTableRowId<NoInfer<TRow>>
+  /** 当前表格使用的单元格注册表，创建时生效，优先于 Provider 和工厂注册表。 */
+  rendererRegistry?: TableRendererRegistry
   /** 空表提示，优先于 Provider、App 和工厂默认值。 */
   emptyText?: string
+  /** 表格布局组件，优先于 Provider 和工厂默认布局。 */
+  tableComponent?: Component
+  /** 按列用途选择的列组件，优先于 Provider 和工厂默认列组件。 */
+  columnComponents?: SchemxTableColumnComponents
 }
 
 /**
@@ -121,15 +134,14 @@ export interface SchemxTableLayoutContext {
 /**
  * 将 Core Table 创建器绑定到 Vue 组件，并按组件作用域订阅和销毁实例。
  * @param createTable - 当前工厂的 Table 创建方法。
- * @param renderTable - 兼容的整表渲染函数，省略时由 Table 选择布局组件。
- * @param defaults - 工厂的 Table 展示默认值。
+ * @param renderTable - 兼容的整表渲染函数，显式传入时优先于配置的 adapter 和布局组件。
+ * @param defaults - 兼容旧调用的组件级默认配置；低于实例 Props 与 Provider，高于工厂快照。
  * @example const Table = createTableComponent(schemx.createTable)
  */
 export function createTableComponent(
   createTable: ReturnType<typeof createSchemx>['createTable'],
   renderTable?: (context: SchemxTableLayoutContext) => VNode,
-  defaults: SchemxTableDisplayOptions &
-    Pick<SchemxTableConfigDefinition, 'tableComponent' | 'columnComponents'> = {}
+  defaults: VueSchemxTableConfig = {}
 ): SchemxTableComponent {
   const component = defineComponent({
     name: 'SchemxTable',
@@ -144,17 +156,82 @@ export function createTableComponent(
         required: true,
       },
       rowKey: { type: String, default: undefined },
+      rowId: {
+        type: [String, Number, Function] as PropType<SchemxTableRowId<Values>>,
+        default: undefined,
+      },
+      rendererRegistry: {
+        type: Object as PropType<TableRendererRegistry>,
+        default: undefined,
+      },
       emptyText: {
         type: String,
         default: undefined,
       },
+      tableComponent: {
+        type: [Object, Function] as PropType<Component>,
+        default: undefined,
+      },
+      columnComponents: {
+        type: Object as PropType<SchemxTableColumnComponents>,
+        default: undefined,
+      },
     },
     setup(props, { attrs, expose, slots }) {
-      // 当前组件树只提供展示默认值，布局组件由工厂注册。
-      const tableConfig = useTableConfigContextRef()
+      // 组件树提供的 Table 共享默认值，与工厂快照一起参与继承。
+      const contextTableConfig = useTableConfigContextRef()
 
-      // 组件持有表格实例，只通过模板 ref 公开字典操作。
-      const table = createTable<Values>({ schemas: props.schemas, rows: props.rows })
+      const localTableConfig = computed(() =>
+        mergeContextTableConfig([
+          {
+            rowId: props.rowId ?? props.rowKey,
+            rendererRegistry: props.rendererRegistry,
+            emptyText: props.emptyText,
+            tableComponent: props.tableComponent,
+            columnComponents: props.columnComponents,
+          },
+        ])
+      )
+
+      // 仅把 Core 创建键交给实例；emptyText 等展示默认值留在 Vue 层响应式合并。
+      const initialSharedConfig = mergeContextTableConfig([
+        localTableConfig.value,
+        contextTableConfig?.value ?? {},
+      ])
+
+      const table = createTable<Values>({
+        schemas: props.schemas,
+        rows: props.rows,
+        rowId: initialSharedConfig.rowId,
+        rendererRegistry: initialSharedConfig.rendererRegistry,
+      })
+
+      const creationTableConfig = getTableCreationConfig(table)?.config ?? {}
+
+      const effectiveTableConfig = computed(() =>
+        mergeContextTableConfig([
+          // 注册表在实例创建时固定，不随 Props 或 Provider 后续更新而伪装替换。
+          creationTableConfig.rendererRegistry === undefined
+            ? undefined
+            : { rendererRegistry: creationTableConfig.rendererRegistry },
+          localTableConfig.value,
+          contextTableConfig?.value ?? {},
+          defaults,
+          creationTableConfig,
+          defaultTableDisplayOptions,
+        ])
+      )
+
+      // 布局使用的字符串行标识路径：显式 rowKey 优先，其次字符串形式的 rowId。
+      const resolvedRowKey = computed(() => {
+        if (props.rowKey !== undefined) {
+          return props.rowKey
+        }
+
+        const rowId = effectiveTableConfig.value.rowId
+
+        return typeof rowId === 'string' ? rowId : undefined
+      })
 
       expose({
         loadColumnDict: table.loadColumnDict,
@@ -230,8 +307,9 @@ export function createTableComponent(
        * @param index - 行在当前视图中的位置。
        */
       const getRowKey: SchemxTableLayoutContext['getRowKey'] = (row, index) => {
-        const value: unknown =
-          props.rowKey === undefined ? undefined : get(row, props.rowKey)
+        const keyPath = resolvedRowKey.value
+
+        const value: unknown = keyPath === undefined ? undefined : get(row, keyPath)
 
         return typeof value === 'string' || typeof value === 'number' ? value : index
       }
@@ -282,30 +360,34 @@ export function createTableComponent(
       }
 
       return () => {
+        const tableConfig = effectiveTableConfig.value
+
         // 嵌套列插槽可以在实际渲染时读取最新快照。
         const context: SchemxTableLayoutContext = {
           get view() {
             return view.value
           },
-          rowKey: props.rowKey,
-          emptyText:
-            props.emptyText ??
-            tableConfig?.value.emptyText ??
-            defaults.emptyText ??
-            '暂无数据',
+          rowKey: resolvedRowKey.value,
+          emptyText: tableConfig.emptyText ?? defaultTableDisplayOptions.emptyText,
           attrs,
           getRendererEntry,
           getRowKey,
           renderCell,
         }
 
-        return renderTable
-          ? renderTable(context)
-          : h(Table, {
-              context,
-              tableComponent: defaults.tableComponent,
-              columnComponents: defaults.columnComponents,
-            })
+        if (renderTable) {
+          return renderTable(context)
+        }
+
+        if (tableConfig.adapter) {
+          return tableConfig.adapter.renderTable(context)
+        }
+
+        return h(Table, {
+          context,
+          tableComponent: tableConfig.tableComponent,
+          columnComponents: tableConfig.columnComponents,
+        })
       }
     },
   })

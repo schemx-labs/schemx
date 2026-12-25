@@ -38,10 +38,13 @@ export function createFormFactory(baseline: SchemxFactoryFormConfig): FormFactor
 
     const merged = mergeFormConfig<TValues>([options, defaults])
 
-    return createCoreForm<TValues>({
-      ...options,
-      ...merged,
-    })
+    return createCoreForm<TValues>(
+      {
+        ...options,
+        ...merged,
+      },
+      defaults
+    )
   }
 
   const getConfig = (): SchemxFactoryFormConfig => current

@@ -44,7 +44,7 @@ export type FormStoreApi<TValues extends Values> = Pick<
  * Store 域依赖及完整重置通知。
  * @typeParam TValues - 表单值类型。
  */
-export interface CreateFormStoreOptions<TValues extends Values> {
+export interface CreateFormStoreApiOptions<TValues extends Values> {
   /**
    * 所属 Form 拥有的路径状态。
    */
@@ -53,17 +53,6 @@ export interface CreateFormStoreOptions<TValues extends Values> {
    * 完整重置并清理错误后调用。
    */
   readonly onReset?: () => void
-}
-
-/**
- * Store 的消费端投影，不拥有底层资源。
- * @typeParam TValues - 表单值类型。
- */
-export interface FormStore<TValues extends Values> {
-  /**
-   * 绑定到原始 Store 的公开操作。
-   */
-  readonly api: FormStoreApi<TValues>
 }
 
 /**
@@ -79,11 +68,11 @@ function toExternalIssues(messages: readonly string[]): readonly ValidationRuleI
  * 适配公开错误协议及完整重置流程。
  * @typeParam TValues - 表单值类型。
  * @param options - 原始 Store 与重置通知。
- * @example const domain = createFormStore({ store, onReset })
+ * @example const storeApi = createFormStoreApi({ store, onReset })
  */
-export function createFormStore<TValues extends Values>(
-  options: CreateFormStoreOptions<TValues>
-): FormStore<TValues> {
+export function createFormStoreApi<TValues extends Values>(
+  options: CreateFormStoreApiOptions<TValues>
+): FormStoreApi<TValues> {
   // 原始 Store 由Form 持有，域只生成消费端方法。
   const { store, onReset } = options
 
@@ -144,7 +133,7 @@ export function createFormStore<TValues extends Values>(
   }
 
   // 逐项绑定接收者，避免公开原始资源的内部方法。
-  const api: FormStoreApi<TValues> = {
+  return {
     setFieldValue: store.setFieldValue.bind(store),
     setFieldsValue: store.setFieldsValue.bind(store),
     getFieldValue: store.getFieldValue.bind(store),
@@ -176,6 +165,4 @@ export function createFormStore<TValues extends Values>(
     clearErrors: store.clearAllErrors.bind(store),
     reset,
   }
-
-  return { api }
 }
